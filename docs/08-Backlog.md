@@ -8,7 +8,7 @@ Quelle: A-xx / D-xx = `00-Ausgangslage.md`, K = Erfolgskriterium in `01`, E = En
 
 In Schritt 3 erledigt: D-11 (Vision), D-15 (Entscheidungslog). D-01 teilweise erledigt durch E-034, Rest in B-040.
 In Schritt 4 erledigt: B-009, B-010, B-011, B-015, B-017, B-019 (= D-02, D-03, D-04, D-06, D-13, D-18, D-20); B-016 Doku-Teil, B-026 geklärt. Neu aus dem Code-Abgleich: B-041 – B-050. B-008 nachträglich erledigt (Code.gs aus dem Chatverlauf vom 28.11. wiederhergestellt).
-In Schritt 5 bewertet: B-001, B-003, B-014, B-023, B-041 – B-049 (Ergebnis je Eintrag unten, Details in `10-Audit.md`). Neu aus dem Audit: B-051 – B-073 (Abschnitt 8). Spalte „Schwere“ (kritisch/hoch/mittel/niedrig) steht in `10`.
+Fix-Liste S6 freigegeben (E-036). In Schritt 5 bewertet: B-001, B-003, B-014, B-023, B-041 – B-049 (Ergebnis je Eintrag unten, Details in `10-Audit.md`). Neu aus dem Audit: B-051 – B-073 (Abschnitt 8). Spalte „Schwere“ (kritisch/hoch/mittel/niedrig) steht in `10`.
 
 ## 1. Fehler und Testlücken (Aufräumphase)
 | ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
@@ -27,7 +27,7 @@ In Schritt 5 bewertet: B-001, B-003, B-014, B-023, B-041 – B-049 (Ergebnis je 
 | B-008 | `backend/Code.gs` ins Repo (Nutzer liefert die Datei aus dem Apps-Script-Editor) | Fix | A-08, D-08 | hoch (Liga-Schnittstelle sonst nicht dokumentier- und prüfbar; Voraussetzung für B-027) | klein | Must | **erledigt** 29.11. (S4): aus dem Chatverlauf vom 28.11. wiederhergestellt, nie bereitgestellt (`backend/README.md`); `04` Abschnitt 8 vollständig |
 | B-010 | `CLAUDE.md` und `04`: „Dateien aus dem Artifact lesen“ → Repo ist einzige Quelle | Fix (Doku) | D-02 | hoch (führt jeden neuen Chat auf alte Kopien) | klein | Must | S4 – **erledigt** (CLAUDE.md, 04) |
 | B-011 | Abschluss-Ablauf in `09` und `06` auf Git umstellen (Branch → Tests → Merge → Tag); klären, ob das Artifact noch nachgezogen wird | Fix (Doku) | D-03, D-04, A-11 | mittel | klein | Must | S4 – **erledigt** (09, 06; Artifact nur noch bei Release, zuletzt S9) |
-| B-012 | **Hosting-Entscheidung:** GitHub Pages ist bei privatem Repo mit Free-Konto nicht verfügbar. Optionen: (a) Repo nach S5 öffentlich, Liga-URL bleibt draußen; (b) privates Quell-Repo + öffentliches Pages-Repo nur mit App-Dateien; (c) bezahltes Konto – verstößt gegen „keine Kosten“ | Fix (Entscheidung) | D-05, E-018, E-020 | hoch (ohne Hosting kein Pilot außer per Ordner) | klein | Must | nach S5 entscheiden |
+| B-012 | **Hosting-Entscheidung:** GitHub Pages ist bei privatem Repo mit Free-Konto nicht verfügbar. Optionen: (a) Repo nach S5 öffentlich, Liga-URL bleibt draußen; (b) privates Quell-Repo + öffentliches Pages-Repo nur mit App-Dateien; (c) bezahltes Konto – verstößt gegen „keine Kosten“ | Fix (Entscheidung) | D-05, E-018, E-020 | hoch (ohne Hosting kein Pilot außer per Ordner) | klein | Must | **entschieden S5 (E-035):** (a) öffentlich + GitHub Pages, umschalten nach Merge des Liga-Blocks (S6), spätestens S9 |
 | B-015 | Boss: „alle Einheiten“ vs. „Pflicht-Einheiten“ am Code klären, Doku angleichen | Fix (Doku) | D-18 | niedrig | klein | Should | S4 – **erledigt**: Pflicht-Einheiten, Extras zählen nicht (02, 03 F-030) |
 | B-016 | Rubrik `pruefung` („Prüfung & Zertifikat“): steht im Konflikt mit Nicht-Ziel E-033. Verhalten im Lernpfad dokumentieren (S4), dann entscheiden: entfernen oder umbenennen (z. B. „Mehr Grammatik & Fehlersuche“) | Umbau | D-19, E-033 | mittel | klein | Should | S4 Doku **erledigt** (03 F-027, 06); Entscheidung offen |
 | B-017 | „Tagesziel = 30 XP/Minute“ eindeutig formulieren (Code: `goal.minutes × 30`) | Fix (Doku) | D-20 | niedrig | klein | Could | S4 – **erledigt** (03 F-045) |
@@ -97,7 +97,7 @@ Details, Orte und Belege je Eintrag: `10-Audit.md`. Schwere in Klammern beim Tit
 | B-052 | **(kritisch)** `Code.gs`: Spielstand nur nach ID gesucht, PIN je (ID, Gruppe) → über fremde Gruppe jeden Spielstand lesen und überschreiben (am Nachbau bestätigt) | Fix | `10` §4 | hoch | klein | Must | S6 Liga-Block |
 | B-053 | **(hoch)** Einladungslink übernimmt Liga-Adresse ohne Rückfrage; `script.google.com`-Prüfung schützt nicht vor fremden Skripten | Fix | `10` §4 | hoch | klein | Must | S6 Liga-Block |
 | B-054 | **(hoch)** Ungeprüfte Werte im HTML: `color` (Liga, Import, Profilliste) roh in SVG, `it.g` roh in `fullSol` → Import-Pakete können Code im App-Kontext ausführen | Fix | `10` §4 | hoch | klein | Must | S6 |
-| B-055 | **(mittel)** „Ich hatte recht“ im Boss/Endboss → Boss beliebig gewinnbar, K3 unbrauchbar. Empfehlung: dort abschalten | Fix | `10` §2 | mittel | klein | Should | S6 |
+| B-055 | **(mittel)** „Ich hatte recht“ im Boss/Endboss → Boss beliebig gewinnbar, K3 unbrauchbar. **Entschieden (E-037): im Boss/Endboss abschalten** | Fix | `10` §2 | mittel | klein | Must | S6 |
 | B-056 | **(mittel)** „Ich hatte recht“ setzt Leitner auf Stufe 2 (z. B. 5 → 2) und löscht Fehlerheft-Historie | Fix | `10` §2 | mittel | klein | Should | S6 |
 | B-057 | **(mittel)** PIN-Änderung wird lokal übernommen, auch wenn `setpin` scheitert → jeder Push „PIN falsch“ | Fix | `10` §4 | mittel | klein | Should | S6 Liga-Block |
 | B-058 | **(mittel)** Wochenabschluss: Server hält nur aktuelle Woche, Rollover vor dem Abruf → falsche Plätze/Auf-/Abstiege mit echten Mitspielern | Fix | `10` §5 | mittel | mittel | Should | nach S9, vor B-050 |

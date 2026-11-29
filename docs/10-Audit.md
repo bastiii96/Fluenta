@@ -267,7 +267,7 @@ Geprüft: 30 Grammatik-Aufgaben (A1–C1, alle Typen), 30 Vokabeln, 6 Dialoge, S
 
 **Grundsatz:** Schritt 8 ist ein reiner Umbau ohne Verhaltensänderung. Er löst nur Wartbarkeitsbefunde. Alle Verhaltensfehler müssen vorher behoben und mit Tests festgeschrieben sein, sonst wandern sie in die neue Struktur oder werden beim Umbau „nebenbei“ geändert und sind dann nicht mehr zuordenbar.
 
-### A. Schritt 6 – vor dem Umbau beheben (Vorschlag zur Freigabe)
+### A. Schritt 6 – vor dem Umbau beheben (freigegeben, E-036)
 | Reihenfolge | Befund(e) | Schwere | Aufwand | Begründung |
 |---|---|---|---|---|
 | 1 | B-051 | kritisch | klein | Blockiert Lektion und Boss im Normalgebrauch |
@@ -288,7 +288,9 @@ B-024, B-007, B-014, B-044, B-066 (Schema `S.v` + Migration), B-072, doppelte Be
 ### D. Nach Schritt 9, vor dem Pilot
 B-050 (Live-Test), B-058, B-059, B-061, B-063, B-065, B-068, B-069 (Rest), B-070 (Rest), B-067, B-043, B-048, B-073, B-022.
 
-## 13. Hosting-Entscheidung B-012 (vorbereitet)
+## 13. Hosting-Entscheidung B-012
+
+**Entschieden am 29.11.2026 (E-035): Option (a), Umschalten nach Merge des Liga-Blocks.** Fix-Liste §12 A freigegeben (E-036), B-055: im Boss abschalten (E-037).
 
 **Fakten (geprüft 29.11.2026):** GitHub Pages ist mit GitHub Free nur für öffentliche Repos verfügbar, für private erst ab GitHub Pro (docs.github.com, „GitHub Pages limits“). Cloudflare Pages Free: 500 Builds/Monat, unbegrenzte Bandbreite, Anbindung privater GitHub-Repos (pages.cloudflare.com, developers.cloudflare.com). Repo-Historie (13 Commits) enthält keine Liga-URL, keine Zugangsdaten und keine persönlichen Daten (geprüft per Suche).
 

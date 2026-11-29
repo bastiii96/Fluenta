@@ -1,6 +1,6 @@
 # 07 – Entscheidungen
 
-Stand: 29.11.2026, Aufräum-Schritt 3 (erledigt D-15). Wer eine Entscheidung ändern will, muss den alten Grund widerlegen (Projektplan, Grundregel 7) und einen neuen Eintrag anlegen, der den alten ausdrücklich ersetzt. Alte Einträge werden nicht gelöscht, sondern als „ersetzt durch E-0xx“ markiert.
+Stand: 29.11.2026, Aufräum-Schritt 5 (E-035 – E-037 neu; Schritt 3 erledigte D-15). Wer eine Entscheidung ändern will, muss den alten Grund widerlegen (Projektplan, Grundregel 7) und einen neuen Eintrag anlegen, der den alten ausdrücklich ersetzt. Alte Einträge werden nicht gelöscht, sondern als „ersetzt durch E-0xx“ markiert.
 
 Regeln für diesen Log:
 - „Grund nachtragen“ = Grund ist nirgends dokumentiert. Nicht raten, beim Nutzer erfragen.
@@ -37,9 +37,9 @@ Verbindlich laut `CLAUDE.md`. Details im Log unten.
 |---|---|---|---|---|
 | E-009 | Datum nachtragen | Kein Framework, keine Bibliotheken, kein Build; klassische Skripte mit Namensraum `window.F`. (AA, README) | Muss direkt aus dem Ordner (`file://`) und über GitHub Pages laufen (CLAUDE.md) | ES-Module (laufen nicht unter `file://`), Frameworks, Build-Schritt |
 | E-010 | Datum nachtragen | Inhalte per Script-Tag laden, nicht per `fetch`. (AA) | `file://` (CLAUDE.md) | `fetch` |
-| E-018 | Datum nachtragen | Hosting über GitHub Pages, Liga über eigene Google-Tabelle + Apps Script; keine weiteren externen Dienste, keine Kosten, keine Google Fonts. (N, AA) | Hosting muss kostenlos sein (N) | Grund nachtragen (welche Alternativen geprüft wurden, ist nicht dokumentiert). **Offener Konflikt:** Pages bei privatem Repo nicht kostenlos (D-05, B-012) |
+| E-018 | Datum nachtragen | Hosting über GitHub Pages, Liga über eigene Google-Tabelle + Apps Script; keine weiteren externen Dienste, keine Kosten, keine Google Fonts. (N, AA) | Hosting muss kostenlos sein (N) | Grund nachtragen (welche Alternativen geprüft wurden, ist nicht dokumentiert). Konflikt mit privatem Repo gelöst durch E-035 |
 | E-019 | Datum nachtragen | Liga-URL wird per Einladungslink verteilt, nicht in `config.js`. (AA) | URL soll nicht im öffentlichen Repo stehen (AA) | URL in `config.js` |
-| E-020 | 29.11.2026 | Repo `fluenta` privat. (PP, A-12) | Liga-Sicherheit ist bis zum Audit (Schritt 5) nicht bewertet (A-12) | Öffentliches Repo – vorerst. Steht zur Entscheidung (B-012) |
+| E-020 | 29.11.2026 | Repo `fluenta` privat. (PP, A-12) | Liga-Sicherheit ist bis zum Audit (Schritt 5) nicht bewertet (A-12) | Öffentliches Repo – vorerst. **Ersetzt durch E-035** (ab Merge des Liga-Blocks) |
 | E-021 | 29.11.2026 | Git-Repo ist die einzige Quelle; Artifact und OneDrive sind nur Ausgaben. (PP, Schritt 1) | Drei Kopien ohne Versionsstand: kein Rückweg bei Fehlern, Gefahr alter Kopien (PP) | Artifact bzw. OneDrive als Arbeitsstand |
 | E-022 | Datum nachtragen; SemVer seit 29.11.2026 | Eine einzige Versionsnummer in `js/version.js`; SemVer (Fix/Feature/Bruch), Tag und CHANGELOG je Version. (AA, PP) | Ohne neue Nummer bekommen installierte Apps die Änderung nicht (CLAUDE.md); Rückweg über Tags (PP) | – |
 | E-023 | 2.4 (29.11.2026) | Update-Hinweis statt Zwangs-Update; aktualisiert erst nach Tippen. (AA) | Nie mitten in einer Lektion aktualisieren (AA) | Automatisches Update |
@@ -71,3 +71,11 @@ Verbindlich laut `CLAUDE.md`. Details im Log unten.
 | E-034 | 29.11.2026 | Alte `Fluenta-Arbeitsanweisung.md` im Claude-Projekt schon jetzt durch `CLAUDE.md` ersetzt (nicht erst in Schritt 9). (N) | Grund nachtragen | Ersatz erst in Schritt 9 (PP) |
 
 Nummern sind nicht chronologisch, sondern in der Reihenfolge der Erfassung vergeben. Nächste freie Nummer: E-035.
+
+### Aufräum-Schritt 5 (Audit)
+| Nr. | Datum | Entscheidung | Grund | Verworfene Alternativen |
+|---|---|---|---|---|
+| E-035 | 29.11.2026 | **Hosting (B-012):** Repo `fluenta` wird öffentlich, Hosting über GitHub Pages aus `main`. Umschalten erst, wenn der Liga-Block aus Schritt 6 (B-052, B-049, B-046, B-053, B-057, B-062) gemergt ist, spätestens in Schritt 9. Vorher: Historie erneut auf Liga-URL/Token prüfen, Lizenz festlegen. Liga-URL bleibt draußen (E-019). Ersetzt E-020. (N) | Kostenlos (E-018), ein Repo als einzige Quelle (E-021); der App-Code ist bei jedem Hosting öffentlich lesbar, Liga-Sicherheit darf nicht auf Geheimhaltung beruhen (`10` §13). Die Seite ist damit erreichbar, aber nicht beworben – vereinbar mit E-001 („keine öffentliche Verbreitung“) | Privates Repo + öffentliches Pages-Repo (zweite Kopie, widerspricht E-021); privates Repo + Cloudflare Pages (weiterer Dienst, widerspricht E-018); GitHub Pro (Kosten); sofort öffentlich (Audit würde offene Lücken öffentlich beschreiben) |
+| E-036 | 29.11.2026 | **Fix-Liste Schritt 6 freigegeben** wie `10-Audit.md` §12 A: B-051, B-003 + B-060, B-045, B-054, B-064, Liga-Block (B-052, B-049, B-046, B-053, B-057, B-062), B-055 + B-056. Optionale Punkte (B-041, B-042, B-069) nicht freigegeben. (N) | Kritische/hohe Befunde vor Tests (S7) und Umbau (S8); B-055/B-056 sind klein und verfälschen sonst K2/K3 | Nur kritisch/hoch; zusätzlich die Optionalen |
+| E-037 | 29.11.2026 | **„Ich hatte recht“ im Boss und Endboss abgeschaltet** (B-055). In Lektionen, Wiederholung und Üben bleibt es. (N) | Boss = Prüfung (Mastery-Gate, K3); mit Override ist jeder Boss gewinnbar. Falsch gewertete richtige Alternativen fängt das Fehlerheft bzw. später „Fehler melden“ (B-029) auf | Erlauben und in den Kennzahlen (B-027) markieren |
+
