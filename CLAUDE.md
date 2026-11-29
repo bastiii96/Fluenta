@@ -37,8 +37,8 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 | Baseline 2.4.0, Doku-Befunde (nur Aufräumphase) | `docs/00-Ausgangslage.md` |
 | Was Fluenta ist, Zielgruppe | `docs/01-Vision.md` |
 | Lernmethoden, Lernpfad | `docs/02-Didaktik.md` |
-| Aufgaben-Logik (Verhalten) | `docs/03-Anforderungen.md` |
-| Dateien, Betrieb, Offline, Liga, Sicherheit, Code-Format | `docs/04-Architektur.md` |
+| Funktionen F-xxx mit Verhalten und Akzeptanzkriterien (Ist-Zustand) | `docs/03-Anforderungen.md` |
+| Ladereihenfolge, Dateien, localStorage/Spielstand, Migration, Offline, Liga-Schnittstelle, Sicherheit, Code-Format | `docs/04-Architektur.md` |
 | Farben, Gesichter, Bedienung, Barrierefreiheit | `docs/05-Design.md` |
 | Inhaltsformat, Inhalte erweitern, Inhaltsstand | `docs/06-Inhaltsformat.md` |
 | Festgelegte Entscheidungen | `docs/07-Entscheidungen.md` |
