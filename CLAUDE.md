@@ -20,7 +20,7 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 
 ## Verbote
 - Kein Framework, keine Bibliotheken, kein Build. Alles muss direkt aus dem Ordner (file://) und über GitHub Pages laufen. Deshalb klassische Skripte mit Namensraum `window.F`, keine ES-Module (Module laufen nicht unter `file://`). Inhalte per Script-Tag laden, nicht per fetch.
-- Keine externen Dienste außer der eigenen Google-Tabelle. Keine Kosten, kein Tracking, keine Google Fonts.
+- Keine externen Dienste außer der eigenen Google-Tabelle. Keine Kosten, keine Google Fonts, keine Analyse- oder Werbedienste Dritter. Lern-Kennzahlen dürfen an die eigene Tabelle gehen (`07`, E-030).
 - Nichts wieder einbauen, was in `docs/07-Entscheidungen.md` unter „Nicht wieder einbauen“ steht.
 
 ## Testbefehle
