@@ -1,0 +1,21 @@
+# Abhängigkeiten
+node_modules/
+
+# Testausgaben und Screenshots (Rauchtest schreibt standardmäßig nach /tmp/fluenta-shots)
+*.png
+!img/*.png
+screenshots/
+shots/
+fluenta-shots*/
+test-results/
+*.log
+
+# Betriebssystem / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Lokale Konfiguration mit privater Liga-URL (falls angelegt)
+config.local.js

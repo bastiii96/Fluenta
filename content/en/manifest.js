@@ -1,0 +1,28 @@
+/* Liste aller Inhaltsdateien. Neue Datei anlegen → hier eintragen. Reihenfolge der Grammatik-Dateien = Reihenfolge im Nachschlagen. */
+Fluenta.manifest([
+  "grammar-a1.js",
+  "grammar-a1-plus.js",
+  "grammar-a2.js",
+  "grammar-a2-plus.js",
+  "grammar-b1.js",
+  "grammar-b1-plus.js",
+  "grammar-b2.js",
+  "grammar-b2-plus.js",
+  "grammar-c1.js",
+  "grammar-c1-plus.js",
+  "vocab-grundwortschatz.js",
+  "vocab-alltag.js",
+  "vocab-essen.js",
+  "vocab-reisen.js",
+  "vocab-smalltalk.js",
+  "vocab-business.js",
+  "vocab-ingenieur.js",
+  "vocab-technik.js",
+  "vocab-gesundheit.js",
+  "vocab-2.js",
+  "vocab-verwechslung.js",
+  "dialogs.js",
+  "dialogs-2.js",
+  "reading.js",
+  "curriculum.js"
+]);

@@ -1,0 +1,550 @@
+/* Fluenta – Profile, Spielstand, Wiederholungssystem, XP, Serie, Aufgaben, Abzeichen */
+"use strict";
+(function (F) {
+  const KP = "fluenta.profiles",
+    KC = "fluenta.current",
+    KS = id => "fluenta.p." + id,
+    KL = "fluenta.liga";
+  const ls = {
+    get(k) {
+      try {
+        const r = localStorage.getItem(k);
+        return r ? JSON.parse(r) : null;
+      } catch (e) {
+        return null;
+      }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem(k, JSON.stringify(v));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+    del(k) {
+      try {
+        localStorage.removeItem(k);
+      } catch (e) {}
+    }
+  };
+  F.ls = ls;
+
+  F.defState = () => ({
+    v: 1,
+    id: F.uid(),
+    lang: "en",
+    name: "",
+    color: F.COLORS[0],
+    created: F.today(),
+    onb: false,
+    goal: { level: 2, minutes: 10, date: "", rubrics: ["alltag", "reisen"] },
+    self: 1,
+    place: null,
+    level: 0,
+    maxLevel: 0,
+    viewLevel: null,
+    xp: { total: 0, days: {} },
+    streak: { count: 0, last: "", best: 0, freezes: 0 },
+    srs: {},
+    err: {},
+    errFixed: 0,
+    units: {},
+    seenRule: {},
+    records: { lessons: 0, perfect: 0, combo: 0, blitz: 0, weekBest: 0, duelBest: 0, weekWins: 0 },
+    badges: {},
+    league: { tier: 0, week: "", joined: "", hist: [], msg: "" },
+    day: {},
+    duel: {},
+    time: {},
+    settings: { sound: true, rate: 0.95 },
+    gems: 20,
+    boost: 0,
+    plevel: 1,
+    av: null,
+    boss: {},
+    endboss: {},
+    bossFail: {},
+    open: {},
+    pinHash: "",
+    sync: { last: 0 },
+    updatedAt: 0
+  });
+  function merge(st) {
+    const d = F.defState();
+    if (!st || typeof st !== "object") return d;
+    for (const k in d) {
+      if (st[k] === undefined) st[k] = d[k];
+      else if (d[k] && typeof d[k] === "object" && !Array.isArray(d[k]) && typeof st[k] === "object" && st[k]) {
+        for (const k2 in d[k]) if (st[k][k2] === undefined) st[k][k2] = d[k][k2];
+      }
+    }
+    return st;
+  }
+  F.mergeState = merge;
+
+  /* ---------- Profile ---------- */
+  F.profiles = () => ls.get(KP) || [];
+  F.currentId = () => ls.get(KC);
+  F.loadProfile = function (id) {
+    const st = ls.get(KS(id));
+    if (!st) return null;
+    F.S = merge(st);
+    ls.set(KC, id);
+    return F.S;
+  };
+  F.newProfile = function () {
+    F.S = F.defState();
+    return F.S;
+  };
+  F.registerProfile = function () {
+    const list = F.profiles().filter(p => p.id !== F.S.id);
+    list.push({ id: F.S.id, name: F.S.name, color: F.S.color, av: F.S.av });
+    ls.set(KP, list);
+    ls.set(KC, F.S.id);
+    F.save(true);
+  };
+  F.deleteProfile = function (id) {
+    ls.set(
+      KP,
+      F.profiles().filter(p => p.id !== id)
+    );
+    ls.del(KS(id));
+    if (F.currentId() === id) ls.del(KC);
+  };
+  F.logout = function () {
+    ls.del(KC);
+    F.S = null;
+  };
+
+  let saveT = null;
+  F.save = function (quiet) {
+    if (!F.S) return;
+    F.S.updatedAt = Date.now();
+    ls.set(KS(F.S.id), F.S);
+    const list = F.profiles();
+    const p = list.find(x => x.id === F.S.id);
+    if (p && (p.name !== F.S.name || p.color !== F.S.color || JSON.stringify(p.av) !== JSON.stringify(F.S.av))) {
+      p.name = F.S.name;
+      p.color = F.S.color;
+      p.av = F.S.av;
+      ls.set(KP, list);
+    }
+    if (!quiet && F.S.onb && F.League) {
+      clearTimeout(saveT);
+      saveT = setTimeout(() => F.League.push(), 2500);
+    }
+  };
+
+  /* ---------- Liga-Einstellungen (pro Gerät) ---------- */
+  F.ligaCfg = function () {
+    const c = window.FLUENTA_CONFIG || {};
+    const o = ls.get(KL) || {};
+    return { url: (o.url ?? c.ligaUrl ?? "").trim(), code: (o.code || c.ligaCode || "familie").trim().toLowerCase() };
+  };
+  F.setLigaCfg = (url, code) => ls.set(KL, { url: (url || "").trim(), code: (code || "familie").trim().toLowerCase() });
+
+  /* PIN-Hash (kein Klartext; reicht für Familie/Freunde, kein Bankschutz) */
+  F.pinHash = async function (pin, id) {
+    const data = new TextEncoder().encode("fluenta:" + id + ":" + pin);
+    try {
+      const h = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(h))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    } catch (e) {
+      return "h" + F.hash("fluenta:" + id + ":" + pin).toString(16) + F.hash(pin + id).toString(16);
+    }
+  };
+
+  /* ---------- Wiederholung (Leitner-Stufen) ---------- */
+  const INT = [0, 1, 3, 7, 16, 35, 75];
+  F.isDue = id => {
+    const r = F.S.srs[id];
+    return r && r.d <= F.today();
+  };
+  F.grade = function (id, ok) {
+    const S = F.S;
+    const r = S.srs[id] || { s: 0, d: F.today(), ok: 0, ko: 0 };
+    if (ok) {
+      r.s = Math.min(6, r.s + 1);
+      r.ok++;
+    } else {
+      r.s = 1;
+      r.ko++;
+    }
+    r.d = F.addDays(F.today(), INT[r.s]);
+    r.l = F.today();
+    S.srs[id] = r;
+    if (ok && S.err[id]) {
+      S.err[id].fix = (S.err[id].fix || 0) + 1;
+      if (S.err[id].fix >= 2) {
+        delete S.err[id];
+        S.errFixed++;
+      }
+    }
+  };
+  F.noteError = function (id, ans) {
+    const S = F.S;
+    const e = S.err[id] || { n: 0 };
+    e.n++;
+    e.at = F.today();
+    e.ans = String(ans ?? "").slice(0, 140);
+    e.fix = 0;
+    S.err[id] = e;
+    const ks = Object.keys(S.err);
+    if (ks.length > 200) {
+      ks.sort((a, b) => (S.err[a].at || "").localeCompare(S.err[b].at || ""));
+      delete S.err[ks[0]];
+    }
+  };
+  F.dueList = function (exclude = new Set()) {
+    return Object.keys(F.S.srs)
+      .filter(id => F.isDue(id) && !exclude.has(id) && F.find(id))
+      .sort((a, b) => F.S.srs[a].d.localeCompare(F.S.srs[b].d))
+      .map(F.find);
+  };
+  F.learnedCount = () => F.C.v.filter(v => (F.S.srs[v.id] || {}).s >= 2).length;
+
+  /* ---------- XP, Tagesziel, Serie ---------- */
+  F.goalXP = () => F.S.goal.minutes * 30; // ca. 30 XP pro Lernminute (eine Lektion von 5 Min bringt 150–250 XP)
+  F.xpToday = () => F.S.xp.days[F.today()] || 0;
+  F.weekXP = (wk = F.weekOf(new Date())) => wk.days.reduce((s, d) => s + (F.S.xp.days[d] || 0), 0);
+  F.dayRec = function () {
+    const t = F.today();
+    if (F.S.day.date !== t)
+      F.S.day = {
+        date: t,
+        lessons: 0,
+        comboMax: 0,
+        reviewOk: 0,
+        blitz: 0,
+        perfect: 0,
+        listenOk: 0,
+        newWords: 0,
+        done: []
+      };
+    return F.S.day;
+  };
+  F.streakNow = function () {
+    const st = F.S.streak;
+    if (!st.last) return 0;
+    const g = F.dayDiff(st.last, F.today());
+    if (g <= 1) return st.count;
+    if (g - 1 <= st.freezes) return st.count;
+    return 0;
+  };
+  function touchStreak() {
+    const st = F.S.streak,
+      t = F.today();
+    if (st.last === t) return;
+    const g = st.last ? F.dayDiff(st.last, t) : 99;
+    if (g === 1) st.count++;
+    else if (g > 1 && g - 1 <= st.freezes) {
+      st.freezes -= g - 1;
+      st.count++;
+      F.toast(`Serienschutz eingesetzt (${g - 1} Tag${g > 2 ? "e" : ""})`);
+    } else st.count = 1;
+    st.last = t;
+    st.best = Math.max(st.best, st.count);
+    if (st.count % 7 === 0 && st.freezes < 2) {
+      st.freezes++;
+      F.toast("Serienschutz verdient: ein verpasster Tag wird abgefangen");
+    }
+  }
+  F.addXP = function (n) {
+    if (n <= 0) return;
+    const S = F.S;
+    S.xp.total += n;
+    const t = F.today();
+    S.xp.days[t] = (S.xp.days[t] || 0) + n;
+    touchStreak();
+    const ks = Object.keys(S.xp.days);
+    if (ks.length > 400) {
+      ks.sort();
+      delete S.xp.days[ks[0]];
+    }
+  };
+
+  /* ---------- Spielerlevel ---------- */
+  F.xpForLevel = L => 50 * L * (L - 1); // L1: 0, L2: 100, L3: 300, L4: 600 ...
+  F.playerLevel = (xp = F.S.xp.total) => {
+    let L = 1;
+    while (F.xpForLevel(L + 1) <= xp) L++;
+    return L;
+  };
+  F.levelProgress = function () {
+    const L = F.playerLevel();
+    const a = F.xpForLevel(L),
+      b = F.xpForLevel(L + 1);
+    return { L, cur: F.S.xp.total - a, need: b - a, p: Math.round(((F.S.xp.total - a) / (b - a)) * 100) };
+  };
+  /* ---------- Kristalle & Shop ---------- */
+  F.addGems = function (n) {
+    if (n > 0) F.S.gems = (F.S.gems || 0) + n;
+  };
+  F.boostActive = () => (F.S.boost || 0) > Date.now();
+  F.SHOP = [
+    {
+      id: "freeze",
+      n: "Serienschutz",
+      d: "Fängt einen verpassten Tag ab (max. 2).",
+      price: 50,
+      ok: S => S.streak.freezes < 2,
+      buy: S => {
+        S.streak.freezes++;
+      }
+    },
+    {
+      id: "boost",
+      n: "Doppel-XP (15 Min)",
+      d: "15 Minuten lang doppelte XP für alle Aufgaben.",
+      price: 40,
+      ok: S => !F.boostActive(),
+      buy: S => {
+        S.boost = Date.now() + 15 * 60000;
+      }
+    },
+    {
+      id: "boost60",
+      n: "Doppel-XP (60 Min)",
+      d: "Eine Stunde doppelte XP. Ideal fürs Wochenende.",
+      price: 120,
+      ok: S => !F.boostActive(),
+      buy: S => {
+        S.boost = Date.now() + 60 * 60000;
+      }
+    }
+  ];
+  F.buy = function (id) {
+    const it = F.SHOP.find(x => x.id === id);
+    const S = F.S;
+    if (!it || !it.ok(S)) return "Gerade nicht möglich";
+    if ((S.gems || 0) < it.price) return "Zu wenige Kristalle";
+    S.gems -= it.price;
+    it.buy(S);
+    F.save();
+    return "";
+  };
+
+  /* ---------- Tagesaufgaben ---------- */
+  const QUESTS = [
+    { id: "xp", t: () => `Tagesziel erreichen (${F.goalXP()} XP)`, goal: () => F.goalXP(), v: () => F.xpToday() },
+    { id: "lessons", t: () => "2 Lektionen abschließen", goal: () => 2, v: d => d.lessons },
+    { id: "combo", t: () => "8 richtige in Folge", goal: () => 8, v: d => d.comboMax },
+    { id: "review", t: () => "10 Wiederholungen richtig", goal: () => 10, v: d => d.reviewOk },
+    { id: "blitz", t: () => "Eine Blitzrunde spielen", goal: () => 1, v: d => d.blitz },
+    { id: "perfect", t: () => "Eine Lektion ohne Fehler", goal: () => 1, v: d => d.perfect },
+    { id: "listen", t: () => "5 Höraufgaben richtig", goal: () => 5, v: d => d.listenOk },
+    { id: "new", t: () => "8 neue Wörter lernen", goal: () => 8, v: d => d.newWords }
+  ];
+  F.questsToday = function () {
+    const r = F.rng(F.hash("q" + F.today() + F.S.id));
+    const rest = F.shuffle(
+      QUESTS.slice(1).filter(q => q.id !== "listen" || F.canSpeak()),
+      r
+    ).slice(0, 2);
+    return [QUESTS[0], ...rest];
+  };
+  F.checkQuests = function () {
+    const d = F.dayRec();
+    const got = [];
+    for (const q of F.questsToday()) {
+      if (!d.done.includes(q.id) && q.v(d) >= q.goal()) {
+        d.done.push(q.id);
+        F.S.xp.total += 15;
+        F.S.xp.days[F.today()] = (F.S.xp.days[F.today()] || 0) + 15;
+        F.addGems(10);
+        got.push(q);
+      }
+    }
+    return got;
+  };
+
+  /* ---------- Abzeichen ---------- */
+  F.BADGES = [
+    ["first", "1", "Erste Lektion", "Eine Lektion abgeschlossen", S => S.records.lessons >= 1],
+    ["s3", "3", "Dranbleiber", "3 Tage Serie", S => S.streak.best >= 3],
+    ["s7", "7", "Wochenwerk", "7 Tage Serie", S => S.streak.best >= 7],
+    ["s30", "30", "Monatswerk", "30 Tage Serie", S => S.streak.best >= 30],
+    ["s100", "100", "Unaufhaltsam", "100 Tage Serie", S => S.streak.best >= 100],
+    ["xp1k", "1k", "Tausender", "1.000 XP", S => S.xp.total >= 1000],
+    ["xp10k", "10k", "Schwergewicht", "10.000 XP", S => S.xp.total >= 10000],
+    ["perfect", "0F", "Null Fehler", "Lektion ohne Fehler", S => S.records.perfect >= 1],
+    ["combo15", "x15", "Kettenreaktion", "15 richtige in Folge", S => S.records.combo >= 15],
+    ["blitz20", "20", "Blitzmerker", "20 Treffer in der Blitzrunde", S => S.records.blitz >= 20],
+    ["w100", "W1", "Wortschatz 100", "100 Wörter sicher", () => F.learnedCount() >= 100],
+    ["w500", "W5", "Wortschatz 500", "500 Wörter sicher", () => F.learnedCount() >= 500],
+    ["fix10", "F10", "Fehlerjäger", "10 Fehler ausgebügelt", S => S.errFixed >= 10],
+    ["lvup", "UP", "Aufsteiger", "Endboss besiegt", S => !!S.badges.lvupDone],
+    [
+      "boss1",
+      "B",
+      "Bossbezwinger",
+      "Ersten Stufen-Boss besiegt",
+      S => Object.values(S.boss || {}).some(v => v && v !== "frei")
+    ],
+    [
+      "boss5",
+      "B5",
+      "Bossjäger",
+      "5 Stufen-Bosse besiegt",
+      S => Object.values(S.boss || {}).filter(v => v && v !== "frei").length >= 5
+    ],
+    ["c1", "C1", "Meisterklasse", "C1-Endboss besiegt", S => !!(S.endboss || {}).C1 && S.endboss.C1 !== "frei"],
+    ["promo", "LG", "Ligaaufstieg", "In eine höhere Liga aufgestiegen", S => !!S.badges.promoDone],
+    ["win", "W", "Wochensieger", "Platz 1 in der Wochenliga", S => S.records.weekWins >= 1],
+    ["duel", "D", "Duellant", "Tagesduell mit 100 Punkten", S => S.records.duelBest >= 100],
+    ["early", "6h", "Frühaufsteher", "Lektion vor 7 Uhr", S => !!S.badges.earlyDone],
+    ["night", "22h", "Nachteule", "Lektion nach 22 Uhr", S => !!S.badges.nightDone]
+  ];
+  F.checkBadges = function () {
+    const got = [];
+    for (const [id, , n, , f] of F.BADGES)
+      if (!F.S.badges[id] && f(F.S)) {
+        F.S.badges[id] = F.today();
+        got.push(n);
+      }
+    return got;
+  };
+
+  /* ---------- Lernpfad: Freischaltung und nächster Schritt ----------
+     Niveau L freigeschaltet, wenn L <= maxLevel. Darunter liegende Niveaus sind komplett offen.
+     Im aktuellen Niveau öffnet der Boss einer Stufe die nächste Stufe, der Endboss das nächste Niveau. */
+  const lvIdx = lv => F.LV.indexOf(lv);
+  F.uState = key => F.S.units[key] || { st: 0 };
+  F.stageWon = st => !!F.S.boss[st.id];
+  F.stageUnlocked = function (st) {
+    const li = lvIdx(st.lv);
+    if (li < F.S.maxLevel) return true;
+    if (li > F.S.maxLevel) return false;
+    const list = F.stagesOf(st.lv);
+    const j = list.indexOf(st);
+    return j <= 0 || F.stageWon(list[j - 1]) || !!F.S.open[st.id];
+  };
+  F.unitOpen = function (u) {
+    const st = F.stageById(u.stage);
+    if (!st || !F.stageUnlocked(st)) return false;
+    if (u.optional || F.stageWon(st) || lvIdx(st.lv) < F.S.maxLevel || F.uState(u.key).open) return true;
+    const i = st.units.indexOf(u);
+    return i <= 0 || F.uState(st.units[i - 1].key).st >= 1;
+  };
+  F.stageProgress = st => {
+    const n = st.units.length;
+    const d = st.units.filter(u => F.uState(u.key).st >= 1).length;
+    return { n, d, p: n ? d / n : 1 };
+  };
+  F.bossReady = st => F.stageUnlocked(st) && st.units.every(u => F.uState(u.key).st >= 1);
+  F.endbossReady = lv => lvIdx(lv) === F.S.maxLevel && F.stagesOf(lv).every(F.stageWon);
+  F.levelDone = lv => lvIdx(lv) < F.S.maxLevel || !!F.S.endboss[lv];
+  F.levelProgress2 = function (lv) {
+    if (F.levelDone(lv) && lvIdx(lv) < F.S.maxLevel) return 1;
+    const sts = F.stagesOf(lv);
+    let tot = 0,
+      got = 0;
+    for (const st of sts) {
+      tot += st.units.length + 2;
+      got += F.stageProgress(st).d + (F.stageWon(st) ? 2 : 0);
+    }
+    return tot ? got / tot : 0;
+  };
+  /* Nächster sinnvoller Schritt im aktuellen Niveau */
+  F.nextStep = function () {
+    const lv = F.LV[F.S.maxLevel];
+    for (const st of F.stagesOf(lv)) {
+      if (!F.stageUnlocked(st)) break;
+      if (F.stageWon(st)) continue;
+      const u = st.units.find(x => F.unitOpen(x) && F.uState(x.key).st < 1);
+      if (u) return { kind: "unit", unit: u, stage: st };
+      if (F.bossReady(st)) return { kind: "boss", stage: st };
+    }
+    if (F.endbossReady(lv) && !F.S.endboss[lv]) return { kind: "endboss", lv };
+    // Alles geschafft: schwächste Einheit vertiefen
+    const all = F.stagesOf(lv)
+      .flatMap(st => st.units)
+      .filter(F.unitOpen);
+    const weak = all.slice().sort((a, b) => F.uState(a.key).st - F.uState(b.key).st)[0];
+    return weak ? { kind: "unit", unit: weak, stage: F.stageById(weak.stage), deepen: true } : null;
+  };
+  /* Ältere Spielstände übernehmen: Bosse unterhalb des aktuellen Niveaus gelten als besiegt */
+  F.migrate = function () {
+    const S = F.S;
+    if (!S.boss || typeof S.boss !== "object") S.boss = {};
+    if (!S.endboss || typeof S.endboss !== "object") S.endboss = {};
+    for (let li = 0; li < S.maxLevel; li++) {
+      const lv = F.LV[li];
+      if (!S.endboss[lv]) S.endboss[lv] = "frei";
+      for (const st of F.stagesOf(lv)) if (!S.boss[st.id]) S.boss[st.id] = "frei";
+    }
+    if (!F.avValid(S.av)) S.av = F.avFromSeed(S.id);
+  };
+
+  /* ---------- Sprachausgabe (Browser, kostenlos, meist offline) ---------- */
+  F.canSpeak = () => "speechSynthesis" in window;
+  let voice = null;
+  function pickVoice() {
+    try {
+      const sp = (F.L && F.L.speech) || "en-GB";
+      const base = sp.split("-")[0];
+      const reg = new RegExp("^" + base + "[-_]", "i");
+      const full = new RegExp(sp.replace("-", "[-_]"), "i");
+      const vs = speechSynthesis.getVoices().filter(v => reg.test(v.lang));
+      voice =
+        vs.find(v => full.test(v.lang) && /natural|premium|enhanced|google/i.test(v.name)) ||
+        vs.find(v => full.test(v.lang)) ||
+        vs[0] ||
+        null;
+    } catch (e) {}
+  }
+  F.pickVoice = pickVoice;
+  if (F.canSpeak()) {
+    pickVoice();
+    try {
+      speechSynthesis.onvoiceschanged = pickVoice;
+    } catch (e) {}
+  }
+  F.speak = function (t, rate) {
+    t = String(t || "")
+      .replace(/___/g, "blank")
+      .slice(0, 500);
+    if (!t || !F.canSpeak()) return Promise.resolve();
+    return new Promise(res => {
+      try {
+        const u = new SpeechSynthesisUtterance(t);
+        u.lang = voice ? voice.lang : F.L ? F.L.speech : "en-GB";
+        if (voice) u.voice = voice;
+        u.rate = rate || (F.S ? F.S.settings.rate : 0.95);
+        u.onend = res;
+        u.onerror = res;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+        setTimeout(res, 9000);
+      } catch (e) {
+        res();
+      }
+    });
+  };
+  F.canListen = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+  let AC = null;
+  F.beep = function (ok) {
+    if (!F.S || !F.S.settings.sound) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      const t = AC.currentTime;
+      const f = ok ? [523, 784] : [311, 233];
+      f.forEach((fr, i) => {
+        const o = AC.createOscillator(),
+          g = AC.createGain();
+        o.type = ok ? "sine" : "triangle";
+        o.frequency.value = fr;
+        g.gain.setValueAtTime(0.0001, t + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.13, t + i * 0.09 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 0.18);
+        o.connect(g).connect(AC.destination);
+        o.start(t + i * 0.09);
+        o.stop(t + i * 0.09 + 0.2);
+      });
+    } catch (e) {}
+  };
+})(window.F);

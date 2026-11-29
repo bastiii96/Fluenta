@@ -1,0 +1,65 @@
+/* Lernpfad Englisch: Niveau → Stufen → Einheiten.
+   Grundlage: GER-Niveaus (inkl. Zwischenstufen) und British Council/EAQUALS Core Inventory.
+   Einheiten: "g:<Grammatikthema>", "v:<Vokabel-Set>", "r:<Lesetext>".
+   units = Pflicht für den Boss. extra = nur sichtbar, wenn die Rubrik gewählt ist (Beruf, Technik, Ingenieurwesen).
+   Nach jeder Stufe: Boss (80 % zum Sieg). Nach der letzten Stufe eines Niveaus: Endboss. */
+Fluenta.curriculum([
+{ id: "A1.1", lv: "A1", title: "Erste Schritte",
+  can: "Ich kann mich vorstellen, Zahlen, Uhrzeiten und Daten verstehen und einfache Fragen zur Person beantworten.",
+  units: ["g:a1-be", "v:A1-smalltalk-1", "g:a1-pron", "v:A1-alltag-1", "g:a1-num", "v:a1-zeit", "g:a1-art", "r:r-a1-1"] },
+{ id: "A1.2", lv: "A1", title: "Mein Alltag",
+  can: "Ich kann über meinen Tagesablauf, meine Familie und mein Zuhause sprechen und im Café bestellen.",
+  units: ["g:a1-ps", "v:A1-alltag-2", "g:a1-have", "v:A1-essen-1", "g:a1-wh", "v:A1-alltag-3", "g:a1-there", "v:A1-essen-2", "r:r-a1-2"],
+  extra: ["v:A1-business-1"] },
+{ id: "A1.3", lv: "A1", title: "Unterwegs",
+  can: "Ich kann nach dem Weg fragen, sagen was ich kann, Termine ausmachen und vom Wochenende erzählen.",
+  units: ["g:a1-this", "v:A1-reisen-1", "g:a1-can", "v:A1-alltag-4", "g:a1-prep", "g:a1-was", "v:A1-gesundheit-1", "g:a1-imp", "v:A1-alltag-5", "r:r-a1-3"],
+  extra: ["v:A1-technik-1"] },
+
+{ id: "A2.1", lv: "A2", title: "Erzählen und beschreiben",
+  can: "Ich kann erzählen, was passiert ist, und beschreiben, was gerade passiert.",
+  units: ["g:a2-pc", "v:A2-alltag-1", "g:a2-past", "v:A2-smalltalk-1", "g:a2-pastc", "g:a2-poss", "v:A2-alltag-2", "r:r-a2-3"] },
+{ id: "A2.2", lv: "A2", title: "Vergleichen und planen",
+  can: "Ich kann Dinge vergleichen, Mengen angeben und über Pläne für die Zukunft sprechen.",
+  units: ["g:a2-comp", "v:A2-essen-1", "g:a2-future", "g:a2-count", "v:A2-reisen-1", "g:a2-some", "v:A2-alltag-3", "r:r-a2-2"],
+  extra: ["v:A2-business-1"] },
+{ id: "A2.3", lv: "A2", title: "Erfahrungen und Ratschläge",
+  can: "Ich kann über Erfahrungen sprechen, Ratschläge geben, Pflichten nennen und Gründe angeben.",
+  units: ["g:a2-pp1", "g:a2-modal", "v:A2-gesundheit-1", "g:a2-should", "g:a2-conj", "v:A2-alltag-4", "g:a2-order", "r:r-a2-1"],
+  extra: ["v:A2-technik-1", "v:ing-a2"] },
+
+{ id: "B1.1", lv: "B1", title: "Erfahrungen und Bedingungen",
+  can: "Ich kann Erfahrungen und Ergebnisse korrekt ausdrücken und realistische Bedingungen formulieren.",
+  units: ["g:b1-pp", "v:B1-alltag-1", "g:b1-cond1", "g:b1-adjed", "v:B1-smalltalk-1", "g:b1-gerinf", "r:r-b1-1"] },
+{ id: "B1.2", lv: "B1", title: "Sicher im Alltag",
+  can: "Ich kann Abläufe im Passiv beschreiben, Dinge genauer bestimmen und mich auf Reisen beschweren.",
+  units: ["g:b1-passive", "v:B1-essen-1", "g:b1-rel", "g:b1-adv", "v:B1-reisen-1", "g:b1-tooenough", "v:B1-alltag-2", "v:b1-wortpaare", "r:r-b1-2"],
+  extra: ["v:B1-business-1", "v:ing-b1"] },
+{ id: "B1.3", lv: "B1", title: "Gespräche führen",
+  can: "Ich kann Gewohnheiten beschreiben, Vermutungen äußern, nachfragen und Anleitungen verstehen.",
+  units: ["g:b1-used", "g:b1-phrasal", "v:b1-phrasal", "g:b1-deduct", "v:B1-gesundheit-1", "g:b1-tags", "v:B1-alltag-3", "v:b1-falsefriends", "r:r-b1-3"],
+  extra: ["v:B1-technik-1"] },
+
+{ id: "B2.1", lv: "B2", title: "Hypothesen und Rückblicke",
+  can: "Ich kann über Vergangenes präzise berichten, Hypothesen bilden und falsche Freunde vermeiden.",
+  units: ["g:b2-ppc", "g:b2-pastperf", "v:B2-alltag-1", "g:b2-cond2", "v:B2-reisen-1", "g:b2-ff", "v:b2-falsefriends", "r:r-b2-2"] },
+{ id: "B2.2", lv: "B2", title: "Berichten und argumentieren",
+  can: "Ich kann wiedergeben, was andere sagen, Zusatzinfos sauber einbauen und sachlich argumentieren.",
+  units: ["g:b2-reported", "v:B2-smalltalk-1", "g:b2-nondef", "g:b2-passadv", "v:b2-ausdruck", "g:b2-prepcol", "v:B2-essen-1", "r:r-b2-1"],
+  extra: ["v:b2-meeting", "v:B2-business-1"] },
+{ id: "B2.3", lv: "B2", title: "Souverän im Job",
+  can: "Ich kann höflich und bestimmt formulieren, Termine und Fristen planen und Berichte verstehen.",
+  units: ["g:b2-polite", "g:b2-future", "v:B2-alltag-2", "g:b2-causative", "g:b2-phrasal2", "v:B2-gesundheit-1", "r:r-b2-3"],
+  extra: ["v:B2-technik-1", "v:ing-b2"] },
+
+{ id: "C1.1", lv: "C1", title: "Nuancen",
+  can: "Ich kann Bedauern, Kritik und Vermutungen über die Vergangenheit fein abstufen und natürliche Wortverbindungen nutzen.",
+  units: ["g:c1-modperf", "g:c1-wish", "v:C1-alltag-1", "g:c1-colloc", "v:C1-smalltalk-1", "r:r-c1-2"] },
+{ id: "C1.2", lv: "C1", title: "Betonen und verknüpfen",
+  can: "Ich kann Argumente elegant verknüpfen, gezielt betonen und präzise Wörter wählen.",
+  units: ["g:c1-link", "g:c1-cleft", "v:c1-praezise", "g:c1-inv", "r:r-c1-3"] },
+{ id: "C1.3", lv: "C1", title: "Professionell formulieren",
+  can: "Ich kann diplomatisch, formell und idiomatisch schreiben und sprechen, auch in schwierigen Gesprächen.",
+  units: ["g:c1-hedge", "g:c1-subj", "v:c1-idiome", "g:c1-nominal", "r:r-c1-1"],
+  extra: ["v:C1-business-1", "v:ing-c1"] }
+]);

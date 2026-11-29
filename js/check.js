@@ -1,0 +1,155 @@
+/* Fluenta – Antworten vergleichen (Kurzformen, Tippfehler, Wort-Diff) */
+"use strict";
+(function (F) {
+  const baseNorm = s =>
+    String(s || "")
+      .toLowerCase()
+      .replace(/[’‘`´]/g, "'")
+      .replace(/[“”"]/g, "")
+      .replace(/[.,!?;:()]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  function expand(s) {
+    s = s
+      .replace(/\b(do|does|did|is|are|was|were|has|have|had|would|should|could|must|need)nt\b/g, "$1n't")
+      .replace(/\b(can|won|don)t\b/g, "$1't")
+      .replace(/\bim\b/g, "i'm")
+      .replace(/\b(i|you|we|they)ve\b/g, "$1've")
+      .replace(/\b(you|they|we)re\b/g, "$1're");
+    return s
+      .replace(/\bwon't\b/g, "will not")
+      .replace(/\bcan't\b/g, "cannot")
+      .replace(/\bcan not\b/g, "cannot")
+      .replace(/\bshan't\b/g, "shall not")
+      .replace(/n't\b/g, " not")
+      .replace(/'ll\b/g, " will")
+      .replace(/'re\b/g, " are")
+      .replace(/'m\b/g, " am")
+      .replace(/'ve\b/g, " have")
+      .replace(/\bo'clock\b/g, "oclock")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function variants(s) {
+    const b = expand(baseNorm(s));
+    const out = new Set();
+    const dv = b.includes("'d") ? [b.replace(/'d\b/g, " would"), b.replace(/'d\b/g, " had")] : [b];
+    for (const x of dv) {
+      if (/'s\b/.test(x)) {
+        out.add(
+          x.replace(/\b(he|she|it|that|there|what|who|where|how|let)'s\b/g, (m, w) =>
+            w === "let" ? "let us" : w + " is"
+          )
+        );
+        out.add(x.replace(/\b(he|she|it|that|there|what|who|where|how)'s\b/g, "$1 has"));
+        out.add(x);
+      } else out.add(x);
+    }
+    return [...out].map(x => x.replace(/\s+/g, " ").trim());
+  }
+  F.norm = baseNorm;
+  F.variants = variants;
+  function lev(a, b) {
+    if (a === b) return 0;
+    const m = a.length,
+      n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    let p = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const c = [i];
+      for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      p = c;
+    }
+    return p[n];
+  }
+  F.lev = lev;
+  F.matchAny = function (ans, accepted) {
+    const av = variants(ans);
+    for (const a of accepted) {
+      const bv = variants(a);
+      for (const x of av) if (bv.includes(x)) return a;
+    }
+    return null;
+  };
+  const GRAM = /^(a|an|the|in|on|at|is|are|am|was|were|do|does|did|has|have|had|to|for|of|by|will|would|not)$/;
+  /* Tippfehler: genau ein Wort weicht ab, Abstand klein, kein Grammatik-Unterschied */
+  F.typoOf = function (ans, accepted, strict) {
+    const av = variants(ans)[0].split(" ");
+    for (const a of accepted) {
+      const bw = variants(a)[0].split(" ");
+      if (bw.length !== av.length) continue;
+      const diffs = [];
+      for (let i = 0; i < bw.length; i++) if (bw[i] !== av[i]) diffs.push([av[i], bw[i]]);
+      if (diffs.length !== 1) continue;
+      const [x, y] = diffs[0];
+      const d = lev(x, y);
+      const minL = Math.min(x.length, y.length);
+      const gram =
+        strict &&
+        (x + "s" === y ||
+          y + "s" === x ||
+          x + "es" === y ||
+          y + "es" === x ||
+          x + "d" === y ||
+          y + "d" === x ||
+          x + "ed" === y ||
+          y + "ed" === x ||
+          GRAM.test(x) ||
+          GRAM.test(y));
+      if (gram) continue;
+      if (d === 1 && minL >= 4) return a;
+      if (!strict && d <= (minL >= 9 ? 2 : 1) && minL >= 4) return a;
+    }
+    return null;
+  };
+  F.closest = function (ans, accepted) {
+    const a = variants(ans)[0];
+    let b = accepted[0],
+      bd = 1e9;
+    for (const x of accepted) {
+      const d = lev(a, variants(x)[0]);
+      if (d < bd) {
+        bd = d;
+        b = x;
+      }
+    }
+    return b;
+  };
+  F.wordDiff = function (ans, target) {
+    const A = baseNorm(ans).split(" ").filter(Boolean),
+      B = String(target)
+        .replace(/[.?!]$/, "")
+        .split(" ");
+    const Bn = B.map(w => baseNorm(w));
+    const m = A.length,
+      n = B.length,
+      Lm = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--)
+      for (let j = n - 1; j >= 0; j--)
+        Lm[i][j] = A[i] === Bn[j] ? Lm[i + 1][j + 1] + 1 : Math.max(Lm[i + 1][j], Lm[i][j + 1]);
+    let i = 0,
+      j = 0;
+    const ua = [],
+      ta = [];
+    while (i < m && j < n) {
+      if (A[i] === Bn[j]) {
+        ua.push(F.esc(A[i]));
+        ta.push(F.esc(B[j]));
+        i++;
+        j++;
+      } else if (Lm[i + 1][j] >= Lm[i][j + 1]) {
+        ua.push("<del>" + F.esc(A[i]) + "</del>");
+        i++;
+      } else {
+        ta.push("<ins>" + F.esc(B[j]) + "</ins>");
+        j++;
+      }
+    }
+    while (i < m) ua.push("<del>" + F.esc(A[i++]) + "</del>");
+    while (j < n) ta.push("<ins>" + F.esc(B[j++]) + "</ins>");
+    return { you: ua.join(" "), right: ta.join(" ") };
+  };
+  /* Satzbau: Varianten akzeptieren (alt[]) */
+  F.sentEq = (a, b) => variants(a).some(x => variants(b).includes(x));
+})(window.F);
