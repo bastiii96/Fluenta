@@ -23,4 +23,4 @@ Rückweg zum Ausgangsstand: `git checkout v2.4.0`.
 - Doppelte Wörter aus `check-content`: Stand 2.4.0: **39 Hinweise** (gemessen in Schritt 1 und 4), meist nur andere Schreibweise der gleichen Bedeutung. Liste in `00-Ausgangslage.md`, Abschnitt 2; Bereinigung B-022.
 
 ## Bekannte Fehler
-Siehe `00-Ausgangslage.md`, Abschnitt 4 (A-01 bis A-13), bis zum Audit in Schritt 5.
+Audit-Befunde mit Schwere: `10-Audit.md` (Stand Schritt 5), offene Einträge in `08-Backlog.md`. Ursprüngliche Hinweise: `00-Ausgangslage.md`, Abschnitt 4 (A-01 bis A-13).
