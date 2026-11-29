@@ -44,4 +44,5 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 | Festgelegte Entscheidungen | `docs/07-Entscheidungen.md` |
 | Geplantes, Lücken | `docs/08-Backlog.md` |
 | Rauchtest, Abschluss einer Änderung, bekannte Hinweise | `docs/09-Testplan.md` |
+| Audit-Befunde (Schritt 5, später je Review) | `docs/10-Audit.md` |
 | Versionen | `CHANGELOG.md` |

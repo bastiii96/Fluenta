@@ -176,11 +176,11 @@ Alle POST-Aufrufe laufen unter einer Skript-Sperre (`LockService`, bis 20 s Wart
 **Takt:** Push nach `F.save()` mit 2,5 s Verzögerung, höchstens alle 45 s (sonst nachgeholt); `force` umgeht die Sperre. Ein Push gleichzeitig. Fehlschlag → `fluenta.queue`, nachgeholt bei `online` oder nach erfolgreichem `board`.
 
 ## 9. Sicherheitsgrenzen (Ist)
-Bewertung folgt im Audit (Schritt 5, B-023). Hier nur, was der Code (App und `backend/Code.gs`) tut.
+Bewertung: `10-Audit.md` Abschnitt 4 (Schritt 5, B-023). Hier nur, was der Code (App und `backend/Code.gs`) tut.
 
 | Bereich | Ist | Grenze / offenes Risiko |
 |---|---|---|
-| Ausgabe in HTML | Alle Inhalte, Namen und Antworten gehen durch `F.esc` bzw. `F.wordDiff` (escaped), bevor sie in `innerHTML` landen. Gesichter sind SVG aus Zahlen-Indizes. | Nicht automatisch geprüft; jede neue `innerHTML`-Stelle braucht `F.esc` (Audit). |
+| Ausgabe in HTML | Alle Inhalte, Namen und Antworten gehen durch `F.esc` bzw. `F.wordDiff` (escaped), bevor sie in `innerHTML` landen. Gesichter sind SVG aus Zahlen-Indizes. | Nicht automatisch geprüft; jede neue `innerHTML`-Stelle braucht `F.esc`. **Audit S5:** zwei Ausnahmen gefunden – Farbe (`color`) roh in SVG-Attributen, `it.g` roh in der Lösung von `g`-Aufgaben (B-054). |
 | Paket-Import | Auswertung in `iframe sandbox="allow-scripts"` mit `srcdoc` (eigener, leerer Ursprung): kein Zugriff auf localStorage oder Liga-Adresse. Zurück kommen nur per JSON kopierte Daten; max. 3 MB, 5 s. Kein `new Function` im App-Kontext (E-024). | Regex aus `tr` importierter Pakete läuft im App-Kontext (`new RegExp`), Gefahr extrem langsamer Muster. |
 | Einladungslink | Übernimmt nur Adressen `https://script.google.com/…` bzw. `script.googleusercontent.com`. Formular verlangt `https://script.google.com/…/exec`. | Wer den Link hat, kann in die Gruppe schreiben (B-023). |
 | PIN | Nur Hash gespeichert: SHA-256 aus `fluenta:<id>:<PIN>`; ohne `crypto.subtle` schwacher Ersatz-Hash (FNV). 4–6 Ziffern. Server vergleicht den Hash als Text. | Der Hash wird bei `push`/`pull`/`setpin` gesendet und wirkt damit selbst als Zugangsschlüssel; er steckt zusätzlich im mitgesendeten `state`. 10.000–1.000.000 Möglichkeiten sind mit bekannter ID schnell durchprobiert, der Server bremst Fehlversuche nicht (→ B-046). **Profil ohne gespeicherte PIN:** `pull`, `push` und `setpin` laufen ohne Prüfung; wer zuerst eine PIN setzt, besitzt das Profil (→ B-049). IDs aller Spieler stehen in `board`. |

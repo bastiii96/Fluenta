@@ -1,24 +1,25 @@
 # 08 – Backlog
 
-Stand: 29.11.2026, Aufräum-Schritt 4. Alles, was keinem Aufräum-Schritt zugeordnet ist, bleibt bis Schritt 9 gesperrt (Feature-Sperre, `CLAUDE.md`).
-Neue Einträge über Vorlage H. Nächste freie ID: B-051.
+Stand: 29.11.2026, Aufräum-Schritt 5 (Audit, `10-Audit.md`). Alles, was keinem Aufräum-Schritt zugeordnet ist, bleibt bis Schritt 9 gesperrt (Feature-Sperre, `CLAUDE.md`).
+Neue Einträge über Vorlage H. Nächste freie ID: B-074.
 
 **Spalten:** Typ = Feature / Fix / Inhalt / Umbau („Fix (Doku)“ = nur Dokumentation, „Fix (Test)“ = nur Prüfwerkzeuge). Nutzen und Aufwand: hoch/mittel/niedrig bzw. klein/mittel/groß, grobe **Schätzung**. Priorität: Must / Should / Could / Won't. Wann: Aufräum-Schritt (S4 …) oder „nach S9“. Status: offen, sofern nicht anders angegeben.
 Quelle: A-xx / D-xx = `00-Ausgangslage.md`, K = Erfolgskriterium in `01`, E = Entscheidung in `07`.
 
 In Schritt 3 erledigt: D-11 (Vision), D-15 (Entscheidungslog). D-01 teilweise erledigt durch E-034, Rest in B-040.
 In Schritt 4 erledigt: B-009, B-010, B-011, B-015, B-017, B-019 (= D-02, D-03, D-04, D-06, D-13, D-18, D-20); B-016 Doku-Teil, B-026 geklärt. Neu aus dem Code-Abgleich: B-041 – B-050. B-008 nachträglich erledigt (Code.gs aus dem Chatverlauf vom 28.11. wiederhergestellt).
+In Schritt 5 bewertet: B-001, B-003, B-014, B-023, B-041 – B-049 (Ergebnis je Eintrag unten, Details in `10-Audit.md`). Neu aus dem Audit: B-051 – B-073 (Abschnitt 8). Spalte „Schwere“ (kritisch/hoch/mittel/niedrig) steht in `10`.
 
 ## 1. Fehler und Testlücken (Aufräumphase)
 | ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
 |---|---|---|---|---|---|---|---|
-| B-001 | Boss hängt in „Satz bauen“ (B1 · if-Sätze Typ 1), Lektion braucht bis 399 Schritte. Ursache klären: App-Fehler oder Grenze des simulierten Lerners | Fix | A-01 | hoch (Boss nicht abschließbar = Lernpfad blockiert) | mittel | Must | S5 Ursache, S6 Fix |
+| B-001 | Boss hängt in „Satz bauen“ (B1 · if-Sätze Typ 1), Lektion braucht bis 399 Schritte. **Geklärt S5:** kein App-Fehler, Grenze des simulierten Lerners (Zufallsklicks, 8 Wörter ≈ 300, 10 ≈ 1.200 Klicks). Echter Nachbarfehler: B-051 | Fix (Test) | A-01 | hoch (verdeckt echte Hänger) | klein | Must | S7 (Lerner legt Sätze gezielt), mit B-002 |
 | B-002 | Rauchtest wertet „Modus nicht beendet“ als Fehler (Exit-Code 1) | Fix (Test) | A-02 | hoch (sonst bleibt B-001 unsichtbar) | klein | Must | S7 |
-| B-003 | Neuladen schreibt alten Spielstand zurück (`visibilitychange`), auch nach `localStorage.clear()`/Import | Fix | A-03 | hoch (Datenrisiko bei Import/Profilwechsel) | mittel | Must | S5 prüfen, S6 Fix |
+| B-003 | Neuladen schreibt alten Spielstand zurück (`visibilitychange`), auch nach `localStorage.clear()`/Import. **Bestätigt S5, kritisch:** jeder Tab/jede App-Instanz mit altem Stand im Speicher überschreibt beim Verlassen den neueren Stand (Tab + installierte App). Fix: `updatedAt` vor dem Schreiben vergleichen, `storage`-Ereignis | Fix | A-03 | hoch (stiller Datenverlust) | mittel | Must | S6 (mit B-060) |
 | B-004 | Rauchtest mit festem Zufalls-Seed, reproduzierbar | Fix (Test) | A-04 | mittel | klein | Must | S7 |
 | B-005 | Fachliche Prüfungen im Rauchtest: Freischaltung, Wiederholung, Export → Import identisch, alter 2.4.0-Spielstand lädt, Offline-Start | Fix (Test) | A-05, D-14 | hoch | mittel | Must | S7 |
 | B-006 | `tools/cdp.mjs`: Chrome-Pfad für Windows/macOS | Fix (Test) | A-06 | mittel (Tests auch am eigenen PC) | klein | Should | S7 |
-| B-023 | Liga-Sicherheit bewerten: beschreibbare Apps-Script-URL, PIN, Einladungslink; Folgen für öffentliches Repo und Kennzahlen (E-030). Ergänzung S4: B-046 | Fix | A-12, PP-Risiken | hoch | mittel | Must | S5 |
+| B-023 | Liga-Sicherheit bewerten: beschreibbare Apps-Script-URL, PIN, Einladungslink; Folgen für öffentliches Repo und Kennzahlen (E-030). **Erledigt S5** (`10` Abschnitt 4): Liga so nicht in Betrieb nehmen; Folge-Einträge B-046, B-049, B-052, B-053, B-054, B-057, B-062, B-063 | Fix | A-12, PP-Risiken | hoch | mittel | Must | **erledigt** (Bewertung) |
 
 ## 2. Dokumentation und fehlende Dateien
 | ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
@@ -33,7 +34,7 @@ In Schritt 4 erledigt: B-009, B-010, B-011, B-015, B-017, B-019 (= D-02, D-03, D
 | B-026 | Spielstand enthält `goal.date` trotz „kein Zieldatum“ (E-013): ungenutzter Rest oder aktiv? **Geklärt S4:** nur in `F.defState`, nirgends gelesen oder geschrieben = ungenutzter Rest. Entfernen mit B-044 | Fix | E-013 | niedrig | klein | Should | S4 geprüft, Entfernen S8 (B-044) |
 | B-019 | `03`/`04` als Ist-Zustand aus dem Code (F-IDs, localStorage, Migration, Liga-Schnittstelle) | Fix (Doku) | D-13 | hoch | groß | Must | S4 – **erledigt** (03, 04; Liga-Backend-Teil wartet auf B-008) |
 | B-020 | `09` vollständig: Testfälle je Modus, Release-Checkliste mit echtem Handy, Gesamtbefehl | Fix (Doku) | D-14 | hoch | mittel | Must | S7 (= Schritt 7) |
-| B-014 | Regel „keine Zeilen über 120 Zeichen außer HTML-Vorlagen“ vs. 257 längere Zeilen: Regel oder Code anpassen | Fix | D-10 | niedrig | klein | Could | S5 bewerten, S8 umsetzen |
+| B-014 | Regel „keine Zeilen über 120 Zeichen außer HTML-Vorlagen“ vs. 257 längere Zeilen: Regel oder Code anpassen. **Bewertet S5:** 182 davon Vorlagen, 75 sonstige → Regel um „Vorlagen ausgenommen“ ergänzen, Rest bricht Prettier (B-007) um | Fix | D-10 | niedrig | klein | Could | S8 |
 | B-007 | `.prettierrc.json` fehlt, anlegen (Zeilenbreite 120) | Fix | A-07, D-07 | niedrig | klein | Should | S8 (vor dem Umbau) |
 | B-009 | `09`: „37 Hinweise“ → 39 | Fix (Doku) | A-09, D-06 | niedrig | klein | Could | S4 – **erledigt** (in S4 erneut 39 gemessen) |
 | B-013 | Doppelte Regeln Projektplan ↔ `CLAUDE.md` (Feature-Sperre, Grundregeln, Versionsregel): Projektplan verweist nur noch | Fix (Doku) | D-09, D-21 | mittel | klein | Should | S9 |
@@ -76,16 +77,45 @@ Regel aus Schritt 4: Code gilt, Doku beschreibt den Code; jede Abweichung steht 
 
 | ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
 |---|---|---|---|---|---|---|---|
-| B-041 | **Endboss-Fragenzahl:** App-Text, `02` und E-026 nennen 24 Fragen, Code liefert mit dem heutigen Lernpfad höchstens 21 (C1: 16), weil je Stufe max. 4 Grammatik + 2 Wortschatz + 1 Lesen zu je 1 Frage gezogen werden. Entscheiden: Text an Code oder Code an 24 | Fix | `03` F-031 | mittel (Erwartung „24“ stimmt nicht, 80-%-Hürde in Treffern anders) | klein | Should | S5 bewerten, S6 |
-| B-042 | **Tagesduell 97 statt 100 Punkte:** 2×6 + 3×8 + 3×11 + 2×14 = 97; Code-Kommentar sagt 100. Abzeichen „Duellant“ (100 Punkte) dadurch **nicht erreichbar** | Fix | `03` F-056, F-048 | mittel (Abzeichen kaputt) | klein | Should | S5, S6 |
-| B-043 | **Tagesduell nicht für alle gleich:** Aufgaben sind fest, aber Reihenfolge der Optionen und Vokabel-Ablenker sind je Gerät zufällig (Kommentar im Code behauptet das Gegenteil). Fairness des Vergleichs | Fix | `03` F-056 | niedrig–mittel | klein | Could | S5 bewerten |
-| B-044 | **Toter Code und ungenutzte Spielstandfelder:** `F.startLevelTestOld` (Modus `test`), `S.open` (gelesen, nie geschrieben), `plevel`, `goal.date` (B-026), `league.joined`/`joinWeek`, `S.v` (nie ausgewertet), `q.recall` (nie gesetzt), Bedingung `… && false` in `record`, Zweige `g`/`t` in `hintTarget` ohne Tipp-Knopf, Parameter `final` in `standings`, Kommentar „Blöcke à 4“ in der Einstufung (Code: 5 + Nachprüf-Block 4) | Umbau | `04` Abschn. 3, 5 | mittel (Wartbarkeit, falsche Fährten) | klein | Should | S5 bestätigen, S8 entfernen (mit B-024, Migration für Felder) |
-| B-045 | **Spielstand überschreiben ohne Rückfrage:** „Sicherung laden“ und „Profil von anderem Gerät laden“ ersetzen ein lokales Profil gleicher ID ohne Rückfrage und ohne Vergleich (`updatedAt`); `F.migrate` läuft erst beim nächsten Login. Zusammen mit B-003 prüfen | Fix | `03` F-061, F-076 | hoch (Datenverlust möglich) | klein–mittel | Must | S5 prüfen |
-| B-046 | **PIN-Hash als Zugangsschlüssel:** App sendet den Hash bei `push`/`pull`/`setpin` und im mitgesendeten `state`; wer den Hash kennt, braucht die PIN nicht. 4–6 Ziffern mit bekannter ID schnell durchprobierbar. Teil von B-023. **Bestätigt S4 am Code.gs:** Server vergleicht den Hash als Text und bremst Fehlversuche nicht | Fix | `04` Abschn. 9 | hoch (Liga-Sicherheit, öffentliches Repo B-012) | mittel | Must | S5 (mit B-023) |
-| B-047 | **Abbruch einer Runde:** Leitner-Bewertungen werden je Antwort gesetzt; Runde mit ≤ 2 Antworten oder Boss-Abbruch endet ohne Ergebnis, die Bewertungen bleiben (im Speicher, gespeichert beim nächsten Speichern). Prüfen, ob gewollt | Fix | `03` F-016 | niedrig | klein | Could | S5 prüfen |
-| B-048 | **Niveau-Felder können auseinanderlaufen:** „Einstufung wiederholen“ setzt `level` neu, `maxLevel` sinkt nie → `level` < `maxLevel` möglich (Wortschatz-Check, Hörtraining, Liga-Kurzwert nutzen `level`, Lernpfad `maxLevel`). Ziel-Niveau im Profil auch unter dem aktuellen Niveau wählbar | Fix | `03` F-064, `04` Abschn. 5 | niedrig | klein | Could | S5 prüfen |
-| B-049 | **Profile ohne PIN sind offen:** `Code.gs` prüft die PIN nur, wenn eine gespeichert ist. Profile ohne PIN (z. B. Liga erst nach der Einrichtung verbunden; Hinweis „Bitte PIN setzen“ ist nur ein Toast) können von jedem mit der Liga-URL per `pull` gelesen, per `push` überschrieben und per `setpin` übernommen werden. IDs stehen in `board`. Gehört zu B-023 | Fix | `04` Abschn. 8, 9 | hoch (Spielstand-Übernahme) | klein | Must | S5 (mit B-023) |
+| B-041 | **Endboss-Fragenzahl:** App-Text, `02` und E-026 nennen 24 Fragen, Code liefert mit dem heutigen Lernpfad höchstens 21 (C1: 16), weil je Stufe max. 4 Grammatik + 2 Wortschatz + 1 Lesen zu je 1 Frage gezogen werden. Entscheiden: Text an Code oder Code an 24 | Fix | `03` F-031 | mittel (Erwartung „24“ stimmt nicht, 80-%-Hürde in Treffern anders) | klein | Should | **Bewertet S5:** niedrig; Text an Code („bis zu 21“), S6 optional |
+| B-042 | **Tagesduell 97 statt 100 Punkte:** 2×6 + 3×8 + 3×11 + 2×14 = 97; Code-Kommentar sagt 100. Abzeichen „Duellant“ (100 Punkte) dadurch **nicht erreichbar** | Fix | `03` F-056, F-048 | mittel (Abzeichen kaputt) | klein | Should | **Bestätigt S5:** niedrig; Abzeichen = alle 10 richtig, S6 optional |
+| B-043 | **Tagesduell nicht für alle gleich:** Aufgaben sind fest, aber Reihenfolge der Optionen und Vokabel-Ablenker sind je Gerät zufällig (Kommentar im Code behauptet das Gegenteil). Fairness des Vergleichs | Fix | `03` F-056 | niedrig–mittel | klein | Could | **Bestätigt S5:** niedrig; Seed durchreichen, nach S9 |
+| B-044 | **Toter Code und ungenutzte Spielstandfelder:** `F.startLevelTestOld` (Modus `test`), `S.open` (gelesen, nie geschrieben), `plevel`, `goal.date` (B-026), `league.joined`/`joinWeek`, `S.v` (nie ausgewertet), `q.recall` (nie gesetzt), Bedingung `… && false` in `record`, Zweige `g`/`t` in `hintTarget` ohne Tipp-Knopf, Parameter `final` in `standings`, Kommentar „Blöcke à 4“ in der Einstufung (Code: 5 + Nachprüf-Block 4) | Umbau | `04` Abschn. 3, 5 | mittel (Wartbarkeit, falsche Fährten) | klein | Should | **Bestätigt S5**, ergänzt um `F.startLevelTest`; S8 entfernen (mit B-024, Migration für Felder) |
+| B-045 | **Spielstand überschreiben ohne Rückfrage:** „Sicherung laden“ und „Profil von anderem Gerät laden“ ersetzen ein lokales Profil gleicher ID ohne Rückfrage und ohne Vergleich (`updatedAt`); `F.migrate` läuft erst beim nächsten Login. **Bestätigt S5, ergänzt:** Datei ohne `id` überschreibt das aktive Profil, keine Strukturprüfung, älterer Tabellenstand gewinnt | Fix | `03` F-061, F-076 | hoch (Datenverlust möglich) | klein–mittel | Must | S6 |
+| B-046 | **PIN-Hash als Zugangsschlüssel:** App sendet den Hash bei `push`/`pull`/`setpin` und im mitgesendeten `state`; wer den Hash kennt, braucht die PIN nicht. 4–6 Ziffern mit bekannter ID schnell durchprobierbar. Teil von B-023. **Bestätigt S4 am Code.gs:** Server vergleicht den Hash als Text und bremst Fehlversuche nicht. **S5:** Hash auch in Sicherungsdatei; Fix: nicht im `state`/Export, Server-Salz, Fehlversuchssperre | Fix | `04` Abschn. 9 | hoch (Liga-Sicherheit) | mittel | Must | S6 Liga-Block |
+| B-047 | **Abbruch einer Runde:** Leitner-Bewertungen werden je Antwort gesetzt; Runde mit ≤ 2 Antworten oder Boss-Abbruch endet ohne Ergebnis, die Bewertungen bleiben (im Speicher, gespeichert beim nächsten Speichern). Prüfen, ob gewollt. **Bewertet S5:** gewollt (jeder Abruf ist ein Lernereignis), nur in `03` F-016 als gewollt festhalten | Fix (Doku) | `03` F-016 | niedrig | klein | Won't (Code) | S6 Doku |
+| B-048 | **Niveau-Felder können auseinanderlaufen:** „Einstufung wiederholen“ setzt `level` neu, `maxLevel` sinkt nie → `level` < `maxLevel` möglich (Wortschatz-Check, Hörtraining, Liga-Kurzwert nutzen `level`, Lernpfad `maxLevel`). Ziel-Niveau im Profil auch unter dem aktuellen Niveau wählbar. **Bestätigt S5**, Entscheidung offen | Fix | `03` F-064, `04` Abschn. 5 | niedrig | klein | Could | nach S9 |
+| B-049 | **Profile ohne PIN sind offen:** `Code.gs` prüft die PIN nur, wenn eine gespeichert ist. Profile ohne PIN (z. B. Liga erst nach der Einrichtung verbunden; Hinweis „Bitte PIN setzen“ ist nur ein Toast) können von jedem mit der Liga-URL per `pull` gelesen, per `push` überschrieben und per `setpin` übernommen werden. IDs stehen in `board`. Gehört zu B-023. **Bestätigt S5** | Fix | `04` Abschn. 8, 9 | hoch (Spielstand-Übernahme) | klein | Must | S6 Liga-Block |
 | B-050 | **Liga nie live in Betrieb:** keine Tabelle, keine Bereitstellung, `Code.gs` nur gegen Nachbau getestet. Vor dem Pilot: nach Audit-Fixes Tabelle einrichten, echter Test mit 2 Geräten (Push, Board, Duell, Profil laden, falsche PIN), Ergebnis in `09` | Fix (Test) | `backend/README.md` | hoch (Pilot setzt Liga voraus, K1-Messung über Sync B-027) | klein–mittel | Must | nach S6, vor dem Pilot |
+
+## 8. Neu aus Schritt 5 (Audit)
+Details, Orte und Belege je Eintrag: `10-Audit.md`. Schwere in Klammern beim Titel.
+
+| ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
+|---|---|---|---|---|---|---|---|
+| B-051 | **(kritisch)** „Weiß ich nicht“ bei „Satz bauen“ wirft `TypeError`, Runde friert ein (Lektion, Boss) | Fix | `10` §2 | hoch | klein | Must | S6 |
+| B-052 | **(kritisch)** `Code.gs`: Spielstand nur nach ID gesucht, PIN je (ID, Gruppe) → über fremde Gruppe jeden Spielstand lesen und überschreiben (am Nachbau bestätigt) | Fix | `10` §4 | hoch | klein | Must | S6 Liga-Block |
+| B-053 | **(hoch)** Einladungslink übernimmt Liga-Adresse ohne Rückfrage; `script.google.com`-Prüfung schützt nicht vor fremden Skripten | Fix | `10` §4 | hoch | klein | Must | S6 Liga-Block |
+| B-054 | **(hoch)** Ungeprüfte Werte im HTML: `color` (Liga, Import, Profilliste) roh in SVG, `it.g` roh in `fullSol` → Import-Pakete können Code im App-Kontext ausführen | Fix | `10` §4 | hoch | klein | Must | S6 |
+| B-055 | **(mittel)** „Ich hatte recht“ im Boss/Endboss → Boss beliebig gewinnbar, K3 unbrauchbar. Empfehlung: dort abschalten | Fix | `10` §2 | mittel | klein | Should | S6 |
+| B-056 | **(mittel)** „Ich hatte recht“ setzt Leitner auf Stufe 2 (z. B. 5 → 2) und löscht Fehlerheft-Historie | Fix | `10` §2 | mittel | klein | Should | S6 |
+| B-057 | **(mittel)** PIN-Änderung wird lokal übernommen, auch wenn `setpin` scheitert → jeder Push „PIN falsch“ | Fix | `10` §4 | mittel | klein | Should | S6 Liga-Block |
+| B-058 | **(mittel)** Wochenabschluss: Server hält nur aktuelle Woche, Rollover vor dem Abruf → falsche Plätze/Auf-/Abstiege mit echten Mitspielern | Fix | `10` §5 | mittel | mittel | Should | nach S9, vor B-050 |
+| B-059 | **(niedrig)** Tabelle ignoriert Ligastufe und Sprache, > 10 echte Spieler = > 10 Plätze. Entscheidung: Familien-Tabelle oder echte Stufen | Fix (Entscheidung) | `10` §5 | niedrig–mittel | klein–mittel | Could | nach S9 |
+| B-060 | **(niedrig)** Push nach Profilwechsel setzt `sync.last`/Warteschlange im neuen Profil; Warteschlange nur für ein Profil | Fix | `10` §3 | niedrig | klein | Should | S6 mit B-003 |
+| B-061 | **(mittel)** `Code.gs` liest bei jedem Push ganze Blätter inkl. aller Spielstände; App sendet ganzen Stand alle 45 s → Zeitüberschreitungen wahrscheinlich | Fix | `10` §5 | mittel | klein–mittel | Should | nach S9, im Live-Test messen (B-050) |
+| B-062 | **(mittel)** Server prüft Werte und Formate nicht (XP, Duell, `color`, `lang`, `lvl`; Formel-Schutz nur teilweise) | Fix | `10` §4 | mittel | klein | Should | S6 Liga-Block |
+| B-063 | **(mittel)** Datenhinweis fehlt: ganzer Spielstand inkl. Fehlerheft-Antworten in der Tabelle, Besitzer sieht alles | Fix | `10` §4, E-030 | mittel | klein | Must | vor dem Pilot |
+| B-064 | **(hoch)** Inhalts-IDs hängen an Position/Text (Aufgaben `thema:index`, Dialoge, Lesefragen, Vokabel-Slug, Auto-Sets) → Inhaltsänderungen verschieben/verwerfen Fortschritt. Fix: feste IDs = heutige IDs, Prüfung in `check-content` | Fix | `10` §3 | hoch | mittel | Must | S6 (vor S7) |
+| B-065 | **(mittel)** Speichern scheitert still (`ls.set` → `false`); Safari-Löschung nach 7 Tagen ohne Installation; `storage.persist()` fehlt | Fix | `10` §3 | mittel | klein–mittel | Should | nach S9, vor dem Pilot |
+| B-066 | **(mittel)** Spielstand ohne Schema/Typprüfung (`merge` zwei Ebenen) | Umbau | `10` §3 | mittel | in B-024 | Must | S8 (mit B-024) |
+| B-067 | **(niedrig)** `check.js`: „were“ wird zu „we are“ (falsch akzeptiert, Tippfehler-Erkennung gestört) | Fix | `10` §2 | niedrig | klein | Could | nach S9 |
+| B-068 | **(mittel)** Kontrast unter WCAG AA: Weiß auf Mint 2,5 : 1, Koralle 2,8 : 1, Rot 3,7 : 1; `--mute` auf `--sunk` 4,1 : 1 | Fix (Design) | `10` §8 | mittel | klein | Should | nach S9 mit B-018 (oder S6 nach Freigabe) |
+| B-069 | **(mittel)** Screenreader: Toasts ohne `aria-live`, Aufgaben-Eingaben ohne Label, Farbfelder ohne Namen, Paare nur über Farbe/Ton | Fix | `10` §8 | mittel | klein | Should | (1)+(2) S6 optional, Rest nach S9 |
+| B-070 | **(mittel)** Offline: `SHELL` von Hand gepflegt (Risiko S8), Lücken bei Erstinstallation still, 3-s-Start bei schlechtem Netz, Update lädt andere Tabs mitten in der Runde neu | Fix | `10` §6 | mittel | klein | Should | `SHELL`-Test S7, Rest nach S9 |
+| B-071 | **(hoch)** Logik ohne Tests: Unit-Tests für `check.js`/`store.js`/`league.js`, `Code.gs`-Nachbau als Test, gezielte Rauchtest-Pfade (s + Weiß ich nicht, Override, zwei Tabs, Export/Import, Profilwechsel), Escaping-Test | Fix (Test) | `10` §10 | hoch | mittel–groß | Must | S7 |
+| B-072 | **(niedrig)** Duplikate: Moduslisten 3×, Extra-Rubriken 2×, Duell-Punkte 2×, Regex-Escape, zwei `keydown`-Listener; doppelte Berechnungen je Ansicht | Umbau | `10` §7, §9 | niedrig | klein | Should | S8 |
+| B-073 | **(niedrig)** Inhalt: zeitabhängige Zahl in `b2-nondef`, kleine Stilpunkte; Stichprobe nur 5 %, kein Muttersprachler | Inhalt | `10` §11 | niedrig | klein | Could | nach S9 mit B-022 |
 
 ## Vorgeschlagene Reihenfolge
 
@@ -93,11 +123,11 @@ Regel aus Schritt 4: Code gilt, Doku beschreibt den Code; jede Abweichung steht 
 |---|---|---|
 | 0. Vor Schritt 4 | B-008 | `Code.gs` ist Teil der Liga-Schnittstelle, die Schritt 4 dokumentieren soll. Ohne die Datei bleibt `04` unvollständig. Kostet dich 5 Minuten. |
 | 1. Schritt 4 | B-010, B-011 zuerst, dann B-019 mit B-015, B-016 (Doku-Teil), B-017, B-026, B-009 | B-010/B-011 zuerst, weil sie jeden weiteren Chat falsch anleiten (Artifact statt Repo). Die übrigen sind Fragen, die man beim Lesen des Codes ohnehin beantwortet. |
-| 2. Schritt 5 | B-001, B-003 (Ursache), B-023 mit B-046 und B-049, B-045, B-014; B-041 – B-044, B-047, B-048 bewerten; danach B-012 entscheiden | B-001/B-003 sind die einzigen bekannten Fehler mit Wirkung auf Nutzer (blockierter Boss, Datenverlust). Die Hosting-Entscheidung hängt an der Liga-Bewertung aus B-023. |
-| 3. Schritt 6 | Fixes zu B-001, B-003 (+ was das Audit als kritisch/hoch einstuft) | Erst Fundament, bevor Tests darauf festgeschrieben werden. |
-| 4. Schritt 7 | B-002, B-004, B-005, B-020, B-006 | Ohne B-002/B-004 ist der Rauchtest als Schutz für den Umbau unzuverlässig. |
-| 5. Schritt 8 | B-007, dann B-024 mit B-044 | Prettier-Konfiguration vor dem Umbau, sonst entstehen Formatierungs-Diffs, die echte Änderungen verdecken. |
+| 2. Schritt 5 | **erledigt** (`10-Audit.md`): B-001, B-003, B-023, B-014, B-041 – B-049 bewertet, B-051 – B-073 neu; B-012 vorbereitet | – |
+| 3. Schritt 6 | Vorschlag aus `10` §12: B-051 → B-003 + B-060 → B-045 → B-054 → B-064 → Liga-Block (B-052, B-049, B-046, B-053, B-057, B-062) → B-055 + B-056; optional B-041, B-042, B-069 (1)+(2) | Erst kritische Datenfehler, dann IDs festschreiben (vor S7-Testdateien), dann Liga als ein Block in denselben Dateien. |
+| 4. Schritt 7 | B-001, B-002, B-004, B-005, B-020, B-006, B-071, `SHELL`-Test aus B-070 | Ohne B-002/B-004 ist der Rauchtest als Schutz für den Umbau unzuverlässig. |
+| 5. Schritt 8 | B-007, dann B-024 mit B-044, B-066, B-072, B-014 | Prettier-Konfiguration vor dem Umbau, sonst entstehen Formatierungs-Diffs, die echte Änderungen verdecken. |
 | 6. Schritt 9 | B-013, B-040 | Doppelte Anweisungen beim Übergang beseitigen. |
 | 7. Erstes Feature | **B-027 + B-029** | Ohne Messung sind K1–K4 nicht prüfbar, und kein späteres Feature lässt sich bewerten. **Weicht vom Projektplan ab** (dort: Hörtexte zuerst). |
-| 8. Pilot | 2–4 Personen, 4 Wochen, gegen K1–K4 | Pilot erst mit Messung. Ein Pilot nach Schritt 7 ohne B-027 liefert nur Meinungen. |
+| 8. Pilot | Vorher: B-050, B-058, B-061, B-063, B-065 (und B-059 entscheiden). Dann 2–4 Personen, 4 Wochen, gegen K1–K4 | Pilot erst mit Messung. Ein Pilot nach Schritt 7 ohne B-027 liefert nur Meinungen. |
 | 9. Danach | B-022, B-031, B-030, B-037, B-033, B-035, B-036, B-038, B-032 | Inhaltskorrektur (B-022) und Produktion (B-031) sind klein und wirken direkt auf K2/K4. Hörtexte als großer Lernbaustein danach. Weltkarte erst, wenn der Pilot zeigt, ob Dranbleiben (K1) das Problem ist. Sonst wiederholt sich „Features vor Fundament“. |
