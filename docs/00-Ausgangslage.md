@@ -106,7 +106,63 @@ Nur Befunde, keine Bewertung der Ursache. Gehören in das Audit (Schritt 5) und 
 Inhaltlich passend zum Code-Stand (Ordner, Startwege, Prüfbefehle, Grundsätze). Abweichungen siehe A-07, A-10, A-11. README wurde in Schritt 1 bewusst **nicht** geändert (Ausgangsstand = Artifact-Stand); Anpassung in Schritt 2.
 
 ## 6. Arbeitsregeln ab jetzt
-- `main` ist immer lauffähig.
-- Jede Änderung auf eigenem Branch (`docs/…`, `fix/B-0xx`, `refactor/n`, später `feature/…`).
-- Merge auf `main` nur bei grünem `check-content` und `smoke`.
-- Jede Version bekommt einen Tag. Rückweg zum Ausgangsstand: `git checkout v2.4.0`.
+In Schritt 2 verschoben: Branch- und Merge-Regeln nach `CLAUDE.md` (Grundprinzipien), Tag je Version nach `CLAUDE.md` (Versionsregel), Rückweg `git checkout v2.4.0` nach `09-Testplan.md`.
+
+## 7. Doku-Befunde (Aufräum-Schritt 2)
+
+Grundlage: `Fluenta-Arbeitsanweisung.md`, `Fluenta-Inhaltsformat.md` (Claude-Projekt, Stand 28.11.2026) und `README.md` (Repo), aufgeteilt in `CLAUDE.md`, `docs/01`–`09`, `CHANGELOG.md`. Inhalte wurden nur verschoben, nicht korrigiert. Die Befunde sind im Text der neuen Dateien mit „(→ D-xx)“ markiert. Einordnung für den Backlog in Schritt 3.
+
+### 7.1 Widersprüche und veraltete Stellen
+
+| Nr. | Ort | Befund | Einordnung |
+|---|---|---|---|
+| D-01 | `CLAUDE.md`, Feature-Sperre | Alte Anweisung: „Nach Schritt 9 wird diese Datei durch `CLAUDE.md` ersetzt … Bis zur Aufteilung gilt diese Anweisung unverändert.“ Dieser Übergangssatz ist mit Schritt 2 gegenstandslos und wurde nicht übernommen. Bis Schritt 9 gibt es damit **zwei** Arbeitsanweisungen: `CLAUDE.md` im Repo und die alte `Fluenta-Arbeitsanweisung.md` im Claude-Projekt. Ändert sich eine Regel, laufen beide auseinander. | Widerspruch, hoch |
+| D-02 | `CLAUDE.md` (Grundprinzipien), `04` (Betrieb) | „Aktuelle Dateien: aus dem Artifact ‚Fluenta‘ lesen oder um das ZIP bitten“ widerspricht „Ab Aufräum-Schritt 1 ist ein privates Git-Repo die einzige Quelle“. Schritt 1 ist abgeschlossen. | Veraltet, hoch |
+| D-03 | `09` (Abschluss einer Änderung) | „Hochladen“ und „Artifact ‚Fluenta‘ aktualisieren (Modus patch); für GitHub (später) die geänderten Dateien nennen“ beschreiben den Weg ohne Git. Gilt jetzt: Branch → Tests → Merge → Tag (Tag setzt der Nutzer). Offen, ob und wann das Artifact noch nachgezogen wird (Projektplan Schritt 9 nennt es). Entspricht A-11. | Veraltet, mittel |
+| D-04 | `06`, Neues Paket Schritt 7 | „Ordner auf GitHub hochladen bzw. in OneDrive ersetzen. Fertig.“ – gleicher Befund wie D-03 für Inhalte. | Veraltet, niedrig |
+| D-05 | `04`, Betrieb | „Testphase derzeit nur über das Artifact; GitHub folgt später“ ist nach Schritt 1 unklar. Zusätzlich: Hosting über GitHub Pages bei **privatem** Repo setzt ein kostenpflichtiges GitHub-Konto (z. B. Pro) voraus: GitHub Free für persönliche Konten enthält Pages nur für öffentliche Repos (docs.github.com, „About GitHub's plans“, geprüft 29.11.2026). Mit Free-Konto also nur bei öffentlichem Repo möglich – Konflikt mit A-12 (Repo privat halten). | Widerspruch/Lücke, mittel |
+| D-06 | `09`, Bekannte Hinweise | „37 Hinweise“ aus `check-content`, gemessen 39 (= A-09). | Veraltet, niedrig |
+| D-07 | `04`, Technik-Standards | Regel verweist auf `.prettierrc.json`, Datei fehlt im Repo (= A-07). | Lücke, niedrig |
+| D-08 | `04`, Liga | `backend/Code.gs` als Teil der Liga beschrieben, fehlt im Repo (= A-08). Ob `Code.gs` die Spalte `av` speichert, ist damit nicht prüfbar. | Lücke, mittel |
+| D-09 | `CLAUDE.md`, Versionsregel | Alte Anweisung kennt nur „`js/version.js` hochzählen“. SemVer, Tag je Version und CHANGELOG stehen nur im Projektplan (Grundregel 8) und wurden für die Versionsregel in `CLAUDE.md` übernommen. Damit steht diese Regel in `CLAUDE.md` **und** im Projektplan. | Doppelung außerhalb des Repos, niedrig |
+| D-10 | `04`, Technik-Standards | Regel „keine Einzeiler über 120 Zeichen außer HTML-Vorlagen“ – Code hat 257 längere Zeilen (Abschnitt 1), unklar, wie viele davon HTML-Vorlagen sind. Doku oder Code stimmt nicht. | Abweichung Doku/Code, niedrig, Schritt 5 |
+| D-18 | `02`, Lernpfad / `06`, Lernpfad | Boss „alle Einheiten“ (02) vs. „entstehen automatisch aus den Pflicht-Einheiten“ (06). Gemeint ist vermutlich: alle Pflicht-Einheiten, Extras zählen nicht. | Unschärfe, niedrig, in Schritt 4 am Code prüfen |
+| D-19 | `06`, Niveaus und Rubriken | Alte Lernpfad-Beschreibung nannte Extras „Beruf, Technik, Ingenieurwesen“, das Inhaltsformat die Rubriken `business`, `technik`, `ingenieur` (übernommen). Rubrik `pruefung` ist weder als Pflicht noch als Extra eingeordnet – Verhalten im Lernpfad nicht dokumentiert. | Lücke, niedrig |
+| D-20 | `04`, Aufbau `js/store.js` | „Tagesziel = 30 XP/Minute“ ist missverständlich (Tagesziel in Minuten, umgerechnet mit 30 XP pro Minute?). | Unklar, niedrig, Schritt 4 |
+| D-21 | Projektplan (Claude-Projekt) | Feature-Sperre, Grundregeln (Plan vor Code, ein Chat am Code, Branches, Versionen) stehen inhaltlich auch im Projektplan. „Jede Regel in genau einer Datei“ gilt damit nur innerhalb des Repos. Zu klären bis Schritt 9: Projektplan verweist auf `CLAUDE.md`, statt die Regeln zu wiederholen. | Doppelung außerhalb des Repos, mittel |
+
+### 7.2 Lücken gegenüber der Ziel-Dokumentenstruktur
+
+| Nr. | Datei | Fehlt | Wann |
+|---|---|---|---|
+| D-11 | `01-Vision.md` | Kernversprechen in einem Satz, Nicht-Ziele, 3–5 messbare Erfolgskriterien | Schritt 3 |
+| D-12 | `05-Design.md` | Schrift, Komponenten, Screens; Barrierefreiheit nur teilweise | später, bei Designarbeit |
+| D-13 | `03`, `04` | Funktionen mit ID und Akzeptanzkriterien; Ladereihenfolge im Detail, localStorage-Schlüssel, Spielstand-Struktur, `F.migrate`, Liga-Schnittstelle (Aufrufe, Felder) | Schritt 4 |
+| D-14 | `09-Testplan.md` | Testfälle je Modus mit erwartetem Ergebnis, Release-Checkliste inkl. echtem Handy, Gesamtbefehl | Schritt 7 |
+| D-15 | `07-Entscheidungen.md` | Nr., Datum, Grund, verworfene Alternativen je Entscheidung (Grund nur bei Lebenspunkten dokumentiert) | Schritt 3 |
+
+### 7.3 CHANGELOG-Zuordnung
+
+| Nr. | Befund |
+|---|---|
+| D-16 | „Lernpfad 2.0 (seit 29.11.2026)“: Unklar, ob „2.0“ die App-Version oder nur der Name des Lernpfads ist. Deshalb im CHANGELOG **keiner** Version zugeordnet. Ebenso ohne Version: Gesichter-Avatare, Shop, Kristalle, Liga, Bots, Bosse. |
+| D-17 | Aufgaben-Logik ist mit „seit 2.1/2.2“ überschrieben, die Aufteilung auf 2.1 und 2.2 fehlt; ob jeder Punkt in dieser Version neu war, ist nicht belegt. Für 2.1–2.4 nennt die Doku dasselbe Datum 29.11.2026 – möglich, aber nicht prüfbar (Repo-Historie beginnt bei 2.4.0). Für 2.0 kein Datum. |
+
+### 7.4 Zusammengeführte Doppelungen
+Bei wörtlich oder sinngleich doppelten Regeln wurde eine Fassung behalten, die andere entfernt.
+
+| Regel | Behalten in | Entfernt aus |
+|---|---|---|
+| Kein Framework/Build, klassische Skripte, keine ES-Module, Inhalte per Script-Tag | `CLAUDE.md` (Verbote), Begründung „file://“ aus README ergänzt | Arbeitsanweisung „Was Fluenta ist“ (Technik-Teil), README „Technische Grundsätze“ |
+| Keine externen Dienste, keine Schriften/Bibliotheken aus dem Netz | `CLAUDE.md` (Verbote) | README „Technische Grundsätze“ |
+| Keine persönlichen Orte, Firmen, Namen in Inhalten | `06`, Qualitätsregeln („keine persönlichen Bezüge“) | Arbeitsanweisung „Neutral“ (Grundsatz bleibt in `01`) |
+| Wörter ohne `set` → Häppchen à ~15 | `06`, Vokabeln | Arbeitsanweisung „Lernpfad 2.0“ |
+| Extra-Einheiten nur bei gewählter Rubrik, zählen nicht für den Boss | `06`, Niveaus und Rubriken | Arbeitsanweisung „Lernpfad 2.0“ |
+| 3 Stufen pro Niveau, 5–10 Einheiten | `06`, Lernpfad | Arbeitsanweisung „Lernpfad 2.0“ (in `02` Verweis) |
+| Neue Einheiten in `curriculum.js` zuordnen | `06`, Neues Paket | Arbeitsanweisung „Inhalte erweitern“ Nr. 3 |
+| `w` gleich lang wie `o`, ein eindeutig richtiges Ergebnis, britisches Englisch, Erklärung je falscher Option | `06`, Aufgabentypen/Qualitätsregeln | Arbeitsanweisung „Inhalte erweitern“ Nr. 4 |
+| Fehler-finden: genau ein Wort ersetzen, gegenlesen | `06`, Aufgabentypen | Arbeitsanweisung „Inhalte erweitern“ Nr. 5 |
+| Grammatik: neue Themen mit mehr Produktion | `08`, Geplant | Arbeitsanweisung „Stand Englisch“ (Lücken-Satz) |
+| „Zuerst: Aufräum-Fahrplan Schritte 1–9“ | `CLAUDE.md`, Feature-Sperre | Arbeitsanweisung „Geplant“ |
+| Ordner-Tabelle | `04`, Aufbau (ausführlicher); „Ladereihenfolge in `index.html`“ und „Node 22“ aus README ergänzt | README „Ordner“ |
+| Änderungs-Checkliste, Prettier-Befehl, Bedienung | `09`, `04`, `05` | README (README verweist jetzt auf `docs/`, erledigt A-10) |
