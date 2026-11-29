@@ -8,6 +8,7 @@ Grundsätzliche Verbote (kein Framework, keine ES-Module, keine externen Dienste
 - Hosting: offen (B-012). GitHub Pages ist bei privatem Repo mit Free-Konto nicht verfügbar (D-05).
 - Startwege (GitHub Pages, lokaler Server, Ordner) und Offline-Verhalten je Weg: `README.md`, F-070–F-072.
 - Fortschritt: localStorage pro Gerät und Profil. Mit Liga zusätzlich als Sicherung in der Tabelle (Profil laden mit PIN, F-061).
+- **Liga bisher nicht in Betrieb** (Stand 29.11.2026): Es gibt keine Liga-Tabelle und keine Bereitstellung, `config.js` ist leer. Die App läuft überall im Modus „Nur Bots“. `backend/Code.gs` wurde nie gegen echtes Google getestet (`backend/README.md`).
 
 ## 2. Ladereihenfolge
 Alle Skripte sind klassische Skripte (kein `defer`, kein `async`, keine Module) und hängen sich an `window.F`. Die Reihenfolge in `index.html` ist verbindlich:
@@ -58,6 +59,8 @@ Cache-Bust der Inhalte: über http(s) hängt `content.js` `?v=<Version>` an; unt
 | `tools/check-content.mjs` | 153 | Inhaltsprüfung (Node, ohne Abhängigkeiten), Exit 1 bei Fehlern | – |
 | `tools/smoke.mjs`, `tools/cdp.mjs` | 83, 23 | Rauchtest: Headless-Chrome, simulierter Lerner, Handy + PC, Konsolenfehler, Screenshots | – |
 | `README.md` | 18 | Kurzanleitung | – |
+| `backend/Code.gs` | 118 | Liga-Server (Apps Script, läuft in Google, nicht im Browser): Tabellenblätter, `doGet`, `doPost`, Spielstand-Ablage | `board`, `doGet`, `doPost`, `writeState`, `readState`, `cleanup` |
+| `backend/README.md` | | Herkunft von `Code.gs`, Regel für Änderungen und Bereitstellung | – |
 
 Toter Code und ungenutzte Felder: B-044.
 
@@ -137,37 +140,51 @@ Zusätzlich wirkt `F.mergeState` als stille Migration (fehlende Felder mit Stand
 - Unter `file://` wird kein Service Worker registriert.
 
 ## 8. Liga-Schnittstelle
-Backend: Google-Tabelle + Google Apps Script als Web-App (`backend/Code.gs`). **`Code.gs` liegt nicht im Repo (B-008 offen).** Dieser Abschnitt beschreibt deshalb nur, was die App sendet und erwartet. Ob und wie das Backend Felder speichert, prüft, zurückgibt oder PINs vergleicht, ist offen und wird ergänzt, sobald die Datei vorliegt.
+Backend: Google-Tabelle + Google Apps Script als Web-App (`backend/Code.gs`, Herkunft und Stand: `backend/README.md`). Bereitstellung laut Kopf der Datei: „Ausführen als: Ich“, „Zugriff: Jeder“ (ohne Anmeldung aufrufbar).
 
 **Transport (`call` in `league.js`):** URL aus `F.ligaCfg().url`. POST mit JSON im Body und `Content-Type: text/plain;charset=utf-8` (vermeidet CORS-Preflight; Apps Script liest `e.postData.contents`). GET mit Query-Parametern. `redirect: "follow"`, Zeitlimit 15 s. Antwort muss JSON mit `ok: true` sein; sonst Fehler mit `error`-Text. Nicht-JSON → Hinweis „Ist die Web-App für ‚Jeder‘ freigegeben?“.
 
-| Aufruf | Methode | Gesendet | Erwartet | Auslöser |
+**Gruppe:** Der Server normalisiert den Liga-Code (`grp`): klein, nur `a–z 0–9 ä ö ü ß _ -`, max. 30 Zeichen, leer → `familie`. Die App schreibt den Code nur klein und ohne Randleerzeichen. Ein Code mit anderen Zeichen landet also serverseitig in einer anderen Schreibweise.
+
+| Aufruf | Methode | App sendet | Server prüft und tut | Antwort |
 |---|---|---|---|---|
-| `ping` | GET `?a=ping` | – | `{ ok: true }` | Liga-Formular „Speichern & testen“ |
-| `board` | GET | `a=board, g=<code>, w=<Woche>, d=<Datum>` | `{ ok, board: { players, duel } }` (oder `players`/`duel` direkt) | Start, Liga-Reiter (> 60 s alt), Profil laden, „Aktualisieren“ |
-| `push` | POST | `a, g, pin=<pinHash>, state=<ganzer Spielstand als JSON-Text>` + Kurzwerte (unten) | `{ ok, board? }` | F-057 |
-| `pull` | POST | `a=pull, g, id, pin=<pinHash>` | `{ ok, state: <JSON-Text> }`; Fehlertext mit „pin“ → „PIN falsch“ | Profil laden (F-061) |
-| `setpin` | POST | `a=setpin, g, id, pin=<alter Hash>, newpin=<neuer Hash>` | `{ ok }` | PIN ändern (F-062) |
+| `ping` | GET `?a=ping` | – | – | `{ ok: true, app: "fluenta" }` |
+| `board` | GET | `a=board, g, w, d` | `w` wird ignoriert; `d` = Tag für das Duell (sonst heute, Europe/Berlin) | `{ ok, board: { players, duel } }` |
+| `push` | POST | `a, g, id, pin=<pinHash>, state=<Spielstand als JSON-Text>` + Kurzwerte | Hat das Profil (ID + Gruppe) eine gespeicherte PIN, muss `pin` passen. Schreibt bzw. ergänzt die Zeile in `players` (PIN bleibt die zuerst gespeicherte). Duell: nur der erste Eintrag je Gruppe, Tag und ID zählt. `state` wird gespeichert, wenn < 1,8 MB (40 × 45.000 Zeichen) | `{ ok, board }` |
+| `pull` | POST | `a=pull, g, id, pin=<pinHash>` | Profil muss in der Gruppe existieren; PIN-Prüfung nur, wenn eine PIN gespeichert ist | `{ ok, state }`; Fehler „Profil nicht gefunden“, „PIN falsch“ |
+| `setpin` | POST | `a=setpin, g, id, pin=<alter Hash>, newpin=<neuer Hash>` | Unbekanntes Profil → `ok` ohne Wirkung. PIN-Prüfung nur, wenn eine PIN gespeichert ist | `{ ok }`; Fehler „alte PIN falsch“ |
+| sonst | | | | `{ ok: false, error: "unbekannte Aktion" }` |
 
-**Kurzwerte beim Push (`summary`):** `id`, `lang`, `name`, `color`, `av` (Gesicht als JSON-Text), `lvl` (z. B. „B1“, bei anderen Sprachen mit Sprachkürzel), `tier`, `week`, `weekXP`, `totalXP`, `streak`, `goal` (Tagesziel-XP), `duelDate`, `duelScore` (−1 = heute nicht gespielt), `duelMs`.
+Alle POST-Aufrufe laufen unter einer Skript-Sperre (`LockService`, bis 20 s Wartezeit). Eine Aktion zum Löschen gibt es nicht; „Profil auf diesem Gerät löschen“ lässt die Zeilen in der Tabelle stehen.
 
-**Erwartete Felder in `board`:**
-- `players[]`: `id`, `name`, `color`, `av` (JSON-Text oder Objekt; fehlt/ungültig → Gesicht aus `id`, siehe B-038), `week`, `weekXP` (zählt nur, wenn `week` = aktuelle Woche), `lvl`, `streak`, `updated` (ms; > 3 Tage = veraltet).
-- `duel[]`: `id`, `date`, `score`, `ms`, `lang`, `name`, `color`, `av`. Gezählt nur bei heutigem Datum, `score ≥ 0` und gleicher Sprache.
-- Die Gruppe (`g`) trennt Ligen; die App filtert nicht selbst nach Gruppe.
+**Kurzwerte beim Push (`summary` in der App):** `id`, `lang`, `name`, `color`, `av` (Gesicht als JSON-Text), `lvl`, `tier`, `week`, `weekXP`, `totalXP`, `streak`, `goal` (Tagesziel-XP), `duelDate`, `duelScore` (−1 = heute nicht gespielt), `duelMs`. Gespeichert werden alle **außer `av`** (B-038). Der Server übernimmt Zahlen ungeprüft (keine Obergrenzen, z. B. Duell > 97 Punkte möglich).
+
+**Tabellenblätter** (werden beim ersten Zugriff angelegt, alle Zellen als Text formatiert; ID, Name, PIN, Woche, Duell-Datum zusätzlich mit Apostroph-Präfix):
+
+| Blatt | Spalten |
+|---|---|
+| `players` | `id, group, lang, name, color, lvl, tier, pin, week, weekXP, totalXP, streak, goal, updated` (eine Zeile je ID und Gruppe) |
+| `duel` | `group, date, id, lang, name, color, score, ms` (eine Zeile je Gruppe, Tag, ID) |
+| `states` | `id, group, updated`, danach der Spielstand in Stücken à 45.000 Zeichen (Stücke, die mit `= + - @` beginnen, bekommen ein Apostroph). Gesucht wird **nur nach ID**, nicht nach Gruppe |
+
+`cleanup()` löscht Duell-Zeilen älter als 60 Tage, nur wenn von Hand als Zeit-Trigger eingerichtet.
+
+**Was `board` zurückgibt und die App nutzt:**
+- `players[]`: `id, lang, name, color, lvl, tier, week, weekXP, totalXP, streak, goal, updated`. Kein `pin`, kein `av` (App erzeugt das Gesicht aus der ID, B-038). Die App zählt `weekXP` nur bei aktueller `week`; `updated` > 3 Tage = veraltet.
+- `duel[]`: `date, id, lang, name, color, score, ms`, schon nach Gruppe und Tag gefiltert. Die App filtert zusätzlich nach Sprache und `score ≥ 0`.
 
 **Takt:** Push nach `F.save()` mit 2,5 s Verzögerung, höchstens alle 45 s (sonst nachgeholt); `force` umgeht die Sperre. Ein Push gleichzeitig. Fehlschlag → `fluenta.queue`, nachgeholt bei `online` oder nach erfolgreichem `board`.
 
 ## 9. Sicherheitsgrenzen (Ist)
-Bewertung folgt im Audit (Schritt 5, B-023). Hier nur, was der Code tut.
+Bewertung folgt im Audit (Schritt 5, B-023). Hier nur, was der Code (App und `backend/Code.gs`) tut.
 
 | Bereich | Ist | Grenze / offenes Risiko |
 |---|---|---|
 | Ausgabe in HTML | Alle Inhalte, Namen und Antworten gehen durch `F.esc` bzw. `F.wordDiff` (escaped), bevor sie in `innerHTML` landen. Gesichter sind SVG aus Zahlen-Indizes. | Nicht automatisch geprüft; jede neue `innerHTML`-Stelle braucht `F.esc` (Audit). |
 | Paket-Import | Auswertung in `iframe sandbox="allow-scripts"` mit `srcdoc` (eigener, leerer Ursprung): kein Zugriff auf localStorage oder Liga-Adresse. Zurück kommen nur per JSON kopierte Daten; max. 3 MB, 5 s. Kein `new Function` im App-Kontext (E-024). | Regex aus `tr` importierter Pakete läuft im App-Kontext (`new RegExp`), Gefahr extrem langsamer Muster. |
 | Einladungslink | Übernimmt nur Adressen `https://script.google.com/…` bzw. `script.googleusercontent.com`. Formular verlangt `https://script.google.com/…/exec`. | Wer den Link hat, kann in die Gruppe schreiben (B-023). |
-| PIN | Nur Hash gespeichert: SHA-256 aus `fluenta:<id>:<PIN>`; ohne `crypto.subtle` schwacher Ersatz-Hash (FNV). 4–6 Ziffern. | Der Hash wird bei `push`/`pull`/`setpin` gesendet und wirkt damit selbst als Zugangsschlüssel; er steckt zusätzlich im mitgesendeten `state`. 10.000–1.000.000 Möglichkeiten sind mit bekannter ID schnell durchprobiert (→ B-046, B-023). |
-| Liga-Daten | Bei jedem Push geht der **ganze Spielstand** an die Tabelle (inkl. Fehlerheft-Antworten, PIN-Hash). | Was die Tabelle davon wieder ausgibt (z. B. in `board`), hängt an `Code.gs` (B-008). |
+| PIN | Nur Hash gespeichert: SHA-256 aus `fluenta:<id>:<PIN>`; ohne `crypto.subtle` schwacher Ersatz-Hash (FNV). 4–6 Ziffern. Server vergleicht den Hash als Text. | Der Hash wird bei `push`/`pull`/`setpin` gesendet und wirkt damit selbst als Zugangsschlüssel; er steckt zusätzlich im mitgesendeten `state`. 10.000–1.000.000 Möglichkeiten sind mit bekannter ID schnell durchprobiert, der Server bremst Fehlversuche nicht (→ B-046). **Profil ohne gespeicherte PIN:** `pull`, `push` und `setpin` laufen ohne Prüfung; wer zuerst eine PIN setzt, besitzt das Profil (→ B-049). IDs aller Spieler stehen in `board`. |
+| Liga-Daten | Bei jedem Push geht der **ganze Spielstand** an die Tabelle (inkl. Fehlerheft-Antworten, PIN-Hash). `board` gibt weder Spielstand noch PIN aus; den Spielstand gibt nur `pull` heraus. | Web-App ist ohne Anmeldung für jeden mit der URL erreichbar. Werte (XP, Duell-Punkte) werden nicht plausibilisiert; Punkte fälschen ist trivial. Wer die Tabelle besitzt, sieht alle Spielstände im Klartext. |
 | Liga-URL | Nicht in `config.js`, nur per Einladungslink bzw. Formular in localStorage (E-019). | Im öffentlichen Repo wäre die URL damit nicht sichtbar, aber jeder Einladungslink enthält sie (Base64, keine Verschlüsselung). |
 | Service Worker | Cacht nur GET derselben Herkunft. | – |
 | Lokale Daten | localStorage unverschlüsselt, pro Gerät und Browser. Löschen der Browserdaten = Stand weg, außer Liga-Sicherung oder Export. | Datenverlust-Risiko, B-003. |
@@ -175,4 +192,5 @@ Bewertung folgt im Audit (Schritt 5, B-023). Hier nur, was der Code tut.
 ## 10. Technik-Standards
 - Code-Format: Prettier (`.prettierrc.json`, Zeilenbreite 120), z. B. `npx prettier --write js css sw.js`. Neue Funktionen kurz kommentieren, keine Einzeiler über 120 Zeichen außer HTML-Vorlagen. (→ D-07, D-10; `.prettierrc.json` fehlt, B-007; Zeilenlänge B-014)
 - Neue App-Datei: in `index.html` (Reihenfolge, Abschnitt 2) **und** in `SHELL` in `sw.js` eintragen, sonst fehlt sie offline.
+- Backend: Änderungen an `backend/Code.gs` zuerst im Repo, dann in den Apps-Script-Editor kopieren und als neue Version bereitstellen. Der Editor ist nur Ausgabe, kein Arbeitsstand (Regel und Ablauf: `backend/README.md`). Abgleich ist manuell; ein automatischer Abgleich wäre mit `clasp` (Google-Werkzeug, Node) möglich, ist aber nicht eingerichtet.
 - Neue Spielstand-Felder: in `F.defState` mit Standardwert anlegen; bis Schritt 8 (B-024) gibt es keine versionierte Migration.

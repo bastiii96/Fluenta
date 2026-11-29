@@ -264,7 +264,7 @@ Verhalten (`F.duelQuestions`): Einmal pro Tag 10 Fragen (A1 2, A2 3, B1 3, B2 2;
 - AK2: Zweiter Start am selben Tag → „Heute schon gespielt“.
 
 ### F-057 Liga-Synchronisation
-Verhalten: Nach jedem Speichern (2,5 s verzögert, höchstens alle 45 s) und sofort bei Rundenende, Profilwechsel, Abmelden, Einrichtung und beim Verlassen der App (`visibilitychange`) wird der Spielstand mit Kurzwerten an die Tabelle gesendet. Antwort enthält die Liga-Tabelle, die lokal zwischengespeichert wird. Tabelle wird beim Start und beim Öffnen des Liga-Reiters (wenn älter als 60 s) geholt. Fehlgeschlagene Sendung wird vorgemerkt und beim nächsten Online-Ereignis bzw. erfolgreichen Abruf nachgeholt. Status: aus / verbunden / offline / Fehler. Schnittstelle: `04-Architektur.md`.
+Verhalten: Nach jedem Speichern (2,5 s verzögert, höchstens alle 45 s) und sofort bei Rundenende, Profilwechsel, Abmelden, Einrichtung und beim Verlassen der App (`visibilitychange`) wird der Spielstand mit Kurzwerten an die Tabelle gesendet. Antwort enthält die Liga-Tabelle, die lokal zwischengespeichert wird. Tabelle wird beim Start und beim Öffnen des Liga-Reiters (wenn älter als 60 s) geholt. Fehlgeschlagene Sendung wird vorgemerkt und beim nächsten Online-Ereignis bzw. erfolgreichen Abruf nachgeholt. Status: aus / verbunden / offline / Fehler. Schnittstelle: `04-Architektur.md`. Die Liga war bisher nie in Betrieb (keine Tabelle, `04` Abschnitt 1).
 - AK1: Ohne Netz zeigt der Liga-Reiter „Offline – zeigt letzten Stand“ mit der zuletzt geladenen Tabelle.
 
 ### F-058 Liga einrichten und Einladungslink
@@ -280,7 +280,7 @@ Verhalten: Profilauswahl beim Start (wenn kein aktives Profil), neues Profil, We
 - AK2: Nach Löschen erscheint die Profilauswahl, das Profil fehlt in der Liste.
 
 ### F-061 Profil von anderem Gerät laden
-Verhalten: Nur mit Liga. Liste der Spieler der Gruppe, Auswahl + PIN → Spielstand aus der Tabelle wird geladen und als lokales Profil gespeichert. Falsche PIN → „PIN falsch.“ Ein vorhandenes lokales Profil gleicher ID wird ohne Rückfrage überschrieben (→ B-045).
+Verhalten: Nur mit Liga. Liste der Spieler der Gruppe, Auswahl + PIN → Spielstand aus der Tabelle wird geladen und als lokales Profil gespeichert. Falsche PIN → „PIN falsch.“ Hat das Profil serverseitig keine PIN, lädt es ohne PIN-Prüfung (→ B-049). Ein vorhandenes lokales Profil gleicher ID wird ohne Rückfrage überschrieben (→ B-045).
 - AK1: Richtige PIN → Profil geladen, Lernpfad-Stand wie auf dem anderen Gerät.
 
 ### F-062 PIN
@@ -289,7 +289,8 @@ Verhalten: 4–6 Ziffern, gespeichert nur als SHA-256 aus „fluenta:“ + Profi
 
 ### F-063 Name und Gesicht
 Verhalten (`F.faceEditor`): Vorschläge, Frisur (10), Haarfarbe (7), Hautton (6), Augenfarbe (4), Brille (3), Bart (4), Hintergrundfarbe (8), Zufall. Name max. 20 Zeichen, Pflicht. Ungültiges Gesicht wird beim Laden durch ein aus der ID erzeugtes ersetzt. Bots und Bosse haben aus festen Schlüsseln erzeugte Gesichter.
-- AK1: Gespeichertes Gesicht erscheint oben rechts, im Profil und in der Liga.
+- AK1: Gespeichertes Gesicht erscheint oben rechts, im Profil und in der eigenen Liga-Zeile.
+- Abweichung: Mitspieler sehen ein aus der ID erzeugtes Gesicht, weil `Code.gs` `av` nicht speichert (→ B-038).
 
 ### F-064 Einstellungen und Ziele
 Verhalten (Profil): Ziel-Niveau, Minuten pro Tag, Rubriken (mindestens eine), Töne an/aus, Lösung automatisch vorlesen, Sprechtempo (0,75/0,95/1,1, mit Hörprobe), PIN, Liga, „Einstufung wiederholen“ (zurück zu Schritt 4 der Einrichtung; senkt `maxLevel` nie, kann aber `level` unter `maxLevel` setzen → B-048).
