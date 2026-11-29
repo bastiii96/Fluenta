@@ -9,16 +9,18 @@ Testbefehle und Regel „Regressionstest je Fehler“: `CLAUDE.md`.
 - Bekannte Grenzen des Rauchtests: `00-Ausgangslage.md`, A-01 bis A-06.
 
 ## Abschluss einer Änderung
-1. Code bzw. Inhalte ändern.
-2. `js/version.js` hochzählen (Versionsregel: `CLAUDE.md`).
-3. Prüfen mit beiden Werkzeugen (siehe oben).
-4. Hochladen. Nutzer sehen beim nächsten Öffnen „Neue Version ist bereit – Aktualisieren“. (→ D-03)
-5. Am Ende: Artifact „Fluenta“ aktualisieren (nur geänderte Dateien, Modus patch). Für GitHub (später) die geänderten Dateien nennen. (→ D-03)
+1. Eigener Branch vom aktuellen `main` (`docs/…`, `fix/B-0xx`, `refactor/n`, später `feature/…`).
+2. Code bzw. Inhalte ändern, Doku im selben Branch nachziehen.
+3. `js/version.js` hochzählen (Versionsregel: `CLAUDE.md`). Reine Doku-Änderungen ohne App-Datei: keine neue Version.
+4. Prüfen mit beiden Werkzeugen (siehe oben), beide grün.
+5. Merge auf `main` (bei mittlerem/großem Aufwand erst nach Review, Vorlage F), Eintrag in `CHANGELOG.md`.
+6. Tag `v<Version>` auf den Merge-Commit. Claude kann in dieser Umgebung keine Tags pushen; der Nutzer setzt ihn (GitHub → Releases oder `git tag` + `git push origin <tag>`), Claude nennt den Commit.
+7. Ausgaben nachziehen: Hosting (B-012 offen) bzw. OneDrive-Ordner aus `main`. Nutzer sehen beim nächsten Öffnen „Neue Version ist bereit – Aktualisieren“. Das Artifact „Fluenta“ wird nicht mehr je Änderung aktualisiert, nur bei einem Release laut Projektplan (zuletzt Schritt 9, 2.5.0).
 
 Rückweg zum Ausgangsstand: `git checkout v2.4.0`.
 
 ## Bekannte Hinweise
-- Doppelte Wörter aus `check-content`: Stand 2.4: 37 Hinweise, meist nur andere Schreibweise der gleichen Bedeutung. (→ D-06; gemessen in Schritt 1: 39, Liste in `00-Ausgangslage.md`, Abschnitt 2)
+- Doppelte Wörter aus `check-content`: Stand 2.4.0: **39 Hinweise** (gemessen in Schritt 1 und 4), meist nur andere Schreibweise der gleichen Bedeutung. Liste in `00-Ausgangslage.md`, Abschnitt 2; Bereinigung B-022.
 
 ## Bekannte Fehler
 Siehe `00-Ausgangslage.md`, Abschnitt 4 (A-01 bis A-13), bis zum Audit in Schritt 5.
