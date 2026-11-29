@@ -6,6 +6,7 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 ### Geändert
 - Dokumentation in `CLAUDE.md`, `docs/01`–`09` und `CHANGELOG.md` aufgeteilt (Aufräum-Schritt 2). Kein App-Code geändert.
 - Vision mit Kernversprechen, Nicht-Zielen und Erfolgskriterien K1–K4 (`docs/01`), Entscheidungslog E-001–E-034 (`docs/07`), priorisierter Backlog B-001–B-040 (`docs/08`); `CLAUDE.md`: „kein Tracking“ durch E-030 ersetzt (Aufräum-Schritt 3). Kein App-Code geändert.
+- Ist-Zustand aus dem Code dokumentiert: `docs/03` mit Funktionen F-001–F-082 und Akzeptanzkriterien, `docs/04` mit Ladereihenfolge, Zuständigkeiten, localStorage-Schlüsseln, Spielstand, `F.migrate`, Service Worker, Liga-Schnittstelle (App-Seite) und Sicherheitsgrenzen. `CLAUDE.md`, `docs/06`, `docs/09`: Repo statt Artifact als Quelle, Abschluss über Branch → Tests → Merge → Tag. Backlog B-041–B-048 (Aufräum-Schritt 4). Kein App-Code geändert.
 
 ## [2.4.0] – Tag `v2.4.0` (Commit `7a78aec`), Doku-Datum 29.11.2026
 ### Neu / geändert

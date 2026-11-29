@@ -11,5 +11,5 @@
 ## Lernpfad 2.0 (seit 29.11.2026)
 - Niveau (A1–C1) → Stufen (z. B. B1.1, B1.2, B1.3) → Einheiten. Definiert in `content/en/curriculum.js`; Anzahl Stufen/Einheiten und Format: `06-Inhaltsformat.md`, Abschnitt „Lernpfad“.
 - Einheiten: Grammatik (`g:`), Wortschatz-Set (`v:`), Lesen & Dialoge (`r:`). Stern ab 70 % beim ersten Versuch öffnet die nächste Einheit. Wortschatz: Stern erst, wenn alle Wörter des Sets einmal dran waren (max. 7 neue pro Runde).
-- Boss am Ende jeder Stufe (alle Einheiten, Schwerpunkt Schreibaufgaben, kein zweiter Versuch, 80 %). Endboss pro Niveau (24 Fragen, 80 %) = einziger Weg ins nächste Niveau. Jeder Boss darf direkt herausgefordert werden. (→ D-18)
+- Boss am Ende jeder Stufe: prüft alle **Pflicht-Einheiten** (`units`) der Stufe, Extras zählen nicht; Schwerpunkt Schreibaufgaben, kein zweiter Versuch, 80 %. Endboss pro Niveau (bis zu 24 Fragen, mit dem heutigen Lernpfad höchstens 21 → B-041; 80 %) = einziger Weg ins nächste Niveau. Jeder Boss darf direkt herausgefordert werden. Details: `03`, F-030–F-032.
 - Extra-Einheiten und automatische Wort-Häppchen: `06-Inhaltsformat.md` (Abschnitte „Niveaus und Rubriken“, „Vokabeln“).

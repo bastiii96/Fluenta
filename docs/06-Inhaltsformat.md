@@ -12,7 +12,7 @@ Neue Inhaltspakete erst nach Aufräum-Schritt 9 (Feature-Sperre, `CLAUDE.md`).
 4. Neue Einheiten in `content/en/curriculum.js` einer Stufe zuordnen (sonst landen sie automatisch in der letzten Stufe ihres Niveaus).
 5. Prüfen: `node tools/check-content.mjs` muss ohne Fehler durchlaufen.
 6. Liefern: fertige Datei plus Zeile für `manifest.js` und ggf. `curriculum.js`.
-7. Ordner auf GitHub hochladen bzw. in OneDrive ersetzen. Fertig. (→ D-04)
+7. Abschluss wie jede Änderung über Git: eigener Branch, `js/version.js` hochzählen, beide Prüfungen grün, Merge auf `main`, Tag (Ablauf: `09-Testplan.md`, „Abschluss einer Änderung“).
 
 Alternativ ohne Ordner: in der App unter **Profil → Daten → Paket importieren** die Datei wählen. Diese Pakete gelten dann nur auf diesem Gerät.
 
@@ -32,7 +32,7 @@ Alle Bereiche sind optional.
 ## Niveaus und Rubriken
 - `lv`: `A1`, `A2`, `B1`, `B2`, `C1`
 - `rub` (Rubrik): `alltag`, `essen`, `reisen`, `smalltalk`, `business`, `technik`, `ingenieur`, `gesundheit`, `pruefung`
-- Pflicht im Lernpfad: alltag, essen, reisen, smalltalk, gesundheit. `business`, `technik`, `ingenieur` sind Extras (nur sichtbar, wenn die Rubrik gewählt ist; zählen nicht für den Boss). (→ D-19)
+- Pflicht im Lernpfad: alltag, essen, reisen, smalltalk, gesundheit. `business`, `technik`, `ingenieur` sind Extras (nur sichtbar, wenn die Rubrik gewählt ist; zählen nicht für den Boss). `pruefung` ist weder Pflicht noch Extra: Sie erzeugt keine Einheit, sondern verschiebt nur die Aufgabenauswahl zu mehr Grammatik und Fehlersuche (`03`, F-027; Entscheidung offen, B-016).
 
 ## Vokabeln
 ```js

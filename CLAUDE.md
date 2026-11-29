@@ -16,7 +16,7 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 - `main` ist immer lauffähig. Jede Änderung auf eigenem Branch (`docs/…`, `fix/B-0xx`, `refactor/n`, später `feature/…`). Merge auf `main` nur bei grünem `check-content` und `smoke`.
 - Erst Entwurf liefern, dann gemeinsam verbessern. Ehrlich auf Schwächen und Risiken hinweisen.
 - Neue Wünsche gegen die Grundsätze und die Feature-Sperre prüfen (kostenlos, offline, ohne KI nutzbar, neutral). Bei Konflikt: sagen und Alternative vorschlagen.
-- Aktuelle Dateien: aus dem Artifact „Fluenta“ lesen oder um das ZIP bitten. Nie auf alten Kopien aufbauen. (→ D-02)
+- Aktuelle Dateien: immer aus dem Git-Repo (`main` bzw. aktueller Branch). Das Repo ist die einzige Quelle (E-021); Artifact „Fluenta“ und OneDrive-Ordner sind nur Ausgaben. Nie auf alten Kopien aufbauen.
 
 ## Verbote
 - Kein Framework, keine Bibliotheken, kein Build. Alles muss direkt aus dem Ordner (file://) und über GitHub Pages laufen. Deshalb klassische Skripte mit Namensraum `window.F`, keine ES-Module (Module laufen nicht unter `file://`). Inhalte per Script-Tag laden, nicht per fetch.
