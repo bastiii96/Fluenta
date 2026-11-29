@@ -1,12 +1,73 @@
 # 07 – Entscheidungen
 
-Stand: aus der Arbeitsanweisung (29.11.2026) übernommen. Ausbau zum Entscheidungslog (Nr., Datum, Entscheidung, Grund, verworfene Alternativen) in Aufräum-Schritt 3 (→ D-15). Wer eine Entscheidung ändern will, muss den alten Grund widerlegen (Projektplan, Grundregel 7).
+Stand: 29.11.2026, Aufräum-Schritt 3 (erledigt D-15). Wer eine Entscheidung ändern will, muss den alten Grund widerlegen (Projektplan, Grundregel 7) und einen neuen Eintrag anlegen, der den alten ausdrücklich ersetzt. Alte Einträge werden nicht gelöscht, sondern als „ersetzt durch E-0xx“ markiert.
 
-## Nicht wieder einbauen (festgelegte Entscheidungen)
-- Kein Zieldatum.
-- Keine vorgeschalteten Wortkarten (neue Wörter direkt abfragen, Schreiben vor Auswahl).
-- Keine festen Wiederholungsschleifen für Wörter, die sofort sitzen.
-- Vokabeln Deutsch → Englisch.
-- Grammatik-Erklärung Schritt für Schritt.
-- Liga: alle starten montags bei 0, Bots lernen nur, wenn der Spieler lernt.
-- Keine Lebenspunkte/Herzen (blockiert Lernen). Bosse haben einen Lebensbalken des Bosses, nicht des Spielers.
+Regeln für diesen Log:
+- „Grund nachtragen“ = Grund ist nirgends dokumentiert. Nicht raten, beim Nutzer erfragen.
+- „Datum nachtragen“ = Entscheidung lag vor dem 29.11.2026, genaues Datum unbekannt.
+- „–“ bei Alternativen = keine verworfene Alternative dokumentiert.
+- Quelle in Klammern: alte Arbeitsanweisung (AA), Projektplan (PP), `02-Didaktik.md` (02), Nutzerangabe im Chat (N).
+
+## Nicht wieder einbauen (Kurzliste)
+Verbindlich laut `CLAUDE.md`. Details im Log unten.
+- Kein Zieldatum (E-013).
+- Keine vorgeschalteten Wortkarten; neue Wörter direkt abfragen, Schreiben vor Auswahl (E-014).
+- Keine festen Wiederholungsschleifen für Wörter, die sofort sitzen (E-015).
+- Vokabeln Deutsch → Englisch (E-016).
+- Grammatik-Erklärung Schritt für Schritt (E-017).
+- Liga: alle starten montags bei 0, Bots lernen nur, wenn der Spieler lernt (E-011).
+- Keine Lebenspunkte/Herzen. Bosse haben einen Lebensbalken des Bosses, nicht des Spielers (E-012).
+
+## Log
+
+### Produkt und Zielgruppe
+| Nr. | Datum | Entscheidung | Grund | Verworfene Alternativen |
+|---|---|---|---|---|
+| E-001 | Datum nachtragen; bestätigt 29.11.2026 | Zielgruppe: Erwachsene deutsche Muttersprachler aus Familie und Freundeskreis, max. ca. 10–15 Personen, A1–C1. Keine Kinder, keine Fremden, keine öffentliche Verbreitung. (N, AA) | Grund nachtragen | Öffentliche Verbreitung (Schritt 3 als Nicht-Ziel festgelegt) |
+| E-002 | 28.11.2026 | Name „Fluenta“. (N) | Grund nachtragen | „Fluentwerk“ (vorheriger Name) |
+| E-003 | Datum nachtragen | Spielerisch und kompetitiv lernen: Liga, Rangliste, Bots, Bosse. (N, AA) | App soll wie ein Spiel sein; Bots, weil der Entwickler anfangs allein spielt (N) | – |
+| E-004 | 29.11.2026 | Inhalte neutral und allgemeingültig (GER + Core Inventory), nicht auf eine Person zugeschnitten. (N, AA) | Grund nachtragen | Auf die Englisch-Vorgeschichte des Entwicklers zugeschnittene Inhalte |
+| E-005 | Datum nachtragen | Gelernt wird ohne KI; KI nur für Inhaltspakete und Weiterentwicklung. App muss ohne Claude-Konto funktionieren. (AA) | App soll mit anderen ohne Claude geteilt werden (N); kostenlos und offline (CLAUDE.md) | KI-Gespräch beim Lernen (siehe E-031) |
+| E-006 | Datum nachtragen | Start mit Englisch, Struktur für weitere Sprachen (`content/<sprache>/`). (N, AA) | Grund nachtragen | – |
+| E-007 | Datum nachtragen | Design hell und verspielt, mobil zuerst, Seitenleiste am PC. (N, AA) | Grund nachtragen | – |
+| E-008 | 29.11.2026 | Menschliche Gesichter als Avatare (eigene SVG), auch für Bots und Bosse. (N, AA) | Grund nachtragen | – |
+
+### Technik und Betrieb
+| Nr. | Datum | Entscheidung | Grund | Verworfene Alternativen |
+|---|---|---|---|---|
+| E-009 | Datum nachtragen | Kein Framework, keine Bibliotheken, kein Build; klassische Skripte mit Namensraum `window.F`. (AA, README) | Muss direkt aus dem Ordner (`file://`) und über GitHub Pages laufen (CLAUDE.md) | ES-Module (laufen nicht unter `file://`), Frameworks, Build-Schritt |
+| E-010 | Datum nachtragen | Inhalte per Script-Tag laden, nicht per `fetch`. (AA) | `file://` (CLAUDE.md) | `fetch` |
+| E-018 | Datum nachtragen | Hosting über GitHub Pages, Liga über eigene Google-Tabelle + Apps Script; keine weiteren externen Dienste, keine Kosten, keine Google Fonts. (N, AA) | Hosting muss kostenlos sein (N) | Grund nachtragen (welche Alternativen geprüft wurden, ist nicht dokumentiert). **Offener Konflikt:** Pages bei privatem Repo nicht kostenlos (D-05, B-012) |
+| E-019 | Datum nachtragen | Liga-URL wird per Einladungslink verteilt, nicht in `config.js`. (AA) | URL soll nicht im öffentlichen Repo stehen (AA) | URL in `config.js` |
+| E-020 | 29.11.2026 | Repo `fluenta` privat. (PP, A-12) | Liga-Sicherheit ist bis zum Audit (Schritt 5) nicht bewertet (A-12) | Öffentliches Repo – vorerst. Steht zur Entscheidung (B-012) |
+| E-021 | 29.11.2026 | Git-Repo ist die einzige Quelle; Artifact und OneDrive sind nur Ausgaben. (PP, Schritt 1) | Drei Kopien ohne Versionsstand: kein Rückweg bei Fehlern, Gefahr alter Kopien (PP) | Artifact bzw. OneDrive als Arbeitsstand |
+| E-022 | Datum nachtragen; SemVer seit 29.11.2026 | Eine einzige Versionsnummer in `js/version.js`; SemVer (Fix/Feature/Bruch), Tag und CHANGELOG je Version. (AA, PP) | Ohne neue Nummer bekommen installierte Apps die Änderung nicht (CLAUDE.md); Rückweg über Tags (PP) | – |
+| E-023 | 2.4 (29.11.2026) | Update-Hinweis statt Zwangs-Update; aktualisiert erst nach Tippen. (AA) | Nie mitten in einer Lektion aktualisieren (AA) | Automatisches Update |
+| E-024 | 2.4 (29.11.2026) | Paket-Import im Sandbox-iframe, kein `new Function` im App-Kontext. (AA) | Kein Zugriff fremder Pakete auf Spielstand und Liga-Adresse (AA) | `new Function` im App-Kontext |
+| E-030 | 29.11.2026 | **Lern-Kennzahlen werden erfasst** und an die eigene Google-Tabelle übertragen. Weiterhin keine Analyse-, Werbe- oder sonstigen Dienste Dritter. **Ersetzt** den Grundsatz „kein Tracking“ aus `CLAUDE.md`/README. (N) | „Kein Tracking ist kein Ziel mehr“ (N); die Erfolgskriterien in `01` sollen über alle Nutzer messbar sein (Kontext Schritt 3, Frage 3) | Nur lokale Werte, die jeder selbst abliest und in einen Feedbackbogen einträgt |
+
+### Didaktik und Lernpfad
+| Nr. | Datum | Entscheidung | Grund | Verworfene Alternativen |
+|---|---|---|---|---|
+| E-025 | Datum nachtragen | Lernmethoden wissenschaftlich begründet und nicht aufweichen: Abrufen, verteiltes Wiederholen (Leitner 1/3/7/16/35/75 Tage), Mastery, explizite Grammatik mit erklärendem Feedback. (02, N) | Quellen in `02-Didaktik.md` | – |
+| E-026 | 29.11.2026 | Lernpfad: Niveau → 3 Stufen → Einheiten; Boss je Stufe (80 %, kein zweiter Versuch), Endboss je Niveau (24 Fragen, 80 %) als einziger Weg ins nächste Niveau. (02, N) | Mastery Learning (02); Nutzerwunsch Zwischenstufen + Bosse (N) | Grund nachtragen (Vorgänger-Lernpfad vor „2.0“ nicht dokumentiert, D-16) |
+| E-013 | Datum nachtragen | Kein Zieldatum. (AA) | Grund nachtragen. Hinweis: Spielstand enthält noch `goal.date` (B-026) | Zieldatum |
+| E-014 | Datum nachtragen | Keine vorgeschalteten Wortkarten; neue Wörter direkt abfragen, Schreiben vor Auswahl. (AA) | Pretesting- und Generierungseffekt (02) | Wortkarten vor der Abfrage |
+| E-015 | 29.11.2026 | Keine festen Wiederholungsschleifen für Wörter, die sofort sitzen; richtig ohne Tipp → direkt Leitner-Stufe 2. (AA, N) | Keine ständigen Wiederholungen bekannter Wörter (N) | Feste Wiederholungsschleifen |
+| E-016 | 2.1/2.2 (29.11.2026) | Vokabeln Deutsch → Englisch; Englisch → Deutsch nur selten (Blitz/Duell ca. 20 %). (AA, N) | Produktion vor Wiedererkennen (02); Nutzerwunsch „Deutsch oben, Englisch suchen“ (N) | Englisch → Deutsch als Standard |
+| E-017 | Datum nachtragen | Grammatik-Erklärung Schritt für Schritt. (AA) | Grund nachtragen (Bezug zu „explizite Grammatik“ in 02 naheliegend, aber nicht belegt) | Grund nachtragen |
+| E-011 | Datum nachtragen | Liga: alle starten montags bei 0; Bots lernen nur, wenn der Spieler lernt. (AA) | Grund nachtragen | Grund nachtragen |
+| E-012 | Datum nachtragen | Keine Lebenspunkte/Herzen; Bosse haben einen Lebensbalken des Bosses. (AA) | Herzen blockieren das Lernen (AA) | Herzen-System |
+| E-027 | 2.3 (29.11.2026) | Tipps kosten Kristalle (5), kein Tipp in Boss, Endboss, Duell, Einstufung, Blitzrunde; Tipp-Antworten zählen nicht als „sitzt sofort“. (AA, N) | Grund nachtragen | Kostenlose Tipps |
+| E-028 | 2.3 (29.11.2026) | Grammatik enthält selbst formulierte Produktion (`sw`, `ew`). (AA, N) | Grund nachtragen (Generierungseffekt in 02 naheliegend) | Nur Auswahlaufgaben |
+| E-031 | 29.11.2026 | Keine KI beim Lernen ist **Nicht-Ziel** (`01`). Freies Sprechen mit KI-Bot damit ausgeschlossen; nur geführte Dialoge ohne KI denkbar. (N) | Grund nachtragen (Vorgabe aus Schritt 3) | KI-Anbindung mit eigenem API-Schlüssel (Option b in altem Backlog) |
+| E-032 | 29.11.2026 | Lernwirkung wird **nicht** über einen wiederholten Einstufungstest gemessen, sondern über Boss-/Endboss-Ergebnisse. (N) | Grund nachtragen | Einstufung nach z. B. 8 Wochen wiederholen |
+| E-033 | 29.11.2026 | Keine Prüfungsvorbereitung (Cambridge, TOEIC) als Ziel. (N) | Grund nachtragen | Prüfungsformat als Inhaltsbereich (altes Backlog). Folge für Rubrik `pruefung`: B-016 |
+
+### Arbeitsweise
+| Nr. | Datum | Entscheidung | Grund | Verworfene Alternativen |
+|---|---|---|---|---|
+| E-029 | 29.11.2026 | Erst Aufräum-Fahrplan (Schritte 1–9), Feature-Sperre bis Schritt 9; danach nur über Backlog und Feature-Zyklus. Hörtexte zurückgestellt. (PP, N) | Features vor Fundament, mehrfach gedrehte Entscheidungen, keine Versionierung (PP, Ausgangslage) | Weiterbauen parallel zum Aufräumen |
+| E-034 | 29.11.2026 | Alte `Fluenta-Arbeitsanweisung.md` im Claude-Projekt schon jetzt durch `CLAUDE.md` ersetzt (nicht erst in Schritt 9). (N) | Grund nachtragen | Ersatz erst in Schritt 9 (PP) |
+
+Nummern sind nicht chronologisch, sondern in der Reihenfolge der Erfassung vergeben. Nächste freie Nummer: E-035.
