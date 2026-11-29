@@ -1,0 +1,41 @@
+# Changelog
+
+Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich aus der alten Arbeitsanweisung zusammengestellt, nur aus vorhandenen Angaben. Ob ein Punkt neu oder geändert war, ist dort meist nicht unterschieden; Behebungen sind für diese Versionen nicht dokumentiert. Zuordnungsfragen: `docs/00-Ausgangslage.md`, D-16 und D-17.
+
+## [Unveröffentlicht]
+### Geändert
+- Dokumentation in `CLAUDE.md`, `docs/01`–`09` und `CHANGELOG.md` aufgeteilt (Aufräum-Schritt 2). Kein App-Code geändert.
+
+## [2.4.0] – Tag `v2.4.0` (Commit `7a78aec`), Doku-Datum 29.11.2026
+### Neu / geändert
+- Tastatur: Esc schließt Sheet bzw. Lektion (Boss/Duell mit Sicherheitsabfrage über das X); Enter = prüfen/weiter, 1–4 = Auswahl.
+- Dialoge und Lektion: Hintergrund `inert` (`F.syncInert`), Fokus springt in den Dialog und zurück, Rückmeldung per `aria-live`.
+- Hover-Effekte nur bei Maus.
+- Paket-Import in Sandbox-iframe ohne Zugriff auf Spielstand und Liga-Adresse; kein `new Function` mehr im App-Kontext.
+- Code-Format Prettier (Zeilenbreite 120).
+- Offline: `sw.js` speichert alle App- und Inhaltsdateien der Version vorab; Startseite Netz zuerst (max. 3 s); Update-Hinweis „Neue Version ist bereit – Aktualisieren“, aktualisiert erst nach Tippen.
+- Inhalt: `vocab-verwechslung.js` (Sets `b1-wortpaare`, `b1-falsefriends`, `b2-falsefriends`).
+
+## [2.3] – Doku-Datum 29.11.2026
+### Neu / geändert
+- Selbst formulieren: bekannte Satzbau-Aufgaben zu 60 % als `sw`, bekannte Fehler-finden-Aufgaben zu 50 % als `ew`; „Ich hatte recht“ für andere richtige Formulierungen.
+- Tipps kosten Kristalle: „Anfangsbuchstaben zeigen“ bei `vtype`, `mg`, `sw` kostet 5 Kristalle; kein Tipp in Boss, Endboss, Duell, Einstufung, Blitzrunde; Tipp-Antworten zählen nicht als „sitzt sofort“.
+
+## [2.1] / [2.2] – Doku-Datum 29.11.2026
+Die alte Doku fasst beide Versionen als „Aufgaben-Logik (seit 2.1/2.2)“ zusammen; welche Punkte zu welcher Version gehören, ist nicht dokumentiert.
+### Neu / geändert
+- Vokabeln grundsätzlich Deutsch → Englisch (`vtype`, `vmcr`, `vgap`); Englisch → Deutsch (`vmc`) nur noch selten.
+- Neues Wort sofort selbst schreiben (`F.qFirst`); richtig ohne Tipp = direkt Leitner-Stufe 2.
+- Synonyme beim Tippen als „Auch richtig“ (`F.synonymsOf`).
+- Ablenker nach Wortart, Schreibweise, Endung, Set, Niveau; Verwechslungspartner aus `note` immer dabei (`vDistract`).
+- Grammatik-Auswahl ab zweiter Begegnung zu 70 % als Tippaufgabe `mg`.
+- Zwei Lücken in `m` über `F.fillGap`.
+- Paare finden nur bei mindestens 2 nicht sitzenden Wörtern, ohne Bewertung.
+- Einstufung in Blöcken à 5 mit Nachprüf-Block.
+- Wortschatz-Check für ungesehene Wörter unterhalb des eigenen Niveaus (`F.startVocabCheck`).
+- Lösung wird automatisch vorgelesen (abschaltbar, `settings.say`).
+- Handy: Eingabefeld synchron fokussiert, nach dem Prüfen readOnly, Enter = Weiter.
+
+## [2.0] – Datum nicht dokumentiert
+### Neu / geändert
+- Liga-Push sendet zusätzlich `av` (Gesicht als JSON-Text).
