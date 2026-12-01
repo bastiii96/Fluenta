@@ -4,6 +4,24 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.4.8] – 01.12.2026
+Liga-Block (Aufräum-Schritt 6). Die Liga ist damit sicher betreibbar, aber weiterhin nicht live getestet (B-050). App und `backend/Code.gs` passen nur in dieser Fassung zusammen.
+### Behoben
+- Über eine fremde Liga-Gruppe ließ sich jeder Spielstand lesen und überschreiben. Profil und Spielstand hängen jetzt an ID **und** Gruppe (B-052).
+- Kein Liga-Profil mehr ohne Schutz: Ohne PIN überträgt die App nichts, der Server legt ohne PIN kein Profil an (B-049).
+- Der PIN-Hash wirkt nicht mehr als Schlüssel: Jedes Gerät meldet sich mit einem eigenen Zufallsschlüssel an; die PIN dient nur zum Anlegen und zum Anmelden eines neuen Geräts, mit Sperre nach 5 Fehlversuchen für 15 Minuten. In der Tabelle stehen PIN und Schlüssel nur als Prüfsumme mit geheimem Server-Salz. Der PIN-Hash steht nicht mehr im Spielstand und nicht mehr in der Sicherungsdatei (B-046, E-043).
+- Einladungslink stellt die Liga erst nach Rückfrage um (Liga-Code, Hinweis auf übertragene Daten, „ersetzt deine bisherige Liga“); nur Adressen der Form `https://script.google.com/macros/s/<ID>/exec` (B-053).
+- PIN ändern wird erst nach Zustimmung des Servers übernommen; andere Geräte des Profils laufen weiter (B-057).
+- Server prüft Formate (Farbe, Sprache, Stufe, Woche, Duell-Datum), begrenzt Zahlen (XP, Serie, Duell 0–100) und speichert alle Texte als Text (keine Formeln) (B-062).
+- Spielstände über 45.000 Zeichen konnten in der Tabelle kaputtgehen, wenn ein Stück mit einem Apostroph begann (Google entfernt es). Jedes Stück wird jetzt als Text markiert (gefunden im Liga-Block, unter B-062).
+### Geändert
+- Liga-Schnittstelle: `push` mit Geräteschlüssel, neu `login` (ersetzt `pull`), `setpin` mit Geräteschlüssel, Fehler mit `code` (`NEED_PIN`, `AUTH`, `LOCKED`, `BAD`). Liga-Status „PIN fehlt“ bzw. „Gerät nicht angemeldet“ mit Knopf im Profil; PIN-Zeile nur bei eingerichteter Liga.
+- Server-Revision `srvRev` je Spielstand wird gezählt und in `S.sync.srvRev` abgelegt (Vorbereitung B-083, noch ohne Prüfung).
+- Server liest beim Speichern nur die Spalten ID und Gruppe statt aller Spielstände (Teil von B-061).
+- „Verbindung testen“ hat ein Zeitlimit (15 s).
+### Tests
+- Neu: `tools/test-backend.mjs` mit `tools/gas-mock.mjs` (Nachbau von Apps Script, 17 Fälle, rot am alten `Code.gs`). Rauchtest: Pfade „Liga Ende-zu-Ende“ (gegen den Nachbau als lokaler Server `tools/gas-server.mjs`) und „B-053 Einladung“.
+
 ## [2.4.7] – 01.12.2026
 ### Behoben
 - Fortschritt hängt nicht mehr an der Position einer Aufgabe in der Inhaltsdatei: Jede Grammatik-Aufgabe, Lesefrage und jeder Dialog hat eine feste `id` (gleich der bisherigen ID, Spielstände bleiben gültig). Einfügen, Löschen oder Umsortieren von Inhalten verschiebt keinen Leitner-Stand und kein Fehlerheft mehr (B-064).

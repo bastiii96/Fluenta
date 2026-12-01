@@ -12,4 +12,10 @@ Das Repo ist die einzige Quelle, auch für das Backend. Wird `Code.gs` geändert
 
 Zielbild (E-041, 01.12.2026): Die Tabelle wird später die maßgebliche Quelle für Spielstände (B-083). Deshalb wird im Liga-Block (S6) die Absicherung so gebaut, dass ein serverseitig geprüftes Geheimnis je Profil auch Laden und Speichern des Spielstands schützt und eine Revisionsprüfung vorbereitet ist. Größe und Grenzen der Tabelle: B-084.
 
-Einrichtung: erst nach dem Audit (Schritt 5), damit die Sicherheitsbefunde (B-023, B-046, B-049) vorher eingearbeitet werden können.
+Einrichtung: Anleitung im Kopf von `Code.gs`. Die Sicherheitsbefunde aus dem Audit sind seit 2.4.8 eingearbeitet (Liga-Block: B-052, B-049, B-046, B-053, B-057, B-062; Modell E-043: Geräteschlüssel + PIN nur zum Anmelden). Die Einrichtung mit Live-Test auf zwei Geräten ist B-050.
+
+## Stand 2.4.8 (Liga-Block, 01.12.2026)
+- Neu geschrieben für den Liga-Block: Profil = (ID, Gruppe), Geräteschlüssel, `login` (ersetzt `pull`), Sperre nach Fehlversuchen, Prüfung der Werte, Server-Revision `srvRev`. Schnittstelle: `docs/04-Architektur.md` Abschnitt 8.
+- **Skript-Eigenschaft `salt`** wird beim ersten Aufruf automatisch angelegt (Projekteinstellungen → Skripteigenschaften). Nicht löschen und nicht weitergeben: Ohne sie passen alle gespeicherten PINs und Geräte nicht mehr.
+- Getestet nur im Nachbau: `node tools/test-backend.mjs` (17 Fälle), Rauchtest-Pfad „Liga Ende-zu-Ende“. Nicht gegen echtes Google (B-050).
+- Kein Übergang von einer alten Tabelle nötig: Es gab nie eine (E-042, Testphase).

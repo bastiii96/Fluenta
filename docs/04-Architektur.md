@@ -75,6 +75,7 @@ Alle Werte sind JSON. Zugriff über `F.ls` (Fehler beim Lesen → `null`, beim S
 | `fluenta.liga` | `{ url, code }` – Liga je Gerät, überschreibt `config.js` | `F.setLigaCfg` (Formular, Einladungslink) |
 | `fluenta.board.<code>` | Zwischenspeicher der Liga-Tabelle: `{ at, players: [], duel: [] }` (Felder: Abschnitt 8) | `storeBoard` nach Push/Refresh |
 | `fluenta.queue` | `{ <profil-id>: ms }` – je Profil „Push fehlgeschlagen, nachholen“ (seit 2.4.4, B-060; altes Format `{ id, at }` wird beim Lesen übernommen). Nachgeholt wird nur für das aktive Profil | `F.League.push`; Eintrag des Profils gelöscht nach Erfolg |
+| `fluenta.dev.<id>` | `{ k: <Geräteschlüssel, 32 Hex>, p?: <PIN-Prüfsumme bis zum Anlegen in der Liga> }` (seit 2.4.8, E-043). Nicht im Spielstand, nicht im Export | `F.devKey`, `F.setPendingPin`, `F.dropDevice`; gelöscht mit dem Profil |
 | `fluenta.custom.<sprache>` | Liste importierter Pakete (reine Daten) | `F.importPackText`, `F.removeCustomPack` |
 
 ## 5. Spielstand `fluenta.p.<id>`
@@ -116,8 +117,8 @@ Definiert in `F.defState()` (`store.js`). Beim Laden ergänzt `F.mergeState` feh
 | `endboss` | `{ Niveau: Datum | "frei" }` | Niveau abgeschlossen |
 | `bossFail` | `{ Stufen-ID: [Einheiten-Schlüssel] }` | Schwache Einheiten nach Niederlage |
 | `open` | `{}` | Wird gelesen (`F.stageUnlocked`), nie geschrieben (B-044) |
-| `pinHash` | Hex-String oder `""` | PIN-Hash (Abschnitt 9) |
-| `sync` | `{ last: ms }` | Letzter erfolgreicher Liga-Push |
+| `pinSet` | Boolean | Seit 2.4.8 (E-043): Die Liga hat eine PIN für dieses Profil. Ersetzt `pinHash` (bis 2.4.7 PIN-Hash im Spielstand; wird beim Laden entfernt, B-046). Die PIN selbst liegt nirgends auf dem Gerät |
+| `sync` | `{ last: ms, srvRev: Ganzzahl }` | Letzter erfolgreicher Liga-Push; `srvRev` = Server-Revision des zuletzt übertragenen Stands (seit 2.4.8, Abschnitt 8/11, noch ohne Prüfung) |
 | `updatedAt` | ms | Zeitpunkt des letzten Speicherns (nur Anzeige; nicht für Konflikte, Geräteuhren gehen verschieden) |
 | `rev` | Ganzzahl ≥ 0 | **Revision** (seit 2.4.4, B-003): +1 je erfolgreichem `F.save`. Grundlage der Konfliktregel (Abschnitt 11), später auch im Server (B-083). Alte Stände: 0 über `mergeState` |
 
@@ -145,40 +146,62 @@ Zusätzlich wirkt `F.mergeState` als stille Migration (fehlende Felder mit Stand
 - Unter `file://` wird kein Service Worker registriert.
 
 ## 8. Liga-Schnittstelle
-Backend: Google-Tabelle + Google Apps Script als Web-App (`backend/Code.gs`, Herkunft und Stand: `backend/README.md`). Bereitstellung laut Kopf der Datei: „Ausführen als: Ich“, „Zugriff: Jeder“ (ohne Anmeldung aufrufbar).
+Stand 2.4.8 (Liga-Block S6, E-043). Backend: Google-Tabelle + Google Apps Script als Web-App (`backend/Code.gs`, Herkunft und Einrichtung: `backend/README.md`). Bereitstellung laut Kopf der Datei: „Ausführen als: Ich“, „Zugriff: Jeder“ (ohne Anmeldung aufrufbar). **Nie live betrieben**, nur gegen den Nachbau `tools/gas-mock.mjs` getestet (B-050).
 
-**Transport (`call` in `league.js`):** URL aus `F.ligaCfg().url`. POST mit JSON im Body und `Content-Type: text/plain;charset=utf-8` (vermeidet CORS-Preflight; Apps Script liest `e.postData.contents`). GET mit Query-Parametern. `redirect: "follow"`, Zeitlimit 15 s. Antwort muss JSON mit `ok: true` sein; sonst Fehler mit `error`-Text. Nicht-JSON → Hinweis „Ist die Web-App für ‚Jeder‘ freigegeben?“.
+**Transport (`call` in `league.js`):** URL aus `F.ligaCfg().url`. POST mit JSON im Body und `Content-Type: text/plain;charset=utf-8` (vermeidet CORS-Preflight; Apps Script liest `e.postData.contents`). GET mit Query-Parametern. `redirect: "follow"`, Zeitlimit 15 s (auch `L.test`). Antwort muss JSON mit `ok: true` sein; sonst Fehler mit `error`-Text und `code` (am Fehlerobjekt `e.code`). Nicht-JSON → Hinweis „Ist die Web-App für ‚Jeder‘ freigegeben?“.
 
-**Gruppe:** Der Server normalisiert den Liga-Code (`grp`): klein, nur `a–z 0–9 ä ö ü ß _ -`, max. 30 Zeichen, leer → `familie`. Die App schreibt den Code nur klein und ohne Randleerzeichen. Ein Code mit anderen Zeichen landet also serverseitig in einer anderen Schreibweise.
+**Gruppe:** Der Server normalisiert den Liga-Code (`grp`): klein, nur `a–z 0–9 ä ö ü ß _ -`, max. 30 Zeichen, leer → `familie`. Die App schreibt den Code nur klein und ohne Randleerzeichen.
+
+**Identität (E-043):** Profil = (ID, Gruppe); dieselbe ID in einer anderen Gruppe ist ein anderes Profil mit eigenem Spielstand und eigener PIN (B-052). Je Gerät und Profil ein **Geräteschlüssel** (32 Hex-Zeichen aus `crypto.getRandomValues`), abgelegt in `fluenta.dev.<id>` (`F.devKey`), nie im Spielstand oder Export. Die **PIN** (4–6 Ziffern, App sendet `F.pinHash`) dient nur zum Anlegen des Profils und zum Anmelden eines neuen Geräts. Bis der Server das Profil angelegt hat, liegt die PIN-Prüfsumme als `p` in `fluenta.dev.<id>` (`F.setPendingPin`) und wird danach gelöscht. Der Spielstand kennt nur `pinSet` (true = Server hat eine PIN). Server speichert PIN und Schlüssel nur als HMAC-SHA256 mit geheimem Server-Salz (Skript-Eigenschaft `salt`, beim ersten Aufruf erzeugt; löschen = alle PINs und Geräte ungültig), höchstens 5 Schlüssel je Profil (ältester fällt heraus).
 
 | Aufruf | Methode | App sendet | Server prüft und tut | Antwort |
 |---|---|---|---|---|
-| `ping` | GET `?a=ping` | – | – | `{ ok: true, app: "fluenta" }` |
+| `ping` | GET `?a=ping` | – | – | `{ ok: true, app: "fluenta", api: 2 }` |
 | `board` | GET | `a=board, g, w, d` | `w` wird ignoriert; `d` = Tag für das Duell (sonst heute, Europe/Berlin) | `{ ok, board: { players, duel } }` |
-| `push` | POST | `a, g, id, pin=<pinHash>, state=<Spielstand als JSON-Text>` + Kurzwerte | Hat das Profil (ID + Gruppe) eine gespeicherte PIN, muss `pin` passen. Schreibt bzw. ergänzt die Zeile in `players` (PIN bleibt die zuerst gespeicherte). Duell: nur der erste Eintrag je Gruppe, Tag und ID zählt. `state` wird gespeichert, wenn < 1,8 MB (40 × 45.000 Zeichen) | `{ ok, board }` |
-| `pull` | POST | `a=pull, g, id, pin=<pinHash>` | Profil muss in der Gruppe existieren; PIN-Prüfung nur, wenn eine PIN gespeichert ist | `{ ok, state }`; Fehler „Profil nicht gefunden“, „PIN falsch“ |
-| `setpin` | POST | `a=setpin, g, id, pin=<alter Hash>, newpin=<neuer Hash>` | Unbekanntes Profil → `ok` ohne Wirkung. PIN-Prüfung nur, wenn eine PIN gespeichert ist | `{ ok }`; Fehler „alte PIN falsch“ |
-| sonst | | | | `{ ok: false, error: "unbekannte Aktion" }` |
+| `push` | POST | `a, g, id, key, state=<Spielstand als JSON-Text>` + Kurzwerte; `pin` nur solange das Profil noch nicht angelegt ist | Unbekanntes Profil: nur mit gültiger `pin` anlegen (sonst `NEED_PIN`). Bekanntes Profil: `key` muss passen (sonst `AUTH`). Kurzwerte geprüft (unten). Duell: nur der erste Eintrag je Gruppe, Tag und ID. `state` nur, wenn JSON-Objekt mit derselben `id` und ≤ 1,8 MB; `pinHash` wird entfernt. | `{ ok, board, srvRev }` (`srvRev` nur, wenn ein Spielstand gespeichert wurde) |
+| `login` | POST | `a, g, id, pin, key` | Profil muss existieren. Gesperrt nach 5 Fehlversuchen für 15 min (`LOCKED`; `CacheService`, Zähler je Gruppe+ID). Falsche PIN → `AUTH` und Zähler +1. Richtig → Zähler gelöscht, `key` aufgenommen | `{ ok, state, srvRev }` |
+| `setpin` | POST | `a, g, id, key, newpin` | `key` muss zum Profil gehören (`AUTH`), sonst ersetzt die PIN. Schlüssel anderer Geräte bleiben gültig | `{ ok }` |
+| sonst | | | | `{ ok: false, code: "BAD", error: "unbekannte Aktion" }` |
 
-Alle POST-Aufrufe laufen unter einer Skript-Sperre (`LockService`, bis 20 s Wartezeit). Eine Aktion zum Löschen gibt es nicht; „Profil auf diesem Gerät löschen“ lässt die Zeilen in der Tabelle stehen.
+Fehler-Codes: `NEED_PIN` (Profil in dieser Gruppe unbekannt, PIN nötig), `AUTH` (Schlüssel bzw. PIN passt nicht), `LOCKED`, `BAD` (Format), `ERR` (Ausnahme im Server). Die Sperre trifft nur `login`; ein Angreifer kann damit das Anmelden neuer Geräte 15 Minuten blockieren, nicht aber die Übertragung der angemeldeten Geräte. `CacheService` kann Einträge früher verdrängen (Google: Ablaufzeit ist „nur ein Vorschlag“), die Sperre ist also best effort.
 
-**Kurzwerte beim Push (`summary` in der App):** `id`, `lang`, `name`, `color`, `av` (Gesicht als JSON-Text), `lvl`, `tier`, `week`, `weekXP`, `totalXP`, `streak`, `goal` (Tagesziel-XP), `duelDate`, `duelScore` (−1 = heute nicht gespielt), `duelMs`. Gespeichert werden alle **außer `av`** (B-038). Der Server übernimmt Zahlen ungeprüft (keine Obergrenzen, z. B. Duell > 97 Punkte möglich).
+Alle POST-Aufrufe laufen unter einer Skript-Sperre (`LockService`, bis 20 s Wartezeit). Eine Aktion zum Löschen oder zum Abmelden eines Geräts gibt es nicht (B-094); „Profil auf diesem Gerät löschen“ lässt die Zeilen in der Tabelle stehen und löscht den Geräteschlüssel.
 
-**Tabellenblätter** (werden beim ersten Zugriff angelegt, alle Zellen als Text formatiert; ID, Name, PIN, Woche, Duell-Datum zusätzlich mit Apostroph-Präfix):
+**App-Verhalten (`league.js`):** Push nur, wenn `S.pinSet` oder eine PIN zum Anlegen vorliegt; sonst Status `pin` („PIN fehlt – ohne PIN wird nichts übertragen“). Antwort `NEED_PIN` → `pinSet = false`, Status `pin`; `AUTH` → Status `anmelden` („Dieses Gerät ist noch nicht angemeldet“, z. B. nach dem Laden einer Sicherung auf einem neuen Gerät). In beiden Fällen keine Warteschlange, im Profil erscheint ein Knopf zum PIN-Blatt (`F.pinSheet`). `L.setPin` (festlegen/ändern), `L.login` (Profil von anderem Gerät laden, F-061), `L.connect` (dieses Gerät für das aktive Profil anmelden, danach Push; der Stand auf dem Gerät bleibt – Abgleich erst mit B-083).
+
+**Kurzwerte beim Push (`summary` in der App):** `id`, `lang`, `name`, `color`, `av` (Gesicht als JSON-Text), `lvl`, `tier`, `week`, `weekXP`, `totalXP`, `streak`, `goal` (Tagesziel-XP), `duelDate`, `duelScore` (−1 = heute nicht gespielt), `duelMs`. Gespeichert werden alle **außer `av`** (B-038). Prüfung im Server (B-062): `lang` `^[a-z]{2,3}$` (sonst `en`), `color` `#rrggbb` (sonst leer), `lvl` z. B. `B1` oder `ES B1` (sonst leer), `week` `JJJJ-Www` (sonst leer), `tier` 0–6, `weekXP` 0–100.000, `totalXP` 0–10⁸, `streak` und `goal` 0–10.000, Duell nur für heute ±1 Tag (Berlin) mit ganzzahligen 0–100 Punkten, `duelMs` 0–3.600.000. Name max. 20 Zeichen ohne Steuerzeichen. Alle Texte mit Apostroph-Präfix (keine Formeln, keine Umwandlung). Fälschen bleibt möglich (bewusst akzeptiert, Familien-Liga).
+
+**Tabellenblätter** (werden beim ersten Zugriff angelegt, alle Zellen als Text formatiert):
 
 | Blatt | Spalten |
 |---|---|
-| `players` | `id, group, lang, name, color, lvl, tier, pin, week, weekXP, totalXP, streak, goal, updated` (eine Zeile je ID und Gruppe) |
+| `players` | `id, group, lang, name, color, lvl, tier, pin, keys, week, weekXP, totalXP, streak, goal, updated` – eine Zeile je (ID, Gruppe); `pin` = HMAC, `keys` = JSON-Liste von HMAC-Werten |
 | `duel` | `group, date, id, lang, name, color, score, ms` (eine Zeile je Gruppe, Tag, ID) |
-| `states` | `id, group, updated`, danach der Spielstand in Stücken à 45.000 Zeichen (Stücke, die mit `= + - @` beginnen, bekommen ein Apostroph). Gesucht wird **nur nach ID**, nicht nach Gruppe |
+| `states` | `id, group, updated, srvRev`, danach der Spielstand in Stücken à 45.000 Zeichen, jedes Stück mit Apostroph-Präfix (sonst entfernt Google ein führendes `'` bzw. liest `= + - @` als Formel). Gesucht wird nach (ID, Gruppe); beim Suchen werden nur die Spalten ID und Gruppe gelesen |
+
+`srvRev` (04 §11): zählt je gespeichertem Spielstand um 1 hoch, wird bei `push` und `login` zurückgegeben; die App legt den Wert in `S.sync.srvRev` ab. **Noch keine Prüfung** (kommt mit B-083: Server nimmt einen Stand nur an, wenn die Basis-Revision passt).
 
 `cleanup()` löscht Duell-Zeilen älter als 60 Tage, nur wenn von Hand als Zeit-Trigger eingerichtet.
 
 **Was `board` zurückgibt und die App nutzt:**
-- `players[]`: `id, lang, name, color, lvl, tier, week, weekXP, totalXP, streak, goal, updated`. Kein `pin`, kein `av` (App erzeugt das Gesicht aus der ID, B-038). Die App zählt `weekXP` nur bei aktueller `week`; `updated` > 3 Tage = veraltet.
+- `players[]`: `id, lang, name, color, lvl, tier, week, weekXP, totalXP, streak, goal, updated`. Kein `pin`, keine `keys`, kein `av` (App erzeugt das Gesicht aus der ID, B-038). Die App zählt `weekXP` nur bei aktueller `week`; `updated` > 3 Tage = veraltet. Die IDs sind öffentlich für jeden mit der Liga-URL – seit 2.4.8 ohne Folgen, weil eine ID allein nichts öffnet.
 - `duel[]`: `date, id, lang, name, color, score, ms`, schon nach Gruppe und Tag gefiltert. Die App filtert zusätzlich nach Sprache und `score ≥ 0`.
 
-**Takt:** Push nach `F.save()` mit 2,5 s Verzögerung, höchstens alle 45 s (sonst nachgeholt); `force` umgeht die Sperre. Ein Push gleichzeitig. Fehlschlag → `fluenta.queue`, nachgeholt bei `online` oder nach erfolgreichem `board`.
+**Takt:** Push nach `F.save()` mit 2,5 s Verzögerung, höchstens alle 45 s (sonst nachgeholt); `force` umgeht die Sperre. Ein Push gleichzeitig. Fehlschlag (Netz) → `fluenta.queue`, nachgeholt bei `online` oder nach erfolgreichem `board`.
+
+**Größe und Grenzen (B-084, gemessen 01.12.2026):**
+
+| Größe | Wert | Grenze | Bewertung |
+|---|---|---|---|
+| Spielstand leer | ca. 1,1 KB | – | – |
+| Spielstand ungünstigster Fall heute (alle 640 Aufgaben + 746 Wörter in der Wiederholung, Fehlerheft voll mit 200 × 140 Zeichen, 365 Lerntage, 30 Duelle, alle 129 Einheiten) | ca. 162 KB = 4 Zellen | 50.000 Zeichen je Zelle (Stücke à 45.000), max. 40 Stücke = 1,8 MB | Faktor > 10 Reserve; wächst mit neuen Inhalten (Wiederholung ≈ 72 Zeichen je Aufgabe/Wort) |
+| 15 Spieler × 162 KB | ca. 2,4 MB, rund 15 × 8 Zellen in `states` | 10 Mio. Zellen je Tabelle (Google, 2022; seit 09/2026 schrittweise 20 Mio.) | unkritisch |
+| Push-Takt | höchstens 1 je 45 s je lernendem Gerät | 30 gleichzeitige Ausführungen je Nutzer (Apps Script; bei „Ausführen als: Ich“ zählt der Besitzer), 6 min Laufzeit je Ausführung | bei 10–15 Personen unkritisch (Annahme: kurze Aufrufe); Wartezeit an der Skript-Sperre bei gleichzeitigen Pushes im Live-Test messen (B-050, B-061) |
+| Skript-Eigenschaften | Salz einmal je Aufruf gelesen | 50.000 Zugriffe/Tag (private Konten) | unkritisch |
+| Sperr-Zähler | ein Eintrag je (Gruppe, ID) mit Fehlversuchen | Cache: Schlüssel ≤ 250 Zeichen, Wert ≤ 100 KB, Ablauf ≤ 6 h, kann früher verdrängt werden | passt; Sperre best effort |
+| Server liest je Push | alt: alle Spielstände (bei 15 × 162 KB ≈ 2,4 Mio. Zeichen); neu: Spalten ID/Gruppe + eigene Zeile | – | Teil von B-061 behoben |
+
+Messweg: Spielstand im Browser künstlich gefüllt (`F.C.items`, `F.C.v`, `F.C.units`), Länge von `JSON.stringify`; Leselast im Nachbau (`gas-mock.mjs`). **Nicht gemessen:** Größenlimit einer POST-Anfrage an eine Apps-Script-Web-App (nicht dokumentiert gefunden) und echte Laufzeiten – beides im Live-Test (B-050). Quellen: Google Workspace Updates „Google Sheets doubles cell limit“ (03/2022) und „Doubled cell limits … generally available“ (09/2026); Apps Script „Quotas for Google Services“; Apps Script „Class Cache“; 50.000 Zeichen je Zelle laut Google-Hilfe „Files you can store in Google Drive“ (nur über Sekundärquellen geprüft: ablebits, sheetgo).
 
 ## 9. Sicherheitsgrenzen (Ist)
 Bewertung: `10-Audit.md` Abschnitt 4 (Schritt 5, B-023). Hier nur, was der Code (App und `backend/Code.gs`) tut.
@@ -187,9 +210,9 @@ Bewertung: `10-Audit.md` Abschnitt 4 (Schritt 5, B-023). Hier nur, was der Code 
 |---|---|---|
 | Ausgabe in HTML | Alle Inhalte, Namen und Antworten gehen durch `F.esc` bzw. `F.wordDiff` (escaped), bevor sie in `innerHTML` landen. Gesichter sind SVG aus Zahlen-Indizes. | Nicht automatisch geprüft; jede neue `innerHTML`-Stelle braucht `F.esc`. Werte in Attributen und SVG ebenfalls prüfen: Farben nur als `#rrggbb` (geprüft zentral in `F.face`, sonst Standardfarbe). **Audit S5:** zwei Ausnahmen gefunden (Farbe roh in SVG, `it.g` roh in der `g`-Lösung), **behoben in 2.4.2** (B-054), Regressionstest im Rauchtest. |
 | Paket-Import | Auswertung in `iframe sandbox="allow-scripts"` mit `srcdoc` (eigener, leerer Ursprung): kein Zugriff auf localStorage oder Liga-Adresse. Zurück kommen nur per JSON kopierte Daten; max. 3 MB, 5 s. Kein `new Function` im App-Kontext (E-024). | Regex aus `tr` importierter Pakete läuft im App-Kontext (`new RegExp`), Gefahr extrem langsamer Muster. |
-| Einladungslink | Übernimmt nur Adressen `https://script.google.com/…` bzw. `script.googleusercontent.com`. Formular verlangt `https://script.google.com/…/exec`. | Wer den Link hat, kann in die Gruppe schreiben (B-023). |
-| PIN | Nur Hash gespeichert: SHA-256 aus `fluenta:<id>:<PIN>`; ohne `crypto.subtle` schwacher Ersatz-Hash (FNV). 4–6 Ziffern. Server vergleicht den Hash als Text. | Der Hash wird bei `push`/`pull`/`setpin` gesendet und wirkt damit selbst als Zugangsschlüssel; er steckt zusätzlich im mitgesendeten `state`. 10.000–1.000.000 Möglichkeiten sind mit bekannter ID schnell durchprobiert, der Server bremst Fehlversuche nicht (→ B-046). **Profil ohne gespeicherte PIN:** `pull`, `push` und `setpin` laufen ohne Prüfung; wer zuerst eine PIN setzt, besitzt das Profil (→ B-049). IDs aller Spieler stehen in `board`. |
-| Liga-Daten | Bei jedem Push geht der **ganze Spielstand** an die Tabelle (inkl. Fehlerheft-Antworten, PIN-Hash). `board` gibt weder Spielstand noch PIN aus; den Spielstand gibt nur `pull` heraus. | Web-App ist ohne Anmeldung für jeden mit der URL erreichbar. Werte (XP, Duell-Punkte) werden nicht plausibilisiert; Punkte fälschen ist trivial. Wer die Tabelle besitzt, sieht alle Spielstände im Klartext. |
+| Einladungslink | Seit 2.4.8 (B-053): nur Adressen `https://script.google.com/macros/s/<ID>/exec` (auch im Formular); Übernahme erst nach Rückfrage mit Liga-Code, Datenhinweis und ggf. „ersetzt deine bisherige Liga“. | Ein fremdes Skript in dieser Form ist möglich, Schutz ist die Rückfrage. Wer den Link hat, kann in der Gruppe ein eigenes Profil anlegen und in der Rangliste erscheinen, aber kein fremdes Profil öffnen. Auf iOS öffnet ein Link Safari, nicht die Home-Bildschirm-App (B-094). |
+| PIN und Geräte | Seit 2.4.8 (E-043): Geräteschlüssel (128 Bit) je Gerät und Profil für `push`/`setpin`; PIN (4–6 Ziffern, SHA-256 aus `fluenta:<id>:<PIN>`, ohne `crypto.subtle` schwacher Ersatz-Hash) nur für Anlegen und `login`. Server speichert beides nur als HMAC mit Server-Salz; Sperre nach 5 Fehlversuchen für 15 min. Kein Profil ohne PIN (B-049), Profil = (ID, Gruppe) (B-052). PIN-Hash weder im Spielstand noch im Export, Schlüssel nur in `fluenta.dev.<id>`. | Wer das entsperrte Gerät (bzw. dessen localStorage) hat, hat das Profil; Gerät abmelden gibt es noch nicht (B-094). Die Sperre ist best effort (Cache kann früher verdrängen) und kann von Dritten ausgelöst werden (blockiert dann nur das Anmelden neuer Geräte). Kein Bankschutz (Hinweistext). |
+| Liga-Daten | Bei jedem Push geht der **ganze Spielstand** an die Tabelle (inkl. Fehlerheft-Antworten; seit 2.4.8 ohne PIN-Hash). `board` gibt weder Spielstand noch PIN aus; den Spielstand gibt nur `pull` heraus. | Web-App ist ohne Anmeldung für jeden mit der URL erreichbar. Werte seit 2.4.8 mit Format- und Obergrenzen geprüft (B-062); Punkte fälschen bleibt möglich. Wer die Tabelle besitzt, sieht alle Spielstände im Klartext. |
 | Liga-URL | Nicht in `config.js`, nur per Einladungslink bzw. Formular in localStorage (E-019). | Im öffentlichen Repo wäre die URL damit nicht sichtbar, aber jeder Einladungslink enthält sie (Base64, keine Verschlüsselung). |
 | Service Worker | Cacht nur GET derselben Herkunft. | – |
 | Lokale Daten | localStorage unverschlüsselt, pro Gerät und Browser; auf iOS zusätzlich getrennt zwischen Safari und Home-Bildschirm-App (Abschnitt 11). Löschen der Browserdaten = Stand weg, außer Liga-Sicherung oder Export. | Überschreiben durch alten Stand behoben in 2.4.4 (B-003, Revision). Ziel: Online-Spielstand als Original (E-041, B-083). |
@@ -207,7 +230,7 @@ Gilt für alle Aufräum-Schritte und alle späteren Features. Herkunft: `claude/
 1. **Kein Browser-Feature ohne Prüfung in iOS Safari (auch als Home-Bildschirm-App) und Android Chrome.** Besonders: Speicher, Tab-Abgleich, Audio, Sprachausgabe, Spracherkennung, Benachrichtigungen.
 2. **Speicher nur über eine Stelle:** Alle Lese- und Schreibzugriffe auf den Spielstand laufen über `store.js` (`F.save`, `F.loadProfile`, `F.ls`), mit Revisionsnummer. Kein direkter `localStorage`-Zugriff anderswo (offen: `content.js`, B-088).
 3. **Keine festen Annahmen über die Umgebung:** kein Pflicht-Bezug auf `location.origin`, GitHub-Pages-Pfade oder `file://` im App-Code. (Ist: erfüllt; `file://` wird nur als Sonderfall erkannt, z. B. kein Service Worker.)
-4. **Liga-/Speicher-Schnittstelle herkunftsunabhängig:** POST als `text/plain` (kein CORS-Preflight), Weiterleitung von Apps Script folgen (Ist: so in `league.js`). Liga und Online-Spielstand nutzen dieselbe abgesicherte Identität (serverseitig geprüftes Geheimnis je Profil, Liga-Block in S6).
+4. **Liga-/Speicher-Schnittstelle herkunftsunabhängig:** POST als `text/plain` (kein CORS-Preflight), Weiterleitung von Apps Script folgen (Ist: so in `league.js`). Liga und Online-Spielstand nutzen dieselbe abgesicherte Identität (serverseitig geprüftes Geheimnis je Profil, umgesetzt in 2.4.8: Geräteschlüssel + PIN zum Anmelden, E-043, Abschnitt 8).
 5. **Touch:** Touch-Ziele mindestens ca. 44 px, keine Hover-Abhängigkeit, Safe-Area über `env(safe-area-inset-*)`, kein festes `100vh`, Eingabefelder mindestens 16 px Schrift (sonst zoomt iOS beim Antippen), die Bildschirmtastatur verdeckt keine Eingabefelder.
 6. **Leistung auf älteren Handys:** Größenbudget für Grafik der Spielwelt (SE4), Offline-Cache begrenzen.
 7. **Test auf echten Geräten:** Release-Checkliste mit je einem echten iPhone (Home-Bildschirm-App) und einem Android-Gerät (`09`). Rauchtest mit Handy-Viewport, nach Möglichkeit zusätzlich mit WebKit-Engine (B-089).
@@ -223,7 +246,7 @@ Gilt für alle Aufräum-Schritte und alle späteren Features. Herkunft: `claude/
 
 ### Speicher-Revision (Zielbild, Grundlage für B-003 und B-083)
 - Jeder Spielstand trägt eine Revisionsnummer `rev`. Geschrieben wird nur, wenn der gespeicherte Stand noch die Revision hat, auf der der eigene Stand beruht; dann `rev + 1`. Sonst Konflikt: nicht überschreiben, neueren Stand übernehmen.
-- Für den Server (`Code.gs`, B-083) gilt **dasselbe Prinzip, aber nicht dasselbe Feld**: `rev` ist ein lokaler Zähler je Gerät. Der Online-Abgleich braucht zusätzlich eine Server-Basis (z. B. `srvRev`: Revision des Servers, auf der der lokale Stand beruht); der Server nimmt einen Stand nur an, wenn `srvRev` seiner aktuellen Revision entspricht. Das Feld wird mit B-083 ergänzt (Vorbereitung im Liga-Block), `rev` bleibt für den lokalen Abgleich. (Korrigiert nach Review 01.12.2026, Befund 4.)
+- Für den Server (`Code.gs`, B-083) gilt **dasselbe Prinzip, aber nicht dasselbe Feld**: `rev` ist ein lokaler Zähler je Gerät. Der Online-Abgleich braucht zusätzlich eine Server-Basis (z. B. `srvRev`: Revision des Servers, auf der der lokale Stand beruht); der Server nimmt einen Stand nur an, wenn `srvRev` seiner aktuellen Revision entspricht. Das Feld wird mit B-083 ergänzt (Vorbereitung im Liga-Block), `rev` bleibt für den lokalen Abgleich. **Vorbereitet in 2.4.8:** Spalte `srvRev` in `states` (zählt je gespeichertem Stand hoch), Rückgabe bei `push`/`login`, abgelegt in `S.sync.srvRev`; die Prüfung „nur annehmen, wenn die Basis passt“ fehlt noch (B-083). (Korrigiert nach Review 01.12.2026, Befund 4.)
 - Bewusstes Überschreiben (Import, Laden von anderem Gerät) übernimmt die aktuelle Revision als Basis.
 - **Umgesetzt lokal in 2.4.4 (B-003 + B-060):**
   - `F.save(quiet, st)` liest vor dem Schreiben den gespeicherten Stand (`readDisk`). Gleiche Revision → schreiben, `rev + 1` (nur bei Erfolg). Andere Revision → **nicht** schreiben; `onConflict` lädt den gespeicherten Stand in `F.S`, Hinweis „In einem anderen Fenster wurde weitergelernt …“. Fehlt der gespeicherte Stand bei `rev > 0` (in anderem Fenster gelöscht) → Profilauswahl statt Wiederbeleben. Beschädigter gespeicherter Stand darf überschrieben werden.

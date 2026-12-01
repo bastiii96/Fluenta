@@ -137,25 +137,31 @@ Kernaussagen:
 
 ## 4. Sicherheit (B-023)
 
+**Stand 2.4.8 (Liga-Block, 01.12.2026):** B-052, B-049, B-046, B-053, B-057, B-062 behoben, Modell: Geräteschlüssel je Gerät + PIN nur zum Anmelden (E-043, `04` §8/§9). Nachweis im `Code.gs`-Nachbau (`tools/test-backend.mjs`, 17 Fälle, rot am alten Stand) und im Rauchtest (Pfade „Liga Ende-zu-Ende“, „B-053 Einladung“, rot am alten Stand). Gegen echtes Google weiterhin ungetestet (B-050). Offen: B-063 (Datenhinweis), B-094 (Geräte verwalten).
+
 **Gesamtbewertung B-023:** Für eine private Familien-Liga ist ein einfaches Modell (URL + PIN) angemessen. Der heutige Stand erfüllt aber selbst das nicht: Ein einziger Mitspieler mit der Liga-URL kann jeden Spielstand lesen und überschreiben (B-052). Vor B-050 (Inbetriebnahme) müssen B-052, B-049, B-046, B-053 und B-054 behoben sein. Für die Hosting-Frage (B-012) heißt das: Ein öffentliches Repo ändert an diesen Lücken nichts, weil die Sicherheit ohnehin nicht auf Geheimhaltung des Codes beruhen darf (der App-Code ist bei jedem Hosting für jeden lesbar).
 
-### B-052 Fremde Gruppe öffnet jeden Spielstand – **kritisch** (am Nachbau bestätigt)
+### B-052 Fremde Gruppe öffnet jeden Spielstand – **kritisch** (am Nachbau bestätigt) – **behoben in 2.4.8**
+- **Behebung (S6 Liga-Block, 2.4.8, E-043):** Profil und Spielstand hängen an (ID, Gruppe); in einer fremden Gruppe entsteht nur ein eigenes, leeres Profil. Test: `test-backend` „B-052“, Rauchtest „Liga Ende-zu-Ende“.
 - **Ort:** `backend/Code.gs:63` (Profil = ID **und** Gruppe), 69 (`readState(id)`), 88 / 97–106 (`writeState` sucht nur nach ID), 107–111.
 - **Befund:** Die PIN wird je (ID, Gruppe) geprüft, der Spielstand aber nur nach ID gesucht. Ablauf im Nachbau: `push` mit Opfer-ID in Gruppe „boese“ (dort keine PIN, eigene PIN wird gesetzt) → `pull` in „boese“ liefert den vollständigen Spielstand des Opfers inkl. PIN-Hash und Fehlerheft. Ein weiterer `push` mit `state` überschreibt die Sicherung des Opfers. IDs aller Spieler stehen in `board`.
 - **Empfehlung:** Spielstand je (ID, Gruppe) ablegen **oder** eine ID nur in einer Gruppe zulassen; `pull`/`push` ohne passende Zeile ablehnen. Test im Nachbau als Regressionstest (B-071).
 - **Aufwand:** klein.
 
-### B-049 Profile ohne PIN – hoch (bestätigt)
+### B-049 Profile ohne PIN – hoch (bestätigt) – **behoben in 2.4.8**
+- **Behebung (S6 Liga-Block, 2.4.8, E-043):** Server legt ohne PIN kein Profil an (`NEED_PIN`), `setpin`/`login` nur für bestehende Profile mit gültigem Schlüssel bzw. PIN. App überträgt ohne PIN nichts (Status „PIN fehlt“, PIN-Blatt beim Einrichten der Liga).
 - Bestätigt wie in `08`. Ergänzung: Das Onboarding verlangt die PIN nur, wenn die Liga **vor** der Einrichtung bekannt ist; der spätere Weg (`views.js:1055–1058`) zeigt nur einen Toast und pusht sofort ohne PIN.
 - **Empfehlung:** Server lehnt `push`/`pull`/`setpin` ohne PIN ab (Ausnahme: allererster Push legt die PIN fest, und zwar nur mit PIN). App verlangt die PIN, bevor sie zum ersten Mal pusht.
 - **Aufwand:** klein.
 
-### B-046 PIN-Hash wirkt als Schlüssel – hoch (bestätigt)
+### B-046 PIN-Hash wirkt als Schlüssel – hoch (bestätigt) – **behoben in 2.4.8**
+- **Behebung (S6 Liga-Block, 2.4.8, E-043):** Geräteschlüssel (128 Bit, nur in `fluenta.dev.<id>`) statt PIN-Hash für `push`/`setpin`; PIN nur für `login` mit Sperre (5 Fehlversuche → 15 min, `CacheService`, best effort). Tabelle speichert nur HMAC mit Server-Salz. `pinHash` weder im Spielstand noch im Export (beim Laden entfernt, Server entfernt ihn ebenfalls). Restrisiko: Wer das entsperrte Gerät hat, hat das Profil (kein Bankschutz, Hinweistext bleibt).
 - Bestätigt wie in `08`. Ergänzungen: Der Hash steckt auch in jeder **Sicherungsdatei** (`views.js:1215`) und im Klartext in der Tabelle (`players.pin` und im `state`). Durchprobieren: 10.000 Versuche bei 4 Ziffern, ohne Bremse; die Kontingente von Apps Script verlangsamen das, verhindern es aber nicht (Annahme, nicht gemessen).
 - **Empfehlung:** (1) `pinHash` nie im `state` und nicht im Export mitsenden. (2) Server speichert nicht den App-Hash, sondern einen eigenen Hash davon mit Server-Salz (Skript-Eigenschaft). (3) Fehlversuche je ID zählen und sperren (z. B. 5 Versuche, dann 15 Minuten, `CacheService`). (4) Ehrlicher Hinweistext bleibt („kein Bankschutz“).
 - **Aufwand:** mittel.
 
-### B-053 Einladungslink stellt die Liga ohne Rückfrage um – hoch
+### B-053 Einladungslink stellt die Liga ohne Rückfrage um – hoch – **behoben in 2.4.8**
+- **Behebung (S6 Liga-Block, 2.4.8, E-043):** Rückfrage mit Liga-Code, Adresse (gekürzt), Hinweis auf übertragene Daten und „ersetzt deine bisherige Liga“; Pfad streng `/macros/s/<ID>/exec`. Ein fremdes Skript dieser Form bleibt möglich – die Rückfrage ist der Schutz. Test: Rauchtest „B-053 Einladung“.
 - **Ort:** `main.js:31–39`, `league.js:340–348`.
 - **Befund:** Öffnet man einen `#join=`-Link, wird die Liga-Adresse sofort und still übernommen (nur Toast). Die Prüfung „nur `script.google.com`“ schützt nicht: Jeder kann dort kostenlos ein eigenes Skript bereitstellen. Danach sendet die App bei jedem Speichern den ganzen Spielstand samt PIN-Hash an dieses Skript, und dessen Antwort landet ungefiltert in der Oberfläche (B-054). Eine bestehende Liga wird ebenfalls ohne Nachfrage ersetzt.
 - **Empfehlung:** Bestätigungsdialog mit Liga-Code und Hinweis „Dein Fortschritt wird an diese Liga gesendet“; bei bestehender Liga ausdrücklich „ersetzen?“. Pfad auf `/macros/s/<ID>/exec` prüfen. Kleiner UI-Eingriff, als Sicherheits-Fix zulässig.
@@ -168,13 +174,15 @@ Kernaussagen:
 - **Empfehlung:** Farbe nur aus `F.COLORS` bzw. `/^#[0-9a-f]{6}$/i` zulassen (sonst Standardfarbe), an einer Stelle (`F.face`). `fullSol` vollständig escapen. Regel in `04` Abschnitt 9 ergänzen: Werte in Attributen und SVG ebenfalls prüfen. Automatische Prüfung: einfacher Test, der alle Vorlagen mit `<script>`-Werten füttert (B-071).
 - **Aufwand:** klein.
 
-### B-057 PIN-Änderung ohne Serverbestätigung zerstört den Sync – mittel
+### B-057 PIN-Änderung ohne Serverbestätigung zerstört den Sync – mittel – **behoben in 2.4.8**
+- **Behebung (S6 Liga-Block, 2.4.8, E-043):** PIN liegt nicht mehr auf dem Gerät; `setpin` mit Geräteschlüssel, lokal ändert sich erst nach `ok` etwas. Andere Geräte laufen mit ihrem Schlüssel weiter.
 - **Ort:** `views.js:1197–1206`.
 - **Befund:** Der neue Hash wird lokal gespeichert, bevor der Server zugestimmt hat. Scheitert `setpin` (offline, Fehler), hat das Gerät eine andere PIN als die Tabelle: Jeder weitere Push endet mit „PIN falsch“, die App zeigt nur „Verbindungsfehler“. Gleiches Bild, wenn auf einem zweiten Gerät die PIN geändert wird.
 - **Empfehlung:** Neuen Hash erst nach `ok` übernehmen; bei „PIN falsch“ beim Push eine klare Meldung mit Weg „PIN neu eingeben“.
 - **Aufwand:** klein.
 
-### B-062 Server prüft Werte nicht – mittel
+### B-062 Server prüft Werte nicht – mittel – **behoben in 2.4.8**
+- **Behebung (S6 Liga-Block, 2.4.8, E-043):** Formate per Regex (sonst Standardwert), Zahlen mit Grenzen (weekXP ≤ 100.000, totalXP ≤ 10⁸, Serie ≤ 10.000, Duell 0–100 nur heute ±1 Tag), alle Texte mit Apostroph, Steuerzeichen entfernt; Spielstand muss JSON-Objekt mit derselben ID sein. Zusätzlich gefunden: Spielstand-Stücke, die mit `'` begannen, verloren dieses Zeichen (Google entfernt es) → JSON kaputt; jetzt jedes Stück mit Apostroph. Fälschen bleibt möglich (Familien-Liga, bewusst akzeptiert).
 - **Ort:** `Code.gs:80–86`.
 - **Befund:** XP, Duell-Punkte, Serie ungeprüft (bekannt). Zusätzlich: `color`, `lang`, `lvl` ohne Format- und Apostroph-Schutz; ob Google Formeln in als Text formatierten Zellen per `setValues` auswertet, ist **nicht** geprüft (Annahme: Text-Format verhindert es). Duell: erster Eintrag je Tag zählt, Punkte frei wählbar.
 - **Empfehlung:** Obergrenzen (Duell ≤ 97 bzw. Maximum laut App, weekXP ≤ Plausibilitätswert je Tag), Formate per Regex, alle Textfelder mit Apostroph. Fälschen wird damit aufwendiger, nicht unmöglich (bewusst akzeptiert: Familien-Liga).
@@ -187,7 +195,7 @@ Kernaussagen:
 
 ### Weitere Punkte ohne eigenen Eintrag
 - Paket-Import: Regex aus `tr` läuft im App-Kontext (bekannt, `04`). Risiko nur bei selbst importierten Dateien, niedrig. Wird mit B-054 (Escaping) ausreichend begrenzt.
-- `F.League.test` hat kein Zeitlimit; der Knopf hängt bei schlechtem Netz. Niedrig, im Liga-Block mitnehmen.
+- `F.League.test` hat kein Zeitlimit; der Knopf hängt bei schlechtem Netz. Niedrig, im Liga-Block mitnehmen. **Erledigt 2.4.8** (15 s).
 
 ## 5. Liga-Logik und Betrieb
 

@@ -263,20 +263,31 @@
           msg.textContent = "Lade …";
           try {
             const ph = await F.pinHash(pin, id);
-            const st = await F.League.pull(id, ph);
+            const known = F.profiles().some(p => p.id === id);
+            let got;
+            try {
+              got = await F.League.login(id, ph); // E-043: PIN nur zum Anmelden, dieses Gerät bekommt einen eigenen Schlüssel
+            } catch (e) {
+              if (!known) F.dropDevice(id); // keinen Geräteschlüssel für ein fremdes Profil liegen lassen
+              throw e;
+            }
+            const st = got.state;
+            if (!st) throw new Error("Kein Spielstand gefunden");
             const bad = F.checkState(st);
             if (bad) throw new Error("Spielstand beschädigt (" + bad + ")");
             st.id = id;
             F.confirmLoad(st, "Aus der Liga", () => {
               F.adoptState(st); // bewusst übernehmen, Revision des Geräts als Basis (B-003)
-              F.S.pinHash = ph;
+              F.S.pinSet = true;
+              F.S.sync.srvRev = got.srvRev;
               F.registerProfile();
               F.closeSheet();
               F.toast("Profil geladen");
               F.afterLogin();
             });
           } catch (e) {
-            msg.textContent = /pin/i.test(e.message) ? "PIN falsch." : "Fehler: " + e.message;
+            msg.textContent =
+              e.code === "LOCKED" ? "Zu viele Fehlversuche. Bitte 15 Minuten warten." : e.code === "AUTH" ? "PIN falsch." : "Fehler: " + e.message;
           }
         };
       }
@@ -319,7 +330,7 @@
             F.toast("PIN: 4 bis 6 Ziffern");
             return;
           }
-          S.pinHash = await F.pinHash(p, S.id);
+          F.setPendingPin(S.id, await F.pinHash(p, S.id)); // geht beim ersten Push an die Liga, nie in den Spielstand (B-046)
         }
         S.name = n;
         await F.loadContent(S.lang || "en");
@@ -1070,6 +1081,84 @@
     );
   };
 
+  /* PIN-Blatt (E-043): "set" = festlegen/ändern, "connect" = dieses Gerät mit PIN anmelden.
+     Lokal ändert sich erst etwas, wenn der Server zugestimmt hat (B-057). */
+  F.pinSheet = function (mode, done) {
+    const con = mode === "connect";
+    F.sheet(
+      `<div class="spread"><h2>${con ? "Gerät anmelden" : F.S.pinSet ? "PIN ändern" : "PIN festlegen"}</h2>${closeBtn}</div>
+      <p class="small mute">${con ? "Dieses Profil ist in der Liga schon angemeldet. Gib die PIN ein, die du dort festgelegt hast." : "Mit der PIN öffnest du dein Profil auf anderen Geräten. Ohne PIN wird nichts an die Liga übertragen."} Kein Bankschutz, keine wichtige PIN verwenden.</p>
+      <label class="lbl" for="pn">PIN (4–6 Ziffern)</label><input id="pn" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4–6 Ziffern">
+      <button class="btn primary wide" id="pnGo">${con ? "Anmelden" : "Speichern"}</button><p class="small" id="pnMsg" aria-live="polite"></p>`,
+      el => {
+        el.querySelector("#pnGo").onclick = async () => {
+          const p = el.querySelector("#pn").value.trim();
+          const msg = el.querySelector("#pnMsg");
+          if (!/^\d{4,6}$/.test(p)) {
+            msg.textContent = "4 bis 6 Ziffern.";
+            return;
+          }
+          msg.textContent = "Übertrage …";
+          try {
+            const ph = await F.pinHash(p, F.S.id);
+            if (con) await F.League.connect(ph);
+            else await F.League.setPin(ph);
+            F.closeSheet();
+            F.toast(con ? "Gerät angemeldet" : "PIN gespeichert");
+            done && done();
+          } catch (e) {
+            msg.textContent =
+              e.code === "LOCKED"
+                ? "Zu viele Fehlversuche. Bitte 15 Minuten warten."
+                : e.code === "AUTH"
+                  ? "PIN falsch."
+                  : e.soft
+                    ? e.message
+                    : "Nicht gespeichert: " + e.message;
+          }
+        };
+      }
+    );
+  };
+  /* Einladungslink (B-053): Liga erst nach Rückfrage übernehmen */
+  F.handleInvite = function () {
+    const inv = F.League.readInvite();
+    if (/#join=/.test(location.hash)) {
+      try {
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch (e) {}
+    }
+    if (!inv) return false;
+    const cur = F.ligaCfg();
+    if (cur.url === inv.u && cur.code === inv.g) {
+      F.toast(`Du bist schon in der Liga „${inv.g}“`);
+      return true;
+    }
+    const host = inv.u.replace(/^https:\/\/([^/]+).*$/, "$1") + " …" + inv.u.slice(-14);
+    F.sheet(
+      `<div class="spread"><h2>Liga beitreten?</h2>${closeBtn}</div>
+      <p>Einladung in die Liga <b>„${esc(inv.g)}“</b>.</p>
+      <p class="small mute">Adresse: ${esc(host)}</p>
+      <p class="warn">Dein Spielstand (Fortschritt, Fehlerheft, Lernzeiten) wird an diese Liga gesendet. Tritt nur bei, wenn du den Link von jemandem bekommen hast, den du kennst.</p>
+      ${cur.url ? `<p class="warn"><b>Achtung:</b> Das ersetzt deine bisherige Liga „${esc(cur.code)}“.</p>` : ""}
+      <button class="btn primary wide" id="invOk">Beitreten</button><button class="btn ghost wide" data-close>Abbrechen</button>`,
+      el =>
+        (el.querySelector("#invOk").onclick = async () => {
+          F.setLigaCfg(inv.u, inv.g);
+          F.closeSheet();
+          F.toast(`Liga „${inv.g}“ übernommen`);
+          if (F.S && F.S.onb) {
+            await F.League.refresh();
+            if (!(await F.League.push(true)) && (F.League.status === "pin" || F.League.status === "anmelden"))
+              F.pinSheet(F.League.status === "anmelden" ? "connect" : "set", () => F.render());
+            else if ($("#lesson").hidden) F.render();
+          } else if (F.S === null) F.render();
+          else if (!F.S.onb) F.renderOnb(); // Einrichtung läuft: PIN-Feld erscheint jetzt
+        })
+    );
+    return true;
+  };
+
   /* ================= Profil ================= */
   function ligaForm() {
     const c = F.ligaCfg();
@@ -1082,8 +1171,8 @@
       const url = el.querySelector("#lgUrl").value.trim(),
         code = el.querySelector("#lgCode").value.trim() || "familie";
       const msg = el.querySelector("#lgMsg");
-      if (url && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
-        msg.textContent = "Die Adresse muss mit https://script.google.com/ beginnen und auf /exec enden.";
+      if (url && !F.League.URL_RE.test(url)) {
+        msg.textContent = "Die Adresse muss die Form https://script.google.com/macros/s/…/exec haben.";
         return;
       }
       if (url) {
@@ -1098,11 +1187,12 @@
       F.setLigaCfg(url, code);
       msg.textContent = url ? "Verbunden." : "Gespeichert (nur Bots).";
       if (F.S && F.S.onb && url) {
-        if (!F.S.pinHash) {
-          F.toast("Bitte im Profil eine PIN setzen");
-        }
-        await F.League.push(true);
         await F.League.refresh();
+        // Ohne PIN wird nichts übertragen (B-049): erst PIN festlegen
+        if (!(await F.League.push(true)) && (F.League.status === "pin" || F.League.status === "anmelden")) {
+          F.pinSheet(F.League.status === "anmelden" ? "connect" : "set", after);
+          return;
+        }
       }
       after && after();
     };
@@ -1164,8 +1254,8 @@
         ]
           .map(([r, n]) => `<option value="${r}" ${S.settings.rate == r ? "selected" : ""}>${n}</option>`)
           .join("")}</select></label>
-        <div class="li row"><span>PIN ${S.pinHash ? "gesetzt" : "nicht gesetzt"}</span><button class="link" id="prPin">${S.pinHash ? "Ändern" : "Setzen"}</button></div></div></section>
-      <section class="card" id="ligaSec"><h3>Liga</h3><p class="small mute">Status: ${esc({ aus: "nur Bots", ok: "verbunden", offline: "offline", fehler: "Fehler: " + F.League.lastError }[F.League.status])}${S.sync.last ? ` · zuletzt synchronisiert ${new Date(S.sync.last).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}` : ""}</p>${ligaForm()}</section>
+        ${F.League.enabled() ? `<div class="li row"><span>Liga-PIN ${S.pinSet ? "gesetzt" : "nicht gesetzt"}</span><button class="link" id="prPin">${S.pinSet ? "Ändern" : "Festlegen"}</button></div>` : ""}</div></section>
+      <section class="card" id="ligaSec"><h3>Liga</h3><p class="small mute">Status: ${esc({ aus: "nur Bots", ok: "verbunden", offline: "offline", fehler: "Fehler: " + F.League.lastError, pin: "PIN fehlt – ohne PIN wird nichts übertragen", anmelden: "Dieses Gerät ist noch nicht angemeldet" }[F.League.status] || "")}${S.sync.last ? ` · zuletzt synchronisiert ${new Date(S.sync.last).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}` : ""}</p>${F.League.status === "pin" || F.League.status === "anmelden" ? `<button class="btn primary wide" id="lgPin">${F.League.status === "pin" ? "PIN festlegen" : "Mit PIN anmelden"}</button>` : ""}${ligaForm()}</section>
       <section class="card"><h3>Daten</h3><p class="small mute">Dein Fortschritt liegt auf diesem Gerät${F.League.enabled() ? " und als Sicherung in der Liga-Tabelle" : ""}. Zusätzlich kannst du eine Sicherungsdatei speichern.</p>
         <div class="row"><button class="btn ghost" id="prExp">Sicherung speichern</button><button class="btn ghost" id="prImp">Sicherung laden</button></div>
         <div class="row"><button class="btn ghost" id="prRe">Einstufung wiederholen</button><button class="btn ghost" id="prOut">${IC.logout} Abmelden</button></div>
@@ -1229,32 +1319,8 @@
       F.save();
       F.speak("This is the new speed.");
     };
-    $("#prPin").onclick = () =>
-      F.sheet(
-        `<div class="spread"><h2>PIN</h2>${closeBtn}</div><p class="small mute">Damit öffnest du dein Profil auf anderen Geräten. Keine wichtige PIN verwenden.</p><input id="pn" inputmode="numeric" maxlength="6" placeholder="4–6 Ziffern"><button class="btn primary wide" id="pnGo">Speichern</button>`,
-        el => {
-          el.querySelector("#pnGo").onclick = async () => {
-            const p = el.querySelector("#pn").value.trim();
-            if (!/^\d{4,6}$/.test(p)) {
-              F.toast("4 bis 6 Ziffern");
-              return;
-            }
-            const old = S.pinHash;
-            S.pinHash = await F.pinHash(p, S.id);
-            F.save(true);
-            if (F.League.enabled()) {
-              try {
-                await F.League.call({ a: "setpin", g: F.ligaCfg().code, id: S.id, pin: old, newpin: S.pinHash });
-              } catch (e) {
-                F.toast("PIN lokal gespeichert, Server: " + e.message);
-              }
-            }
-            F.closeSheet();
-            F.toast("PIN gespeichert");
-            F.render();
-          };
-        }
-      );
+    if ($("#prPin")) $("#prPin").onclick = () => F.pinSheet("set", () => F.render());
+    if ($("#lgPin")) $("#lgPin").onclick = () => F.pinSheet(F.League.status === "anmelden" ? "connect" : "set", () => F.render());
     mountLigaForm(v, () => F.render());
     $("#prExp").onclick = () => {
       const blob = new Blob([JSON.stringify({ app: "fluenta", v: 1, state: S })], { type: "application/json" });

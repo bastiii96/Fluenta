@@ -4,7 +4,8 @@
   const KP = "fluenta.profiles",
     KC = "fluenta.current",
     KS = id => "fluenta.p." + id,
-    KL = "fluenta.liga";
+    KL = "fluenta.liga",
+    KD = id => "fluenta.dev." + id; // Geräteschlüssel je Profil, nie im Spielstand oder Export (E-043)
   const ls = {
     get(k) {
       try {
@@ -66,14 +67,15 @@
     endboss: {},
     bossFail: {},
     open: {},
-    pinHash: "",
-    sync: { last: 0 },
+    pinSet: false, // PIN in der Liga gesetzt (die PIN selbst liegt nur als Prüfsumme auf dem Server, E-043)
+    sync: { last: 0, srvRev: 0 }, // srvRev: Server-Revision des zuletzt übertragenen Stands (04 §11, Prüfung erst mit B-083)
     updatedAt: 0,
     rev: 0 // Revision: +1 je erfolgreichem Speichern (B-003, E-041)
   });
   function merge(st) {
     const d = F.defState();
     if (!st || typeof st !== "object") return d;
+    delete st.pinHash; // bis 2.4.7 im Spielstand und in Sicherungen (B-046)
     for (const k in d) {
       if (st[k] === undefined) st[k] = d[k];
       else if (d[k] && typeof d[k] === "object" && !Array.isArray(d[k]) && typeof st[k] === "object" && st[k]) {
@@ -111,6 +113,7 @@
       F.profiles().filter(p => p.id !== id)
     );
     ls.del(KS(id));
+    ls.del(KD(id));
     if (F.currentId() === id) ls.del(KC);
   };
   F.logout = function () {
@@ -250,7 +253,29 @@
   };
   F.setLigaCfg = (url, code) => ls.set(KL, { url: (url || "").trim(), code: (code || "familie").trim().toLowerCase() });
 
-  /* PIN-Hash (kein Klartext; reicht für Familie/Freunde, kein Bankschutz) */
+  /* Geräteschlüssel (E-043): zufällig je Gerät und Profil, meldet dieses Gerät bei der Liga an.
+     Liegt nur in fluenta.dev.<id>, nicht im Spielstand und nicht in der Sicherungsdatei. */
+  F.devRec = id => ls.get(KD(id)) || {};
+  F.devKey = function (id) {
+    const r = F.devRec(id);
+    if (!/^[0-9a-f]{32}$/.test(r.k || "")) {
+      const b = new Uint8Array(16);
+      crypto.getRandomValues(b);
+      r.k = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+      ls.set(KD(id), r);
+    }
+    return r.k;
+  };
+  /* PIN-Prüfsumme, die beim Anlegen des Profils in der Liga noch übertragen werden muss (danach gelöscht) */
+  F.setPendingPin = function (id, ph) {
+    const r = F.devRec(id);
+    if (ph) r.p = ph;
+    else delete r.p;
+    ls.set(KD(id), r);
+  };
+  F.dropDevice = id => ls.del(KD(id));
+
+  /* PIN-Prüfsumme (kein Klartext; reicht für Familie/Freunde, kein Bankschutz). Wird nur zur Liga gesendet, nie gespeichert. */
   F.pinHash = async function (pin, id) {
     const data = new TextEncoder().encode("fluenta:" + id + ":" + pin);
     try {
