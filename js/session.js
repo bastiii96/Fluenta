@@ -1210,7 +1210,9 @@
         const target = it.a[0];
         const fullSol =
           q.type === "g"
-            ? it.g.replace(/___/, it.a[0] ? `<mark>${esc(it.a[0])}</mark>` : "–").replace(/\s*\([^)]*\)\s*$/, "")
+            ? esc(it.g) // B-054: Lückentext aus (importierten) Paketen escapen
+                .replace(/___/, it.a[0] ? `<mark>${esc(it.a[0])}</mark>` : "–")
+                .replace(/\s*\([^)]*\)\s*$/, "")
             : null;
         r.speak = q.type === "g" ? it.g.replace(/___/, it.a[0]).replace(/\s*\([^)]*\)\s*$/, "") : target;
         if (m != null && m !== false) {
