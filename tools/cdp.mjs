@@ -1,7 +1,9 @@
 // Minimaler CDP-Treiber ohne Abhängigkeiten (Node 22: globales WebSocket)
 import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { writeFileSync, rmSync } from "node:fs";
 export async function launch(port = 9333) {
+  // Frisches Profil: sonst liefert ein alter Service Worker den vorigen Code-Stand aus dem Cache
+  rmSync("/tmp/chr" + port, { recursive: true, force: true });
   const p = spawn("google-chrome", ["--headless=new", "--no-sandbox", "--disable-gpu", `--remote-debugging-port=${port}`, "--user-data-dir=/tmp/chr" + port, "about:blank"], { stdio: "ignore" });
   for (let i = 0; i < 50; i++) { try { const r = await fetch(`http://127.0.0.1:${port}/json`); const t = (await r.json()).find(x => x.type === "page"); if (t) return { proc: p, ws: t.webSocketDebuggerUrl }; } catch {} await new Promise(r => setTimeout(r, 200)); }
   throw new Error("chrome start failed");

@@ -50,7 +50,8 @@ Kernaussagen:
 - **Empfehlung:** In Schritt 7 den simulierten Lerner bei `s` die Bank von links nach rechts abräumen lassen (gelegentlich vertauscht). Zusammen mit B-002 (Hänger = Fehler). Kein App-Fix.
 - **Aufwand:** klein.
 
-### B-051 „Weiß ich nicht“ bei „Satz bauen“ friert die Runde ein – **kritisch**
+### B-051 „Weiß ich nicht“ bei „Satz bauen“ friert die Runde ein – **kritisch** – **behoben in 2.4.1**
+- **Behebung (S6, 01.12.2026):** `check()` Fall `s` wertet nur eine gelegte Reihenfolge (Array) aus; „Weiß ich nicht“ = falsch, Titel „So geht's:“, Lösung mit „Warum“ und Tipp. Regressionstest: Pfad „B-051“ in `tools/smoke.mjs`.
 - **Ort:** `js/session.js:981–985` setzt `q.ans = ""`, `check()` Zeile 1263 ruft `q.ans.map(...)`.
 - **Befund:** `TypeError: q.ans.map is not a function`. `SES.answered` ist schon `true`, es gibt kein Feedback und keinen „Weiter“-Knopf. Die Runde lässt sich nur über X verlassen; im Boss/Endboss nur ohne Ergebnis. Bestätigt im Headless-Chrome. Der Rauchtest findet es nicht, weil er bei `s` nie „Weiß ich nicht“ drückt.
 - **Folge:** Häufiger Normalweg („ich kann den Satz nicht“) blockiert Lektion und Boss.
