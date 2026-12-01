@@ -281,6 +281,8 @@ window.F = window.F || {};
   /* Gesicht als SVG. a = Konfiguration, bg = Hintergrundfarbe, mood = Stimmung, extra = { crown, boss } */
   F.face = function (a, bg, mood = "calm", size = 64, extra = {}) {
     a = F.avValid(a) ? a : F.AV_DEFAULT;
+    // Farbe kommt auch aus Liga-Tabelle und Import: nur #rrggbb zulassen (B-054)
+    bg = /^#[0-9a-f]{6}$/i.test(bg) ? bg : "#5b4cf5";
     const id = "fc" + ++FACEID;
     const skin = F.AV.skin[a.s % 6],
       sk2 = shade(skin, -0.12),

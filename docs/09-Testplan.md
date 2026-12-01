@@ -8,6 +8,7 @@ Testbefehle und Regel „Regressionstest je Fehler“: `CLAUDE.md`.
 - `node tools/smoke.mjs` (Server vorher in zweitem Fenster starten) – klickt sich als simulierter Lerner durch alle Modi: Lektion, Wortschatz, Lesen, Boss, Endboss, Check, Dialoge, Hören, Duell; Handy 390 px und PC 1440 px; keine Konsolenfehler; speichert Screenshots, Screenshots ansehen.
 - Gezielte Pfade (Regressionstests, Ende des Handy-Durchlaufs in `tools/smoke.mjs`, `PATHS`): je behobenem Audit-Befund ein Ablauf mit festem Ergebnis; ein fehlgeschlagener Pfad = Exit-Code 1.
   - B-051: „Satz bauen“, ein Wort legen, „Weiß ich nicht“ → Feedback „falsch“ mit Lösung und „Weiter“, danach läuft die Runde weiter.
+  - B-054: Farbe mit Markup in `F.avatar`/`F.face` und `g`-Aufgabe mit `<img onerror>` im Lückentext → kein Element, kein Skript, Text sichtbar.
 - `tools/cdp.mjs` startet Chrome mit frischem Profil (seit 2.4.1). Vorher konnte ein Service Worker aus einem früheren Lauf den alten Code-Stand liefern, der Test prüfte dann den falschen Stand.
 - Bekannte Grenzen des Rauchtests: `00-Ausgangslage.md`, A-01 bis A-06.
 

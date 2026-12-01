@@ -154,7 +154,8 @@ Kernaussagen:
 - **Empfehlung:** Bestätigungsdialog mit Liga-Code und Hinweis „Dein Fortschritt wird an diese Liga gesendet“; bei bestehender Liga ausdrücklich „ersetzen?“. Pfad auf `/macros/s/<ID>/exec` prüfen. Kleiner UI-Eingriff, als Sicherheits-Fix zulässig.
 - **Aufwand:** klein.
 
-### B-054 Ungeprüfte Werte landen im HTML – hoch
+### B-054 Ungeprüfte Werte landen im HTML – hoch – **behoben in 2.4.2**
+- **Behebung (S6, 01.12.2026):** `F.face` lässt als Farbe nur `#rrggbb` zu (sonst `#5b4cf5`); `fullSol` escaped `it.g` vollständig. Regressionstest: Pfad „B-054“ in `tools/smoke.mjs` (Farbe mit Markup, `g`-Aufgabe mit `<img onerror>`). Offen bleibt der allgemeine Escaping-Test aller Vorlagen (B-071, S7).
 - **Ort:** `util.js:362` (`fill="${bg}"` ohne Prüfung) über `F.avatar`/`F.face` mit `p.color` aus Liga-Board (`views.js:840, 846, 203`), Profilliste und Import; `session.js:1211–1214` (`it.g` ungeschützt in `fullSol`, nur der Lösungsteil ist escaped).
 - **Befund:** (1) `color` kommt von der Tabelle bzw. aus importierten Dateien und wird roh in SVG-Attribute geschrieben. `Code.gs` kürzt auf 9 Zeichen, ein fremdes Skript (B-053) oder eine manipulierte Sicherung nicht. (2) Grammatik-Lücken aus importierten Paketen (`g`) gehen ungeschützt in `innerHTML`. Damit kann ein Paket trotz Sandbox-Import (E-024) Code im App-Kontext ausführen und an localStorage und Liga-Adresse kommen. Alle anderen `innerHTML`-Stellen nutzen `F.esc` korrekt (geprüft: 18 Stellen in `views.js`, alle Vorlagen in `session.js`).
 - **Empfehlung:** Farbe nur aus `F.COLORS` bzw. `/^#[0-9a-f]{6}$/i` zulassen (sonst Standardfarbe), an einer Stelle (`F.face`). `fullSol` vollständig escapen. Regel in `04` Abschnitt 9 ergänzen: Werte in Attributen und SVG ebenfalls prüfen. Automatische Prüfung: einfacher Test, der alle Vorlagen mit `<script>`-Werten füttert (B-071).

@@ -4,6 +4,12 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.4.2] – 01.12.2026
+### Behoben
+- Sicherheit: Profilfarbe aus Liga-Tabelle, Profilliste oder Import wird nur als `#rrggbb` übernommen; der Lückentext von Grammatik-Aufgaben wird in der Lösung vollständig escaped. Vorher konnte ein importiertes Paket oder eine manipulierte Sicherung Code im App-Kontext ausführen (B-054).
+### Tests
+- Rauchtest: Pfad B-054 (Escaping von Farbe und Lückentext).
+
 ## [2.4.1] – 01.12.2026
 ### Behoben
 - „Weiß ich nicht“ bei „Satz bauen“ ließ die Runde einfrieren (`TypeError`, kein Feedback, kein „Weiter“), in Lektion, Boss und Endboss. Jetzt: als falsch gewertet, Lösung mit Erklärung, Runde läuft weiter (B-051).

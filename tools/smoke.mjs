@@ -65,6 +65,28 @@ const PATHS = {
     if (!(await c.ev(`!!document.querySelector("#slot")&&!document.querySelector("#fNext")`))) return "Runde läuft nach Weiter nicht weiter";
     await c.ev(`F.closeSession();F.render()`);
     return "ok";
+  },
+  // B-054: Farbe und Grammatik-Lückentext dürfen kein HTML/Skript ins Dokument bringen
+  "B-054 Escaping": async c => {
+    const bad = `'"/><img src=x onerror="window.__pwn=1">'`;
+    const face = await c.ev(`F.avatar("X",${bad},"sm",null)+F.face(null,${bad})`);
+    if (/<img|onerror/i.test(face)) return "Farbe roh im SVG";
+    const n = await c.ev(`(()=>{let q=[];for(const t of Object.keys(F.C.tb)){q=F.buildLesson(t).filter(x=>x.type==="g"&&x.it.a[0]);if(q.length)break;}
+      if(!q.length)return 0;const it=Object.assign({},q[0].it,{g:"Test <img src=x onerror=window.__pwn=1> ___ ."});
+      F.closeSheet();F.closeSession();F.render();window.__pwn=0;
+      F.runSession({mode:"lesson",title:"Regress",queue:[{it,type:"g"}],onFinish:()=>{}});return 1;})()`);
+    if (!n) return "keine g-Aufgabe gefunden";
+    await c.sleep(200);
+    await c.ev(firstQ);
+    if (!(await c.ev(`!!document.querySelector("#ans")`))) return "kein Eingabefeld";
+    await c.ev(`(()=>{const a=document.querySelector("#ans");a.value=F.session().queue[0].it.a[0];a.dispatchEvent(new Event("input",{bubbles:true}));document.querySelector("#fCheck").click();})()`);
+    await c.sleep(250);
+    const r = await c.ev(`JSON.stringify({pwn:window.__pwn,img:!!document.querySelector("#lsBody img,#lsFoot img"),txt:(document.querySelector("#lsFoot .sol")||{}).textContent||""})`);
+    await c.ev(`F.closeSession();F.render()`);
+    const o = JSON.parse(r);
+    if (o.pwn || o.img) return "Lückentext roh im HTML: " + r;
+    if (!o.txt.includes("<img")) return "Lösung fehlt oder nicht als Text: " + r;
+    return "ok";
   }
 };
 
