@@ -23,6 +23,10 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 - Keine externen Dienste außer der eigenen Google-Tabelle. Keine Kosten, keine Google Fonts, keine Analyse- oder Werbedienste Dritter. Lern-Kennzahlen dürfen an die eigene Tabelle gehen (`07`, E-030).
 - Nichts wieder einbauen, was in `docs/07-Entscheidungen.md` unter „Nicht wieder einbauen“ steht.
 
+## Mobil (E-040, E-041, Regeln in `docs/04` Abschnitt 11)
+- Jede Änderung muss in iOS Safari (auch als Home-Bildschirm-App) und Android Chrome laufen; Browser-Features vorher prüfen, Ungeprüftes als Gerätetest in die Release-Checkliste.
+- Spielstand nur über `store.js` lesen/schreiben, mit Revisionsnummer; keine nur lokale Lösung, die den späteren Online-Abgleich (B-083) verbaut. Touch-Ziele ≥ 44 px.
+
 ## Testbefehle
 - `python3 -m http.server 8765` im App-Ordner, dann `node tools/smoke.mjs` und `node tools/check-content.mjs`. Was der Rauchtest abdeckt: `docs/09-Testplan.md`.
 - Bei neuen Modi den Rauchtest um den Modus ergänzen. Jeder behobene Fehler bekommt einen Regressionstest.
@@ -38,7 +42,7 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 | Was Fluenta ist, Zielgruppe | `docs/01-Vision.md` |
 | Lernmethoden, Lernpfad | `docs/02-Didaktik.md` |
 | Funktionen F-xxx mit Verhalten und Akzeptanzkriterien (Ist-Zustand) | `docs/03-Anforderungen.md` |
-| Ladereihenfolge, Dateien, localStorage/Spielstand, Migration, Offline, Liga-Schnittstelle, Sicherheit, Code-Format | `docs/04-Architektur.md` |
+| Ladereihenfolge, Dateien, localStorage/Spielstand, Migration, Offline, Liga-Schnittstelle, Sicherheit, Code-Format, Plattform iOS/Android (§11) | `docs/04-Architektur.md` |
 | Farben, Gesichter, Bedienung, Barrierefreiheit | `docs/05-Design.md` |
 | Inhaltsformat, Inhalte erweitern, Inhaltsstand | `docs/06-Inhaltsformat.md` |
 | Festgelegte Entscheidungen | `docs/07-Entscheidungen.md` |

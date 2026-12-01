@@ -12,3 +12,4 @@ Stand: aus der Arbeitsanweisung (29.11.2026) übernommen. Schrift, Komponenten u
 - Tastatur: Enter = prüfen/weiter, 1–4 = Auswahl, **Esc** schließt Sheet bzw. Lektion (Boss/Duell mit Sicherheitsabfrage über das X).
 - Dialoge (Sheets) und Lektion: Hintergrund `inert` (`F.syncInert`), Fokus springt in den Dialog und beim Schließen zurück. Rückmeldung in der Lektion per `aria-live`.
 - Hover-Effekte nur bei Maus (`@media (hover: hover) and (pointer: fine)`).
+- Touch (Mobil-Regel 5, `04` §11): Touch-Ziele mindestens ca. 44 px, Safe-Area über `env(safe-area-inset-*)` (Ist: vorhanden), kein festes `100vh`, Eingabefelder mindestens 16 px Schrift (Ist: erfüllt). Ist-Lücken bei den Touch-Zielen: B-086.

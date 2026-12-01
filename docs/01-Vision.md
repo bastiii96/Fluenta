@@ -24,6 +24,7 @@ Stand: 29.11.2026, Aufräum-Schritt 3, vom Nutzer beantwortet (5 Fragen). Ersetz
 - **Neutral:** Inhalte und Stufen sind allgemeingültig (GER + Core Inventory), nicht auf eine Person oder deren Vorgeschichte zugeschnitten. Regeln für Inhalte: `06-Inhaltsformat.md`, Qualitätsregeln.
 - Gelernt wird ohne KI. KI wird nur gebraucht, um Inhaltspakete zu schreiben oder die App weiterzuentwickeln. Die App funktioniert ohne Claude-Konto.
 - Lern-Kennzahlen werden erfasst und an die eigene Google-Tabelle übertragen, damit die Erfolgskriterien über alle Nutzer messbar sind (E-030). Keine Dienste Dritter.
+- **Plattform:** installierbare Web-App auf iPhone (Home-Bildschirm) und Android, kein Store (E-040). **Spielstände** liegen künftig in der eigenen Google-Tabelle als Original, das Gerät hält eine offline nutzbare Arbeitskopie; man kann auf jedem Gerät weitermachen (E-041, Feature B-083 nach Schritt 9).
 
 ## Nicht-Ziele
 - **Keine KI beim Lernen.** Daraus folgt: freies Sprechen mit einem KI-Bot ist ausgeschlossen, höchstens geführte Dialoge ohne KI (B-032).

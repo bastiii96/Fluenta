@@ -89,6 +89,7 @@ Verhalten: Auswahl, Option 0 ist richtig, Reihenfolge zufällig. Dialog zeigt Sp
 ### F-012 Hören, Diktat, Nachsprechen
 Verhalten: `vlisten` siehe F-002. `dict`: Beispielsatz wird vorgelesen, man schreibt ihn auf („Langsamer abspielen“ = Tempo 0,65). `speak`: Browser-Spracherkennung (3 Alternativen), richtig ab 80 % Ähnlichkeit (Levenshtein); „Gerade nicht sprechen“ überspringt ohne Wertung. `speak` wird nie bewertet (kein Leitner, kein Fehlerheft).
 - AK1: Ohne Spracherkennung ist „Aussprache“ unter Üben deaktiviert.
+- Plattform (01.12.2026): in der iOS-Home-Bildschirm-App laut Quellen keine Spracherkennung, Android Chrome nutzt Googles Server (B-087, `04` §11). Geprüft wird heute nur, ob die Schnittstelle vorhanden ist.
 - AK2: `dict` richtig zählt für die Tagesaufgabe „5 Höraufgaben“.
 
 ### F-013 Paare finden

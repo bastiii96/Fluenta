@@ -187,10 +187,37 @@ Bewertung: `10-Audit.md` Abschnitt 4 (Schritt 5, B-023). Hier nur, was der Code 
 | Liga-Daten | Bei jedem Push geht der **ganze Spielstand** an die Tabelle (inkl. Fehlerheft-Antworten, PIN-Hash). `board` gibt weder Spielstand noch PIN aus; den Spielstand gibt nur `pull` heraus. | Web-App ist ohne Anmeldung für jeden mit der URL erreichbar. Werte (XP, Duell-Punkte) werden nicht plausibilisiert; Punkte fälschen ist trivial. Wer die Tabelle besitzt, sieht alle Spielstände im Klartext. |
 | Liga-URL | Nicht in `config.js`, nur per Einladungslink bzw. Formular in localStorage (E-019). | Im öffentlichen Repo wäre die URL damit nicht sichtbar, aber jeder Einladungslink enthält sie (Base64, keine Verschlüsselung). |
 | Service Worker | Cacht nur GET derselben Herkunft. | – |
-| Lokale Daten | localStorage unverschlüsselt, pro Gerät und Browser. Löschen der Browserdaten = Stand weg, außer Liga-Sicherung oder Export. | Datenverlust-Risiko, B-003. |
+| Lokale Daten | localStorage unverschlüsselt, pro Gerät und Browser; auf iOS zusätzlich getrennt zwischen Safari und Home-Bildschirm-App (Abschnitt 11). Löschen der Browserdaten = Stand weg, außer Liga-Sicherung oder Export. | Datenverlust-Risiko, B-003. Ziel: Online-Spielstand als Original (E-041, B-083). |
 
 ## 10. Technik-Standards
 - Code-Format: Prettier (`.prettierrc.json`, Zeilenbreite 120), z. B. `npx prettier --write js css sw.js`. Neue Funktionen kurz kommentieren, keine Einzeiler über 120 Zeichen außer HTML-Vorlagen. (→ D-07, D-10; `.prettierrc.json` fehlt, B-007; Zeilenlänge B-014)
 - Neue App-Datei: in `index.html` (Reihenfolge, Abschnitt 2) **und** in `SHELL` in `sw.js` eintragen, sonst fehlt sie offline.
 - Backend: Änderungen an `backend/Code.gs` zuerst im Repo, dann in den Apps-Script-Editor kopieren und als neue Version bereitstellen. Der Editor ist nur Ausgabe, kein Arbeitsstand (Regel und Ablauf: `backend/README.md`). Abgleich ist manuell; ein automatischer Abgleich wäre mit `clasp` (Google-Werkzeug, Node) möglich, ist aber nicht eingerichtet.
 - Neue Spielstand-Felder: in `F.defState` mit Standardwert anlegen; bis Schritt 8 (B-024) gibt es keine versionierte Migration.
+
+## 11. Plattform iOS und Android (E-040, E-041)
+Gilt für alle Aufräum-Schritte und alle späteren Features. Herkunft: `claude/Fluenta-Mobil-Vorgaben.md` (Nutzer, 01.12.2026).
+
+### Verbindliche Regeln
+1. **Kein Browser-Feature ohne Prüfung in iOS Safari (auch als Home-Bildschirm-App) und Android Chrome.** Besonders: Speicher, Tab-Abgleich, Audio, Sprachausgabe, Spracherkennung, Benachrichtigungen.
+2. **Speicher nur über eine Stelle:** Alle Lese- und Schreibzugriffe auf den Spielstand laufen über `store.js` (`F.save`, `F.loadProfile`, `F.ls`), mit Revisionsnummer. Kein direkter `localStorage`-Zugriff anderswo (offen: `content.js`, B-088).
+3. **Keine festen Annahmen über die Umgebung:** kein Pflicht-Bezug auf `location.origin`, GitHub-Pages-Pfade oder `file://` im App-Code. (Ist: erfüllt; `file://` wird nur als Sonderfall erkannt, z. B. kein Service Worker.)
+4. **Liga-/Speicher-Schnittstelle herkunftsunabhängig:** POST als `text/plain` (kein CORS-Preflight), Weiterleitung von Apps Script folgen (Ist: so in `league.js`). Liga und Online-Spielstand nutzen dieselbe abgesicherte Identität (serverseitig geprüftes Geheimnis je Profil, Liga-Block in S6).
+5. **Touch:** Touch-Ziele mindestens ca. 44 px, keine Hover-Abhängigkeit, Safe-Area über `env(safe-area-inset-*)`, kein festes `100vh`, Eingabefelder mindestens 16 px Schrift (sonst zoomt iOS beim Antippen), die Bildschirmtastatur verdeckt keine Eingabefelder.
+6. **Leistung auf älteren Handys:** Größenbudget für Grafik der Spielwelt (SE4), Offline-Cache begrenzen.
+7. **Test auf echten Geräten:** Release-Checkliste mit je einem echten iPhone (Home-Bildschirm-App) und einem Android-Gerät (`09`). Rauchtest mit Handy-Viewport, nach Möglichkeit zusätzlich mit WebKit-Engine (B-089).
+
+### Plattform-Fakten (geprüft 01.12.2026, Quellen)
+| Thema | Fakt | Folge für Fluenta | Quelle |
+|---|---|---|---|
+| Speicher Safari ↔ Home-Bildschirm-App (iOS) | Getrennt, gewollt so: Die Home-Bildschirm-App teilt keinen Speicher mit Safari. | Wer in Safari ein Profil anlegt und danach die App installiert, startet leer. Liga-Adresse aus einem in Safari geöffneten Einladungslink fehlt in der App. Bis B-083: Installationshinweis (B-082), Export/Import. | WebKit-Bug 181849 |
+| 7-Tage-Grenze (iOS) | In Safari wird Skript-Speicher (u. a. localStorage, Service-Worker-Registrierung) nach 7 Tagen Safari-Nutzung ohne Besuch der Seite gelöscht. Home-Bildschirm-Apps haben einen eigenen Zähler und sind praktisch nicht betroffen. | Auf dem iPhone nur als Home-Bildschirm-App nutzen. Online-Spielstand (B-083) als Absicherung. | WebKit-Blog „Full Third-Party Cookie Blocking and More“ (2020), webkit.org/tracking-prevention |
+| `storage.persist()` | WebKit gewährt dauerhaften Speicher nach Heuristik, u. a. wenn als Home-Bildschirm-App geöffnet. | In B-082 anfragen. | WebKit-Blog „Updates to Storage Policy“ |
+| Spracherkennung | iOS Safari ab 14.5 (`webkitSpeechRecognition`), laut WebKit-Bug und Kompatibilitätstabellen **nicht in Home-Bildschirm-Apps**; eine Quelle widerspricht – Gerätetest nötig. Android Chrome schickt das Audio an Googles Server. | B-087, SE11. | WebKit-Bug 225298, caniuse/w3cub, whatpwacando.today |
+| Sprachausgabe, Web Audio (iOS) | **Annahme, Gerätetest nötig:** iOS lässt Ton oft erst nach einer Nutzeraktion zu, der Stummschalter kann Web Audio stummschalten. Automatisches Vorlesen per `setTimeout` (Lösung, `vlisten`) könnte beim ersten Mal ausbleiben. | Punkt der Release-Checkliste (`09`). | – |
+
+### Speicher-Revision (Zielbild, Grundlage für B-003 und B-083)
+- Jeder Spielstand trägt eine Revisionsnummer `rev`. Geschrieben wird nur, wenn der gespeicherte Stand noch die Revision hat, auf der der eigene Stand beruht; dann `rev + 1`. Sonst Konflikt: nicht überschreiben, neueren Stand übernehmen.
+- Dieselbe Regel gilt später im Server (`Code.gs`): Ein hochgeladener Stand wird nur angenommen, wenn seine Basis-Revision der Server-Revision entspricht (B-083; Vorbereitung im Liga-Block).
+- Bewusstes Überschreiben (Import, Laden von anderem Gerät) übernimmt die aktuelle Revision als Basis.
+- Umsetzung lokal: B-003 + B-060 (S6, 2.4.4). Stand dieses Abschnitts wird nach dem Merge nachgezogen.
