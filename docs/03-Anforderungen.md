@@ -282,7 +282,7 @@ Verhalten: Profilauswahl beim Start (wenn kein aktives Profil), neues Profil, We
 - AK3 (seit 2.4.4, B-003): Speichert ein anderes Fenster desselben Profils einen neueren Stand, überschreibt dieses Fenster ihn nicht; es übernimmt den neueren Stand (beim Sichtbarwerden, beim fremden Speichern oder spätestens beim eigenen Speichern, dann mit Hinweis). Ein in einem anderen Fenster gelöschtes Profil wird nicht wiederbelebt.
 
 ### F-061 Profil von anderem Gerät laden
-Verhalten: Nur mit Liga. Liste der Spieler der Gruppe, Auswahl + PIN → Spielstand aus der Tabelle wird geladen und als lokales Profil gespeichert. Falsche PIN → „PIN falsch.“ Hat das Profil serverseitig keine PIN, lädt es ohne PIN-Prüfung (→ B-049). Ein vorhandenes lokales Profil gleicher ID wird ohne Rückfrage überschrieben (→ B-045).
+Verhalten: Nur mit Liga. Liste der Spieler der Gruppe, Auswahl + PIN → Spielstand aus der Tabelle wird geladen und als lokales Profil gespeichert. Falsche PIN → „PIN falsch.“ Hat das Profil serverseitig keine PIN, lädt es ohne PIN-Prüfung (→ B-049). Seit 2.4.5 (B-045): Strukturprüfung (`F.checkState`); gibt es das Profil auf dem Gerät schon, erscheint vorher ein Vergleich (Name, gespeichert, XP, Niveau) mit „Überschreiben“/„Abbrechen“ und einer Warnung, wenn der Gerätestand neuer ist oder mehr XP hat.
 - AK1: Richtige PIN → Profil geladen, Lernpfad-Stand wie auf dem anderen Gerät.
 
 ### F-062 PIN
@@ -324,7 +324,7 @@ Verhalten: Datei `fluenta-<name>-<datum>.json` mit `{ app: "fluenta", v: 1, stat
 - AK1: Datei enthält den vollständigen Spielstand des aktiven Profils.
 
 ### F-076 Sicherung laden
-Verhalten: JSON mit `app: "fluenta"` und `state`; Spielstand wird mit Standardwerten ergänzt und als Profil registriert (ID aus der Datei, sonst die aktuelle). Gleiche ID überschreibt ohne Rückfrage; `F.migrate` läuft erst beim nächsten Login (→ B-045). Ungültige Datei → „keine gültige Fluenta-Sicherung“.
+Verhalten: JSON mit `app: "fluenta"` und `state`; Spielstand wird mit Standardwerten ergänzt und als Profil registriert (ID aus der Datei, sonst die aktuelle). Seit 2.4.5 (B-045): Strukturprüfung, beschädigte Datei wird abgewiesen; Datei ohne ID wird als **neues Profil** angelegt; gleiche ID → erst Vergleich und Bestätigung; danach `F.afterLogin` (Inhalte der Sprache laden, `F.migrate`, speichern). Vorher: Gleiche ID überschreibt ohne Rückfrage; `F.migrate` läuft erst beim nächsten Login (→ B-045). Ungültige Datei → „keine gültige Fluenta-Sicherung“.
 - AK1: Export → Import auf anderem Gerät ergibt denselben Lernstand (heute nicht automatisch getestet, B-005).
 - AK2 (seit 2.4.4): Laden übernimmt die Revision des Geräts als Basis (`F.adoptState`) und wird gespeichert, auch wenn das Gerät eine höhere Revision hatte. Rückfrage vor dem Überschreiben: B-045.
 

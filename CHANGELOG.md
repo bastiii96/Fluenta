@@ -4,6 +4,13 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.4.5] – 01.12.2026
+### Behoben
+- Sicherung laden und „Profil von anderem Gerät“ überschreiben ein vorhandenes Profil nicht mehr ohne Rückfrage: Vergleich (Name, gespeichert, XP, Niveau), Warnung bei neuerem Gerätestand, „Überschreiben“/„Abbrechen“. Beschädigte Dateien werden abgewiesen; eine Sicherung ohne Profil-ID wird als neues Profil angelegt statt das aktive zu ersetzen; danach werden Inhalte und Migration wie beim Anmelden ausgeführt (B-045).
+- Wurde der ganze Speicher geleert (Browserdaten, Speicher geräumt), behält die App den Stand im Arbeitsspeicher und legt ihn neu an, statt ihn zu verwerfen (B-090).
+### Tests
+- Rauchtest: Pfade B-045 und B-090.
+
 ## [2.4.4] – 01.12.2026
 ### Behoben
 - Ein Fenster oder eine App-Instanz mit altem Stand überschreibt keinen neueren Spielstand mehr. Jeder Spielstand hat eine Revisionsnummer; gespeichert wird nur auf der aktuellen Revision, sonst wird der neuere Stand übernommen (Hinweis). Abgleich auch beim Wieder-Sichtbarwerden und wenn ein anderes Fenster speichert. Ein in einem anderen Fenster gelöschtes Profil wird nicht wiederbelebt; eine offene Runde wird dann sauber geschlossen (B-003). Dieselbe Regel ist die Grundlage für den späteren Abgleich zwischen Geräten (E-041).

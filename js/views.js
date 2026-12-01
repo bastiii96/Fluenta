@@ -70,6 +70,46 @@
     const first = s.querySelector("input, textarea, select, .btn.primary") || s.firstChild;
     first.focus({ preventScroll: true });
   };
+  /* Vor dem Überschreiben eines vorhandenen Profils Vergleich zeigen und bestätigen lassen (B-045).
+     Gibt es das Profil auf diesem Gerät nicht, wird ohne Rückfrage geladen. */
+  F.confirmLoad = function (st, from, onOk) {
+    const local = F.peekState(st.id);
+    if (!local) return onOk();
+    const a = F.stateSummary(local),
+      b = F.stateSummary(st);
+    const row = (k, x, y) => `<tr><th>${k}</th><td>${esc(String(x))}</td><td>${esc(String(y))}</td></tr>`;
+    F.sheet(
+      `<h2>Profil überschreiben?</h2><p>„${esc(a.name)}“ gibt es auf diesem Gerät schon. Beim Laden wird der Stand auf diesem Gerät ersetzt.</p>
+      <table class="cmp"><tr><th></th><th>Auf diesem Gerät</th><th>${esc(from)}</th></tr>${row("Name", a.name, b.name)}${row("Gespeichert", a.date, b.date)}${row("XP", a.xp, b.xp)}${row("Niveau", a.level, b.level)}</table>
+      ${a.at > b.at || a.xp > b.xp ? '<p class="warn"><b>Achtung:</b> Der Stand auf diesem Gerät ist neuer oder hat mehr XP. Er geht beim Überschreiben verloren. Sichere ihn vorher, wenn du unsicher bist.</p>' : ""}
+      <button class="btn bad wide" id="cfOk">Überschreiben</button><button class="btn ghost wide" data-close>Abbrechen</button>`,
+      el => (el.querySelector("#cfOk").onclick = () => {
+        F.closeSheet();
+        onOk();
+      })
+    );
+  };
+  /* Sicherung laden (F-076). Rückgabe: Meldung für das Profil oder "" */
+  F.importBackup = async function (text) {
+    let o;
+    try {
+      o = JSON.parse(text);
+    } catch (e) {
+      return "Das ist keine gültige Fluenta-Sicherung.";
+    }
+    if (!o || o.app !== "fluenta" || !o.state) return "Das ist keine gültige Fluenta-Sicherung.";
+    const bad = F.checkState(o.state);
+    if (bad) return "Die Sicherung ist beschädigt (" + bad + ").";
+    const st = Object.assign({}, o.state);
+    if (!st.id) st.id = F.uid(); // ohne ID: als neues Profil anlegen, nie das aktive überschreiben (B-045)
+    F.confirmLoad(st, "Aus der Sicherung", async () => {
+      F.adoptState(st); // Revision des Geräts als Basis (B-003)
+      F.registerProfile();
+      await F.afterLogin(); // Inhalte der Sprache laden, migrieren, speichern, zeichnen
+      F.toast("Sicherung geladen");
+    });
+    return "";
+  };
   F.closeSheet = () => {
     const s = $("#sheet");
     const wasOpen = !s.hidden;
@@ -224,12 +264,17 @@
           try {
             const ph = await F.pinHash(pin, id);
             const st = await F.League.pull(id, ph);
-            F.adoptState(st); // bewusst übernehmen, Revision des Geräts als Basis (B-003)
-            F.S.pinHash = ph;
-            F.registerProfile();
-            F.closeSheet();
-            F.toast("Profil geladen");
-            F.afterLogin();
+            const bad = F.checkState(st);
+            if (bad) throw new Error("Spielstand beschädigt (" + bad + ")");
+            st.id = id;
+            F.confirmLoad(st, "Aus der Liga", () => {
+              F.adoptState(st); // bewusst übernehmen, Revision des Geräts als Basis (B-003)
+              F.S.pinHash = ph;
+              F.registerProfile();
+              F.closeSheet();
+              F.toast("Profil geladen");
+              F.afterLogin();
+            });
           } catch (e) {
             msg.textContent = /pin/i.test(e.message) ? "PIN falsch." : "Fehler: " + e.message;
           }
@@ -1229,17 +1274,8 @@
       inp.type = "file";
       inp.accept = ".json,application/json";
       inp.onchange = async () => {
-        try {
-          const o = JSON.parse(await inp.files[0].text());
-          if (o.app !== "fluenta" || !o.state) throw 0;
-          const keepId = S.id;
-          F.adoptState(Object.assign({}, o.state, { id: o.state.id || keepId })); // B-003: Revision des Geräts als Basis
-          F.registerProfile();
-          F.toast("Sicherung geladen");
-          F.render();
-        } catch (e) {
-          $("#prMsg").textContent = "Das ist keine gültige Fluenta-Sicherung.";
-        }
+        const msg = await F.importBackup(await inp.files[0].text());
+        if (msg) $("#prMsg").textContent = msg;
       };
       inp.click();
     };
