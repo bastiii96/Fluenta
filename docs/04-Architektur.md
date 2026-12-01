@@ -97,7 +97,7 @@ Definiert in `F.defState()` (`store.js`). Beim Laden ergänzt `F.mergeState` feh
 | `viewLevel` | 0–4 oder `null` | Im Lernpfad angezeigtes Niveau |
 | `xp` | `{ total, days: { Datum: XP } }` | XP; `days` max. 400 Einträge |
 | `streak` | `{ count, last: Datum, best, freezes: 0–2 }` | Serie und Serienschutz |
-| `srs` | `{ Aufgaben-ID: { s: 0–6, d: fällig am, ok, ko, l: zuletzt } }` | Leitner je Aufgabe/Vokabel (F-040). IDs: Vokabel `v:<slug>`, Grammatik `<thema>:<n>` oder eigene `id`, Lesefrage `r:<text>:<n>`, Dialog `d:<paket>:<n>` |
+| `srs` | `{ Aufgaben-ID: { s: 0–6, d: fällig am, ok, ko, l: zuletzt } }` | Leitner je Aufgabe/Vokabel (F-040). IDs: Vokabel `v:<slug>`; Grammatik, Lesefrage, Dialog: eigene `id` aus der Inhaltsdatei (seit 2.4.7 Pflicht, B-064; ohne `id` berechnet: `<thema>:<n>`, `r:<text>:<n>`, `d:<paket>:<n>`) |
 | `err` | `{ Aufgaben-ID: { n, at: Datum, ans, fix } }` | Fehlerheft, max. 200 |
 | `errFixed` | Zahl | Behobene Fehler gesamt |
 | `units` | `{ Einheiten-Schlüssel: { st: 0–3, best: %, open: Bool, ls: Datum letzter Stern } }` | Sterne; Schlüssel = Themen-ID bzw. `v:<set>` / `r:<text>` |
@@ -122,6 +122,8 @@ Definiert in `F.defState()` (`store.js`). Beim Laden ergänzt `F.mergeState` feh
 | `rev` | Ganzzahl ≥ 0 | **Revision** (seit 2.4.4, B-003): +1 je erfolgreichem `F.save`. Grundlage der Konfliktregel (Abschnitt 11), später auch im Server (B-083). Alte Stände: 0 über `mergeState` |
 
 Speichern: `F.save()` schreibt den ganzen Spielstand, aktualisiert ggf. die Profilliste und plant einen Liga-Push (2,5 s). `F.save(true)` ohne Push. Gespeichert wird am Rundenende, bei Einstellungen, Käufen, Tipps, Duell-Abbruch, beim Verlassen der App (`visibilitychange` → hidden) und vor dem Neuladen nach einem Update (`controllerchange`). Während einer Runde ändern Bewertungen nur den Spielstand im Speicher. Bekannter Verdacht: Zurückschreiben eines alten Stands (B-003).
+
+**Nachtrag B-064 (2.4.7): feste Inhalts-IDs.** Schlüssel in `srs`, `err` und `units` hängen nicht mehr an der Position in der Inhaltsdatei. Jede Grammatik-Aufgabe, Lesefrage und jeder Dialog trägt eine eigene `id` (eingefügt gleich der bis 2.4.6 berechneten ID, daher keine Migration; Spielstände sind ohnehin Testdaten, E-042). `content.js` übernimmt eine vorhandene `id` und berechnet nur noch ersatzweise (z. B. für importierte Fremdpakete ohne `id`). Vokabel-IDs (`v:<slug>`) und die Set-Zuordnung (auch der Auto-Sets) sind in `tools/ids-frozen.json` eingefroren; `check-content` meldet fehlende, doppelte und verschwundene IDs sowie verschobene Sets. Regeln: `06`, Abschnitt „Feste IDs“. `units` hängt weiter an Themen-ID bzw. `v:<set>` / `r:<text>` (schon fest).
 
 Export-Format (F-075): `{ app: "fluenta", v: 1, state: <Spielstand> }`.
 

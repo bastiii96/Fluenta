@@ -1,12 +1,19 @@
 /* Fluenta – Inhaltsprüfung ohne Browser und ohne Abhängigkeiten (Node 18+).
    Aufruf im App-Ordner:  node tools/check-content.mjs [sprache]      (Standard: en)
    Meldet FEHLER (App zeigt die Aufgabe nicht oder falsch) und HINWEISE (Qualität).
-   Exit-Code 1 bei Fehlern, damit es sich auch in GitHub Actions nutzen lässt. */
-import { readFileSync, existsSync } from "node:fs";
+   Exit-Code 1 bei Fehlern, damit es sich auch in GitHub Actions nutzen lässt.
+   Feste IDs (B-064): jede Grammatik-Aufgabe, jede Lesefrage und jeder Dialog braucht eine eigene id; alle IDs und die
+   Set-Zuordnung der Vokabeln werden gegen tools/ids-frozen.json geprüft. Neue IDs übernehmen:
+     node tools/check-content.mjs [sprache] --update-ids      (nur bei sonst fehlerfreien Inhalten) */
+import { readFileSync, existsSync, writeFileSync } from "node:fs";
+import { loadContent } from "./load-content.mjs";
 import { join } from "node:path";
 import vm from "node:vm";
 
-const lang = process.argv[2] || "en";
+const argv = process.argv.slice(2);
+const updateIds = argv.includes("--update-ids");
+const lang = argv.find(a => !a.startsWith("--")) || "en";
+const FROZEN = join("tools", "ids-frozen.json");
 const dir = join("content", lang);
 const LV = ["A1", "A2", "B1", "B2", "C1"];
 const RUB = ["alltag", "essen", "reisen", "smalltalk", "business", "technik", "ingenieur", "gesundheit", "pruefung"];
@@ -44,6 +51,12 @@ const readIds = new Set();
 const sets = new Set();
 const vocab = new Map();
 let nItems = 0;
+const ownIds = new Map(); // eigene id → Fundstelle (B-064)
+const needId = (it, where) => {
+  if (typeof it.id !== "string" || !it.id.trim()) return E(where, "keine eigene id (B-064, docs/06)");
+  if (ownIds.has(it.id)) return E(where, `doppelte id ${it.id} (schon in ${ownIds.get(it.id)})`);
+  ownIds.set(it.id, where);
+};
 
 for (const p of packs) {
   const P = p.__file;
@@ -61,6 +74,7 @@ for (const p of packs) {
     (t.items || []).forEach((it, i) => {
       nItems++;
       const W = `${T}#${i}`;
+      needId(it, W);
       const k = kind(it);
       if (!k) return E(W, "unbekannter Aufgabentyp");
       if (k === "m") {
@@ -116,6 +130,7 @@ for (const p of packs) {
     if (readIds.has(r.id)) E(R, "doppelte Lesetext-id");
     readIds.add(r.id);
     (r.q || []).forEach((q, i) => {
+      needId(q, `${R}#${i}`);
       if (!q.q || !Array.isArray(q.o) || q.o.length < 2) E(`${R}#${i}`, "Frage fehlerhaft");
       else if (q.w && q.w.length !== q.o.length) E(`${R}#${i}`, "w und o ungleich lang");
     });
@@ -123,6 +138,7 @@ for (const p of packs) {
 
   (p.dialogs || []).forEach((d, i) => {
     const D = `${P} › Dialog ${i}`;
+    needId(d, D);
     if (!d.c || !Array.isArray(d.o) || d.o.length < 2) E(D, "Dialog fehlerhaft");
     else if (d.w && d.w.length !== d.o.length) E(D, "w und o ungleich lang");
   });
@@ -143,11 +159,58 @@ for (const s of curr) {
   if (n < 5 || n > 10) H(S, `${n} Pflicht-Einheiten (Ziel 5–10)`);
 }
 
+/* Eingefrorene IDs (B-064): mit der echten App-Logik laden und gegen tools/ids-frozen.json prüfen */
+let frozenAll = {};
+try {
+  if (existsSync(FROZEN)) frozenAll = JSON.parse(readFileSync(FROZEN, "utf8"));
+} catch (e) {
+  E(FROZEN, "nicht lesbar: " + e.message);
+}
+let app = null;
+try {
+  app = await loadContent(".", lang);
+} catch (e) {
+  E("App-Logik", "Inhalte lassen sich nicht laden: " + e.message);
+}
+let fresh = { items: [], vocab: {} };
+if (app) {
+  const fr = frozenAll[lang];
+  const retired = (fr && fr.retired) || {};
+  if (!fr) H(FROZEN, `keine eingefrorenen IDs für ${lang} (mit --update-ids anlegen)`);
+  else {
+    for (const id of fr.items || [])
+      if (!app.ib[id] && !(id in retired)) E(FROZEN, `eingefrorene ID ${id} ist verschwunden (Aufgabe/Dialog/Lesefrage); nur als „ausgemustert“ (retired) erlaubt`);
+    for (const [id, set] of Object.entries(fr.vocab || {})) {
+      const v = app.vb[id];
+      if (!v) {
+        if (!(id in retired)) E(FROZEN, `eingefrorene Vokabel ${id} ist verschwunden (Englisch geändert oder gelöscht?); nur als „ausgemustert“ (retired) erlaubt`);
+      } else if (v.set !== set) E(FROZEN, `Vokabel ${id}: Set-Zuordnung geändert ${set} → ${v.set} (Sterne/Fortschritt würden wandern)`);
+    }
+  }
+  const known = new Set((fr && fr.items) || []);
+  const knownV = (fr && fr.vocab) || {};
+  fresh.items = app.items.map(x => x.id).filter(id => !known.has(id));
+  for (const v of app.v) if (!(v.id in knownV)) fresh.vocab[v.id] = v.set;
+  const nNew = fresh.items.length + Object.keys(fresh.vocab).length;
+  if (fr && nNew) H(FROZEN, `${nNew} neue ID(s) noch nicht eingefroren (--update-ids): ` + [...fresh.items, ...Object.keys(fresh.vocab)].slice(0, 10).join(", "));
+}
+
 console.log(
   `Fluenta-Inhalte (${lang}): ${packs.length} Pakete, ${topicIds.size} Grammatikthemen, ${nItems} Aufgaben, ` +
     `${vocab.size} Vokabeln, ${readIds.size} Lesetexte, ${curr.length} Stufen`
 );
 if (hints.length) console.log(`\nHINWEISE (${hints.length}):\n  ` + hints.join("\n  "));
+if (updateIds && app) {
+  if (errors.length) console.log("\n--update-ids: nicht geschrieben, zuerst die Fehler beheben.");
+  else {
+    const fr = (frozenAll[lang] = frozenAll[lang] || { items: [], vocab: {}, retired: {} });
+    fr.items = [...(fr.items || []), ...fresh.items];
+    fr.vocab = Object.fromEntries(Object.entries(Object.assign({}, fr.vocab, fresh.vocab)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+    fr.retired = fr.retired || {};
+    writeFileSync(FROZEN, JSON.stringify(frozenAll, null, 1) + "\n");
+    console.log(`\n--update-ids: ${fresh.items.length} Aufgaben-/Dialog-/Lese-IDs und ${Object.keys(fresh.vocab).length} Vokabeln in ${FROZEN} übernommen.`);
+  }
+}
 if (errors.length) console.log(`\nFEHLER (${errors.length}):\n  ` + errors.join("\n  "));
 else console.log("\nKeine Fehler.");
 process.exit(errors.length ? 1 : 0);

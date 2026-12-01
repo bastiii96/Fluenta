@@ -269,6 +269,27 @@ const PATHS = {
       return out.join("; ")||"ok";})()`);
     await c.ev(`F.render()`);
     return r;
+  },
+  // B-064: Neue Aufgabe/Lesefrage/Dialog vorne einfügen → alle bisherigen IDs zeigen weiter auf denselben Inhalt
+  "B-064 feste IDs": async c => {
+    const r = await c.ev(`(async()=>{const out=[];const C=F.C;const P=Fluenta.pack;
+      const snap=()=>Object.fromEntries(C.items.map(x=>[x.id,JSON.stringify(x)]));
+      const before=snap();const tid=C.topics[0].id;const rid=C.reads[0].id;const did=C.items.find(x=>x.kind==="dlg").id.split(":")[1];
+      try{
+        Fluenta.pack=p=>{for(const t of p.topics||[])if(t.id===tid)t.items.unshift({id:"regress-b064-g",m:"Regress ___ test.",o:["a","b"],w:["","x"]});
+          for(const x of p.reads||[])if(x.id===rid)x.q.unshift({id:"regress-b064-r",q:"Regress?",o:["a","b"]});
+          if(p.id===did)p.dialogs.unshift({id:"regress-b064-d",lv:"A1",c:"Regress.",o:["a","b"]});P(p);};
+        C.lang=null;await F.loadContent(F.L.code);
+        for(const n of ["g","r","d"])if(!C.ib["regress-b064-"+n])out.push("neues Element "+n+" fehlt");
+        const after=snap();let moved=0;
+        for(const id in before)if(after[id]!==before[id])moved++;
+        if(moved)out.push(moved+" bisherige IDs zeigen auf anderen Inhalt oder fehlen");
+      }catch(e){out.push("Ausnahme "+e.message);}
+      finally{Fluenta.pack=P;C.lang=null;await F.loadContent(F.L.code);}
+      if(Object.keys(snap()).length!==Object.keys(before).length)out.push("Inhalte nach dem Test nicht wiederhergestellt");
+      return out.join("; ")||"ok";})()`);
+    await c.ev(`F.render()`);
+    return r;
   }
 };
 
