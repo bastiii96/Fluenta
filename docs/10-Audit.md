@@ -323,6 +323,6 @@ Quellen: [GitHub Pages limits](https://docs.github.com/pages/getting-started-wit
 ## 14. Nachtrag: Prüfung gegen die Mobil-Vorgabe (01.12.2026)
 Anlass: E-040/E-041 (`04` Abschnitt 11). Geprüft: Code gegen die Regeln 1–7, Messung der Touch-Ziele und Eingabe-Schriftgrößen im Headless-Chrome bei 390 px, Plattform-Fakten mit Quellen (`04` §11).
 - **Erfüllt:** Safe-Area, Hover nur bei Maus, Eingabefelder 16 px, Viewport `viewport-fit=cover`, Manifest `standalone` mit Icons, Liga-Aufruf ohne CORS-Preflight, keine festen Umgebungsannahmen, `inert` (iOS ab 15.5).
-- **Lücken:** B-086 Touch-Ziele < 44 px (mittel), B-087 Spracherkennung auf iOS-Home-Bildschirm-App / Android über Google (mittel, Entscheidung SE11), B-088 direkter localStorage-Zugriff in `content.js` (niedrig), B-089 kein WebKit im Rauchtest (mittel).
+- **Lücken:** B-086 Touch-Ziele < 44 px (mittel, **behoben in 2.4.6**), B-087 Spracherkennung auf iOS-Home-Bildschirm-App / Android über Google (mittel, Entscheidung SE11), B-088 direkter localStorage-Zugriff in `content.js` (niedrig), B-089 kein WebKit im Rauchtest (mittel).
 - **Nur am Gerät prüfbar:** Vorlesen und Töne auf iOS ohne direkte Nutzeraktion, Bildschirmtastatur über Eingabefeldern, Offline-Start der Home-Bildschirm-App. Aufgenommen in die Release-Checkliste (`09`).
 - **Keine** Lücke blockiert die Fixes aus Schritt 6. B-003 + B-060 und der Liga-Block werden nach `04` §11 (Revision, serverseitiges Geheimnis) gebaut.
