@@ -58,14 +58,16 @@ Kernaussagen:
 - **Empfehlung:** In `check()` Fall `s`: bei `dunno` bzw. Nicht-Array als falsch werten und die Lösung zeigen. Regressionstest: `s` + „Weiß ich nicht“ → Feedback mit Lösung, Runde läuft weiter.
 - **Aufwand:** klein.
 
-### B-055 „Ich hatte recht“ im Boss und Endboss – mittel
+### B-055 „Ich hatte recht“ im Boss und Endboss – mittel – **behoben in 2.4.3**
+- **Behebung (S6, 01.12.2026):** `check()` setzt im Modus `boss` (Boss und Endboss) `override = false` (E-037). Regressionstest: Pfad „B-055/056“.
 - **Ort:** `js/session.js:1165, 1200, 1256, 1395` (Override ohne Modusprüfung), `bossRun` 1879 ff.
 - **Befund:** Bei getippten Antworten (vtype, mg, g, t, sw, ew) erscheint im Boss „Ich hatte recht“. Jede falsche Tippantwort lässt sich zum Treffer machen; der Boss ist damit beliebig gewinnbar. Bestätigt im Headless-Chrome.
 - **Folge:** Mastery-Gate und Kennzahl K3 (Bosse) sind nicht belastbar. Schaden nur für den Lernenden selbst.
 - **Empfehlung:** Override im Boss/Endboss abschalten oder nur mit Kennzeichnung in den Kennzahlen (B-027) zulassen. Entscheidung nötig; Empfehlung: abschalten (Boss = Prüfung).
 - **Aufwand:** klein.
 
-### B-056 „Ich hatte recht“ setzt die Wiederholung zurück – mittel
+### B-056 „Ich hatte recht“ setzt die Wiederholung zurück – mittel – **behoben in 2.4.3**
+- **Behebung (S6, 01.12.2026):** `record()` merkt bei möglichem Override den Leitner- und Fehlerheft-Stand (`q.before`); `advance()` stellt ihn bei „Ich hatte recht“ wieder her und bewertet dann +1 (nicht bei Wiederholung). Ein schon vorher bestehender Fehlerheft-Eintrag bleibt und zählt als einmal korrigiert. Regressionstest: Stufe 5 → 6, `ko` unverändert, alter Fehlerheft-Eintrag bleibt.
 - **Ort:** `js/session.js:1524` (`F.grade(id, false)` bei der Antwort), `advance()` 1533–1538 (`F.grade(id, true)`).
 - **Befund:** Erst wird falsch bewertet (Stufe → 1), beim Weitergehen richtig (Stufe → 2). Eine Karte auf Stufe 5 (35 Tage) landet nach „Ich hatte recht“ auf Stufe 2 (3 Tage), `ko` bleibt erhöht. Bestätigt: `s:5 → s:2, ko:1`. Zusätzlich löscht der Override einen bestehenden Fehlerheft-Eintrag samt Historie.
 - **Folge:** Richtige Alternativformulierungen kosten lange Intervalle; Trefferquote und K2 verzerrt.

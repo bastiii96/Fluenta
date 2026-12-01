@@ -4,6 +4,13 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.4.3] – 01.12.2026
+### Behoben
+- „Ich hatte recht“ gibt es im Boss und Endboss nicht mehr; der Boss ist damit nicht mehr beliebig gewinnbar (B-055, E-037).
+- „Ich hatte recht“ setzt die Wiederholung nicht mehr zurück: Der Leitner-Stand vor der Antwort wird wiederhergestellt und dann +1 bewertet (vorher z. B. Stufe 5 → 2). Ein älterer Fehlerheft-Eintrag bleibt erhalten (B-056).
+### Tests
+- Rauchtest: Pfad B-055/056.
+
 ## [2.4.2] – 01.12.2026
 ### Behoben
 - Sicherheit: Profilfarbe aus Liga-Tabelle, Profilliste oder Import wird nur als `#rrggbb` übernommen; der Lückentext von Grammatik-Aufgaben wird in der Lösung vollständig escaped. Vorher konnte ein importiertes Paket oder eine manipulierte Sicherung Code im App-Kontext ausführen (B-054).

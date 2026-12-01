@@ -97,8 +97,8 @@ Details, Orte und Belege je Eintrag: `10-Audit.md`. Schwere in Klammern beim Tit
 | B-052 | **(kritisch)** `Code.gs`: Spielstand nur nach ID gesucht, PIN je (ID, Gruppe) → über fremde Gruppe jeden Spielstand lesen und überschreiben (am Nachbau bestätigt) | Fix | `10` §4 | hoch | klein | Must | S6 Liga-Block |
 | B-053 | **(hoch)** Einladungslink übernimmt Liga-Adresse ohne Rückfrage; `script.google.com`-Prüfung schützt nicht vor fremden Skripten | Fix | `10` §4 | hoch | klein | Must | S6 Liga-Block |
 | B-054 | **(hoch)** Ungeprüfte Werte im HTML: `color` (Liga, Import, Profilliste) roh in SVG, `it.g` roh in `fullSol` → Import-Pakete können Code im App-Kontext ausführen. **Erledigt 2.4.2** (S6), Regressionstest im Rauchtest | Fix | `10` §4 | hoch | klein | Must | S6 |
-| B-055 | **(mittel)** „Ich hatte recht“ im Boss/Endboss → Boss beliebig gewinnbar, K3 unbrauchbar. **Entschieden (E-037): im Boss/Endboss abschalten** | Fix | `10` §2 | mittel | klein | Must | S6 |
-| B-056 | **(mittel)** „Ich hatte recht“ setzt Leitner auf Stufe 2 (z. B. 5 → 2) und löscht Fehlerheft-Historie | Fix | `10` §2 | mittel | klein | Should | S6 |
+| B-055 | **(mittel)** „Ich hatte recht“ im Boss/Endboss → Boss beliebig gewinnbar, K3 unbrauchbar. **Entschieden (E-037): im Boss/Endboss abschalten.** **Erledigt 2.4.3** (S6) | Fix | `10` §2 | mittel | klein | Must | S6 |
+| B-056 | **(mittel)** „Ich hatte recht“ setzt Leitner auf Stufe 2 (z. B. 5 → 2) und löscht Fehlerheft-Historie. **Erledigt 2.4.3** (S6) | Fix | `10` §2 | mittel | klein | Should | S6 |
 | B-057 | **(mittel)** PIN-Änderung wird lokal übernommen, auch wenn `setpin` scheitert → jeder Push „PIN falsch“ | Fix | `10` §4 | mittel | klein | Should | S6 Liga-Block |
 | B-058 | **(mittel)** Wochenabschluss: Server hält nur aktuelle Woche, Rollover vor dem Abruf → falsche Plätze/Auf-/Abstiege mit echten Mitspielern | Fix | `10` §5 | mittel | mittel | Should | nach S9, vor B-050 |
 | B-059 | **(niedrig)** Tabelle ignoriert Ligastufe und Sprache, > 10 echte Spieler = > 10 Plätze. Entscheidung: Familien-Tabelle oder echte Stufen | Fix (Entscheidung) | `10` §5 | niedrig–mittel | klein–mittel | Could | nach S9 |
