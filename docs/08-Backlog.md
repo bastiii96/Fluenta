@@ -117,6 +117,19 @@ Details, Orte und Belege je Eintrag: `10-Audit.md`. Schwere in Klammern beim Tit
 | B-072 | **(niedrig)** Duplikate: Moduslisten 3×, Extra-Rubriken 2×, Duell-Punkte 2×, Regex-Escape, zwei `keydown`-Listener; doppelte Berechnungen je Ansicht | Umbau | `10` §7, §9 | niedrig | klein | Should | S8 |
 | B-073 | **(niedrig)** Inhalt: zeitabhängige Zahl in `b2-nondef`, kleine Stilpunkte; Stichprobe nur 5 %, kein Muttersprachler | Inhalt | `10` §11 | niedrig | klein | Could | nach S9 mit B-022 |
 
+## 9. Spielkonzept (Übergabe aus dem Claude-Projekt, 01.12.2026)
+Grundlage: E-038, E-039, Spielkonzept-Fahrplan im Projektplan. `docs/01-Vision.md` erst nach SE1 ändern.
+
+| ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
+|---|---|---|---|---|---|---|---|
+| B-074 | Spielschicht in Architektur Stufe 2 vorbereiten (SE9): Lernlogik und Spielschicht trennen, Platz im Spielstand-Schema | Umbau | E-038 | hoch | mittel | Should | S8 |
+| B-075 | Spielkonzept-Doku KS1–KS3 (Marktanalyse, Story-Skizzen, Story-Bibel), danach als `docs/11`–`13` ins Repo | Doku | E-038 | hoch | mittel | Must | vor P1 |
+| B-076 | Spielwelt-Prototyp P1: eine Welt mit 6 Missionen, 3 Story-Gegenständen, 1 Boss, 1 Minigame | Feature | E-038 | hoch | groß | Should | nach Pilot 1 |
+| B-077 | Charakter-Editor Version 1 (Umfang SE6) | Feature | E-038 | mittel | mittel | Should | mit P1 |
+| B-078 | Minigames Version 1 (1–2 Stück, SE7) | Feature | E-038 | mittel | mittel | Should | mit P1 |
+| B-079 | Pilot 2 mit Spielwelt gegen Pilot 1 (K1–K4) | Test | E-038 | hoch | mittel | Must | nach P1 |
+| B-080 | Veröffentlichung prüfen (SE13–SE15) | – | E-039 | – | – | Won't (zurückgestellt) | nur auf ausdrücklichen Wunsch nach P2 |
+
 ## Vorgeschlagene Reihenfolge
 
 | Phase | Einträge | Begründung |
