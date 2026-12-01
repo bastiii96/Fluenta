@@ -202,6 +202,42 @@ const PATHS = {
     await c.ev(`F.loadProfile(F.currentId()||"t1");F.render()`);
     return r;
   },
+  // B-086: Jedes Bedienelement trifft man auch 21 px neben der Mitte (Trefferfläche ≥ 44 × 44 px)
+  "B-086 Touch-Ziele": async c => {
+    const probe = `(()=>{const bad=new Set();const vw=innerWidth;
+      document.querySelectorAll("#toast,.toast").forEach(t=>t.remove()); // Hinweise liegen nur kurz über der Seite
+      const tb=document.getElementById("tabs"),tabsTop=tb&&!tb.inert&&tb.getBoundingClientRect().height?tb.getBoundingClientRect().top:innerHeight;
+      const ft=document.querySelector("#lesson:not([hidden]) #lsFoot"),footTop=ft?ft.getBoundingClientRect().top:innerHeight;
+      const vh=Math.min(innerHeight,tabsTop+30,footTop+30); // feste Leisten unten: Elemente darunter nicht bewertbar
+      const root=document.querySelector("#lesson:not([hidden])")||document.querySelector("#sheet:not([hidden])")||document;
+      for(const el of root.querySelectorAll("button,a[href],input:not([type=checkbox]):not([type=radio]),select,textarea,.chip")){
+        if(el.closest("label"))continue;const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
+        if(r.top<0||r.bottom>vh-30||r.left<0||r.right>vw)continue; // nur ganz sichtbare
+        const cx=r.left+r.width/2,cy=r.top+r.height/2;const mid=document.elementFromPoint(cx,cy);
+        if(!mid||!(mid===el||el.contains(mid)))continue; // verdeckt (z. B. feste Leiste): nicht bewertbar
+        for(const [x,y] of [[cx-21,cy],[cx+21,cy],[cx,cy-21],[cx,cy+21]]){const h=document.elementFromPoint(x,y);
+          if(!h||!(h===el||el.contains(h))){bad.add((el.id?"#"+el.id:(el.className||el.tagName)+"")+"→"+(h?(h.id||h.className||h.tagName):"null")+"@"+Math.round(Math.max(0,el.getBoundingClientRect().height)));break;}}}
+      return [...bad];})()`;
+    const all = new Set();
+    for (const tab of ["lernen", "ueben", "liga", "profil"]) {
+      await c.ev(`F.closeSheet();F.closeSession();F.setTab("${tab}");window.scrollTo(0,0)`);
+      await c.sleep(700);
+      (await c.ev(probe)).forEach(x => all.add(tab + ":" + x));
+    }
+    await c.ev(`F.startUnit(F.nextStep().unit)`);
+    await c.sleep(700);
+    for (let i = 0; i < 6; i++) {
+      await c.sleep(600);
+      (await c.ev(probe)).forEach(x => all.add("lektion:" + x));
+      await c.ev(`(()=>{const b=s=>document.querySelector(s);for(const id of ["#fNext","#fGo"])if(b(id)){b(id).click();return}
+        const o=document.querySelector("#opts .opt:not([disabled])");if(o){o.click();b("#fCheck")?.click();return}
+        const a=b("#ans");if(a){a.value="x";a.dispatchEvent(new Event("input",{bubbles:true}));b("#fCheck")?.click();return}
+        b("#fDunno")?.click();})()`);
+      await c.sleep(150);
+    }
+    await c.ev(`F.closeSession();F.render()`);
+    return all.size ? "zu klein: " + [...all].join(", ") : "ok";
+  },
   // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
   "B-060 Push+Profilwechsel": async c => {
     const r = await c.ev(`(async()=>{const out=[];const of=window.fetch;const cfg0=localStorage.getItem("fluenta.liga");

@@ -3173,3 +3173,31 @@ p.warn {
   padding: 8px 10px;
   font-size: 15px;
 }
+
+/* Touch-Ziele mindestens 44 × 44 px (B-086, Mobil-Regel 5, docs/04 §11).
+   Textknöpfe werden etwas höher; kleine Symbol-Knöpfe behalten ihre Optik und bekommen
+   eine unsichtbare, größere Trefferfläche. */
+.link,
+.chip,
+.stage-h {
+  min-height: 44px;
+}
+.dchip {
+  height: 44px;
+}
+button.pill,
+.avbtn,
+.say {
+  position: relative;
+}
+button.pill::after,
+.avbtn::after,
+.say::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}

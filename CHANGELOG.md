@@ -4,6 +4,12 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.4.6] – 01.12.2026
+### Behoben
+- Touch-Ziele mindestens 44 × 44 px (Mobil-Regel 5): Textknöpfe, Chips, Stufen-Köpfe und Tageskarten-Knöpfe etwas höher; Kristalle, Profilbild und Lautsprecher behalten ihre Größe, haben aber eine größere unsichtbare Trefferfläche (B-086).
+### Tests
+- Rauchtest: Pfad B-086 (Trefferfläche aller sichtbaren Bedienelemente).
+
 ## [2.4.5] – 01.12.2026
 ### Behoben
 - Sicherung laden und „Profil von anderem Gerät“ überschreiben ein vorhandenes Profil nicht mehr ohne Rückfrage: Vergleich (Name, gespeichert, XP, Niveau), Warnung bei neuerem Gerätestand, „Überschreiben“/„Abbrechen“. Beschädigte Dateien werden abgewiesen; eine Sicherung ohne Profil-ID wird als neues Profil angelegt statt das aktive zu ersetzen; danach werden Inhalte und Migration wie beim Anmelden ausgeführt (B-045).
