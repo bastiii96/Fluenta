@@ -28,8 +28,8 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 - Spielstand nur über `store.js` lesen/schreiben, mit Revisionsnummer; keine nur lokale Lösung, die den späteren Online-Abgleich (B-083) verbaut. Touch-Ziele ≥ 44 px.
 
 ## Testbefehle
-- `python3 -m http.server 8765` im App-Ordner, dann `node tools/smoke.mjs` und `node tools/check-content.mjs` (bei Änderungen an der Prüfung zusätzlich `node tools/check-content-selftest.mjs`).
-- Inhalts-IDs sind fest (B-064): jede Aufgabe/Lesefrage/Dialog mit eigener `id`, nie ändern; neue IDs mit `check-content --update-ids` übernehmen. Regeln: `docs/06` „Feste IDs“. Was der Rauchtest abdeckt: `docs/09-Testplan.md`.
+- `python3 -m http.server 8765` im App-Ordner, dann `node tools/smoke.mjs` und `node tools/check-content.mjs` (bei Änderungen an der Prüfung zusätzlich `node tools/check-content-selftest.mjs`). Was der Rauchtest abdeckt: `docs/09-Testplan.md`.
+- Inhalts-IDs sind fest (B-064): jede Aufgabe/Lesefrage/Dialog mit eigener `id`, nie ändern; neue IDs mit `check-content --update-ids` übernehmen. Regeln: `docs/06` „Feste IDs“.
 - Bei neuen Modi den Rauchtest um den Modus ergänzen. Jeder behobene Fehler bekommt einen Regressionstest.
 
 ## Versionsregel
