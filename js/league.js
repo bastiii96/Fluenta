@@ -119,10 +119,26 @@
     };
   }
 
+  /* Warteschlange „Push nachholen“ je Profil (B-060). Altes Format { id, at } wird übernommen. */
+  function qGet() {
+    const q = F.ls.get(kQueue);
+    if (!q || typeof q !== "object") return {};
+    return q.id ? { [q.id]: q.at || 1 } : q;
+  }
+  function qSet(id, on) {
+    const q = qGet();
+    if (on) q[id] = Date.now();
+    else delete q[id];
+    if (Object.keys(q).length) F.ls.set(kQueue, q);
+    else F.ls.del(kQueue);
+  }
+  const qPending = () => !!(F.S && qGet()[F.S.id]);
+
   let pushing = false,
     lastPush = 0;
   L.push = async function (force) {
-    if (!F.S || !F.S.onb || !L.enabled()) return false;
+    const S = F.S; // Profil beim Start festhalten: nach dem await kann ein anderes aktiv sein (B-060)
+    if (!S || !S.onb || !L.enabled()) return false;
     if (pushing) return false;
     if (!force && Date.now() - lastPush < 45000) {
       clearTimeout(L._t);
@@ -132,20 +148,20 @@
     pushing = true;
     lastPush = Date.now();
     const cfg = F.ligaCfg();
-    const payload = Object.assign({ a: "push", g: cfg.code, pin: F.S.pinHash, state: JSON.stringify(F.S) }, summary());
+    const payload = Object.assign({ a: "push", g: cfg.code, pin: S.pinHash, state: JSON.stringify(S) }, summary());
     try {
       const j = await call(payload);
       L.status = "ok";
       L.lastError = "";
-      F.S.sync.last = Date.now();
-      F.save(true);
+      S.sync.last = Date.now();
+      F.save(true, S);
       if (j.board) storeBoard(j.board);
-      F.ls.del(kQueue);
+      qSet(S.id, false);
       return true;
     } catch (e) {
       L.status = navigator.onLine === false ? "offline" : "fehler";
       L.lastError = String(e.message || e);
-      F.ls.set(kQueue, { id: F.S.id, at: Date.now() });
+      qSet(S.id, true);
       return false;
     } finally {
       pushing = false;
@@ -172,7 +188,7 @@
       storeBoard(j.board || j);
       L.status = "ok";
       L.lastError = "";
-      if (F.ls.get(kQueue)) L.push(true);
+      if (qPending()) L.push(true);
       return true;
     } catch (e) {
       L.status = navigator.onLine === false ? "offline" : "fehler";
@@ -193,7 +209,7 @@
     return j;
   };
   window.addEventListener("online", () => {
-    if (F.ls.get(kQueue)) L.push(true);
+    if (qPending()) L.push(true);
   });
 
   /* ---------- Bots ---------- */

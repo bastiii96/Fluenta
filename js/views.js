@@ -224,7 +224,7 @@
           try {
             const ph = await F.pinHash(pin, id);
             const st = await F.League.pull(id, ph);
-            F.S = F.mergeState(st);
+            F.adoptState(st); // bewusst übernehmen, Revision des Geräts als Basis (B-003)
             F.S.pinHash = ph;
             F.registerProfile();
             F.closeSheet();
@@ -1233,8 +1233,7 @@
           const o = JSON.parse(await inp.files[0].text());
           if (o.app !== "fluenta" || !o.state) throw 0;
           const keepId = S.id;
-          F.S = F.mergeState(o.state);
-          F.S.id = o.state.id || keepId;
+          F.adoptState(Object.assign({}, o.state, { id: o.state.id || keepId })); // B-003: Revision des Geräts als Basis
           F.registerProfile();
           F.toast("Sicherung geladen");
           F.render();

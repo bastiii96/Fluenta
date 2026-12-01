@@ -119,6 +119,66 @@ const PATHS = {
     if (!o.srs || o.srs.s !== 6 || o.srs.ko !== 0 || o.srs.ok !== 5) return "Leitner falsch nach Override (B-056): " + r;
     if (!o.err || o.err.ans !== "alt" || o.err.n !== 1 || o.err.fix !== 1) return "Fehlerheft falsch nach Override (B-056): " + r;
     return "ok";
+  },
+  // B-003: Revision je Spielstand – ein älterer Stand im Speicher überschreibt keinen neueren (simuliert zweites Fenster)
+  "B-003 Revision": async c => {
+    const r = await c.ev(`(()=>{const out=[];F.closeSheet();F.closeSession();F.render();
+      const id=F.S.id,K="fluenta.p."+id,disk=()=>JSON.parse(localStorage.getItem(K));
+      F.save(true);const keep=JSON.stringify(disk());
+      // a) anderes Fenster speichert neueren Stand, dieses Fenster speichert danach seinen alten
+      let d=disk();d.rev++;d.xp.total=999999;localStorage.setItem(K,JSON.stringify(d));
+      F.S.xp.total=5;const okA=F.save(true);
+      if(okA!==false||disk().xp.total!==999999||F.S.xp.total!==999999)out.push("a: alter Stand hat neueren überschrieben "+disk().xp.total+"/"+F.S.xp.total);
+      // b) wieder sichtbar: neueren Stand übernehmen
+      d=disk();d.rev++;d.xp.total=777;localStorage.setItem(K,JSON.stringify(d));
+      document.dispatchEvent(new Event("visibilitychange"));
+      if(F.S.xp.total!==777)out.push("b: sichtbar übernimmt neueren Stand nicht ("+F.S.xp.total+")");
+      // c) normales Speichern zählt die Revision hoch
+      const rv=F.S.rev;if(!F.save(true)||disk().rev!==rv+1)out.push("c: Revision nicht hochgezählt");
+      // d) Import (adoptState) überschreibt bewusst, mit Revision des Geräts als Basis
+      d=disk();d.rev=40;localStorage.setItem(K,JSON.stringify(d));
+      const imp=JSON.parse(keep);imp.rev=3;imp.xp.total=42;F.adoptState(imp);F.registerProfile();
+      if(disk().xp.total!==42||disk().rev!==41)out.push("d: Import nicht gespeichert "+disk().xp.total+"/"+disk().rev);
+      // e) Profil in anderem Fenster gelöscht: nicht wiederbeleben
+      const snap=localStorage.getItem(K);localStorage.removeItem(K);F.save(true);
+      if(localStorage.getItem(K)!==null||F.S!==null)out.push("e: gelöschtes Profil wiederbelebt");
+      localStorage.setItem(K,snap);F.loadProfile(id);
+      return out.join("; ")||"ok";})()`);
+    await c.sleep(100);
+    await c.ev(`F.render()`);
+    return r;
+  },
+  // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
+  "B-060 Push+Profilwechsel": async c => {
+    const r = await c.ev(`(async()=>{const out=[];const of=window.fetch;const cfg0=localStorage.getItem("fluenta.liga");
+      try{
+      F.setLigaCfg("https://script.google.com/macros/s/test/exec","familie");
+      const A=F.S;A.onb=true;A.sync.last=0;F.save(true);const idA=A.id;
+      let release;window.fetch=()=>new Promise(res=>{release=()=>res(new Response('{"ok":true}'));});
+      const p=F.League.push(true);
+      // Profilwechsel während der Antwort aussteht
+      F.newProfile();F.S.onb=true;F.S.name="B";F.registerProfile();const idB=F.S.id;
+      release();await p;
+      const dA=JSON.parse(localStorage.getItem("fluenta.p."+idA));
+      if(F.S.id!==idB||F.S.sync.last!==0)out.push("sync.last im falschen Profil");
+      if(!(dA.sync.last>0))out.push("sync.last fehlt im Profil A");
+      // Fehlschlag für B merkt nur B vor
+      localStorage.removeItem("fluenta.queue");
+      window.fetch=()=>Promise.reject(new Error("offline"));
+      await F.League.push(true);
+      const q=JSON.parse(localStorage.getItem("fluenta.queue")||"{}");
+      if(!q[idB]||q[idA])out.push("Warteschlange nicht je Profil: "+JSON.stringify(q));
+      // altes Format wird übernommen
+      localStorage.setItem("fluenta.queue",JSON.stringify({id:idA,at:1}));
+      window.fetch=()=>Promise.reject(new Error("offline"));await F.League.push(true);
+      const q2=JSON.parse(localStorage.getItem("fluenta.queue")||"{}");
+      if(!q2[idA]||!q2[idB])out.push("altes Warteschlangen-Format verloren: "+JSON.stringify(q2));
+      F.deleteProfile(idB);localStorage.removeItem("fluenta.queue");F.loadProfile(idA);
+      }catch(e){out.push("Ausnahme "+e.message);}
+      finally{window.fetch=of;if(cfg0)localStorage.setItem("fluenta.liga",cfg0);else localStorage.removeItem("fluenta.liga");}
+      return out.join("; ")||"ok";})()`);
+    await c.ev(`F.render()`);
+    return r;
   }
 };
 

@@ -68,7 +68,8 @@
     open: {},
     pinHash: "",
     sync: { last: 0 },
-    updatedAt: 0
+    updatedAt: 0,
+    rev: 0 // Revision: +1 je erfolgreichem Speichern (B-003, E-041)
   });
   function merge(st) {
     const d = F.defState();
@@ -117,23 +118,82 @@
     F.S = null;
   };
 
+  /* Speichern mit Revision (B-003, E-041): Geschrieben wird nur, wenn der gespeicherte Stand noch die Revision hat,
+     auf der der eigene Stand beruht. Sonst hat ein anderes Fenster (später: ein anderes Gerät) inzwischen gespeichert:
+     dann nicht überschreiben, sondern den neueren Stand übernehmen. Dieselbe Regel gilt später im Server (B-083). */
+  function readDisk(id) {
+    let raw = null;
+    try {
+      raw = localStorage.getItem(KS(id));
+    } catch (e) {
+      return { bad: true };
+    }
+    if (raw == null) return { missing: true };
+    try {
+      const st = JSON.parse(raw);
+      return st && typeof st === "object" ? { st, rev: st.rev || 0 } : { bad: true };
+    } catch (e) {
+      return { bad: true }; // beschädigt: eigener Stand darf ihn ersetzen
+    }
+  }
+  const sameRev = (d, base) => (d.bad ? true : d.missing ? base === 0 : d.rev === base);
+  function onConflict(st, d) {
+    if (st !== F.S) return; // Stand eines inzwischen gewechselten Profils (B-060): nur verwerfen
+    if (d.missing) {
+      F.S = null;
+      F.toast && F.toast("Dieses Profil wurde in einem anderen Fenster entfernt.");
+    } else {
+      F.S = merge(d.st);
+      F.toast && F.toast("In einem anderen Fenster wurde weitergelernt. Der neuere Stand ist jetzt geladen.");
+    }
+    const lesson = document.getElementById("lesson");
+    if (F.render && (!F.S || !lesson || lesson.hidden)) setTimeout(() => F.render(), 0);
+  }
+  /* Gespeicherten Stand prüfen (App wieder sichtbar, anderes Fenster hat gespeichert). true = neu geladen */
+  F.syncFromDisk = function () {
+    if (!F.S) return false;
+    const d = readDisk(F.S.id);
+    if (sameRev(d, F.S.rev || 0)) return false;
+    onConflict(F.S, d);
+    return true;
+  };
+  /* Bewusst überschreiben (Sicherung laden, Profil von anderem Gerät): aktuelle Revision als Basis übernehmen */
+  F.adoptState = function (st) {
+    F.S = merge(st);
+    const d = readDisk(F.S.id);
+    F.S.rev = d.st ? d.rev : 0;
+    return F.S;
+  };
+
   let saveT = null;
-  F.save = function (quiet) {
-    if (!F.S) return;
-    F.S.updatedAt = Date.now();
-    ls.set(KS(F.S.id), F.S);
+  F.save = function (quiet, st) {
+    st = st || F.S;
+    if (!st) return false;
+    const base = st.rev || 0;
+    const d = readDisk(st.id);
+    if (!sameRev(d, base)) {
+      onConflict(st, d);
+      return false;
+    }
+    st.rev = base + 1;
+    st.updatedAt = Date.now();
+    if (!ls.set(KS(st.id), st)) {
+      st.rev = base; // Schreiben fehlgeschlagen (Speicher voll o. Ä., B-065): Revision nicht verbrauchen
+      return false;
+    }
     const list = F.profiles();
-    const p = list.find(x => x.id === F.S.id);
-    if (p && (p.name !== F.S.name || p.color !== F.S.color || JSON.stringify(p.av) !== JSON.stringify(F.S.av))) {
-      p.name = F.S.name;
-      p.color = F.S.color;
-      p.av = F.S.av;
+    const p = list.find(x => x.id === st.id);
+    if (p && (p.name !== st.name || p.color !== st.color || JSON.stringify(p.av) !== JSON.stringify(st.av))) {
+      p.name = st.name;
+      p.color = st.color;
+      p.av = st.av;
       ls.set(KP, list);
     }
-    if (!quiet && F.S.onb && F.League) {
+    if (!quiet && st === F.S && st.onb && F.League) {
       clearTimeout(saveT);
       saveT = setTimeout(() => F.League.push(), 2500);
     }
+    return true;
   };
 
   /* ---------- Liga-Einstellungen (pro Gerät) ---------- */

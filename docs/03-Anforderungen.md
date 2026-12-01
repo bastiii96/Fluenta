@@ -279,6 +279,7 @@ Verhalten: Im Profil Liga-Adresse (muss `https://script.google.com/…/exec` sei
 Verhalten: Profilauswahl beim Start (wenn kein aktives Profil), neues Profil, Wechsel über das Gesicht oben rechts, Abmelden, „Profil auf diesem Gerät löschen“ (zweimal tippen). Löschen entfernt nur die lokale Kopie, nicht den Eintrag in der Liga-Tabelle.
 - AK1: Zwei Profile haben getrennte Fortschritte; Wechsel lädt den anderen Stand.
 - AK2: Nach Löschen erscheint die Profilauswahl, das Profil fehlt in der Liste.
+- AK3 (seit 2.4.4, B-003): Speichert ein anderes Fenster desselben Profils einen neueren Stand, überschreibt dieses Fenster ihn nicht; es übernimmt den neueren Stand (beim Sichtbarwerden, beim fremden Speichern oder spätestens beim eigenen Speichern, dann mit Hinweis). Ein in einem anderen Fenster gelöschtes Profil wird nicht wiederbelebt.
 
 ### F-061 Profil von anderem Gerät laden
 Verhalten: Nur mit Liga. Liste der Spieler der Gruppe, Auswahl + PIN → Spielstand aus der Tabelle wird geladen und als lokales Profil gespeichert. Falsche PIN → „PIN falsch.“ Hat das Profil serverseitig keine PIN, lädt es ohne PIN-Prüfung (→ B-049). Ein vorhandenes lokales Profil gleicher ID wird ohne Rückfrage überschrieben (→ B-045).
@@ -325,6 +326,7 @@ Verhalten: Datei `fluenta-<name>-<datum>.json` mit `{ app: "fluenta", v: 1, stat
 ### F-076 Sicherung laden
 Verhalten: JSON mit `app: "fluenta"` und `state`; Spielstand wird mit Standardwerten ergänzt und als Profil registriert (ID aus der Datei, sonst die aktuelle). Gleiche ID überschreibt ohne Rückfrage; `F.migrate` läuft erst beim nächsten Login (→ B-045). Ungültige Datei → „keine gültige Fluenta-Sicherung“.
 - AK1: Export → Import auf anderem Gerät ergibt denselben Lernstand (heute nicht automatisch getestet, B-005).
+- AK2 (seit 2.4.4): Laden übernimmt die Revision des Geräts als Basis (`F.adoptState`) und wird gespeichert, auch wenn das Gerät eine höhere Revision hatte. Rückfrage vor dem Überschreiben: B-045.
 
 ### F-077 Inhaltspaket importieren und entfernen
 Verhalten: `.js` oder `.json` (max. 3 MB) wird im Sandbox-iframe ausgewertet, nur reine Daten kommen zurück (Zeitlimit 5 s). Gilt nur auf diesem Gerät und für die aktuelle Sprache; gleiche Paket-ID ersetzt. Pakete werden im Profil gelistet (Themen, Wörter, Dialoge) und lassen sich entfernen. Inhaltsprobleme erscheinen unter „Inhaltshinweise“.

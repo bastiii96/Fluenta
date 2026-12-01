@@ -92,7 +92,8 @@ Kernaussagen:
 
 ## 3. Risiken für Spielstände
 
-### B-003 Alter Stand im Speicher überschreibt neueren – **kritisch** (bestätigt)
+### B-003 Alter Stand im Speicher überschreibt neueren – **kritisch** (bestätigt) – **behoben in 2.4.4**
+- **Behebung (S6, 01.12.2026):** Revision je Spielstand statt Zeitstempel (Mobil-Vorgabe E-041: dieselbe Regel später im Server). Details und Grenzen: `04` Abschnitt 11. Regressionstest: Pfad „B-003“ (fremdes Fenster speichert neuer, wieder sichtbar, Revision zählt, Import, gelöschtes Profil). Echter Test mit zwei Tabs: S7 (B-071).
 - **Ort:** `js/main.js:49–53` (`visibilitychange` → `F.save(true)`), `js/store.js:121–137` (`F.save` schreibt den ganzen Stand ohne Prüfung), `controllerchange` in `main.js`.
 - **Befund:** `F.save` schreibt blind den Stand aus dem Arbeitsspeicher. Probe: Stand in localStorage von außen geändert (wie durch zweiten Tab), dann Neuladen → alter Stand zurückgeschrieben (999 statt 5 XP). Nach `localStorage.clear()` + Neuladen bleibt ein verwaister Spielstand ohne Profilliste.
 - **Realistische Fälle:** (1) Browser-Tab und installierte App oder zwei Tabs: Der zuletzt verlassene Tab gewinnt, die Lernzeit im anderen ist weg. (2) Nutzer löscht Browserdaten bei offener App. (3) Rauchtest A-03. Ein Tab im Hintergrund, der später wieder sichtbar wird, schreibt bei der nächsten Aktion seinen alten Stand.
@@ -124,7 +125,8 @@ Kernaussagen:
 - **Empfehlung:** In S8 mit `S.v` und Migrationsfunktionen lösen, mit Testdatei aus 2.4.0 (B-005). Bis dahin keine Feldänderungen.
 - **Aufwand:** im Umbau enthalten.
 
-### B-060 Push nach Profilwechsel schreibt ins neue Profil – niedrig
+### B-060 Push nach Profilwechsel schreibt ins neue Profil – niedrig – **behoben in 2.4.4**
+- **Behebung (S6, 01.12.2026):** `push` hält das Profil beim Start fest; Warteschlange je Profil. Regressionstest: Pfad „B-060“ mit verzögertem Netz-Stub und Profilwechsel.
 - **Ort:** `league.js:124–152`, Aufrufer `views.js:159–161`.
 - **Befund:** `push` baut die Daten synchron, setzt aber nach dem `await` `F.S.sync.last` bzw. `fluenta.queue` mit `F.S` – das ist dann schon das neue Profil. Die Warteschlange hält nur ein Profil; ein fehlgeschlagener Push des alten Profils wird nie nachgeholt.
 - **Empfehlung:** Profil-ID beim Start von `push` festhalten; Warteschlange je Profil.
