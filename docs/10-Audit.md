@@ -124,7 +124,7 @@ Kernaussagen:
 ### B-066 Spielstand ohne Schema – mittel (löst der Umbau)
 - **Ort:** `store.js:73–84` (`merge` zwei Ebenen, keine Typen), `S.v` unbenutzt.
 - **Befund:** Fehlende Felder werden ergänzt, falsche Typen nicht. Umbenennen oder Entfernen von Feldern ist nicht möglich. Bekannt (B-024).
-- **Empfehlung:** In S8 mit `S.v` und Migrationsfunktionen lösen, mit Testdatei aus 2.4.0 (B-005). Bis dahin keine Feldänderungen.
+- **Empfehlung:** In S8 mit `S.v` und Migrationsfunktionen lösen, mit Testdatei aus 2.4.0 (B-005). Bis dahin keine Feldänderungen. **Überholt durch E-042 (01.12.2026):** Test-Spielstände werden nicht migriert; Testdatei erst für Stände ab Start-Release.
 - **Aufwand:** im Umbau enthalten.
 
 ### B-060 Push nach Profilwechsel schreibt ins neue Profil – niedrig – **behoben in 2.4.4**

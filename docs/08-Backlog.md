@@ -108,7 +108,7 @@ Details, Orte und Belege je Eintrag: `10-Audit.md`. Schwere in Klammern beim Tit
 | B-063 | **(mittel)** Datenhinweis fehlt: ganzer Spielstand inkl. Fehlerheft-Antworten in der Tabelle, Besitzer sieht alles | Fix | `10` §4, E-030 | mittel | klein | Must | vor dem Pilot |
 | B-064 | **(hoch)** Inhalts-IDs hängen an Position/Text (Aufgaben `thema:index`, Dialoge, Lesefragen, Vokabel-Slug, Auto-Sets) → Inhaltsänderungen verschieben/verwerfen Fortschritt. Fix: feste IDs = heutige IDs, Prüfung in `check-content` | Fix | `10` §3 | hoch | mittel | Must | S6 (vor S7) |
 | B-065 | **(mittel)** Speichern scheitert still (`ls.set` → `false`); Safari-Löschung nach 7 Tagen ohne Installation; `storage.persist()` fehlt | Fix | `10` §3 | mittel | klein–mittel | Should | nach S9, vor dem Pilot |
-| B-066 | **(mittel)** Spielstand ohne Schema/Typprüfung (`merge` zwei Ebenen) | Umbau | `10` §3 | mittel | in B-024 | Must | S8 (mit B-024) |
+| B-066 | **(mittel)** Spielstand ohne Schema/Typprüfung (`merge` zwei Ebenen) **E-042:** Schema + Migrationsmechanik bauen, aber keine Migration der Test-Spielstände; Test mit altem Spielstand erst für Stände ab Start-Release | Umbau | `10` §3 | mittel | in B-024 | Must | S8 (mit B-024) |
 | B-067 | **(niedrig)** `check.js`: „were“ wird zu „we are“ (falsch akzeptiert, Tippfehler-Erkennung gestört) | Fix | `10` §2 | niedrig | klein | Could | nach S9 |
 | B-068 | **(mittel)** Kontrast unter WCAG AA: Weiß auf Mint 2,5 : 1, Koralle 2,8 : 1, Rot 3,7 : 1; `--mute` auf `--sunk` 4,1 : 1 | Fix (Design) | `10` §8 | mittel | klein | Should | nach S9 mit B-018 (oder S6 nach Freigabe) |
 | B-069 | **(mittel)** Screenreader: Toasts ohne `aria-live`, Aufgaben-Eingaben ohne Label, Farbfelder ohne Namen, Paare nur über Farbe/Ton | Fix | `10` §8 | mittel | klein | Should | (1)+(2) S6 optional, Rest nach S9 |
@@ -168,3 +168,9 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | B-090 | **Entscheidung:** Fehlender Spielstand gilt immer als „in anderem Fenster gelöscht“, der Stand im Arbeitsspeicher wird verworfen – auch wenn der ganze Speicher weg ist (Browserdaten gelöscht, iOS räumt auf); dann oft die letzte Kopie. Vorschlag Review: nur als gelöscht werten, wenn die Profilliste noch da ist; fehlt alles, Stand behalten und neu registrieren **Entschieden und erledigt 2.4.5** (Vorschlag Review übernommen) | Fix + Entscheidung | Review Befund 2 | mittel | klein | Should | S6 (mit B-045) |
 | B-091 | Speichern ohne Änderung zählt `rev` hoch → anderes Fenster lädt unnötig neu und zeigt „In einem anderen Fenster wurde weitergelernt“; Hinweis nur bei echtem Unterschied. Wichtig vor B-083 (sonst neue Server-Revision bei jedem Verlassen der App) | Fix | Review Befund 3 | niedrig | klein | Should | S6 oder S8 (Speicher-Schicht) |
 | B-092 | `pageshow` zusätzlich zu `visibilitychange` (Rückkehr aus dem Seiten-Zwischenspeicher, iOS) – erst nach Gerätetest | Fix | Review Befund 5 | niedrig | klein | Could | nach Gerätetest |
+
+## 12. Start-Release (E-042, 01.12.2026)
+
+| ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
+|---|---|---|---|---|---|---|---|
+| B-093 | **Start bei 0:** Beim Start-Release (Nutzer erklärt die App für „bereit zum Spielen“) alle Spielstände aus der Testphase verwerfen – auf den Geräten (z. B. neuer Speicher-Schlüssel oder einmaliges Zurücksetzen mit Hinweis) und in der Liga-Tabelle; Tag und CHANGELOG-Eintrag „Start-Release“. Ab dann Migrationspflicht. | Umbau | E-042 | hoch | klein | Must | beim Start-Release (frühestens nach S9) |

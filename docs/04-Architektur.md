@@ -131,6 +131,8 @@ Läuft bei jedem Login (`afterLogin`) und am Ende der Einrichtung. Nicht version
 2. Für jedes Niveau unter `maxLevel`: Endboss und alle Stufen-Bosse ohne Eintrag werden `"frei"` (ältere Spielstände ohne Bosse behalten ihr Niveau).
 3. Ungültiges Gesicht (`av`) wird aus der Profil-ID erzeugt.
 
+**Testphase (E-042):** Bis zum Start-Release sind alle Spielstände Testdaten; Schema-Änderungen brauchen keine Migration und keinen Test mit altem Spielstand, ein Bruch ist erlaubt. Ab dem Start-Release beginnen alle bei 0 (B-093), danach gilt das Folgende als Pflicht.
+
 Zusätzlich wirkt `F.mergeState` als stille Migration (fehlende Felder mit Standardwerten). Es gibt **keine** Migration über `v`, keine Umbenennung oder Entfernung von Feldern und keinen Test mit altem Spielstand (B-005, B-024). Import (F-076) und Profil laden (F-061) rufen `F.migrate` nicht sofort auf (B-045).
 
 ## 7. Service Worker `sw.js`
@@ -194,7 +196,7 @@ Bewertung: `10-Audit.md` Abschnitt 4 (Schritt 5, B-023). Hier nur, was der Code 
 - Code-Format: Prettier (`.prettierrc.json`, Zeilenbreite 120), z. B. `npx prettier --write js css sw.js`. Neue Funktionen kurz kommentieren, keine Einzeiler über 120 Zeichen außer HTML-Vorlagen. (→ D-07, D-10; `.prettierrc.json` fehlt, B-007; Zeilenlänge B-014)
 - Neue App-Datei: in `index.html` (Reihenfolge, Abschnitt 2) **und** in `SHELL` in `sw.js` eintragen, sonst fehlt sie offline.
 - Backend: Änderungen an `backend/Code.gs` zuerst im Repo, dann in den Apps-Script-Editor kopieren und als neue Version bereitstellen. Der Editor ist nur Ausgabe, kein Arbeitsstand (Regel und Ablauf: `backend/README.md`). Abgleich ist manuell; ein automatischer Abgleich wäre mit `clasp` (Google-Werkzeug, Node) möglich, ist aber nicht eingerichtet.
-- Neue Spielstand-Felder: in `F.defState` mit Standardwert anlegen; bis Schritt 8 (B-024) gibt es keine versionierte Migration.
+- Neue Spielstand-Felder: in `F.defState` mit Standardwert anlegen; bis Schritt 8 (B-024) gibt es keine versionierte Migration. Bis zum Start-Release keine Rücksicht auf bestehende Spielstände (E-042).
 
 ## 11. Plattform iOS und Android (E-040, E-041)
 Gilt für alle Aufräum-Schritte und alle späteren Features. Herkunft: `claude/Fluenta-Mobil-Vorgaben.md` (Nutzer, 01.12.2026).
