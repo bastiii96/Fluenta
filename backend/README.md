@@ -10,4 +10,6 @@
 ## Regel
 Das Repo ist die einzige Quelle, auch für das Backend. Wird `Code.gs` geändert, dann zuerst hier im Repo (Branch, Review), danach in den Apps-Script-Editor kopieren und neu bereitstellen (**Bereitstellen → Bereitstellungen verwalten → Bearbeiten → Version: Neu**). Die Web-App-URL bleibt dabei gleich. Die URL selbst kommt nie ins Repo (E-019).
 
+Zielbild (E-041, 01.12.2026): Die Tabelle wird später die maßgebliche Quelle für Spielstände (B-083). Deshalb wird im Liga-Block (S6) die Absicherung so gebaut, dass ein serverseitig geprüftes Geheimnis je Profil auch Laden und Speichern des Spielstands schützt und eine Revisionsprüfung vorbereitet ist. Größe und Grenzen der Tabelle: B-084.
+
 Einrichtung: erst nach dem Audit (Schritt 5), damit die Sicherheitsbefunde (B-023, B-046, B-049) vorher eingearbeitet werden können.

@@ -315,3 +315,10 @@ B-050 (Live-Test), B-058, B-059, B-061, B-063, B-065, B-068, B-069 (Rest), B-070
 **Wann eine andere Option besser wäre:** (c), wenn du die Doku (Backlog, Audits, Projektplan) dauerhaft nicht öffentlich haben willst und dafür einen weiteren Dienst akzeptierst. (b) nur, wenn (c) aus Prinzip ausscheidet und dir der Kopierschritt nichts ausmacht.
 
 Quellen: [GitHub Pages limits](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits), [GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), [Cloudflare Pages](https://pages.cloudflare.com/), [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/).
+
+## 14. Nachtrag: Prüfung gegen die Mobil-Vorgabe (01.12.2026)
+Anlass: E-040/E-041 (`04` Abschnitt 11). Geprüft: Code gegen die Regeln 1–7, Messung der Touch-Ziele und Eingabe-Schriftgrößen im Headless-Chrome bei 390 px, Plattform-Fakten mit Quellen (`04` §11).
+- **Erfüllt:** Safe-Area, Hover nur bei Maus, Eingabefelder 16 px, Viewport `viewport-fit=cover`, Manifest `standalone` mit Icons, Liga-Aufruf ohne CORS-Preflight, keine festen Umgebungsannahmen, `inert` (iOS ab 15.5).
+- **Lücken:** B-086 Touch-Ziele < 44 px (mittel), B-087 Spracherkennung auf iOS-Home-Bildschirm-App / Android über Google (mittel, Entscheidung SE11), B-088 direkter localStorage-Zugriff in `content.js` (niedrig), B-089 kein WebKit im Rauchtest (mittel).
+- **Nur am Gerät prüfbar:** Vorlesen und Töne auf iOS ohne direkte Nutzeraktion, Bildschirmtastatur über Eingabefeldern, Offline-Start der Home-Bildschirm-App. Aufgenommen in die Release-Checkliste (`09`).
+- **Keine** Lücke blockiert die Fixes aus Schritt 6. B-003 + B-060 und der Liga-Block werden nach `04` §11 (Revision, serverseitiges Geheimnis) gebaut.

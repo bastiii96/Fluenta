@@ -24,6 +24,13 @@ Testbefehle und Regel „Regressionstest je Fehler“: `CLAUDE.md`.
 
 Rückweg zum Ausgangsstand: `git checkout v2.4.0`.
 
+## Mobil (E-040, `04` Abschnitt 11)
+Release-Checkliste (vollständig in Schritt 7) enthält mindestens:
+- Echtes **iPhone**, Fluenta als Home-Bildschirm-App: installieren, Profil anlegen, eine Lektion, App schließen und wieder öffnen (Stand da), Flugmodus → Start offline, Update-Hinweis, Vorlesen beim ersten Mal, Töne mit Stummschalter, Tastatur verdeckt kein Eingabefeld, Safe-Area (Notch, Home-Balken).
+- Echtes **Android-Gerät** mit Chrome: installieren, dieselben Punkte.
+- Spracherkennung („Aussprache“) auf beiden Geräten (B-087).
+Geplante Testfälle (Schritt 7, B-071): Export → Import ergibt identischen Spielstand; Konflikt zwei Tabs; im `Code.gs`-Nachbau „veraltete Revision wird abgelehnt“; WebKit-Engine im Rauchtest (B-089).
+
 ## Bekannte Hinweise
 - Doppelte Wörter aus `check-content`: Stand 2.4.0: **39 Hinweise** (gemessen in Schritt 1 und 4), meist nur andere Schreibweise der gleichen Bedeutung. Liste in `00-Ausgangslage.md`, Abschnitt 2; Bereinigung B-022.
 

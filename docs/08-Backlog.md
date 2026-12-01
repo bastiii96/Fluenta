@@ -138,9 +138,24 @@ Grundlage: E-038, E-039, Spielkonzept-Fahrplan im Projektplan. `docs/01-Vision.m
 | 1. Schritt 4 | B-010, B-011 zuerst, dann B-019 mit B-015, B-016 (Doku-Teil), B-017, B-026, B-009 | B-010/B-011 zuerst, weil sie jeden weiteren Chat falsch anleiten (Artifact statt Repo). Die übrigen sind Fragen, die man beim Lesen des Codes ohnehin beantwortet. |
 | 2. Schritt 5 | **erledigt** (`10-Audit.md`): B-001, B-003, B-023, B-014, B-041 – B-049 bewertet, B-051 – B-073 neu; B-012 vorbereitet | – |
 | 3. Schritt 6 | Vorschlag aus `10` §12: B-051 → B-003 + B-060 → B-045 → B-054 → B-064 → Liga-Block (B-052, B-049, B-046, B-053, B-057, B-062) → B-055 + B-056; optional B-041, B-042, B-069 (1)+(2) | Erst kritische Datenfehler, dann IDs festschreiben (vor S7-Testdateien), dann Liga als ein Block in denselben Dateien. |
-| 4. Schritt 7 | B-001, B-002, B-004, B-005, B-020, B-006, B-071, `SHELL`-Test aus B-070 | Ohne B-002/B-004 ist der Rauchtest als Schutz für den Umbau unzuverlässig. |
-| 5. Schritt 8 | B-007, dann B-024 mit B-044, B-066, B-072, B-014 | Prettier-Konfiguration vor dem Umbau, sonst entstehen Formatierungs-Diffs, die echte Änderungen verdecken. |
+| 4. Schritt 7 | B-001, B-002, B-004, B-005, B-020, B-006, B-071, `SHELL`-Test aus B-070, B-089 (WebKit), B-084 falls nicht im Liga-Block | Ohne B-002/B-004 ist der Rauchtest als Schutz für den Umbau unzuverlässig. |
+| 5. Schritt 8 | B-007, dann B-024 mit B-044, B-066, B-072, B-014, B-074, B-088; Speicher-Schicht mit Revision und Schnittstelle für Online-Abgleich (E-041) | Prettier-Konfiguration vor dem Umbau, sonst entstehen Formatierungs-Diffs, die echte Änderungen verdecken. |
 | 6. Schritt 9 | B-013, B-040 | Doppelte Anweisungen beim Übergang beseitigen. |
-| 7. Erstes Feature | **B-027 + B-029** | Ohne Messung sind K1–K4 nicht prüfbar, und kein späteres Feature lässt sich bewerten. **Weicht vom Projektplan ab** (dort: Hörtexte zuerst). |
+| 7. Erstes Feature | **B-027 + B-029**, zusammen mit **B-083** (Online-Spielstand, E-041); B-082 | Ohne Messung sind K1–K4 nicht prüfbar, und kein späteres Feature lässt sich bewerten. **Weicht vom Projektplan ab** (dort: Hörtexte zuerst). |
 | 8. Pilot | Vorher: B-050, B-058, B-061, B-063, B-065 (und B-059 entscheiden). Dann 2–4 Personen, 4 Wochen, gegen K1–K4 | Pilot erst mit Messung. Ein Pilot nach Schritt 7 ohne B-027 liefert nur Meinungen. |
 | 9. Danach | B-022, B-031, B-030, B-037, B-033, B-035, B-036, B-038, B-032 | Inhaltskorrektur (B-022) und Produktion (B-031) sind klein und wirken direkt auf K2/K4. Hörtexte als großer Lernbaustein danach. Weltkarte erst, wenn der Pilot zeigt, ob Dranbleiben (K1) das Problem ist. Sonst wiederholt sich „Features vor Fundament“. |
+
+## 10. Mobil und Online-Spielstand (01.12.2026)
+Grundlage: E-040, E-041, `04` Abschnitt 11. Quelle der Vorgabe: `claude/Fluenta-Mobil-Vorgaben.md` (Claude-Projekt). Einträge B-086 – B-089 aus der Prüfung des Codes gegen die Mobil-Regeln am 01.12.2026.
+
+| ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
+|---|---|---|---|---|---|---|---|
+| B-081 | Mobil-Regeln, E-040, E-041 in `docs/`, `CLAUDE.md`, README und Projektplan übernehmen. **Erledigt 01.12.2026** (S6) | Doku | Vorgabe | hoch | klein | Must | S6 |
+| B-082 | Mobil-Paket: Installationsanleitung iOS/Android in der App (inkl. Hinweis: auf iOS Profil erst **in** der Home-Bildschirm-App anlegen, Safari-Daten werden nicht übernommen), `navigator.storage.persist()` | Feature | Vorgabe, `04` §11 | mittel | klein | Should | nach S9 |
+| B-083 | Online-Spielstand: Anmeldung auf neuem Gerät (Profil + Geheimnis), Laden/Hochladen, Konfliktregel über Revision, Wiederherstellungscode | Feature | E-041 | hoch | groß | Must | nach S9, mit B-027/B-029, vor Pilot 1 |
+| B-084 | Größe und Grenzen der Google-Tabelle für Spielstände messen (Zellgröße, Apps-Script-Kontingente, Last 10–15 Personen, mit B-061) | Prüfung | E-041 | hoch | klein | Must | Liga-Block, spätestens S7 |
+| B-085 | Android-APK / iOS-App per Capacitor | Feature | E-040 | – | – | Won't (zurückgestellt) | nur falls die Web-App im Pilot nicht reicht |
+| B-086 | Touch-Ziele unter 44 px (gemessen 390 px Breite, 01.12.2026): Profilbild oben 34 px, kleine Lautsprecher 34 px, Schalter Ton/Vorlesen 24 px, viele Textknöpfe und Chips 40–42 px (`#fDunno`, `#fRule`, `#fOver`, `#hint`, `#goRev`, `.chip` …) | Fix (Design) | Mobil-Regel 5 | mittel | klein | Should | Entscheidung Nutzer: S6 (Fix) oder S8 |
+| B-087 | Spracherkennung (`speak`, „Aussprache“): in der **iOS-Home-Bildschirm-App laut Quellen nicht verfügbar** (in Safari ja) – Erkennung, ob sie wirklich funktioniert, statt nur Vorhandensein prüfen; in **Android Chrome** geht das Audio an Googles Server (Dienst Dritter, Konflikt mit E-018/E-030, Datenschutz). Entscheidung SE11 vorziehen | Fix + Entscheidung | Mobil-Regel 1, SE11 | mittel | klein | Should | Entscheidung vor S9, Gerätetest |
+| B-088 | `content.js` greift für importierte Pakete (`fluenta.custom.*`) direkt auf `localStorage` zu – Verstoß gegen Mobil-Regel 2 (Speicher nur über eine Stelle) | Umbau | Mobil-Regel 2 | niedrig | klein | Should | S8 |
+| B-089 | Rauchtest zusätzlich mit WebKit-Engine (z. B. Playwright als reines Entwicklungswerkzeug in `tools/`, nicht in der App). Entscheidung nötig: E-009 verbietet Bibliotheken für die App; für Testwerkzeuge ist es nicht geregelt | Fix (Test) | Mobil-Regel 7 | mittel | klein | Should | S7 |
