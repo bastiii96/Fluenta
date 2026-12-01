@@ -248,7 +248,7 @@
         (t.items || []).forEach((it, i) => {
           const where = t.id + "#" + i;
           if (!validItem(it, where)) return;
-          const id = it.id || t.id + ":" + i;
+          const id = it.id || t.id + ":" + i; // feste id (B-064), sonst berechnet
           const o = Object.assign({}, it, { id, kind: KIND(it), topic: t.id, lv: t.lv });
           C.items.push(o);
           C.ib[id] = o;
@@ -281,7 +281,7 @@
             C.problems.push("Lesefrage fehlerhaft " + r.id + "#" + i);
             return;
           }
-          const id = "r:" + r.id + ":" + i;
+          const id = x.id || "r:" + r.id + ":" + i; // feste id (B-064), sonst berechnet
           const o = { id, kind: "rd", read: r.id, q: x.q, o: x.o, w: x.w || [], lv: rd.lv, rubs: [rd.rub] };
           C.items.push(o);
           C.ib[id] = o;
@@ -295,7 +295,7 @@
           C.problems.push("Dialog fehlerhaft " + p.id + "#" + i);
           return;
         }
-        const id = "d:" + p.id + ":" + i;
+        const id = d.id || "d:" + p.id + ":" + i; // feste id (B-064), sonst berechnet
         const o = Object.assign({}, d, {
           id,
           kind: "dlg",

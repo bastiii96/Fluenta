@@ -4,6 +4,15 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.4.7] – 01.12.2026
+### Behoben
+- Fortschritt hängt nicht mehr an der Position einer Aufgabe in der Inhaltsdatei: Jede Grammatik-Aufgabe, Lesefrage und jeder Dialog hat eine feste `id` (gleich der bisherigen ID, Spielstände bleiben gültig). Einfügen, Löschen oder Umsortieren von Inhalten verschiebt keinen Leitner-Stand und kein Fehlerheft mehr (B-064).
+### Geändert
+- `content.js`: Lesefragen und Dialoge übernehmen eine vorhandene `id` (wie Grammatik-Aufgaben).
+- `check-content`: Fehler bei fehlender oder doppelter `id`, bei verschwundener eingefrorener ID (außer ausgemustert) und bei geänderter Set-Zuordnung einer Vokabel; neue IDs mit `--update-ids` übernehmen. Eingefrorene Liste `tools/ids-frozen.json`, Lader `tools/load-content.mjs` (echte App-Logik ohne Browser), einmaliges Skript `tools/freeze-ids.mjs`.
+### Tests
+- Neu: `tools/check-content-selftest.mjs`. Rauchtest: Pfad B-064.
+
 ## [2.4.6] – 01.12.2026
 ### Behoben
 - Touch-Ziele mindestens 44 × 44 px (Mobil-Regel 5): Textknöpfe, Chips, Stufen-Köpfe und Tageskarten-Knöpfe etwas höher; Kristalle, Profilbild und Lautsprecher behalten ihre Größe, haben aber eine größere unsichtbare Trefferfläche (B-086).

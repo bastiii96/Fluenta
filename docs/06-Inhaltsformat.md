@@ -10,7 +10,7 @@ Neue Inhaltspakete erst nach Aufräum-Schritt 9 (Feature-Sperre, `CLAUDE.md`).
 2. Vor dem Schreiben prüfen, welche Wörter und Themen es schon gibt.
 3. Dateinamen in `content/en/manifest.js` eintragen.
 4. Neue Einheiten in `content/en/curriculum.js` einer Stufe zuordnen (sonst landen sie automatisch in der letzten Stufe ihres Niveaus).
-5. Prüfen: `node tools/check-content.mjs` muss ohne Fehler durchlaufen.
+5. Prüfen: `node tools/check-content.mjs` muss ohne Fehler durchlaufen. Neue IDs danach mit `node tools/check-content.mjs --update-ids` in `tools/ids-frozen.json` übernehmen und mit committen (Abschnitt „Feste IDs“).
 6. Liefern: fertige Datei plus Zeile für `manifest.js` und ggf. `curriculum.js`.
 7. Abschluss wie jede Änderung über Git: eigener Branch, `js/version.js` hochzählen, beide Prüfungen grün, Merge auf `main`, Tag (Ablauf: `09-Testplan.md`, „Abschluss einer Änderung“).
 
@@ -44,7 +44,7 @@ vocab: [
   ]}
 ]
 ```
-- `set` + `title` optional: Daraus wird eine eigene Wortschatz-Einheit `v:a2-flughafen`. Ohne `set` werden Wörter automatisch in Häppchen à ~15 pro Niveau und Rubrik aufgeteilt (`A2-reisen-1`, `A2-reisen-2` …). 12–20 Wörter pro Set sind ideal (max. 7 neue pro Lektionsrunde).
+- `set` + `title` optional: Daraus wird eine eigene Wortschatz-Einheit `v:a2-flughafen`. **Neue Wörter immer mit eigenem `set`** (neues Set oder ein vorhandenes eigenes Set), nie in eine Gruppe ohne `set`: Das verschiebt die Auto-Sets und damit Sterne (Abschnitt „Feste IDs“). Ohne `set` werden Wörter automatisch in Häppchen à ~15 pro Niveau und Rubrik aufgeteilt (`A2-reisen-1`, `A2-reisen-2` …). 12–20 Wörter pro Set sind ideal (max. 7 neue pro Lektionsrunde).
 - Verben mit `to` davor, Wendungen als ganzer Satz mit Satzzeichen.
 - Beispielsatz kurz (max. ca. 12 Wörter), endet mit `.` `?` oder `!`, und enthält das Wort.
 - Hinweis = typischer Fehler deutscher Lerner (falscher Freund, Präposition, unzählbar …). Wird als „Aha!“ gezeigt.
@@ -61,7 +61,10 @@ topics: [{
 + richtiges Beispiel
 - falsches Beispiel
 ! Merke-Tipp`,
-  items: [ ...Aufgaben... ]
+  items: [
+    { id: "b1-beispiel:0", m: "She ___ here.", o: ["works", "work"], w: ["", "…"] },   // id Pflicht, eindeutig
+    ...
+  ]
 }]
 ```
 Themen-ids sind eindeutig. Die Position im Lernpfad bestimmt `curriculum.js`. 8–10 Aufgaben pro Thema, alle Aufgabentypen gemischt (für Bosse werden Schreibaufgaben bevorzugt).
@@ -69,6 +72,7 @@ Themen-ids sind eindeutig. Die Position im Lernpfad bestimmt `curriculum.js`. 8�
 ### Aufgabentypen
 | Typ | Felder | Hinweis |
 |---|---|---|
+| Alle | `id` (Pflicht, eindeutig, nie ändern, Abschnitt „Feste IDs“) | Steht als erstes Feld in der Zeile. |
 | Lücke wählen | `m` (Satz mit `___`), `o` (Optionen, **erste richtig**), `w` (Erklärung je Option, `w[0]` = ""), `de` (Übersetzung, optional) | `w` hat genau so viele Einträge wie `o`. |
 | Lücke tippen | `g` (Satz mit `___`, Hinweis in Klammern am Ende), `a` (akzeptierte Antworten), `tr` (typische Fehler) | `tr`: `[["regex", "Erklärung"], ...]`, Regex klein geschrieben, Satzzeichen werden vorher entfernt. |
 | Satz bauen | `s` (Satz **ohne** Satzzeichen), `de`, `alt` (weitere gültige Reihenfolgen, optional) | |
@@ -78,7 +82,7 @@ Themen-ids sind eindeutig. Die Position im Lernpfad bestimmt `curriculum.js`. 8�
 ### Dialoge
 ```js
 dialogs: [
-  { lv: "B1", rub: "reisen", c: "Officer: How long are you staying?",
+  { id: "d:dialogs-3:0", lv: "B1", rub: "reisen", c: "Officer: How long are you staying?",
     o: ["For ten days.", "Since ten days.", "Ten days long."],   // erste richtig
     w: ["", "since steht mit Zeitpunkt. Dauer: for.", "Unnatürlich."] }
 ]
@@ -89,7 +93,7 @@ dialogs: [
 reads: [
   { id: "r-b1-4", lv: "B1", rub: "reisen", title: "Titel",
     text: `Kurzer Text (A1 ca. 60, C1 ca. 150 Wörter)`,
-    q: [ { q: "Question in English?", o: ["richtig", "falsch", "falsch"], w: ["", "Erklärung", "Erklärung"] } ] }
+    q: [ { id: "r:r-b1-4:0", q: "Question in English?", o: ["richtig", "falsch", "falsch"], w: ["", "Erklärung", "Erklärung"] } ] }
 ]
 ```
 Im Lernpfad als Einheit `r:r-b1-4`: erst die Fragen zum Text, dann passende Dialoge des Niveaus.
@@ -106,6 +110,19 @@ Fluenta.curriculum([
 - 3 Stufen pro Niveau, 5–10 Einheiten pro Stufe, gemischt aus Grammatik, Wortschatz und einer Lese-Einheit am Ende.
 - Boss nach jeder Stufe und Endboss pro Niveau entstehen automatisch aus den Pflicht-Einheiten. Regeln für Bosse: `02-Didaktik.md`.
 - Boss-Namen stehen in `js/session.js` (`BOSSN`, `ENDN`). Neue Stufen-IDs dort ergänzen, sonst heißt der Boss „Wächter B1.4“.
+
+## Feste IDs (B-064, seit 2.4.7)
+Fortschritt (Leitner-Stand, Fehlerheft, Sterne) hängt an IDs. Damit Inhaltsarbeit keinen Fortschritt verschiebt oder löscht, gilt:
+- **Jede Grammatik-Aufgabe, jede Lesefrage und jeder Dialog hat eine eigene `id`**, eindeutig über alle Pakete einer Sprache. Ohne `id` oder bei doppelter `id` meldet `check-content` einen Fehler.
+- **Eine vergebene `id` wird nie geändert und nie neu vergeben**, auch nicht beim Umsortieren, Einfügen oder Löschen. Position in der Datei spielt keine Rolle mehr.
+- Schema für neue IDs (Empfehlung, damit sie lesbar bleiben): Grammatik `<thema>:<n>`, Lesefrage `r:<lesetext>:<n>`, Dialog `d:<paket>:<n>` – mit der nächsten freien Nummer, **nicht** der Position. Eine Aufgabe, die vorne eingefügt wird, bekommt also z. B. `b1-pp:10`.
+- Ein Element pro Zeile, `id` als erstes Feld (so wurden die bestehenden IDs eingefügt, `tools/freeze-ids.mjs`, einmalig in 2.4.7).
+- **Vokabel-ID** = `v:` + Slug des Englischen (`F.slug`, max. 60 Zeichen). Das Englisch einer vorhandenen Vokabel daher nicht ändern; Tippfehler im Englisch nur mit Eintrag „ausgemustert“ (unten).
+- **Set-Zuordnung bleibt fest.** Neue Wörter bekommen ein eigenes `set` (siehe Vokabeln). Ein Wort darf nicht in ein anderes Set wandern.
+- **Eingefrorene Liste:** `tools/ids-frozen.json` enthält je Sprache alle IDs (`items`: Aufgaben, Lesefragen, Dialoge; `vocab`: Vokabel-ID → Set) und `retired` (ausgemustert: ID → Grund). `check-content` meldet einen **Fehler**, wenn eine eingefrorene ID fehlt (außer sie steht unter `retired`) oder ein eingefrorenes Wort in einem anderen Set liegt. Neue IDs erscheinen als Hinweis, bis sie übernommen sind.
+- **Neue IDs übernehmen:** `node tools/check-content.mjs --update-ids` (schreibt nur, wenn sonst keine Fehler gemeldet werden; ergänzt nur, ändert und löscht nichts).
+- **Aufgabe/Wort bewusst entfernen:** ID unter `retired` mit Grund eintragen (von Hand). Eine Set-Zuordnung ändert man nur nach einer Entscheidung in `07` und von Hand in der Liste – Sterne des Sets wandern dann mit.
+- Selbsttest der Prüfung: `node tools/check-content-selftest.mjs`.
 
 ## Qualitätsregeln
 - Erklärungen auf Deutsch, kurz, konkret: **warum** falsch, **wie** richtig.

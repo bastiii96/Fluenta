@@ -4,7 +4,8 @@ Stand: aus Arbeitsanweisung und README (29.11.2026) übernommen. Testfälle je M
 Testbefehle und Regel „Regressionstest je Fehler“: `CLAUDE.md`.
 
 ## Prüfwerkzeuge
-- `node tools/check-content.mjs` – Inhalte (Fehler = Abbruch, Hinweise = Qualität).
+- `node tools/check-content.mjs` – Inhalte (Fehler = Abbruch, Hinweise = Qualität). Seit 2.4.7 auch feste IDs gegen `tools/ids-frozen.json` (B-064, Regeln `06` „Feste IDs“); neue IDs übernehmen mit `--update-ids`.
+- `node tools/check-content-selftest.mjs` – Regressionstest für `check-content` (B-064): manipulierte Kopien (fehlende `id` bei Aufgabe/Lesefrage/Dialog, doppelte `id`, umbenannte Vokabel, gelöschte Aufgabe, verschobenes Auto-Set) müssen rot sein, unveränderte Kopie und „ausgemustert“ grün. Läuft ohne Browser und Server.
 - `node tools/smoke.mjs` (Server vorher in zweitem Fenster starten) – klickt sich als simulierter Lerner durch alle Modi: Lektion, Wortschatz, Lesen, Boss, Endboss, Check, Dialoge, Hören, Duell; Handy 390 px und PC 1440 px; keine Konsolenfehler; speichert Screenshots, Screenshots ansehen.
 - Gezielte Pfade (Regressionstests, Ende des Handy-Durchlaufs in `tools/smoke.mjs`, `PATHS`): je behobenem Audit-Befund ein Ablauf mit festem Ergebnis; ein fehlgeschlagener Pfad = Exit-Code 1.
   - B-051: „Satz bauen“, ein Wort legen, „Weiß ich nicht“ → Feedback „falsch“ mit Lösung und „Weiter“, danach läuft die Runde weiter.
@@ -14,6 +15,7 @@ Testbefehle und Regel „Regressionstest je Fehler“: `CLAUDE.md`.
   - B-045: beschädigte Sicherung abgewiesen; gleiche ID → Rückfrage mit Warnung, Stand erst nach „Überschreiben“ ersetzt; Sicherung ohne ID → zweites Profil, aktives bleibt.
   - B-086: in allen vier Reitern und den ersten Aufgaben einer Lektion trifft ein Tipp 21 px neben der Mitte jedes ganz sichtbaren, nicht verdeckten Bedienelements noch dieses Element (Trefferfläche ≥ 44 × 44 px). Elemente unter Tab-Leiste bzw. Lektions-Fußleiste und Hinweis-Meldungen werden ausgenommen.
   - B-090: `localStorage.clear()` bei offenem Profil → Stand wird wiederhergestellt statt verworfen.
+  - B-064: je eine neue Grammatik-Aufgabe, Lesefrage und ein Dialog werden vorne eingefügt und die Inhalte neu geladen → alle bisherigen IDs zeigen auf denselben Inhalt, die neuen sind da; danach Inhalte wiederhergestellt.
   - B-060: Push mit verzögertem Netz-Stub, Profilwechsel während der Antwort → `sync.last` nur im alten Profil; Warteschlange je Profil, altes Format wird übernommen.
 - `tools/cdp.mjs` startet Chrome mit frischem Profil (seit 2.4.1). Vorher konnte ein Service Worker aus einem früheren Lauf den alten Code-Stand liefern, der Test prüfte dann den falschen Stand.
 - Bekannte Grenzen des Rauchtests: `00-Ausgangslage.md`, A-01 bis A-06.
@@ -22,7 +24,7 @@ Testbefehle und Regel „Regressionstest je Fehler“: `CLAUDE.md`.
 1. Eigener Branch vom aktuellen `main` (`docs/…`, `fix/B-0xx`, `refactor/n`, später `feature/…`).
 2. Code bzw. Inhalte ändern, Doku im selben Branch nachziehen.
 3. `js/version.js` hochzählen (Versionsregel: `CLAUDE.md`). Reine Doku-Änderungen ohne App-Datei: keine neue Version.
-4. Prüfen mit beiden Werkzeugen (siehe oben), beide grün.
+4. Prüfen mit beiden Werkzeugen (siehe oben), beide grün; bei Änderungen an `check-content` oder `tools/ids-frozen.json` zusätzlich der Selbsttest.
 5. Merge auf `main` (bei mittlerem/großem Aufwand erst nach Review, Vorlage F), Eintrag in `CHANGELOG.md`.
 6. Tag `v<Version>` auf den Merge-Commit. Claude kann in dieser Umgebung keine Tags pushen; der Nutzer setzt ihn (GitHub → Releases oder `git tag` + `git push origin <tag>`), Claude nennt den Commit.
 7. Ausgaben nachziehen: Hosting (B-012 offen) bzw. OneDrive-Ordner aus `main`. Nutzer sehen beim nächsten Öffnen „Neue Version ist bereit – Aktualisieren“. Das Artifact „Fluenta“ wird nicht mehr je Änderung aktualisiert, nur bei einem Release laut Projektplan (zuletzt Schritt 9, 2.5.0).
