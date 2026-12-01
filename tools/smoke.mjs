@@ -87,6 +87,38 @@ const PATHS = {
     if (o.pwn || o.img) return "Lückentext roh im HTML: " + r;
     if (!o.txt.includes("<img")) return "Lösung fehlt oder nicht als Text: " + r;
     return "ok";
+  },
+  // B-055: kein „Ich hatte recht“ im Boss; B-056: Override stellt Leitner-Stand wieder her (+1) und behält altes Fehlerheft
+  "B-055/056 Override": async c => {
+    const typeWrong = `(()=>{const a=document.querySelector("#ans");a.value="xyzzy qq";a.dispatchEvent(new Event("input",{bubbles:true}));document.querySelector("#fCheck").click();})()`;
+    const start = mode => `(()=>{const v=F.C.v.find(x=>!F.isPhrase(x));if(!v)return "";F.closeSheet();F.closeSession();F.render();
+      F.S.srs[v.id]={s:5,d:F.addDays(F.today(),-1),ok:4,ko:0};F.S.err[v.id]={n:1,at:"2026-01-01",ans:"alt",fix:0};
+      F.runSession({mode:"${mode}",title:"Regress",queue:[{it:v,type:"vtype"},{it:v,type:"vtype"}],noRetry:true,onFinish:()=>{}});return v.id;})()`;
+    // Boss: Override darf nicht angeboten werden
+    let id = await c.ev(start("boss"));
+    if (!id) return "keine Vokabel gefunden";
+    await c.sleep(200);
+    await c.ev(firstQ);
+    await c.ev(typeWrong);
+    await c.sleep(200);
+    if (!(await c.ev(`!!document.querySelector("#fNext")`))) return "Boss: kein Feedback";
+    if (await c.ev(`!!document.querySelector("#fOver")`)) return "Boss bietet „Ich hatte recht“ an (B-055)";
+    // Lektion: Override → Stufe 5 → 6, ko unverändert, alter Fehlerheft-Eintrag bleibt
+    id = await c.ev(start("lesson"));
+    await c.sleep(200);
+    await c.ev(firstQ);
+    await c.ev(typeWrong);
+    await c.sleep(200);
+    if (!(await c.ev(`!!document.querySelector("#fOver")`))) return "Lektion: kein „Ich hatte recht“";
+    await c.ev(`document.querySelector("#fOver").click()`);
+    await c.ev(`document.querySelector("#fNext").click()`);
+    await c.sleep(150);
+    const r = await c.ev(`JSON.stringify({srs:F.S.srs["${id}"],err:F.S.err["${id}"]})`);
+    await c.ev(`F.closeSession();F.render()`);
+    const o = JSON.parse(r);
+    if (!o.srs || o.srs.s !== 6 || o.srs.ko !== 0 || o.srs.ok !== 5) return "Leitner falsch nach Override (B-056): " + r;
+    if (!o.err || o.err.ans !== "alt" || o.err.n !== 1 || o.err.fix !== 1) return "Fehlerheft falsch nach Override (B-056): " + r;
+    return "ok";
   }
 };
 

@@ -9,6 +9,7 @@ Testbefehle und Regel „Regressionstest je Fehler“: `CLAUDE.md`.
 - Gezielte Pfade (Regressionstests, Ende des Handy-Durchlaufs in `tools/smoke.mjs`, `PATHS`): je behobenem Audit-Befund ein Ablauf mit festem Ergebnis; ein fehlgeschlagener Pfad = Exit-Code 1.
   - B-051: „Satz bauen“, ein Wort legen, „Weiß ich nicht“ → Feedback „falsch“ mit Lösung und „Weiter“, danach läuft die Runde weiter.
   - B-054: Farbe mit Markup in `F.avatar`/`F.face` und `g`-Aufgabe mit `<img onerror>` im Lückentext → kein Element, kein Skript, Text sichtbar.
+  - B-055/B-056: getippte falsche Antwort im Modus `boss` → kein „Ich hatte recht“; in einer Lektion → „Ich hatte recht“: Leitner 5 → 6, `ko` unverändert, älterer Fehlerheft-Eintrag bleibt (`fix` +1).
 - `tools/cdp.mjs` startet Chrome mit frischem Profil (seit 2.4.1). Vorher konnte ein Service Worker aus einem früheren Lauf den alten Code-Stand liefern, der Test prüfte dann den falschen Stand.
 - Bekannte Grenzen des Rauchtests: `00-Ausgangslage.md`, A-01 bis A-06.
 

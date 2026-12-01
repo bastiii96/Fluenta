@@ -1463,6 +1463,7 @@
         break;
       }
     }
+    if (SES.mode === "boss") r.override = false; // B-055/E-037: Boss = Prüfung, kein „Ich hatte recht“
     q.result = r;
     record(q, r);
     if (SES.noFeedback || SES.timer) {
@@ -1481,6 +1482,11 @@
   function record(q, r) {
     const first = !q.retry;
     const it = q.it;
+    // B-056: Leitner- und Fehlerheft-Stand vor der Bewertung merken, damit „Ich hatte recht“ ihn wiederherstellen kann
+    if (r.override) {
+      const cp = o => (o ? JSON.parse(JSON.stringify(o)) : null);
+      q.before = { srs: cp(F.S.srs[it.id]), err: cp(F.S.err[it.id]) };
+    }
     if (first && q.type !== "pairs" && q.type !== "speak") {
       SES.firstTotal++;
       if (r.ok) SES.firstOk++;
@@ -1539,11 +1545,17 @@
   }
   function advance() {
     const q = cur();
-    if (q && q.overridden && !q.retry) {
-      F.grade(q.it.id, true);
-      if (F.S.err[q.it.id]) {
-        delete F.S.err[q.it.id];
+    if (q && q.overridden) {
+      const id = q.it.id,
+        b = q.before;
+      if (b) {
+        // B-056: Falsch-Bewertung zurücknehmen, Fehlerheft-Eintrag nur entfernen, wenn er in dieser Antwort entstand
+        if (b.srs) F.S.srs[id] = b.srs;
+        else delete F.S.srs[id];
+        if (b.err) F.S.err[id] = b.err;
+        else delete F.S.err[id];
       }
+      if (!q.retry) F.grade(id, true);
     }
     SES.done++;
     SES.i++;
