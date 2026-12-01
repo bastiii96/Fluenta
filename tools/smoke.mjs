@@ -165,6 +165,43 @@ const PATHS = {
     if (f !== '{"S":false,"lesson":true}') return "f: Runde nicht geschlossen " + f;
     return "ok";
   },
+  // B-045: Sicherung laden – Strukturprüfung, Rückfrage vor dem Überschreiben, ohne ID neues Profil
+  "B-045 Sicherung laden": async c => {
+    const r = await c.ev(`(async()=>{const out=[];F.closeSheet();F.closeSession();F.render();
+      const id=F.S.id,K="fluenta.p."+id;F.S.xp.total=500;F.save(true);
+      const base=JSON.parse(localStorage.getItem(K));
+      const wrap=st=>JSON.stringify({app:"fluenta",v:1,state:st});
+      // a) beschädigt: nichts ändern
+      let m=await F.importBackup(wrap(Object.assign({},base,{srs:"kaputt"})));
+      if(!/beschädigt/.test(m)||JSON.parse(localStorage.getItem(K)).xp.total!==500)out.push("a: beschädigte Sicherung nicht abgewiesen");
+      // b) gleiche ID: erst Rückfrage, Stand unverändert bis „Überschreiben“
+      const older=JSON.parse(JSON.stringify(base));older.xp.total=10;older.updatedAt=1;
+      m=await F.importBackup(wrap(older));
+      const ask=!!document.querySelector("#cfOk"),warn=!!document.querySelector("#sheet .warn");
+      if(!ask)out.push("b: keine Rückfrage");if(!warn)out.push("b: keine Warnung bei neuerem Gerätestand");
+      if(JSON.parse(localStorage.getItem(K)).xp.total!==500)out.push("b: vor Bestätigung überschrieben");
+      document.querySelector("#cfOk")&&document.querySelector("#cfOk").click();await new Promise(r=>setTimeout(r,400));
+      if(JSON.parse(localStorage.getItem(K)).xp.total!==10)out.push("b: nach Bestätigung nicht geladen");
+      // c) ohne ID: neues Profil, altes bleibt
+      const noid=JSON.parse(JSON.stringify(base));delete noid.id;noid.name="Ohne ID";noid.xp.total=3;
+      m=await F.importBackup(wrap(noid));await new Promise(r=>setTimeout(r,400));
+      if(F.S.id===id)out.push("c: aktives Profil überschrieben");
+      if(!localStorage.getItem(K)||F.profiles().length!==2)out.push("c: kein zweites Profil");
+      const nid=F.S.id;F.deleteProfile(nid);F.loadProfile(id);F.S.xp.total=500;F.save(true);
+      return out.join("; ")||"ok";})()`);
+    await c.ev(`F.closeSheet();F.render()`);
+    return r;
+  },
+  // B-090: ganzer Speicher weg (Browserdaten gelöscht) → Stand im Arbeitsspeicher behalten und neu anlegen
+  "B-090 Speicher geleert": async c => {
+    const r = await c.ev(`(()=>{const id=F.S.id,xp=F.S.xp.total;const keep={...localStorage};
+      localStorage.clear();document.dispatchEvent(new Event("visibilitychange"));
+      const d=localStorage.getItem("fluenta.p."+id);const ok=F.S&&F.S.id===id&&d&&JSON.parse(d).xp.total===xp&&F.profiles().some(p=>p.id===id);
+      for(const k in keep)if(!localStorage.getItem(k))localStorage.setItem(k,keep[k]);
+      return ok?"ok":"Stand verworfen statt wiederhergestellt";})()`);
+    await c.ev(`F.loadProfile(F.currentId()||"t1");F.render()`);
+    return r;
+  },
   // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
   "B-060 Push+Profilwechsel": async c => {
     const r = await c.ev(`(async()=>{const out=[];const of=window.fetch;const cfg0=localStorage.getItem("fluenta.liga");

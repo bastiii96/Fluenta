@@ -136,9 +136,50 @@
       return { bad: true }; // beschädigt: eigener Stand darf ihn ersetzen
     }
   }
+  function profileListExists() {
+    try {
+      return localStorage.getItem(KP) !== null;
+    } catch (e) {
+      return true;
+    }
+  }
+  /* Gespeicherten Stand eines Profils lesen, ohne ihn zu laden (Vergleich vor dem Überschreiben, B-045) */
+  F.peekState = id => readDisk(id).st || null;
+  /* Mindestprüfung der Struktur eines fremden Spielstands (Sicherung, Liga). "" = in Ordnung, sonst Grund (B-045) */
+  F.checkState = function (st) {
+    const obj = x => x && typeof x === "object" && !Array.isArray(x);
+    if (!obj(st)) return "kein Spielstand";
+    if (st.id != null && (typeof st.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(st.id))) return "ungültige Profil-ID";
+    if (st.name != null && typeof st.name !== "string") return "ungültiger Name";
+    for (const k of ["srs", "err", "units", "xp", "streak", "settings", "day", "boss", "endboss", "goal", "league"])
+      if (st[k] != null && !obj(st[k])) return `Feld „${k}“ hat den falschen Typ`;
+    if (st.xp && st.xp.total != null && !Number.isFinite(st.xp.total)) return "XP ungültig";
+    for (const k of ["level", "maxLevel"])
+      if (st[k] != null && !(Number.isInteger(st[k]) && st[k] >= 0 && st[k] < F.LV.length)) return `„${k}“ ungültig`;
+    if (st.srs && Object.values(st.srs).some(r => !obj(r))) return "Wiederholungsdaten beschädigt";
+    return "";
+  };
+  /* Kurzbeschreibung für den Vergleich vor dem Überschreiben */
+  F.stateSummary = st => ({
+    name: String(st.name || "Ohne Namen"),
+    date: st.updatedAt
+      ? new Date(st.updatedAt).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })
+      : "unbekannt",
+    xp: (st.xp && st.xp.total) || 0,
+    level: F.LV[st.level] || F.LV[0],
+    at: st.updatedAt || 0
+  });
   const sameRev = (d, base) => (d.bad ? true : d.missing ? base === 0 : d.rev === base);
   function onConflict(st, d) {
     if (st !== F.S) return; // Stand eines inzwischen gewechselten Profils (B-060): nur verwerfen
+    if (d.missing && !profileListExists()) {
+      // B-090: Der ganze Speicher ist weg (Browserdaten gelöscht, Speicher geräumt) – der Stand im Arbeitsspeicher ist
+      // dann oft die letzte Kopie: behalten und neu anlegen statt verwerfen.
+      st.rev = 0;
+      F.registerProfile();
+      F.toast && F.toast("Gespeicherte Daten fehlten. Dein Stand wurde wiederhergestellt.");
+      return;
+    }
     if (d.missing) {
       F.S = null;
       F.toast && F.toast("Dieses Profil wurde in einem anderen Fenster entfernt.");

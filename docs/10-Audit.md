@@ -101,7 +101,8 @@ Kernaussagen:
 - **Empfehlung:** Vor jedem Schreiben `updatedAt` im Gerät mit dem eigenen vergleichen; ist das Gerät neuer, nicht schreiben, sondern neu laden bzw. Hinweis „In anderem Fenster geändert“. Zusätzlich `storage`-Ereignis auswerten und bei `visible` neu laden. Regressionstest mit zwei Seiten im Rauchtest.
 - **Aufwand:** mittel.
 
-### B-045 Laden überschreibt ohne Rückfrage – hoch (bestätigt, ergänzt)
+### B-045 Laden überschreibt ohne Rückfrage – hoch (bestätigt, ergänzt) – **behoben in 2.4.5**
+- **Behebung (S6, 01.12.2026):** `F.confirmLoad` (Vergleich, Bestätigung, Warnung bei neuerem Gerätestand) für Sicherung und Liga; `F.checkState` (Mindestprüfung der Struktur); Sicherung ohne ID = neues Profil; danach `afterLogin` (Sprache, Migration). Mit B-090 (fehlender Speicher). Offen: Punkt (4) „Tabellen-Stand älter als lokaler“ ist nur über die Warnung abgedeckt; echter Abgleich mit B-083. Regressionstest: Pfade „B-045“, „B-090“.
 - **Ort:** `views.js:1231–1240` (Sicherung laden), `views.js:224–232` (Profil von anderem Gerät).
 - **Befund:** Bestätigt wie in `08`. Ergänzt: (1) Datei **ohne** `state.id` überschreibt das gerade aktive Profil (`o.state.id || keepId`). (2) Keine Strukturprüfung: `mergeState` füllt nur fehlende Felder, falsche Typen (z. B. `srs` als Text) führen später zu Abstürzen. (3) Kein `F.migrate`, kein `loadContent` für eine andere Sprache. (4) Beim Profil-Laden kann der Stand der Tabelle älter sein als der lokale (unsynchronisierte Fortschritte), er gewinnt trotzdem.
 - **Empfehlung:** Vor dem Überschreiben Vergleich zeigen (Name, Datum `updatedAt`, XP, Niveau) und bestätigen lassen; Mindestprüfung der Struktur; danach `migrate` + `afterLogin`. Fehlt `id`: neues Profil anlegen statt überschreiben.
