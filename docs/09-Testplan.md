@@ -10,6 +10,8 @@ Testbefehle und Regel „Regressionstest je Fehler“: `CLAUDE.md`.
   - B-051: „Satz bauen“, ein Wort legen, „Weiß ich nicht“ → Feedback „falsch“ mit Lösung und „Weiter“, danach läuft die Runde weiter.
   - B-054: Farbe mit Markup in `F.avatar`/`F.face` und `g`-Aufgabe mit `<img onerror>` im Lückentext → kein Element, kein Skript, Text sichtbar.
   - B-055/B-056: getippte falsche Antwort im Modus `boss` → kein „Ich hatte recht“; in einer Lektion → „Ich hatte recht“: Leitner 5 → 6, `ko` unverändert, älterer Fehlerheft-Eintrag bleibt (`fix` +1).
+  - B-003: gespeicherter Stand mit höherer Revision (simuliert zweites Fenster) → eigenes Speichern schreibt nicht, neuerer Stand geladen; `visibilitychange` übernimmt neueren Stand; Revision +1 je Speichern; Import über `adoptState` wird gespeichert; in anderem Fenster gelöschtes Profil wird nicht wiederbelebt; Profil verschwindet bei offener Lektion → Runde schließt ohne Fehler (Review-Befund 1).
+  - B-060: Push mit verzögertem Netz-Stub, Profilwechsel während der Antwort → `sync.last` nur im alten Profil; Warteschlange je Profil, altes Format wird übernommen.
 - `tools/cdp.mjs` startet Chrome mit frischem Profil (seit 2.4.1). Vorher konnte ein Service Worker aus einem früheren Lauf den alten Code-Stand liefern, der Test prüfte dann den falschen Stand.
 - Bekannte Grenzen des Rauchtests: `00-Ausgangslage.md`, A-01 bis A-06.
 
@@ -29,6 +31,7 @@ Release-Checkliste (vollständig in Schritt 7) enthält mindestens:
 - Echtes **iPhone**, Fluenta als Home-Bildschirm-App: installieren, Profil anlegen, eine Lektion, App schließen und wieder öffnen (Stand da), Flugmodus → Start offline, Update-Hinweis, Vorlesen beim ersten Mal, Töne mit Stummschalter, Tastatur verdeckt kein Eingabefeld, Safe-Area (Notch, Home-Balken).
 - Echtes **Android-Gerät** mit Chrome: installieren, dieselben Punkte.
 - Spracherkennung („Aussprache“) auf beiden Geräten (B-087).
+- **Tab-Abgleich (B-003, Mobil-Regel 1):** Android – installierte App und Chrome-Tab mit demselben Profil: in einem lernen, zum anderen wechseln → neuer Stand ist da, nichts wird zurückgeschrieben. iOS – Home-Bildschirm-App in den Hintergrund, nach längerer Zeit zurückholen → Stand korrekt, keine Fehlermeldung (prüft auch, ob `visibilitychange` aus dem Seiten-Zwischenspeicher kommt, B-092).
 Geplante Testfälle (Schritt 7, B-071): Export → Import ergibt identischen Spielstand; Konflikt zwei Tabs; im `Code.gs`-Nachbau „veraltete Revision wird abgelehnt“; WebKit-Engine im Rauchtest (B-089).
 
 ## Bekannte Hinweise

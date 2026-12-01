@@ -32,7 +32,7 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 - Bei neuen Modi den Rauchtest um den Modus ergänzen. Jeder behobene Fehler bekommt einen Regressionstest.
 
 ## Versionsregel
-- Bei Änderungen nur `js/version.js` hochzählen (aktuell 2.4.3). Cache-Name und Inhalts-Cache-Bust folgen automatisch. Ohne neue Nummer bekommen installierte Apps die Änderung nicht.
+- Bei Änderungen nur `js/version.js` hochzählen (aktuell 2.4.4). Cache-Name und Inhalts-Cache-Bust folgen automatisch. Ohne neue Nummer bekommen installierte Apps die Änderung nicht.
 - SemVer: 2.4.1 Fix, 2.5.0 Feature/Umbau, 3.0.0 nicht migrierbarer Bruch im Spielstand. Jede Version bekommt einen Tag und einen Eintrag in `CHANGELOG.md`. (Quelle: Projektplan, Grundregel 8 → D-09)
 
 ## Verweise

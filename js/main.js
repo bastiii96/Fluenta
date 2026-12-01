@@ -46,11 +46,16 @@
     if (["lernen", "ueben", "liga", "profil"].includes(h) && F.S && F.S.onb) F.setTab(h);
 
     registerOffline();
+    window.addEventListener("storage", e => {
+      if (F.S && (e.key === null || e.key === "fluenta.p." + F.S.id)) F.syncFromDisk();
+    });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden" && F.S && F.S.onb) {
         F.save(true);
         F.League.push(true);
       }
+      // B-003: anderes Fenster hat inzwischen gespeichert → neueren Stand übernehmen statt später überschreiben
+      if (document.visibilityState === "visible" && F.S) F.syncFromDisk();
       if (document.visibilityState === "visible" && F.S && F.S.onb) {
         if (F.S.day.date !== F.today()) {
           F.dayRec();

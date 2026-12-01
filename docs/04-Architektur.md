@@ -74,7 +74,7 @@ Alle Werte sind JSON. Zugriff über `F.ls` (Fehler beim Lesen → `null`, beim S
 | `fluenta.p.<id>` | **Spielstand** eines Profils (Abschnitt 5) | `F.save` |
 | `fluenta.liga` | `{ url, code }` – Liga je Gerät, überschreibt `config.js` | `F.setLigaCfg` (Formular, Einladungslink) |
 | `fluenta.board.<code>` | Zwischenspeicher der Liga-Tabelle: `{ at, players: [], duel: [] }` (Felder: Abschnitt 8) | `storeBoard` nach Push/Refresh |
-| `fluenta.queue` | `{ id, at }` – Marker „Push fehlgeschlagen, nachholen“ | `F.League.push`; gelöscht nach Erfolg |
+| `fluenta.queue` | `{ <profil-id>: ms }` – je Profil „Push fehlgeschlagen, nachholen“ (seit 2.4.4, B-060; altes Format `{ id, at }` wird beim Lesen übernommen). Nachgeholt wird nur für das aktive Profil | `F.League.push`; Eintrag des Profils gelöscht nach Erfolg |
 | `fluenta.custom.<sprache>` | Liste importierter Pakete (reine Daten) | `F.importPackText`, `F.removeCustomPack` |
 
 ## 5. Spielstand `fluenta.p.<id>`
@@ -118,7 +118,8 @@ Definiert in `F.defState()` (`store.js`). Beim Laden ergänzt `F.mergeState` feh
 | `open` | `{}` | Wird gelesen (`F.stageUnlocked`), nie geschrieben (B-044) |
 | `pinHash` | Hex-String oder `""` | PIN-Hash (Abschnitt 9) |
 | `sync` | `{ last: ms }` | Letzter erfolgreicher Liga-Push |
-| `updatedAt` | ms | Zeitpunkt des letzten Speicherns |
+| `updatedAt` | ms | Zeitpunkt des letzten Speicherns (nur Anzeige; nicht für Konflikte, Geräteuhren gehen verschieden) |
+| `rev` | Ganzzahl ≥ 0 | **Revision** (seit 2.4.4, B-003): +1 je erfolgreichem `F.save`. Grundlage der Konfliktregel (Abschnitt 11), später auch im Server (B-083). Alte Stände: 0 über `mergeState` |
 
 Speichern: `F.save()` schreibt den ganzen Spielstand, aktualisiert ggf. die Profilliste und plant einen Liga-Push (2,5 s). `F.save(true)` ohne Push. Gespeichert wird am Rundenende, bei Einstellungen, Käufen, Tipps, Duell-Abbruch, beim Verlassen der App (`visibilitychange` → hidden) und vor dem Neuladen nach einem Update (`controllerchange`). Während einer Runde ändern Bewertungen nur den Spielstand im Speicher. Bekannter Verdacht: Zurückschreiben eines alten Stands (B-003).
 
@@ -187,7 +188,7 @@ Bewertung: `10-Audit.md` Abschnitt 4 (Schritt 5, B-023). Hier nur, was der Code 
 | Liga-Daten | Bei jedem Push geht der **ganze Spielstand** an die Tabelle (inkl. Fehlerheft-Antworten, PIN-Hash). `board` gibt weder Spielstand noch PIN aus; den Spielstand gibt nur `pull` heraus. | Web-App ist ohne Anmeldung für jeden mit der URL erreichbar. Werte (XP, Duell-Punkte) werden nicht plausibilisiert; Punkte fälschen ist trivial. Wer die Tabelle besitzt, sieht alle Spielstände im Klartext. |
 | Liga-URL | Nicht in `config.js`, nur per Einladungslink bzw. Formular in localStorage (E-019). | Im öffentlichen Repo wäre die URL damit nicht sichtbar, aber jeder Einladungslink enthält sie (Base64, keine Verschlüsselung). |
 | Service Worker | Cacht nur GET derselben Herkunft. | – |
-| Lokale Daten | localStorage unverschlüsselt, pro Gerät und Browser; auf iOS zusätzlich getrennt zwischen Safari und Home-Bildschirm-App (Abschnitt 11). Löschen der Browserdaten = Stand weg, außer Liga-Sicherung oder Export. | Datenverlust-Risiko, B-003. Ziel: Online-Spielstand als Original (E-041, B-083). |
+| Lokale Daten | localStorage unverschlüsselt, pro Gerät und Browser; auf iOS zusätzlich getrennt zwischen Safari und Home-Bildschirm-App (Abschnitt 11). Löschen der Browserdaten = Stand weg, außer Liga-Sicherung oder Export. | Überschreiben durch alten Stand behoben in 2.4.4 (B-003, Revision). Ziel: Online-Spielstand als Original (E-041, B-083). |
 
 ## 10. Technik-Standards
 - Code-Format: Prettier (`.prettierrc.json`, Zeilenbreite 120), z. B. `npx prettier --write js css sw.js`. Neue Funktionen kurz kommentieren, keine Einzeiler über 120 Zeichen außer HTML-Vorlagen. (→ D-07, D-10; `.prettierrc.json` fehlt, B-007; Zeilenlänge B-014)
@@ -218,6 +219,11 @@ Gilt für alle Aufräum-Schritte und alle späteren Features. Herkunft: `claude/
 
 ### Speicher-Revision (Zielbild, Grundlage für B-003 und B-083)
 - Jeder Spielstand trägt eine Revisionsnummer `rev`. Geschrieben wird nur, wenn der gespeicherte Stand noch die Revision hat, auf der der eigene Stand beruht; dann `rev + 1`. Sonst Konflikt: nicht überschreiben, neueren Stand übernehmen.
-- Dieselbe Regel gilt später im Server (`Code.gs`): Ein hochgeladener Stand wird nur angenommen, wenn seine Basis-Revision der Server-Revision entspricht (B-083; Vorbereitung im Liga-Block).
+- Für den Server (`Code.gs`, B-083) gilt **dasselbe Prinzip, aber nicht dasselbe Feld**: `rev` ist ein lokaler Zähler je Gerät. Der Online-Abgleich braucht zusätzlich eine Server-Basis (z. B. `srvRev`: Revision des Servers, auf der der lokale Stand beruht); der Server nimmt einen Stand nur an, wenn `srvRev` seiner aktuellen Revision entspricht. Das Feld wird mit B-083 ergänzt (Vorbereitung im Liga-Block), `rev` bleibt für den lokalen Abgleich. (Korrigiert nach Review 01.12.2026, Befund 4.)
 - Bewusstes Überschreiben (Import, Laden von anderem Gerät) übernimmt die aktuelle Revision als Basis.
-- Umsetzung lokal: B-003 + B-060 (S6, 2.4.4). Stand dieses Abschnitts wird nach dem Merge nachgezogen.
+- **Umgesetzt lokal in 2.4.4 (B-003 + B-060):**
+  - `F.save(quiet, st)` liest vor dem Schreiben den gespeicherten Stand (`readDisk`). Gleiche Revision → schreiben, `rev + 1` (nur bei Erfolg). Andere Revision → **nicht** schreiben; `onConflict` lädt den gespeicherten Stand in `F.S`, Hinweis „In einem anderen Fenster wurde weitergelernt …“. Fehlt der gespeicherte Stand bei `rev > 0` (in anderem Fenster gelöscht) → Profilauswahl statt Wiederbeleben. Beschädigter gespeicherter Stand darf überschrieben werden.
+  - `F.syncFromDisk()` bei `visibilitychange` (sichtbar) und beim `storage`-Ereignis (anderes Fenster hat gespeichert): neueren Stand übernehmen, bevor hier etwas geschrieben wird.
+  - `F.adoptState(st)` für bewusstes Überschreiben (Sicherung laden F-076, Profil von anderem Gerät F-061).
+  - `League.push` hält das Profil beim Start fest und schreibt `sync.last` nur in dieses (`F.save(true, S)`); Warteschlange je Profil.
+- **Grenzen:** Konfliktregel „wer zuerst auf der aktuellen Revision speichert, gewinnt“; der andere verliert seine ungespeicherte Aktion (gespeichert wird am Rundenende, im Ernstfall also eine Runde), es gibt kein Zusammenführen. Da beide Fenster beim Sichtbarwerden und bei jedem fremden Speichern abgleichen, tritt das nur bei zwei gleichzeitig benutzten Fenstern auf. Zusatzlast: ein Lesen+Parsen je Speichern (gemessen 9,4 ms bei 214 KB Spielstand und 6-fach gedrosselter CPU; gespeichert wird selten). Übergang: Ein noch offenes Fenster mit Version ≤ 2.4.3 schreibt beim Speichern den `rev`-Wert, den es beim Laden mitbekommen hat (zählt nicht hoch). Das neue Fenster sieht dann eine abweichende Revision und übernimmt diesen **älteren** Stand, weil auf „ungleich“ geprüft wird, nicht auf „größer“. Das gilt nur, bis auch das alte Fenster aktualisiert ist (Update-Hinweis). Auf iOS teilen Safari und Home-Bildschirm-App keinen Speicher, dort gibt es keinen Konflikt zwischen beiden (aber auch keinen Abgleich, B-083). Realistischer Konfliktfall ist Android: installierte App und Chrome-Tab teilen sich den Speicher. Verschwindet der Spielstand, während eine Runde oder ein Dialog offen ist, werden beide geschlossen (Profilauswahl). Offen aus dem Review: B-090 – B-092.
