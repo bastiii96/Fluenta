@@ -94,6 +94,7 @@ Kernaussagen:
 
 ### B-003 Alter Stand im Speicher überschreibt neueren – **kritisch** (bestätigt) – **behoben in 2.4.4**
 - **Behebung (S6, 01.12.2026):** Revision je Spielstand statt Zeitstempel (Mobil-Vorgabe E-041: dieselbe Regel später im Server). Details und Grenzen: `04` Abschnitt 11. Regressionstest: Pfad „B-003“ (fremdes Fenster speichert neuer, wieder sichtbar, Revision zählt, Import, gelöschtes Profil). Echter Test mit zwei Tabs: S7 (B-071).
+- **Review (01.12.2026, eigener Chat):** mergen nach Nachbesserung. Behoben vor Merge: Absturz bei offener Lektion, wenn der Spielstand verschwindet (Runde/Dialog werden geschlossen, Testfall f). Offen: B-090 (Entscheidung fehlender Speicher), B-091 (Speichern ohne Änderung), B-092 (`pageshow`).
 - **Ort:** `js/main.js:49–53` (`visibilitychange` → `F.save(true)`), `js/store.js:121–137` (`F.save` schreibt den ganzen Stand ohne Prüfung), `controllerchange` in `main.js`.
 - **Befund:** `F.save` schreibt blind den Stand aus dem Arbeitsspeicher. Probe: Stand in localStorage von außen geändert (wie durch zweiten Tab), dann Neuladen → alter Stand zurückgeschrieben (999 statt 5 XP). Nach `localStorage.clear()` + Neuladen bleibt ein verwaister Spielstand ohne Profilliste.
 - **Realistische Fälle:** (1) Browser-Tab und installierte App oder zwei Tabs: Der zuletzt verlassene Tab gewinnt, die Lernzeit im anderen ist weg. (2) Nutzer löscht Browserdaten bei offener App. (3) Rauchtest A-03. Ein Tab im Hintergrund, der später wieder sichtbar wird, schreibt bei der nächsten Aktion seinen alten Stand.

@@ -113,7 +113,7 @@ Details, Orte und Belege je Eintrag: `10-Audit.md`. Schwere in Klammern beim Tit
 | B-068 | **(mittel)** Kontrast unter WCAG AA: Weiß auf Mint 2,5 : 1, Koralle 2,8 : 1, Rot 3,7 : 1; `--mute` auf `--sunk` 4,1 : 1 | Fix (Design) | `10` §8 | mittel | klein | Should | nach S9 mit B-018 (oder S6 nach Freigabe) |
 | B-069 | **(mittel)** Screenreader: Toasts ohne `aria-live`, Aufgaben-Eingaben ohne Label, Farbfelder ohne Namen, Paare nur über Farbe/Ton | Fix | `10` §8 | mittel | klein | Should | (1)+(2) S6 optional, Rest nach S9 |
 | B-070 | **(mittel)** Offline: `SHELL` von Hand gepflegt (Risiko S8), Lücken bei Erstinstallation still, 3-s-Start bei schlechtem Netz, Update lädt andere Tabs mitten in der Runde neu | Fix | `10` §6 | mittel | klein | Should | `SHELL`-Test S7, Rest nach S9 |
-| B-071 | **(hoch)** Logik ohne Tests: Unit-Tests für `check.js`/`store.js`/`league.js`, `Code.gs`-Nachbau als Test, gezielte Rauchtest-Pfade (s + Weiß ich nicht, Override, zwei Tabs, Export/Import, Profilwechsel), Escaping-Test | Fix (Test) | `10` §10 | hoch | mittel–groß | Must | S7 |
+| B-071 | **(hoch)** Logik ohne Tests (ergänzt aus Review B-003: `storage`-Ereignis mit zwei echten Seiten, beschädigter Spielstand, Speicher voll): Unit-Tests für `check.js`/`store.js`/`league.js`, `Code.gs`-Nachbau als Test, gezielte Rauchtest-Pfade (s + Weiß ich nicht, Override, zwei Tabs, Export/Import, Profilwechsel), Escaping-Test | Fix (Test) | `10` §10 | hoch | mittel–groß | Must | S7 |
 | B-072 | **(niedrig)** Duplikate: Moduslisten 3×, Extra-Rubriken 2×, Duell-Punkte 2×, Regex-Escape, zwei `keydown`-Listener; doppelte Berechnungen je Ansicht | Umbau | `10` §7, §9 | niedrig | klein | Should | S8 |
 | B-073 | **(niedrig)** Inhalt: zeitabhängige Zahl in `b2-nondef`, kleine Stilpunkte; Stichprobe nur 5 %, kein Muttersprachler | Inhalt | `10` §11 | niedrig | klein | Could | nach S9 mit B-022 |
 
@@ -159,3 +159,12 @@ Grundlage: E-040, E-041, `04` Abschnitt 11. Quelle der Vorgabe: `claude/Fluenta-
 | B-087 | Spracherkennung (`speak`, „Aussprache“): in der **iOS-Home-Bildschirm-App laut Quellen nicht verfügbar** (in Safari ja) – Erkennung, ob sie wirklich funktioniert, statt nur Vorhandensein prüfen; in **Android Chrome** geht das Audio an Googles Server (Dienst Dritter, Konflikt mit E-018/E-030, Datenschutz). Entscheidung SE11 vorziehen | Fix + Entscheidung | Mobil-Regel 1, SE11 | mittel | klein | Should | Entscheidung vor S9, Gerätetest |
 | B-088 | `content.js` greift für importierte Pakete (`fluenta.custom.*`) direkt auf `localStorage` zu – Verstoß gegen Mobil-Regel 2 (Speicher nur über eine Stelle) | Umbau | Mobil-Regel 2 | niedrig | klein | Should | S8 |
 | B-089 | Rauchtest zusätzlich mit WebKit-Engine (z. B. Playwright als reines Entwicklungswerkzeug in `tools/`, nicht in der App). Entscheidung nötig: E-009 verbietet Bibliotheken für die App; für Testwerkzeuge ist es nicht geregelt | Fix (Test) | Mobil-Regel 7 | mittel | klein | Should | S7 |
+
+## 11. Aus dem Review B-003/B-060 (01.12.2026)
+Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtpunkte erledigt in 2.4.4 (Absturz bei offener Lektion, Gerätetest in `09`, Doku `04` §11). Offen:
+
+| ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
+|---|---|---|---|---|---|---|---|
+| B-090 | **Entscheidung:** Fehlender Spielstand gilt immer als „in anderem Fenster gelöscht“, der Stand im Arbeitsspeicher wird verworfen – auch wenn der ganze Speicher weg ist (Browserdaten gelöscht, iOS räumt auf); dann oft die letzte Kopie. Vorschlag Review: nur als gelöscht werten, wenn die Profilliste noch da ist; fehlt alles, Stand behalten und neu registrieren | Fix + Entscheidung | Review Befund 2 | mittel | klein | Should | S6 (mit B-045) |
+| B-091 | Speichern ohne Änderung zählt `rev` hoch → anderes Fenster lädt unnötig neu und zeigt „In einem anderen Fenster wurde weitergelernt“; Hinweis nur bei echtem Unterschied. Wichtig vor B-083 (sonst neue Server-Revision bei jedem Verlassen der App) | Fix | Review Befund 3 | niedrig | klein | Should | S6 oder S8 (Speicher-Schicht) |
+| B-092 | `pageshow` zusätzlich zu `visibilitychange` (Rückkehr aus dem Seiten-Zwischenspeicher, iOS) – erst nach Gerätetest | Fix | Review Befund 5 | niedrig | klein | Could | nach Gerätetest |

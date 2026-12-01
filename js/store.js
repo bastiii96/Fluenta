@@ -146,6 +146,11 @@
       F.S = merge(d.st);
       F.toast && F.toast("In einem anderen Fenster wurde weitergelernt. Der neuere Stand ist jetzt geladen.");
     }
+    if (!F.S) {
+      // Ohne Profil darf keine Runde oder kein Dialog offen bleiben, sonst greift er auf F.S zu (Review B-003, Befund 1)
+      if (F.closeSession) F.closeSession();
+      if (F.closeSheet) F.closeSheet();
+    }
     const lesson = document.getElementById("lesson");
     if (F.render && (!F.S || !lesson || lesson.hidden)) setTimeout(() => F.render(), 0);
   }

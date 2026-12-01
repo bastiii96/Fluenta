@@ -146,7 +146,24 @@ const PATHS = {
       return out.join("; ")||"ok";})()`);
     await c.sleep(100);
     await c.ev(`F.render()`);
-    return r;
+    if (r !== "ok") return r;
+    // f) Lektion offen, Profil verschwindet (anderes Fenster/Browserdaten) → Runde schließt, keine Fehler (Review Befund 1)
+    const n0 = c.logs.length;
+    await c.ev(`(()=>{window.__snap=localStorage.getItem("fluenta.p."+F.S.id);window.__id=F.S.id;F.startUnit(F.nextStep().unit);})()`);
+    await c.sleep(300);
+    await c.ev(`localStorage.removeItem("fluenta.p."+window.__id);document.dispatchEvent(new Event("visibilitychange"))`);
+    await c.sleep(150);
+    for (let i = 0; i < 4; i++) {
+      await c.ev(`(()=>{const x=document.querySelector("#fNext,#fGo,#opts .opt,#fDunno");x&&x.click();})()`);
+      await c.sleep(100);
+    }
+    const f = await c.ev(`JSON.stringify({S:!!F.S,lesson:document.getElementById("lesson").hidden})`);
+    await c.ev(`localStorage.setItem("fluenta.p."+window.__id,window.__snap);F.loadProfile(window.__id);F.render()`);
+    await c.sleep(150);
+    const errs = c.logs.slice(n0);
+    if (errs.length) return "f: Fehler bei offener Lektion nach Entfernen: " + errs[0].slice(0, 120);
+    if (f !== '{"S":false,"lesson":true}') return "f: Runde nicht geschlossen " + f;
+    return "ok";
   },
   // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
   "B-060 Push+Profilwechsel": async c => {

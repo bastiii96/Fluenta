@@ -6,7 +6,7 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [2.4.4] – 01.12.2026
 ### Behoben
-- Ein Fenster oder eine App-Instanz mit altem Stand überschreibt keinen neueren Spielstand mehr. Jeder Spielstand hat eine Revisionsnummer; gespeichert wird nur auf der aktuellen Revision, sonst wird der neuere Stand übernommen (Hinweis). Abgleich auch beim Wieder-Sichtbarwerden und wenn ein anderes Fenster speichert. Ein in einem anderen Fenster gelöschtes Profil wird nicht wiederbelebt (B-003). Dieselbe Regel ist die Grundlage für den späteren Abgleich zwischen Geräten (E-041).
+- Ein Fenster oder eine App-Instanz mit altem Stand überschreibt keinen neueren Spielstand mehr. Jeder Spielstand hat eine Revisionsnummer; gespeichert wird nur auf der aktuellen Revision, sonst wird der neuere Stand übernommen (Hinweis). Abgleich auch beim Wieder-Sichtbarwerden und wenn ein anderes Fenster speichert. Ein in einem anderen Fenster gelöschtes Profil wird nicht wiederbelebt; eine offene Runde wird dann sauber geschlossen (B-003). Dieselbe Regel ist die Grundlage für den späteren Abgleich zwischen Geräten (E-041).
 - Liga-Push nach Profilwechsel schreibt den Sync-Zeitpunkt ins richtige Profil; die Warteschlange für fehlgeschlagene Pushes gilt je Profil (B-060).
 ### Geändert
 - Spielstand: neues Feld `rev`. Alte Spielstände werden ohne Migration übernommen (Revision 0).
