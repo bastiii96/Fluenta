@@ -1260,13 +1260,20 @@
         break;
       }
       case "s": {
-        const built = q.ans.map(i => q.ws[i]).join(" ");
+        // „Weiß ich nicht“ setzt q.ans = "" (B-051): nur eine gelegte Reihenfolge (Array) auswerten
+        const built = !dunno && Array.isArray(q.ans) ? q.ans.map(i => q.ws[i]).join(" ") : "";
         const cands = [it.s, ...(it.alt || [])];
-        r.ok = cands.some(c => F.sentEq(built, c));
+        r.ok = !!built && cands.some(c => F.sentEq(built, c));
         r.speak = it.s;
         if (r.ok) {
           r.title = pick(["Richtig!", "Sauber gebaut!"]);
           r.html = W("Satz", `<span class="sol">${esc(it.s)}</span>`);
+        } else if (!built) {
+          r.title = "So geht's:";
+          r.html =
+            W("Richtig", `<span class="sol">${esc(it.s)}</span>`) +
+            (it.why ? W("Warum", esc(it.why), "warum") : "") +
+            tipOf(it);
         } else {
           r.title = "Nicht ganz.";
           const d = F.wordDiff(built, it.s);

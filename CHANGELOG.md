@@ -3,7 +3,14 @@
 Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich aus der alten Arbeitsanweisung zusammengestellt, nur aus vorhandenen Angaben. Ob ein Punkt neu oder geändert war, ist dort meist nicht unterschieden; Behebungen sind für diese Versionen nicht dokumentiert. Zuordnungsfragen: `docs/00-Ausgangslage.md`, D-16 und D-17.
 
 ## [Unveröffentlicht]
-### Geändert
+
+## [2.4.1] – 01.12.2026
+### Behoben
+- „Weiß ich nicht“ bei „Satz bauen“ ließ die Runde einfrieren (`TypeError`, kein Feedback, kein „Weiter“), in Lektion, Boss und Endboss. Jetzt: als falsch gewertet, Lösung mit Erklärung, Runde läuft weiter (B-051).
+### Tests
+- Rauchtest: gezielte Pfade (Regressionstests) mit Exit-Code 1 bei Fehlschlag; erster Pfad B-051.
+- `tools/cdp.mjs` startet Chrome mit frischem Profil, damit kein alter Service-Worker-Cache den Test verfälscht.
+### Geändert (nur Doku, Aufräum-Schritte 2–5)
 - Dokumentation in `CLAUDE.md`, `docs/01`–`09` und `CHANGELOG.md` aufgeteilt (Aufräum-Schritt 2). Kein App-Code geändert.
 - Vision mit Kernversprechen, Nicht-Zielen und Erfolgskriterien K1–K4 (`docs/01`), Entscheidungslog E-001–E-034 (`docs/07`), priorisierter Backlog B-001–B-040 (`docs/08`); `CLAUDE.md`: „kein Tracking“ durch E-030 ersetzt (Aufräum-Schritt 3). Kein App-Code geändert.
 - Ist-Zustand aus dem Code dokumentiert: `docs/03` mit Funktionen F-001–F-082 und Akzeptanzkriterien, `docs/04` mit Ladereihenfolge, Zuständigkeiten, localStorage-Schlüsseln, Spielstand, `F.migrate`, Service Worker, Liga-Schnittstelle (App-Seite) und Sicherheitsgrenzen. `CLAUDE.md`, `docs/06`, `docs/09`: Repo statt Artifact als Quelle, Abschluss über Branch → Tests → Merge → Tag. Backlog B-041–B-050. `backend/Code.gs` (Liga-Server, nie bereitgestellt) aus dem Chatverlauf vom 28.11.2026 wiederhergestellt und ins Repo gelegt (B-008) (Aufräum-Schritt 4). Kein App-Code geändert.

@@ -93,7 +93,7 @@ Details, Orte und Belege je Eintrag: `10-Audit.md`. Schwere in Klammern beim Tit
 
 | ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
 |---|---|---|---|---|---|---|---|
-| B-051 | **(kritisch)** „Weiß ich nicht“ bei „Satz bauen“ wirft `TypeError`, Runde friert ein (Lektion, Boss) | Fix | `10` §2 | hoch | klein | Must | S6 |
+| B-051 | **(kritisch)** „Weiß ich nicht“ bei „Satz bauen“ wirft `TypeError`, Runde friert ein (Lektion, Boss). **Erledigt 2.4.1** (S6), Regressionstest im Rauchtest | Fix | `10` §2 | hoch | klein | Must | S6 |
 | B-052 | **(kritisch)** `Code.gs`: Spielstand nur nach ID gesucht, PIN je (ID, Gruppe) → über fremde Gruppe jeden Spielstand lesen und überschreiben (am Nachbau bestätigt) | Fix | `10` §4 | hoch | klein | Must | S6 Liga-Block |
 | B-053 | **(hoch)** Einladungslink übernimmt Liga-Adresse ohne Rückfrage; `script.google.com`-Prüfung schützt nicht vor fremden Skripten | Fix | `10` §4 | hoch | klein | Must | S6 Liga-Block |
 | B-054 | **(hoch)** Ungeprüfte Werte im HTML: `color` (Liga, Import, Profilliste) roh in SVG, `it.g` roh in `fullSol` → Import-Pakete können Code im App-Kontext ausführen | Fix | `10` §4 | hoch | klein | Must | S6 |

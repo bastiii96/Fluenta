@@ -40,9 +40,38 @@ const MODES = {
   duell: `F.startDuel()`
 };
 
+/* Gezielte Pfade (Regressionstests je behobenem Audit-Befund). Jeder Pfad liefert "ok" oder eine Fehlermeldung. */
+const firstQ = `(async()=>{for(let i=0;i<5&&!document.querySelector("#lsBody [data-q], #slot, #ans, #opts");i++){document.querySelector("#fGo,#fNext")?.click();await new Promise(r=>setTimeout(r,150));}})()`;
+const PATHS = {
+  // B-051: „Weiß ich nicht“ bei „Satz bauen“ darf die Runde nicht einfrieren
+  "B-051 s+WeißNicht": async c => {
+    const n = await c.ev(`(()=>{let q=[];for(const t of Object.keys(F.C.tb)){q=F.buildLesson(t).filter(x=>x.type==="s");if(q.length)break;}
+      if(!q.length)return 0;F.closeSheet();F.closeSession();F.render();
+      F.runSession({mode:"lesson",title:"Regress",queue:[q[0],Object.assign({},q[0])],onFinish:()=>{}});return q.length;})()`);
+    if (!n) return "keine s-Aufgabe gefunden";
+    await c.sleep(200);
+    await c.ev(firstQ);
+    if (!(await c.ev(`!!document.querySelector("#slot")`))) return "keine Satzbau-Ansicht";
+    await c.ev(`document.querySelector("#bank .w").click()`);
+    await c.sleep(80);
+    await c.ev(`document.querySelector("#fDunno").click()`);
+    await c.sleep(200);
+    const r = await c.ev(`JSON.stringify({next:!!document.querySelector("#fNext"),no:document.querySelector("#lsFoot").classList.contains("no"),
+      sol:!!document.querySelector("#lsFoot .sol")})`);
+    const o = JSON.parse(r);
+    if (!o.next || !o.no || !o.sol) return "kein Feedback/Weiter: " + r;
+    await c.ev(`document.querySelector("#fNext").click()`);
+    await c.sleep(200);
+    if (!(await c.ev(`!!document.querySelector("#slot")&&!document.querySelector("#fNext")`))) return "Runde läuft nach Weiter nicht weiter";
+    await c.ev(`F.closeSession();F.render()`);
+    return "ok";
+  }
+};
+
 const { proc, ws } = await launch();
 const c = await connect(ws);
-let fail = 0;
+let fail = 0,
+  pathFail = 0;
 for (const [tag, w, h, m] of [["mobil", 390, 844, true], ["pc", 1440, 900, false]]) {
   await c.size(w, h, m);
   await c.send("Page.navigate", { url: base });
@@ -74,10 +103,21 @@ for (const [tag, w, h, m] of [["mobil", 390, 844, true], ["pc", 1440, 900, false
     const res = await c.ev(`document.querySelector("#lesson").hidden?"beendet":"offen: "+(document.querySelector("#lsBody")?.textContent||"").slice(0,80)`);
     console.log(`  ${mode.padEnd(10)} ${steps} Schritte, ${res}`);
   }
+  for (const [name, run] of Object.entries(PATHS)) {
+    let res;
+    try {
+      res = await run(c);
+    } catch (e) {
+      res = "Ausnahme: " + e.message;
+    }
+    console.log(`  Pfad ${name}: ${res}`);
+    if (res !== "ok") pathFail++;
+  }
 }
 const errs = c.logs.filter(l => !/speech|voices/i.test(l));
 console.log(errs.length ? "FEHLER:\n" + errs.join("\n") : "Keine Konsolenfehler.");
-fail = errs.length ? 1 : 0;
+if (pathFail) console.log(`FEHLER: ${pathFail} gezielte(r) Pfad(e) fehlgeschlagen.`);
+fail = errs.length || pathFail ? 1 : 0;
 c.close();
 proc.kill();
 process.exit(fail);
