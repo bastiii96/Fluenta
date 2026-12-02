@@ -5,7 +5,7 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 ## [Unveröffentlicht]
 
 ## [2.4.8] – 01.12.2026
-Liga-Block (Aufräum-Schritt 6). Die Liga ist damit sicher betreibbar, aber weiterhin nicht live getestet (B-050). App und `backend/Code.gs` passen nur in dieser Fassung zusammen.
+Liga-Block (Aufräum-Schritt 6) inkl. Befunde aus dem Review (02.12.2026). Abgesichert und im Nachbau getestet, aber **nicht live gegen Google geprüft** – vor dem ersten Mitspieler `docs/09` „Liga live prüfen“ (B-050). App und `backend/Code.gs` passen nur in dieser Fassung zusammen.
 ### Behoben
 - Über eine fremde Liga-Gruppe ließ sich jeder Spielstand lesen und überschreiben. Profil und Spielstand hängen jetzt an ID **und** Gruppe (B-052).
 - Kein Liga-Profil mehr ohne Schutz: Ohne PIN überträgt die App nichts, der Server legt ohne PIN kein Profil an (B-049).
@@ -13,14 +13,20 @@ Liga-Block (Aufräum-Schritt 6). Die Liga ist damit sicher betreibbar, aber weit
 - Einladungslink stellt die Liga erst nach Rückfrage um (Liga-Code, Hinweis auf übertragene Daten, „ersetzt deine bisherige Liga“); nur Adressen der Form `https://script.google.com/macros/s/<ID>/exec` (B-053).
 - PIN ändern wird erst nach Zustimmung des Servers übernommen; andere Geräte des Profils laufen weiter (B-057).
 - Server prüft Formate (Farbe, Sprache, Stufe, Woche, Duell-Datum), begrenzt Zahlen (XP, Serie, Duell 0–100) und speichert alle Texte als Text (keine Formeln) (B-062).
+- Review: Eine neu eingegebene PIN wurde nach einem Gruppenwechsel still verworfen (App meldete „gespeichert“, Server behielt die alte). Anmeldestand jetzt je Liga, Server antwortet `EXISTS`, die App setzt die PIN dann wirklich.
+- Review: Geräteschlüssel und PIN-Prüfsumme gelten nur noch für eine Liga (Adresse + Gruppe); ein fremder Einladungslink bekommt keine hier gültigen Werte.
+- Review: Sperre nach Fehlversuchen steht dauerhaft in der Tabelle (vorher Cache, den Google jederzeit leeren darf). PIN hat jetzt genau 6 Ziffern.
+- Review: Die Rangliste zeigt keine Profil-ID mehr, nur eine öffentliche Kennung. Höchstens 30 Profile je Gruppe, Spielstand höchstens 450.000 Zeichen.
+- Review: Lesen aus der Tabelle stimmt jetzt auch, wenn Google den Apostroph in Textzellen stehen lässt; neue Blätter bekommen erst die Spalten, dann das Format (vorher Fehler bei 26 Spalten möglich).
+- Review: Ein Push, der während eines laufenden Pushs (z. B. nach Profilwechsel) angestoßen wurde, ging verloren – wird jetzt nachgeholt. Liga-Status ändert sich nur für das aktive Profil. Liga-Code wird in der App wie im Server normalisiert. „Profil laden“ hinterlässt bei Fehler oder Abbruch keine Gerätedaten mehr. Ohne `crypto.subtle` gibt es keine Liga mehr statt eines schwachen Ersatz-Hashs.
 - Spielstände über 45.000 Zeichen konnten in der Tabelle kaputtgehen, wenn ein Stück mit einem Apostroph begann (Google entfernt es). Jedes Stück wird jetzt als Text markiert (gefunden im Liga-Block, unter B-062).
 ### Geändert
-- Liga-Schnittstelle: `push` mit Geräteschlüssel, neu `login` (ersetzt `pull`), `setpin` mit Geräteschlüssel, Fehler mit `code` (`NEED_PIN`, `AUTH`, `LOCKED`, `BAD`). Liga-Status „PIN fehlt“ bzw. „Gerät nicht angemeldet“ mit Knopf im Profil; PIN-Zeile nur bei eingerichteter Liga.
-- Server-Revision `srvRev` je Spielstand wird gezählt und in `S.sync.srvRev` abgelegt (Vorbereitung B-083, noch ohne Prüfung).
+- Liga-Schnittstelle (`api: 3`): `push` mit Geräteschlüssel, neu `check` (fragt ohne Daten), `login` mit Kennung oder ID (ersetzt `pull`), `setpin` mit Geräteschlüssel, Fehler mit `code` (`NEED_PIN`, `AUTH`, `EXISTS`, `FULL`, `BIG`, `LOCKED`, `BAD`). Gerätedaten je Liga in `fluenta.dev.<id>`; `pinSet` und `sync.srvRev` sind nicht mehr im Spielstand. Liga-Status „PIN fehlt“ bzw. „Gerät nicht angemeldet“ mit Knopf im Profil; PIN-Zeile nur bei eingerichteter Liga.
+- Server-Revision `srvRev` je Spielstand wird gezählt und je Liga im Gerätedatensatz abgelegt (Vorbereitung B-083, noch ohne Prüfung).
 - Server liest beim Speichern nur die Spalten ID und Gruppe statt aller Spielstände (Teil von B-061).
 - „Verbindung testen“ hat ein Zeitlimit (15 s).
 ### Tests
-- Neu: `tools/test-backend.mjs` mit `tools/gas-mock.mjs` (Nachbau von Apps Script, 17 Fälle, rot am alten `Code.gs`). Rauchtest: Pfade „Liga Ende-zu-Ende“ (gegen den Nachbau als lokaler Server `tools/gas-server.mjs`) und „B-053 Einladung“.
+- Neu: `tools/test-backend.mjs` mit `tools/gas-mock.mjs` (Nachbau von Apps Script, 26 Fälle in 5 Varianten für ungeprüftes Google-Verhalten, rot am alten `Code.gs`). Neu: `tools/test-league.mjs` (App-Logik `store.js` + `league.js` gegen den Nachbau, ohne Browser, 10 Fälle). Rauchtest: Pfade „Liga Ende-zu-Ende“ (gegen den Nachbau als lokaler Server `tools/gas-server.mjs`) und „B-053 Einladung“.
 
 ## [2.4.7] – 01.12.2026
 ### Behoben

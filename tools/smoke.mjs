@@ -244,11 +244,11 @@ const PATHS = {
     const r = await c.ev(`(async()=>{const out=[];const of=window.fetch;const cfg0=localStorage.getItem("fluenta.liga");
       try{
       F.setLigaCfg("https://script.google.com/macros/s/test/exec","familie");
-      const A=F.S;A.onb=true;A.pinSet=true;A.sync.last=0;F.save(true);const idA=A.id; // pinSet: ohne PIN pusht die App nicht (B-049)
+      const A=F.S;A.onb=true;A.sync.last=0;F.save(true);const idA=A.id;F.devSet(idA,{ok:true}); // angemeldet: ohne PIN pusht die App nicht (B-049)
       let release;window.fetch=()=>new Promise(res=>{release=()=>res(new Response('{"ok":true}'));});
       const p=F.League.push(true);
       // Profilwechsel während der Antwort aussteht
-      F.newProfile();F.S.onb=true;F.S.pinSet=true;F.S.name="B";F.registerProfile();const idB=F.S.id;
+      F.newProfile();F.S.onb=true;F.S.name="B";F.registerProfile();const idB=F.S.id;F.devSet(idB,{ok:true});
       release();await p;
       const dA=JSON.parse(localStorage.getItem("fluenta.p."+idA));
       if(F.S.id!==idB||F.S.sync.last!==0)out.push("sync.last im falschen Profil");
@@ -273,62 +273,74 @@ const PATHS = {
   },
   // Liga-Block (B-046, B-049, B-052, B-057): App gegen den Code.gs-Nachbau, zwei Geräte simuliert
   "Liga Ende-zu-Ende": async c => {
+    // Logik im Detail: tools/test-league.mjs (ohne Browser). Hier: dieselben Kernabläufe im echten Chrome plus Oberfläche.
     const r = await c.ev(`(async()=>{const out=[];const of=window.fetch;const cfg0=localStorage.getItem("fluenta.liga");const cur0=F.S&&F.S.id;
-      const LURL="https://script.google.com/macros/s/e2etest/exec";let last=null;
-      window.fetch=(u,o)=>{u=String(u);if(!u.startsWith(LURL))return of(u,o);if(o&&o.body)last=JSON.parse(o.body);return of("http://localhost:8766/exec"+u.slice(LURL.length),o);};
+      const LURL="https://script.google.com/macros/s/e2etest/exec";let last=null;const sent=[];
+      window.fetch=(u,o)=>{u=String(u);if(!u.startsWith(LURL))return of(u,o);if(o&&o.body){last=JSON.parse(o.body);sent.push(last);}return of("http://localhost:8766/exec"+u.slice(LURL.length),o);};
       let A;
       try{
       F.setLigaCfg(LURL,"e2e");
       F.newProfile();A=F.S;A.name="Ana";A.onb=true;F.registerProfile();
-      // B-049: ohne PIN wird nichts übertragen, auch der Liga-Status sagt das
+      // B-049: ohne PIN wird nichts übertragen, Status und Knopf im Profil sagen das
       await F.League.refresh();
       if(F.League.status!=="pin")out.push("nach Abruf Status "+F.League.status+" statt pin");
-      await F.League.push(true);
-      if(F.League.status!=="pin")out.push("ohne PIN Status "+F.League.status+" statt pin");
+      if(sent.some(x=>"state" in x))out.push("Spielstand ohne PIN gesendet");
+      F.setTab("profil");if(!document.querySelector("#lgPin"))out.push("kein Knopf PIN festlegen im Profil");
       const b0=await (await of("http://localhost:8766/exec?a=board&g=e2e")).json();
-      if((b0.board.players||[]).some(p=>p.id===A.id))out.push("Profil ohne PIN auf dem Server angelegt");
-      // PIN festlegen ohne Netz: vorgemerkt, ehrliche Meldung, noch nicht als gesetzt markiert
-      const ph=await F.pinHash("2468",A.id);
+      if((b0.board.players||[]).length)out.push("Profil ohne PIN auf dem Server angelegt");
+      // PIN festlegen ohne Netz: vorgemerkt, ehrliche Meldung, noch nicht angemeldet
+      const ph=await F.pinHash("246800");
       {const f0=window.fetch;window.fetch=()=>Promise.reject(new Error("offline"));let m="";
        try{await F.League.setPin(ph);}catch(e){m=e.soft?e.message:"";}window.fetch=f0;
-       if(!/sobald/.test(m)||F.S.pinSet||!JSON.parse(localStorage.getItem("fluenta.dev."+A.id)).p)out.push("PIN offline: Meldung/Vormerkung falsch: "+m);}
+       if(!/sobald/.test(m)||F.devRec(A.id).ok||F.devRec(A.id).p!==ph)out.push("PIN offline: Meldung/Vormerkung falsch: "+m);}
       // PIN festlegen → Profil wird angelegt
       await F.League.setPin(ph);
-      if(!F.S.pinSet||F.League.status!=="ok")out.push("PIN festlegen: pinSet="+F.S.pinSet+" Status="+F.League.status);
+      const rec=F.devRec(A.id);
+      if(!rec.ok||F.League.status!=="ok"||!rec.pub)out.push("PIN festlegen: "+JSON.stringify(rec)+" Status="+F.League.status);
       // B-046: weder PIN-Hash noch Geräteschlüssel im Spielstand, Schlüssel nur im Aufruf
       await F.League.push(true);
       const key=last&&last.key;
       if(!key||!/^[0-9a-f]{32}$/.test(key))out.push("Push ohne Geräteschlüssel");
       if(last&&("pin" in last))out.push("PIN-Hash wird nach dem Anlegen weiter mitgeschickt");
-      const sj=JSON.stringify(F.S);if(/pinHash/.test(sj)||sj.includes(key)||sj.includes(ph))out.push("Geheimnis im Spielstand/Export");
+      const sj=JSON.stringify(F.S);if(/pinHash|pinSet/.test(sj)||sj.includes(key)||sj.includes(ph))out.push("Geheimnis im Spielstand/Export");
       if(last&&(String(last.state).includes(key)||String(last.state).includes(ph)))out.push("Geheimnis im übertragenen Spielstand");
-      if(!(F.S.sync.srvRev>=1))out.push("srvRev nicht übernommen: "+F.S.sync.srvRev);
+      if(!(F.devRec(A.id).srv>=1))out.push("srvRev nicht übernommen");
+      // Rangliste: keine Profil-ID, eigene Zeile genau einmal
+      const pl=F.League.board().players||[];
+      if(pl.some(p=>"id" in p)||JSON.stringify(pl).includes(A.id))out.push("Profil-ID in der Rangliste");
+      if(F.League.standings(F.weekOf(new Date()),false).filter(r=>r.me||r.name==="Ana").length!==1)out.push("eigene Zeile nicht genau einmal");
+      // Review-1: Gruppe wechseln und zurück – alte Gruppe bleibt angemeldet
+      F.setLigaCfg(LURL,"e2e2");await F.League.refresh();
+      if(F.League.status!=="pin")out.push("andere Gruppe: Status "+F.League.status);
+      F.setLigaCfg(LURL,"e2e");await F.League.refresh();
+      if(F.League.status!=="ok")out.push("zurück: Status "+F.League.status+" statt ok");
       // Neues Gerät mit Sicherung (gleiche ID, kein Schlüssel): nichts senden, bis mit PIN angemeldet
-      localStorage.removeItem("fluenta.dev."+A.id);
+      localStorage.removeItem("fluenta.dev."+A.id);sent.length=0;
       await F.League.push(true);
       if(F.League.status!=="anmelden")out.push("fremdes Gerät: Status "+F.League.status+" statt anmelden");
-      let thrown=false;try{await F.League.connect(await F.pinHash("1111",A.id));}catch(e){thrown=true;}
+      if(sent.some(x=>"state" in x))out.push("fremdes Gerät sendet Spielstand");
+      let thrown=false;try{await F.League.connect(await F.pinHash("111111"));}catch(e){thrown=true;}
       if(!thrown)out.push("Anmelden mit falscher PIN akzeptiert");
       await F.League.connect(ph);
       if(F.League.status!=="ok")out.push("Anmelden mit PIN: Status "+F.League.status);
-      const key2=JSON.parse(localStorage.getItem("fluenta.dev."+A.id)).k;
-      // Profil laden auf drittem Gerät
-      const got=await F.League.login(A.id,ph);
-      if(!got.state||got.state.id!==A.id)out.push("Profil laden liefert keinen Spielstand");
-      // B-057: PIN auf Gerät 2 ändern, Gerät 1 (alter Schlüssel) läuft weiter
-      localStorage.setItem("fluenta.dev."+A.id,JSON.stringify({k:key2}));
-      await F.League.setPin(await F.pinHash("1357",A.id));
-      localStorage.setItem("fluenta.dev."+A.id,JSON.stringify({k:key}));
-      if(!(await F.League.push(true)))out.push("Gerät 1 nach PIN-Änderung ausgesperrt: "+F.League.lastError);
+      const key2=F.devRec(A.id).k;
+      // Profil laden auf drittem Gerät über die Kennung aus der Rangliste
+      const got=await F.League.login({pub:F.devRec(A.id).pub},ph);
+      if(got.id!==A.id||!got.state||got.state.id!==A.id)out.push("Profil laden liefert keinen Spielstand");
+      // B-057: PIN auf Gerät 3 ändern, Gerät 2 (eigener Schlüssel) läuft weiter
+      F.League.remember(got);
+      await F.League.setPin(await F.pinHash("135700"));
+      F.devSet(A.id,{k:key2});
+      if(!(await F.League.push(true)))out.push("Gerät nach PIN-Änderung ausgesperrt: "+F.League.lastError);
       // B-057: scheitert der Server, bleibt der lokale Stand unverändert
       window.fetch=()=>Promise.reject(new Error("offline"));
-      const before=JSON.stringify(F.S);thrown=false;
-      try{await F.League.setPin(await F.pinHash("9999",A.id));}catch(e){thrown=true;}
+      const before=JSON.stringify(F.S)+localStorage.getItem("fluenta.dev."+A.id);thrown=false;
+      try{await F.League.setPin(await F.pinHash("999999"));}catch(e){thrown=true;}
       if(!thrown)out.push("PIN-Änderung ohne Server als erfolgreich gemeldet");
-      if(JSON.stringify(F.S)!==before)out.push("PIN-Änderung ohne Server verändert den Spielstand");
+      if(JSON.stringify(F.S)+localStorage.getItem("fluenta.dev."+A.id)!==before)out.push("PIN-Änderung ohne Server verändert lokal etwas");
       }catch(e){out.push("Ausnahme "+e.message);}
       finally{window.fetch=of;if(cfg0)localStorage.setItem("fluenta.liga",cfg0);else localStorage.removeItem("fluenta.liga");
-        if(A){F.deleteProfile(A.id);}if(cur0)F.loadProfile(cur0);F.League.status="aus";}
+        if(A){F.deleteProfile(A.id);}if(cur0)F.loadProfile(cur0);F.League.status="aus";try{F.setTab("lernen");}catch(e){}}
       return out.join("; ")||"ok";})()`);
     await c.ev(`F.render()`);
     return r;

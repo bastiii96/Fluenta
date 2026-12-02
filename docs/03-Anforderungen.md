@@ -188,7 +188,7 @@ Verhalten (`F.startPlacement`): Start-Niveau aus Selbsteinschätzung (Kaum A1, E
 - Hinweis: Code-Kommentar nennt „Blöcke à 4“ (→ B-044).
 
 ### F-036 Einrichtung (Onboarding) mit Plan
-Verhalten (`F.renderOnb`): 5 Schritte: Name, Gesicht (bei eingerichteter Liga zusätzlich PIN 4–6 Ziffern), ggf. Sprache; Rubriken (Mehrfachauswahl, mindestens eine); Ziel-Niveau und Minuten pro Tag (5/10/15/20/30); Selbsteinschätzung + Einstufung; Ergebnis mit Lernstunden-Richtwert (Cambridge English, `F.GLH`) und Wochen bei gewählter Tageszeit. Kein Zieldatum (E-013).
+Verhalten (`F.renderOnb`): 5 Schritte: Name, Gesicht (bei eingerichteter Liga zusätzlich PIN, genau 6 Ziffern), ggf. Sprache; Rubriken (Mehrfachauswahl, mindestens eine); Ziel-Niveau und Minuten pro Tag (5/10/15/20/30); Selbsteinschätzung + Einstufung; Ergebnis mit Lernstunden-Richtwert (Cambridge English, `F.GLH`) und Wochen bei gewählter Tageszeit. Kein Zieldatum (E-013).
 - AK1: Ohne Namen kein Weiter; mit Liga ohne gültige PIN kein Weiter.
 - AK2: Nach „Los geht's“ ist das Profil in der Profilliste und die Liga-Woche gesetzt.
 
@@ -283,12 +283,12 @@ Verhalten: Profilauswahl beim Start (wenn kein aktives Profil), neues Profil, We
 - AK3 (seit 2.4.4, B-003): Speichert ein anderes Fenster desselben Profils einen neueren Stand, überschreibt dieses Fenster ihn nicht; es übernimmt den neueren Stand (beim Sichtbarwerden, beim fremden Speichern oder spätestens beim eigenen Speichern, dann mit Hinweis). Ein in einem anderen Fenster gelöschtes Profil wird nicht wiederbelebt.
 
 ### F-061 Profil von anderem Gerät laden
-Verhalten: Nur mit Liga. Liste der Spieler der Gruppe, Auswahl + PIN → Spielstand aus der Tabelle wird geladen und als lokales Profil gespeichert. Falsche PIN → „PIN falsch.“; nach 5 Fehlversuchen 15 Minuten gesperrt. Seit 2.4.8 (E-043) über `login`: dieses Gerät bekommt dabei einen eigenen Geräteschlüssel. Profile ohne PIN gibt es auf dem Server nicht mehr (B-049). Seit 2.4.5 (B-045): Strukturprüfung (`F.checkState`); gibt es das Profil auf dem Gerät schon, erscheint vorher ein Vergleich (Name, gespeichert, XP, Niveau) mit „Überschreiben“/„Abbrechen“ und einer Warnung, wenn der Gerätestand neuer ist oder mehr XP hat.
+Verhalten: Nur mit Liga. Liste der Spieler der Gruppe, Auswahl + PIN → Spielstand aus der Tabelle wird geladen und als lokales Profil gespeichert. Falsche PIN → „PIN falsch.“; nach 5 Fehlversuchen 15 Minuten gesperrt. Seit 2.4.8 (E-043) über `login` mit der öffentlichen Kennung aus der Rangliste: dieses Gerät bekommt dabei einen eigenen Geräteschlüssel, gespeichert erst, wenn das Profil übernommen wird (Fehler oder „Abbrechen“ hinterlassen nichts). Profile ohne PIN gibt es auf dem Server nicht mehr (B-049). Seit 2.4.5 (B-045): Strukturprüfung (`F.checkState`); gibt es das Profil auf dem Gerät schon, erscheint vorher ein Vergleich (Name, gespeichert, XP, Niveau) mit „Überschreiben“/„Abbrechen“ und einer Warnung, wenn der Gerätestand neuer ist oder mehr XP hat.
 - AK1: Richtige PIN → Profil geladen, Lernpfad-Stand wie auf dem anderen Gerät.
 
 ### F-062 PIN
-Verhalten (seit 2.4.8, E-043): Nur mit eingerichteter Liga. 4–6 Ziffern; die App sendet SHA-256 aus „fluenta:“ + Profil-ID + PIN (Ersatz-Hash ohne `crypto.subtle`), speichert ihn aber nicht (Spielstand hat nur `pinSet`). Festlegen beim Einrichten bzw. im Profil („Liga-PIN“), ändern über `setpin` mit Geräteschlüssel; übernommen erst nach Antwort des Servers (B-057). Andere Geräte des Profils laufen nach einer Änderung weiter. Hinweistext: kein Bankschutz. Sicherheit: `04`, Abschnitt Sicherheitsgrenzen (→ B-023, B-046).
-- AK1: PIN „12a4“ wird abgelehnt.
+Verhalten (seit 2.4.8, E-043): Nur mit eingerichteter Liga. Genau 6 Ziffern; die App sendet SHA-256 aus „fluenta:“ + Liga-Adresse + „|“ + Gruppe + „:“ + PIN, speichert ihn aber nicht. Ohne `crypto.subtle` (keine sichere Verbindung) keine Liga. Ob die PIN gesetzt ist, steht je Liga im Gerätedatensatz, nicht im Spielstand. Gibt es das Profil in der Liga schon und ist dieses Gerät angemeldet, wird eine neu eingegebene PIN über `setpin` gesetzt (nie still verworfen). Festlegen beim Einrichten bzw. im Profil („Liga-PIN“), ändern über `setpin` mit Geräteschlüssel; übernommen erst nach Antwort des Servers (B-057). Andere Geräte des Profils laufen nach einer Änderung weiter. Hinweistext: kein Bankschutz. Sicherheit: `04`, Abschnitt Sicherheitsgrenzen (→ B-023, B-046).
+- AK1: PIN „12a4“ und „1234“ (zu kurz) werden abgelehnt.
 - AK2: Scheitert die Übertragung, meldet das Blatt „Nicht gespeichert“, der Spielstand bleibt unverändert.
 
 ### F-063 Name und Gesicht

@@ -1,7 +1,7 @@
 # 08 – Backlog
 
 Stand: 29.11.2026, Aufräum-Schritt 5 (Audit, `10-Audit.md`). Alles, was keinem Aufräum-Schritt zugeordnet ist, bleibt bis Schritt 9 gesperrt (Feature-Sperre, `CLAUDE.md`).
-Neue Einträge über Vorlage H. Nächste freie ID: B-095.
+Neue Einträge über Vorlage H. Nächste freie ID: B-097.
 
 **Spalten:** Typ = Feature / Fix / Inhalt / Umbau („Fix (Doku)“ = nur Dokumentation, „Fix (Test)“ = nur Prüfwerkzeuge). Nutzen und Aufwand: hoch/mittel/niedrig bzw. klein/mittel/groß, grobe **Schätzung**. Priorität: Must / Should / Could / Won't. Wann: Aufräum-Schritt (S4 …) oder „nach S9“. Status: offen, sofern nicht anders angegeben.
 Quelle: A-xx / D-xx = `00-Ausgangslage.md`, K = Erfolgskriterium in `01`, E = Entscheidung in `07`.
@@ -159,6 +159,8 @@ Grundlage: E-040, E-041, `04` Abschnitt 11. Quelle der Vorgabe: `claude/Fluenta-
 | B-087 | Spracherkennung (`speak`, „Aussprache“): in der **iOS-Home-Bildschirm-App laut Quellen nicht verfügbar** (in Safari ja) – Erkennung, ob sie wirklich funktioniert, statt nur Vorhandensein prüfen; in **Android Chrome** geht das Audio an Googles Server (Dienst Dritter, Konflikt mit E-018/E-030, Datenschutz). Entscheidung SE11 vorziehen | Fix + Entscheidung | Mobil-Regel 1, SE11 | mittel | klein | Should | Entscheidung vor S9, Gerätetest |
 | B-088 | `content.js` greift für importierte Pakete (`fluenta.custom.*`) direkt auf `localStorage` zu – Verstoß gegen Mobil-Regel 2 (Speicher nur über eine Stelle) | Umbau | Mobil-Regel 2 | niedrig | klein | Should | S8 |
 | B-089 | Rauchtest zusätzlich mit WebKit-Engine (z. B. Playwright als reines Entwicklungswerkzeug in `tools/`, nicht in der App). Entscheidung nötig: E-009 verbietet Bibliotheken für die App; für Testwerkzeuge ist es nicht geregelt | Fix (Test) | Mobil-Regel 7 | mittel | klein | Should | S7 |
+| B-095 | **PIN gegenüber fremder Liga:** Ein Einladungslink zu einem fremden Skript bekommt beim Anlegen die PIN-Prüfsumme und kann daraus die 6-stellige PIN zurückrechnen (10⁶ Möglichkeiten). Schlüssel und Prüfsumme sind seit dem Review an die Liga gebunden, die PIN selbst nicht. Mögliche Abhilfe: langsame Ableitung (PBKDF2 mit vielen Runden) bremst nur, löst nicht; echte Lösung wäre ein PAKE-Verfahren (zu groß für die Familien-Liga). Bis dahin: Rückfrage beim Einladungslink, Hinweis „keine wichtige PIN“. Gefunden im Review Liga-Block (Befund 3) | Risiko | `04` §9 | niedrig–mittel | – | Could | bewusst akzeptiert |
+| B-096 | **Toter Schlüsselplatz nach „Profil laden“ mit Abbruch:** Der Server nimmt den Schlüssel beim erfolgreichen `login` auf; bricht der Nutzer die Übernahme danach ab, belegt der (nirgends gespeicherte) Schlüssel einen der 5 Plätze, bis er herausfällt. Harmlos, aber nach mehreren Abbrüchen fällt ein echtes Gerät heraus. Abhilfe mit B-094 (Geräte verwalten) | Fix | Review Liga-Block | niedrig | klein | Could | mit B-094 |
 | B-094 | Liga-Geräte verwalten: Gerät abmelden (Schlüssel entziehen, z. B. verlorenes Handy) und Profil auf dem Server löschen; heute nur durch den Tabellenbesitzer (Zeile löschen, Spalte `keys` leeren). Dazu: `#join`-Link öffnet auf iOS Safari statt der Home-Bildschirm-App – Liga dort von Hand eintragen (Hinweis in B-082) | Feature | Liga-Block, E-043 | mittel | klein–mittel | Should | mit B-083 |
 
 ## 11. Aus dem Review B-003/B-060 (01.12.2026)

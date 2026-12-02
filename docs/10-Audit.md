@@ -137,7 +137,7 @@ Kernaussagen:
 
 ## 4. Sicherheit (B-023)
 
-**Stand 2.4.8 (Liga-Block, 01.12.2026):** B-052, B-049, B-046, B-053, B-057, B-062 behoben, Modell: Geräteschlüssel je Gerät + PIN nur zum Anmelden (E-043, `04` §8/§9). Nachweis im `Code.gs`-Nachbau (`tools/test-backend.mjs`, 17 Fälle, rot am alten Stand) und im Rauchtest (Pfade „Liga Ende-zu-Ende“, „B-053 Einladung“, rot am alten Stand). Gegen echtes Google weiterhin ungetestet (B-050). Offen: B-063 (Datenhinweis), B-094 (Geräte verwalten).
+**Stand 2.4.8 (Liga-Block, 01.12.2026):** B-052, B-049, B-046, B-053, B-057, B-062 behoben, Modell: Geräteschlüssel je Gerät + PIN nur zum Anmelden (E-043, `04` §8/§9). Nachweis im `Code.gs`-Nachbau (`tools/test-backend.mjs`, seit Review 26 Fälle in 5 Varianten, rot am alten Stand), in der App-Logik (`tools/test-league.mjs`, 10 Fälle) und im Rauchtest (Pfade „Liga Ende-zu-Ende“, „B-053 Einladung“, rot am alten Stand). Gegen echtes Google weiterhin ungetestet (B-050). Offen: B-063 (Datenhinweis), B-094 (Geräte verwalten).
 
 **Gesamtbewertung B-023:** Für eine private Familien-Liga ist ein einfaches Modell (URL + PIN) angemessen. Der heutige Stand erfüllt aber selbst das nicht: Ein einziger Mitspieler mit der Liga-URL kann jeden Spielstand lesen und überschreiben (B-052). Vor B-050 (Inbetriebnahme) müssen B-052, B-049, B-046, B-053 und B-054 behoben sein. Für die Hosting-Frage (B-012) heißt das: Ein öffentliches Repo ändert an diesen Lücken nichts, weil die Sicherheit ohnehin nicht auf Geheimhaltung des Codes beruhen darf (der App-Code ist bei jedem Hosting für jeden lesbar).
 
@@ -335,3 +335,19 @@ Anlass: E-040/E-041 (`04` Abschnitt 11). Geprüft: Code gegen die Regeln 1–7, 
 - **Lücken:** B-086 Touch-Ziele < 44 px (mittel, **behoben in 2.4.6**), B-087 Spracherkennung auf iOS-Home-Bildschirm-App / Android über Google (mittel, Entscheidung SE11), B-088 direkter localStorage-Zugriff in `content.js` (niedrig), B-089 kein WebKit im Rauchtest (mittel).
 - **Nur am Gerät prüfbar:** Vorlesen und Töne auf iOS ohne direkte Nutzeraktion, Bildschirmtastatur über Eingabefeldern, Offline-Start der Home-Bildschirm-App. Aufgenommen in die Release-Checkliste (`09`).
 - **Keine** Lücke blockiert die Fixes aus Schritt 6. B-003 + B-060 und der Liga-Block werden nach `04` §11 (Revision, serverseitiges Geheimnis) gebaut.
+
+## 15. Review Liga-Block (02.12.2026, Branch `fix/liga-block` 00a9eb9)
+Review in eigenem Chat, Code nicht selbst geschrieben. Ergebnis: nicht mergen, bevor Befund 1 und 2 behoben sind. Alle Befunde auf Wunsch des Nutzers im selben Chat behoben (Freigabe 02.12.2026); ein **weiteres Review in neuem Chat** steht aus, weil derselbe Chat geprüft und behoben hat.
+
+| # | Befund | Schwere | Behebung | Test |
+|---|---|---|---|---|
+| 1 | Neue PIN wurde still verworfen: `pinSet` hing am Profil statt an (Liga, Gruppe); nach Gruppenwechsel A → B → A meldete die App „PIN gespeichert“, auf dem Server galt die alte | hoch | Anmeldestand je Liga im Gerätedatensatz (`ok`), nicht im Spielstand; Server antwortet `EXISTS`, App setzt die PIN dann über `setpin` | `test-backend` „Review-1“, `test-league` „Gruppenwechsel“, Rauchtest „Liga Ende-zu-Ende“ |
+| 2 | Nachbau weicht von Google ab (Apostroph in Textzellen, Bereich über 26 Spalten, Zahlen als Text) – genau dort, wo `findRow` und die Stücke des Spielstands hängen | hoch (Annahme) | Lesen ohne führenden Apostroph (`U`), Stücke mit `~`, Namen ohne führendes `'`; Spalten vor dem Formatieren ergänzen; Nachbau mit Schaltern, Tests in 5 Varianten. **Live-Test bleibt Pflicht** (`09` „Liga live prüfen“) | `test-backend` alle Varianten (vorher 105 von 130 rot) |
+| 3 | Geräteschlüssel und PIN-Prüfsumme galten in jeder Liga (fremder Einladungslink bekommt sie) | mittel | Schlüssel je Liga, Prüfsumme mit Adresse + Gruppe. Rest: fremde Liga kann die 6-stellige PIN zurückrechnen → B-095 (akzeptiert) | `test-league` „nur in einer Liga“ |
+| 4 | Sperre nur im Cache (best effort), 4 Ziffern | mittel | Sperre dauerhaft in der Tabelle (`fails`, `lockUntil`), PIN genau 6 Ziffern (Entscheidung Nutzer 02.12.2026) | `test-backend` „Sperre … auch wenn der Cache leer ist“, „Durchprobieren“ |
+| 5 | Anlegen ohne Grenze, Vorab-Belegen fremder IDs, IDs öffentlich | mittel | Rangliste/Duell mit Kennung `pub` statt ID; höchstens 30 Profile je Gruppe (`FULL`), 450.000 Zeichen je Spielstand (`BIG`). Rest: Aussperren beim Anmelden durch Mitspieler mit der Kennung bleibt möglich (15 min, nur neue Geräte) | `test-backend` „Review-5“ |
+| 6 | Kleinere Logik: Schlüssel blieb nach Fehlschlag/Abbruch liegen; still „anmelden“; Gruppen-Normalisierung nur im Server; Push nach Profilwechsel verloren; Status für inaktives Profil; schwacher Ersatz-Hash; Duell-Blatt ganz gelesen | niedrig–mittel | Gerätedaten erst nach Übernahme (`L.remember`), Hinweis bei verlorenem Anmeldestand, `F.normGroup`, Nachholen über die Warteschlange, Status nur fürs aktive Profil/Liga, ohne `crypto.subtle` keine Liga, Duell-Prüfung liest 3 Spalten. Rest: toter Schlüsselplatz nach Abbruch → B-096 | `test-league` |
+| 7 | Doku gegen Code (`pull`, Zeilenzahlen, „sicher betreibbar“) | niedrig | korrigiert (`04`, `03`, `07`, `08`, `09`, `CHANGELOG`, `backend/README.md`) | – |
+
+Nicht ausgeführt in diesem Chat: Rauchtest (`smoke.mjs`) – der lokale Webserver wurde von der Sandbox abgelehnt. Vor dem Merge beim Nutzer ausführen.
+

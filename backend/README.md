@@ -15,7 +15,7 @@ Zielbild (E-041, 01.12.2026): Die Tabelle wird später die maßgebliche Quelle f
 Einrichtung: Anleitung im Kopf von `Code.gs`. Die Sicherheitsbefunde aus dem Audit sind seit 2.4.8 eingearbeitet (Liga-Block: B-052, B-049, B-046, B-053, B-057, B-062; Modell E-043: Geräteschlüssel + PIN nur zum Anmelden). Die Einrichtung mit Live-Test auf zwei Geräten ist B-050.
 
 ## Stand 2.4.8 (Liga-Block, 01.12.2026)
-- Neu geschrieben für den Liga-Block: Profil = (ID, Gruppe), Geräteschlüssel, `login` (ersetzt `pull`), Sperre nach Fehlversuchen, Prüfung der Werte, Server-Revision `srvRev`. Schnittstelle: `docs/04-Architektur.md` Abschnitt 8.
+- Neu geschrieben für den Liga-Block: Profil = (ID, Gruppe), Geräteschlüssel je Liga, `check`, `login` mit Kennung oder ID (ersetzt `pull`), Sperre nach Fehlversuchen (dauerhaft in der Tabelle), öffentliche Kennung statt ID in der Rangliste, Grenzen (30 Profile je Gruppe, 450.000 Zeichen je Spielstand), Prüfung der Werte, Server-Revision `srvRev`. Schnittstelle (`api: 3`): `docs/04-Architektur.md` Abschnitt 8.
 - **Skript-Eigenschaft `salt`** wird beim ersten Aufruf automatisch angelegt (Projekteinstellungen → Skripteigenschaften). Nicht löschen und nicht weitergeben: Ohne sie passen alle gespeicherten PINs und Geräte nicht mehr.
-- Getestet nur im Nachbau: `node tools/test-backend.mjs` (17 Fälle), Rauchtest-Pfad „Liga Ende-zu-Ende“. Nicht gegen echtes Google (B-050).
+- Getestet nur im Nachbau: `node tools/test-backend.mjs` (26 Fälle in 5 Varianten, u. a. „Apostroph bleibt in Textzellen“), `node tools/test-league.mjs`, Rauchtest-Pfad „Liga Ende-zu-Ende“. Nicht gegen echtes Google – vor dem ersten Mitspieler `docs/09-Testplan.md` „Liga live prüfen“ (B-050).
 - Kein Übergang von einer alten Tabelle nötig: Es gab nie eine (E-042, Testphase).
