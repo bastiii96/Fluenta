@@ -27,15 +27,8 @@
 
   async function boot() {
     await F.loadLanguages();
-    // Einladungslink übernehmen
-    const inv = F.League.readInvite();
-    if (inv) {
-      F.setLigaCfg(inv.u, inv.g || "familie");
-      try {
-        history.replaceState(null, "", location.pathname + location.search);
-      } catch (e) {}
-      setTimeout(() => F.toast(`Liga „${inv.g}“ übernommen`), 300);
-    }
+    // Einladungslink: erst nach dem Zeichnen mit Rückfrage übernehmen (B-053)
+    const hasInvite = /#join=/.test(location.hash);
     const cid = F.currentId();
     if (cid && F.loadProfile(cid)) await F.afterLogin();
     else {
@@ -44,6 +37,7 @@
     }
     const h = location.hash.replace("#", "");
     if (["lernen", "ueben", "liga", "profil"].includes(h) && F.S && F.S.onb) F.setTab(h);
+    if (hasInvite) setTimeout(() => F.handleInvite(), 300);
 
     registerOffline();
     window.addEventListener("storage", e => {

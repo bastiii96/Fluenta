@@ -4,7 +4,8 @@
   const KP = "fluenta.profiles",
     KC = "fluenta.current",
     KS = id => "fluenta.p." + id,
-    KL = "fluenta.liga";
+    KL = "fluenta.liga",
+    KD = id => "fluenta.dev." + id; // Geräteschlüssel je Profil, nie im Spielstand oder Export (E-043)
   const ls = {
     get(k) {
       try {
@@ -66,14 +67,16 @@
     endboss: {},
     bossFail: {},
     open: {},
-    pinHash: "",
-    sync: { last: 0 },
+    sync: { last: 0 }, // Anmeldestand und Server-Revision liegen je Liga in fluenta.dev.<id> (F.devRec), nicht im Spielstand
     updatedAt: 0,
     rev: 0 // Revision: +1 je erfolgreichem Speichern (B-003, E-041)
   });
   function merge(st) {
     const d = F.defState();
     if (!st || typeof st !== "object") return d;
+    delete st.pinHash; // bis 2.4.7 im Spielstand und in Sicherungen (B-046)
+    delete st.pinSet; // bis Review Liga-Block im Spielstand, jetzt je Liga in F.devRec
+    if (st.sync) delete st.sync.srvRev;
     for (const k in d) {
       if (st[k] === undefined) st[k] = d[k];
       else if (d[k] && typeof d[k] === "object" && !Array.isArray(d[k]) && typeof st[k] === "object" && st[k]) {
@@ -111,6 +114,7 @@
       F.profiles().filter(p => p.id !== id)
     );
     ls.del(KS(id));
+    ls.del(KD(id));
     if (F.currentId() === id) ls.del(KC);
   };
   F.logout = function () {
@@ -243,24 +247,70 @@
   };
 
   /* ---------- Liga-Einstellungen (pro Gerät) ---------- */
+  /* Liga-Code wie der Server normalisieren (grp in Code.gs): klein, nur a–z 0–9 ä ö ü ß _ -, max. 30, leer → familie */
+  F.normGroup = g =>
+    String(g == null ? "" : g)
+      .toLowerCase()
+      .replace(/[^a-z0-9äöüß_-]/g, "")
+      .slice(0, 30) || "familie";
   F.ligaCfg = function () {
     const c = window.FLUENTA_CONFIG || {};
     const o = ls.get(KL) || {};
-    return { url: (o.url ?? c.ligaUrl ?? "").trim(), code: (o.code || c.ligaCode || "familie").trim().toLowerCase() };
+    return { url: (o.url ?? c.ligaUrl ?? "").trim(), code: F.normGroup(o.code || c.ligaCode) };
   };
-  F.setLigaCfg = (url, code) => ls.set(KL, { url: (url || "").trim(), code: (code || "familie").trim().toLowerCase() });
+  F.setLigaCfg = (url, code) => ls.set(KL, { url: (url || "").trim(), code: F.normGroup(code) });
+  /* Eine Liga = Adresse + Gruppe. Schlüssel, PIN-Prüfsumme und Anmeldestand gelten immer nur für eine Liga (Review Befund 1/3). */
+  F.ligaScope = () => {
+    const c = F.ligaCfg();
+    return c.url ? c.url + "|" + c.code : "";
+  };
 
-  /* PIN-Hash (kein Klartext; reicht für Familie/Freunde, kein Bankschutz) */
-  F.pinHash = async function (pin, id) {
-    const data = new TextEncoder().encode("fluenta:" + id + ":" + pin);
-    try {
-      const h = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(h))
-        .map(b => b.toString(16).padStart(2, "0"))
-        .join("");
-    } catch (e) {
-      return "h" + F.hash("fluenta:" + id + ":" + pin).toString(16) + F.hash(pin + id).toString(16);
-    }
+  /* Gerätedaten je Profil und Liga (E-043): fluenta.dev.<id> = { "<url>|<gruppe>": { k, p, ok, pub, srv } }
+     k   = Geräteschlüssel (zufällig, 128 Bit), meldet dieses Gerät bei dieser Liga an
+     p   = PIN-Prüfsumme, die beim Anlegen des Profils noch übertragen werden muss (danach gelöscht)
+     ok  = Server kennt Profil und Schlüssel (ersetzt das frühere S.pinSet im Spielstand)
+     pub = öffentliche Kennung in der Rangliste (vom Server), srv = Server-Revision (Vorbereitung B-083)
+     Liegt nur hier, nicht im Spielstand und nicht in der Sicherungsdatei. */
+  const devAll = id => {
+    const o = ls.get(KD(id));
+    return o && typeof o === "object" && !("k" in o) ? o : {}; // Format bis Review (ohne Liga) wird verworfen (E-042)
+  };
+  F.devRec = (id, scope = F.ligaScope()) => Object.assign({}, devAll(id)[scope] || {});
+  F.devSet = function (id, patch, scope = F.ligaScope()) {
+    if (!scope) return {};
+    const all = devAll(id);
+    const r = Object.assign({}, all[scope] || {}, patch);
+    for (const k in r) if (r[k] === undefined || r[k] === "" || r[k] === false) delete r[k];
+    if (Object.keys(r).length) all[scope] = r;
+    else delete all[scope];
+    if (Object.keys(all).length) ls.set(KD(id), all);
+    else ls.del(KD(id));
+    return r;
+  };
+  F.newDevKey = function () {
+    const b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    return Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+  };
+  F.devKey = function (id, scope = F.ligaScope()) {
+    const r = F.devRec(id, scope);
+    if (/^[0-9a-f]{32}$/.test(r.k || "")) return r.k;
+    return F.devSet(id, { k: F.newDevKey() }, scope).k;
+  };
+  F.setPendingPin = (id, ph) => F.devSet(id, { p: ph || undefined });
+  F.dropDevice = id => ls.del(KD(id));
+
+  /* PIN-Prüfsumme der App (kein Klartext; reicht für Familie/Freunde, kein Bankschutz). Wird nur an die Liga gesendet,
+     nie gespeichert. Enthält Liga-Adresse und Gruppe: eine andere Liga bekommt nie eine Prüfsumme, die hier gilt.
+     Ohne crypto.subtle (nur ohne sichere Verbindung) keine Liga – der frühere Ersatz-Hash war zu schwach. */
+  F.PIN_RE = /^\d{6}$/;
+  F.pinHash = async function (pin) {
+    const c = F.ligaCfg();
+    if (!(window.crypto && crypto.subtle)) throw new Error("Liga in diesem Browser nicht möglich (keine sichere Verbindung).");
+    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("fluenta:" + c.url + "|" + c.code + ":" + pin));
+    return Array.from(new Uint8Array(h))
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
   };
 
   /* ---------- Wiederholung (Leitner-Stufen) ---------- */

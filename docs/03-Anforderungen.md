@@ -188,7 +188,7 @@ Verhalten (`F.startPlacement`): Start-Niveau aus Selbsteinschätzung (Kaum A1, E
 - Hinweis: Code-Kommentar nennt „Blöcke à 4“ (→ B-044).
 
 ### F-036 Einrichtung (Onboarding) mit Plan
-Verhalten (`F.renderOnb`): 5 Schritte: Name, Gesicht (bei eingerichteter Liga zusätzlich PIN 4–6 Ziffern), ggf. Sprache; Rubriken (Mehrfachauswahl, mindestens eine); Ziel-Niveau und Minuten pro Tag (5/10/15/20/30); Selbsteinschätzung + Einstufung; Ergebnis mit Lernstunden-Richtwert (Cambridge English, `F.GLH`) und Wochen bei gewählter Tageszeit. Kein Zieldatum (E-013).
+Verhalten (`F.renderOnb`): 5 Schritte: Name, Gesicht (bei eingerichteter Liga zusätzlich PIN, genau 6 Ziffern), ggf. Sprache; Rubriken (Mehrfachauswahl, mindestens eine); Ziel-Niveau und Minuten pro Tag (5/10/15/20/30); Selbsteinschätzung + Einstufung; Ergebnis mit Lernstunden-Richtwert (Cambridge English, `F.GLH`) und Wochen bei gewählter Tageszeit. Kein Zieldatum (E-013).
 - AK1: Ohne Namen kein Weiter; mit Liga ohne gültige PIN kein Weiter.
 - AK2: Nach „Los geht's“ ist das Profil in der Profilliste und die Liga-Woche gesetzt.
 
@@ -265,13 +265,14 @@ Verhalten (`F.duelQuestions`): Einmal pro Tag 10 Fragen (A1 2, A2 3, B1 3, B2 2;
 - AK2: Zweiter Start am selben Tag → „Heute schon gespielt“.
 
 ### F-057 Liga-Synchronisation
-Verhalten: Nach jedem Speichern (2,5 s verzögert, höchstens alle 45 s) und sofort bei Rundenende, Profilwechsel, Abmelden, Einrichtung und beim Verlassen der App (`visibilitychange`) wird der Spielstand mit Kurzwerten an die Tabelle gesendet. Antwort enthält die Liga-Tabelle, die lokal zwischengespeichert wird. Tabelle wird beim Start und beim Öffnen des Liga-Reiters (wenn älter als 60 s) geholt. Fehlgeschlagene Sendung wird vorgemerkt und beim nächsten Online-Ereignis bzw. erfolgreichen Abruf nachgeholt. Status: aus / verbunden / offline / Fehler. Schnittstelle: `04-Architektur.md`. Die Liga war bisher nie in Betrieb (keine Tabelle, `04` Abschnitt 1).
+Verhalten: Nach jedem Speichern (2,5 s verzögert, höchstens alle 45 s) und sofort bei Rundenende, Profilwechsel, Abmelden, Einrichtung und beim Verlassen der App (`visibilitychange`) wird der Spielstand mit Kurzwerten an die Tabelle gesendet. Antwort enthält die Liga-Tabelle, die lokal zwischengespeichert wird. Tabelle wird beim Start und beim Öffnen des Liga-Reiters (wenn älter als 60 s) geholt. Fehlgeschlagene Sendung wird vorgemerkt und beim nächsten Online-Ereignis bzw. erfolgreichen Abruf nachgeholt. Status: aus / verbunden / offline / Fehler / PIN fehlt / Gerät nicht angemeldet (die letzten beiden seit 2.4.8: dann wird nichts übertragen, bis die PIN eingegeben ist). Schnittstelle: `04-Architektur.md`. Die Liga war bisher nie in Betrieb (keine Tabelle, `04` Abschnitt 1).
 - AK1: Ohne Netz zeigt der Liga-Reiter „Offline – zeigt letzten Stand“ mit der zuletzt geladenen Tabelle.
 
 ### F-058 Liga einrichten und Einladungslink
-Verhalten: Im Profil Liga-Adresse (muss `https://script.google.com/…/exec` sein, wird mit `ping` getestet) und Liga-Code (Standard „familie“, klein geschrieben) je Gerät. Einladungslink = App-Adresse + `#join=` + Base64 aus Adresse und Code; wird beim Öffnen übernommen (nur Adressen von `script.google.com` / `script.googleusercontent.com`) und aus der Adresszeile entfernt. Teilen über Teilen-Dialog, sonst Zwischenablage, sonst Textfeld.
+Verhalten: Im Profil Liga-Adresse (muss `https://script.google.com/…/exec` sein, wird mit `ping` getestet) und Liga-Code (Standard „familie“, klein geschrieben) je Gerät. Einladungslink = App-Adresse + `#join=` + Base64 aus Adresse und Code; wird beim Öffnen aus der Adresszeile entfernt und erst nach Rückfrage übernommen (seit 2.4.8, B-053: Liga-Code, Hinweis auf übertragene Daten, ggf. „ersetzt deine bisherige Liga“; nur Adressen `https://script.google.com/macros/s/<ID>/exec`). Wird die Liga eingerichtet und das Profil hat noch keine PIN, erscheint das PIN-Blatt; vorher wird nichts übertragen (B-049). Teilen über Teilen-Dialog, sonst Zwischenablage, sonst Textfeld.
 - AK1: Link mit fremder Adresse (z. B. `https://example.com`) wird ignoriert.
 - AK2: Ungültige Adresse im Formular → Fehlermeldung, nichts gespeichert.
+- AK3 (seit 2.4.8): Einladungslink → Rückfrage; „Abbrechen“ lässt die bisherige Liga unverändert.
 
 ## H. Profile und Einstellungen
 
@@ -282,12 +283,13 @@ Verhalten: Profilauswahl beim Start (wenn kein aktives Profil), neues Profil, We
 - AK3 (seit 2.4.4, B-003): Speichert ein anderes Fenster desselben Profils einen neueren Stand, überschreibt dieses Fenster ihn nicht; es übernimmt den neueren Stand (beim Sichtbarwerden, beim fremden Speichern oder spätestens beim eigenen Speichern, dann mit Hinweis). Ein in einem anderen Fenster gelöschtes Profil wird nicht wiederbelebt.
 
 ### F-061 Profil von anderem Gerät laden
-Verhalten: Nur mit Liga. Liste der Spieler der Gruppe, Auswahl + PIN → Spielstand aus der Tabelle wird geladen und als lokales Profil gespeichert. Falsche PIN → „PIN falsch.“ Hat das Profil serverseitig keine PIN, lädt es ohne PIN-Prüfung (→ B-049). Seit 2.4.5 (B-045): Strukturprüfung (`F.checkState`); gibt es das Profil auf dem Gerät schon, erscheint vorher ein Vergleich (Name, gespeichert, XP, Niveau) mit „Überschreiben“/„Abbrechen“ und einer Warnung, wenn der Gerätestand neuer ist oder mehr XP hat.
+Verhalten: Nur mit Liga. Liste der Spieler der Gruppe, Auswahl + PIN → Spielstand aus der Tabelle wird geladen und als lokales Profil gespeichert. Falsche PIN → „PIN falsch.“; nach 5 Fehlversuchen 15 Minuten gesperrt. Seit 2.4.8 (E-043) über `login` mit der öffentlichen Kennung aus der Rangliste: dieses Gerät bekommt dabei einen eigenen Geräteschlüssel, gespeichert erst, wenn das Profil übernommen wird (Fehler oder „Abbrechen“ hinterlassen nichts). Profile ohne PIN gibt es auf dem Server nicht mehr (B-049). Seit 2.4.5 (B-045): Strukturprüfung (`F.checkState`); gibt es das Profil auf dem Gerät schon, erscheint vorher ein Vergleich (Name, gespeichert, XP, Niveau) mit „Überschreiben“/„Abbrechen“ und einer Warnung, wenn der Gerätestand neuer ist oder mehr XP hat.
 - AK1: Richtige PIN → Profil geladen, Lernpfad-Stand wie auf dem anderen Gerät.
 
 ### F-062 PIN
-Verhalten: 4–6 Ziffern, gespeichert nur als SHA-256 aus „fluenta:“ + Profil-ID + PIN (Ersatz-Hash ohne `crypto.subtle`). Ändern im Profil schickt alten und neuen Hash an die Tabelle (`setpin`). Hinweistext: kein Bankschutz. Sicherheit: `04`, Abschnitt Sicherheitsgrenzen (→ B-023, B-046).
-- AK1: PIN „12a4“ wird abgelehnt.
+Verhalten (seit 2.4.8, E-043): Nur mit eingerichteter Liga. Genau 6 Ziffern; die App sendet SHA-256 aus „fluenta:“ + Liga-Adresse + „|“ + Gruppe + „:“ + PIN, speichert ihn aber nicht. Ohne `crypto.subtle` (keine sichere Verbindung) keine Liga. Ob die PIN gesetzt ist, steht je Liga im Gerätedatensatz, nicht im Spielstand. Gibt es das Profil in der Liga schon und ist dieses Gerät angemeldet, wird eine neu eingegebene PIN über `setpin` gesetzt (nie still verworfen). Festlegen beim Einrichten bzw. im Profil („Liga-PIN“), ändern über `setpin` mit Geräteschlüssel; übernommen erst nach Antwort des Servers (B-057). Andere Geräte des Profils laufen nach einer Änderung weiter. Hinweistext: kein Bankschutz. Sicherheit: `04`, Abschnitt Sicherheitsgrenzen (→ B-023, B-046).
+- AK1: PIN „12a4“ und „1234“ (zu kurz) werden abgelehnt.
+- AK2: Scheitert die Übertragung, meldet das Blatt „Nicht gespeichert“, der Spielstand bleibt unverändert.
 
 ### F-063 Name und Gesicht
 Verhalten (`F.faceEditor`): Vorschläge, Frisur (10), Haarfarbe (7), Hautton (6), Augenfarbe (4), Brille (3), Bart (4), Hintergrundfarbe (8), Zufall. Name max. 20 Zeichen, Pflicht. Ungültiges Gesicht wird beim Laden durch ein aus der ID erzeugtes ersetzt. Bots und Bosse haben aus festen Schlüsseln erzeugte Gesichter.
@@ -320,7 +322,7 @@ Verhalten: `index.html` per Doppelklick (`file://`) läuft ohne Service Worker u
 ## J. Import und Export
 
 ### F-075 Sicherung speichern
-Verhalten: Datei `fluenta-<name>-<datum>.json` mit `{ app: "fluenta", v: 1, state: <Spielstand> }`, Download. Enthält den PIN-Hash.
+Verhalten: Datei `fluenta-<name>-<datum>.json` mit `{ app: "fluenta", v: 1, state: <Spielstand> }`, Download. Enthält seit 2.4.8 weder PIN-Hash noch Geräteschlüssel (B-046).
 - AK1: Datei enthält den vollständigen Spielstand des aktiven Profils.
 
 ### F-076 Sicherung laden

@@ -1,10 +1,10 @@
 # 01 – Vision
 
-Stand: 29.11.2026, Aufräum-Schritt 3, vom Nutzer beantwortet (5 Fragen). Ersetzt die übernommene Fassung aus Schritt 2 (erledigt D-11).
+Stand: 02.12.2026 (Kernversprechen und Nicht-Ziel nach SE1/E-044; Gruppengröße nach E-046). Ursprünglich Aufräum-Schritt 3, 29.11.2026, vom Nutzer beantwortet (5 Fragen).
 Ändert sich selten. Wer etwas hier ändern will, braucht einen Eintrag in `07-Entscheidungen.md`.
 
 ## Kernversprechen
-**Fluenta bringt Erwachsene mit wenig Aufwand pro Tag nachweisbar ein GER-Niveau weiter – spielerisch und effizient, mit Liga, Rangliste und einer Weltkarte, auf der man Stufe für Stufe vorankommt.**
+**Fluenta bringt dich mit wenig Aufwand pro Tag nachweisbar ein GER-Niveau weiter. Eine Story-Kampagne mit eigenem Charakter, Weltkarte und Rangliste in der eigenen Gruppe sorgt dafür, dass man dranbleibt; sie bestimmt nie, was gelernt wird.** (E-044)
 
 - „Wenig Aufwand“ = Tagesziel 10–15 Minuten (Standard im Spielstand heute: 10 Minuten).
 - „Nachweisbar“ = über den Lernpfad mit Mastery-Prüfung (Boss je Stufe, Endboss je Niveau, 80 %), siehe Erfolgskriterium K3. Ein wiederholter Einstufungstest ist ausdrücklich **kein** Messweg (E-032).
@@ -15,7 +15,7 @@ Stand: 29.11.2026, Aufräum-Schritt 3, vom Nutzer beantwortet (5 Fragen). Ersetz
 - Spiel und Wettbewerb (Liga, Rangliste, Bosse, Weltkarte) sind Mittel zum Dranbleiben, nicht Selbstzweck.
 
 ## Zielgruppe
-- Erwachsene deutsche Muttersprachler aus dem Umfeld des Entwicklers (Familie, Freunde), **höchstens etwa 10–15 Personen**.
+- Erwachsene deutsche Muttersprachler aus dem Umfeld des Entwicklers (Familie, Freunde), **höchstens etwa 10–15 Personen**. Realistisch (Nutzer, 02.12.2026): zuerst der Nutzer und seine Freundin, später etwa 4–5 Personen (E-046).
 - Niveau A1 bis C1.
 - Start mit Englisch, später weitere Sprachen möglich (z. B. Spanisch).
 
@@ -32,6 +32,7 @@ Stand: 29.11.2026, Aufräum-Schritt 3, vom Nutzer beantwortet (5 Fragen). Ersetz
 - **Keine Kinder** als Zielgruppe.
 - **Keine Prüfungsvorbereitung** (Cambridge, TOEIC o. Ä.). Die vorhandene Rubrik `pruefung` steht damit zur Entscheidung (B-016).
 - **Keine Fremden, keine öffentliche Verbreitung.**
+- **Keine Spielinhalte, die Lernzeit verdrängen** (E-044). Story-Anteil klein und überspringbar; Spielwelt-Elemente müssen Lernzeit oder Lernwirkung erhöhen oder mindestens neutral sein.
 - Dazu die festgelegten Entscheidungen „Nicht wieder einbauen“ in `07-Entscheidungen.md` (u. a. kein Zieldatum, keine Lebenspunkte).
 
 ## Erfolgskriterien

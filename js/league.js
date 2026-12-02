@@ -45,22 +45,28 @@
     "Oscar"
   ];
 
-  const kBoard = code => "fluenta.board." + code;
+  const kBoard = scope => "fluenta.board." + F.hash(scope).toString(36); // je Liga (Adresse + Gruppe)
   const kQueue = "fluenta.queue";
 
   const L = (F.League = {
-    status: "aus", // aus | ok | offline | fehler
+    status: "aus", // aus | ok | offline | fehler | pin (PIN festlegen nötig) | anmelden (Gerät mit PIN anmelden)
     lastError: "",
+    lastCode: "", // Fehler-Code der letzten Antwort (NEED_PIN | AUTH | EXISTS | FULL | BIG | LOCKED | BAD | ERR)
     board() {
-      return F.ls.get(kBoard(F.ligaCfg().code)) || { at: 0, players: [], duel: [] };
+      return F.ls.get(kBoard(F.ligaScope())) || { at: 0, players: [], duel: [] };
     },
     enabled() {
       return !!F.ligaCfg().url;
+    },
+    /* öffentliche Kennung des aktiven Profils in dieser Liga (für „das bin ich“ in Tabelle und Duell) */
+    myPub() {
+      return F.S ? F.devRec(F.S.id).pub || "" : "";
     }
   });
 
-  async function call(payload, method = "POST") {
-    const cfg = F.ligaCfg();
+  /* Aufruf an die Liga. cfg wird beim Start festgehalten: ändert sich die Liga während der Antwort,
+     geht nichts an die neue Adresse. */
+  async function call(payload, method = "POST", cfg = F.ligaCfg()) {
     if (!cfg.url) throw new Error("keine Liga-Adresse");
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => ctl && ctl.abort(), 15000);
@@ -89,7 +95,11 @@
       } catch (e) {
         throw new Error('Antwort ist kein JSON. Ist die Web-App für "Jeder" freigegeben?');
       }
-      if (!j.ok) throw new Error(j.error || "Fehler vom Server");
+      if (!j.ok) {
+        const err = new Error(j.error || "Fehler vom Server");
+        err.code = j.code || ""; // NEED_PIN | AUTH | EXISTS | FULL | BIG | LOCKED | BAD | ERR (Code.gs)
+        throw err;
+      }
       return j;
     } finally {
       clearTimeout(to);
@@ -105,7 +115,6 @@
       lang: S.lang || "en",
       name: S.name,
       color: S.color,
-      av: JSON.stringify(S.av || {}),
       lvl: (F.L.code !== "en" ? F.L.code.toUpperCase() + " " : "") + (F.LV[S.level] || "A1"),
       tier: S.league.tier,
       week: wk.id,
@@ -135,42 +144,139 @@
   const qPending = () => !!(F.S && qGet()[F.S.id]);
 
   let pushing = false,
+    again = false,
     lastPush = 0;
+  /* Push mit Geräteschlüssel (E-043). Ohne PIN in der Liga wird kein Spielstand übertragen (B-049):
+     Kennt dieses Gerät seinen Anmeldestand für diese Liga nicht, fragt es zuerst ohne Daten nach ("check").
+     Status "pin" = PIN festlegen, "anmelden" = Profil gibt es schon, dieses Gerät mit PIN anmelden. */
   L.push = async function (force) {
-    const S = F.S; // Profil beim Start festhalten: nach dem await kann ein anderes aktiv sein (B-060)
+    const S = F.S; // Profil und Liga beim Start festhalten: nach dem await kann beides anders sein (B-060)
     if (!S || !S.onb || !L.enabled()) return false;
-    if (pushing) return false;
+    if (pushing) {
+      // läuft schon (evtl. für ein anderes Profil): vormerken und danach nachholen, nicht verwerfen
+      qSet(S.id, true);
+      again = true;
+      return false;
+    }
     if (!force && Date.now() - lastPush < 45000) {
       clearTimeout(L._t);
       L._t = setTimeout(() => L.push(true), 46000 - (Date.now() - lastPush));
       return false;
     }
+    const cfg = F.ligaCfg();
+    const scope = F.ligaScope();
+    const active = () => S === F.S && F.ligaScope() === scope;
+    const setStatus = (st, err, code) => {
+      if (!active()) return;
+      L.status = st;
+      L.lastError = err || "";
+      L.lastCode = code || "";
+    };
     pushing = true;
     lastPush = Date.now();
-    const cfg = F.ligaCfg();
-    const payload = Object.assign({ a: "push", g: cfg.code, pin: S.pinHash, state: JSON.stringify(S) }, summary());
+    let rec = F.devRec(S.id, scope);
+    const key = F.devKey(S.id, scope);
     try {
-      const j = await call(payload);
-      L.status = "ok";
-      L.lastError = "";
+      if (!rec.ok && !rec.p) {
+        const c = await call({ a: "check", g: cfg.code, id: S.id, key }, "POST", cfg);
+        rec = F.devSet(S.id, { ok: true, pub: c.pub }, scope);
+      }
+      const payload = Object.assign({ a: "push", g: cfg.code, key, state: JSON.stringify(S) }, summary());
+      if (rec.p && !rec.ok) payload.pin = rec.p; // nur beim Anlegen des Profils in der Liga
+      let j;
+      try {
+        j = await call(payload, "POST", cfg);
+      } catch (e) {
+        if (e.code !== "EXISTS" || !payload.pin) throw e;
+        // Profil gibt es schon und dieses Gerät ist angemeldet (z. B. nach Gruppenwechsel): die neue PIN gilt wirklich
+        await call({ a: "setpin", g: cfg.code, id: S.id, key, newpin: payload.pin }, "POST", cfg);
+        delete payload.pin;
+        j = await call(payload, "POST", cfg);
+      }
+      F.devSet(S.id, { ok: true, p: undefined, pub: j.pub || rec.pub, srv: Number.isInteger(j.srvRev) ? j.srvRev : rec.srv }, scope);
+      setStatus("ok");
       S.sync.last = Date.now();
       F.save(true, S);
-      if (j.board) storeBoard(j.board);
+      if (j.board) storeBoard(j.board, scope);
       qSet(S.id, false);
       return true;
     } catch (e) {
-      L.status = navigator.onLine === false ? "offline" : "fehler";
-      L.lastError = String(e.message || e);
-      qSet(S.id, true);
+      const msg = String(e.message || e);
+      if (e.code === "NEED_PIN") {
+        // Liga kennt das Profil nicht (neue Liga oder Gruppe): erst PIN festlegen, kein Dauer-Wiederholen
+        F.devSet(S.id, { ok: false }, scope);
+        setStatus("pin", msg, e.code);
+        qSet(S.id, false);
+      } else if (e.code === "AUTH") {
+        // Profil gibt es, dieses Gerät ist nicht (mehr) angemeldet. Eine vorgemerkte PIN gilt hier nicht.
+        F.devSet(S.id, { ok: false, p: undefined }, scope);
+        setStatus("anmelden", msg, e.code);
+        if (rec.ok && active()) F.toast("Dieses Gerät ist bei der Liga nicht mehr angemeldet. Bitte im Profil mit PIN anmelden.");
+        qSet(S.id, false);
+      } else if (e.code === "FULL" || e.code === "BIG" || e.code === "BAD") {
+        setStatus("fehler", msg, e.code); // Wiederholen hilft nicht
+        qSet(S.id, false);
+      } else {
+        setStatus(navigator.onLine === false ? "offline" : "fehler", msg, e.code);
+        qSet(S.id, true);
+      }
       return false;
     } finally {
       pushing = false;
+      if (again) {
+        again = false;
+        setTimeout(() => qPending() && L.push(true), 0);
+      }
     }
   };
+  /* PIN festlegen oder ändern. Erfolg erst nach Antwort des Servers; vorher ändert sich lokal nichts (B-057). */
+  L.setPin = async function (ph) {
+    const S = F.S;
+    if (!S || !L.enabled()) throw new Error("keine Liga");
+    const soft = m => Object.assign(new Error(m), { soft: true }); // Meldung so anzeigen
+    if (F.devRec(S.id).ok) {
+      try {
+        await call({ a: "setpin", g: F.ligaCfg().code, id: S.id, key: F.devKey(S.id), newpin: ph });
+      } catch (e) {
+        if (e.code !== "AUTH") throw e;
+        F.devSet(S.id, { ok: false });
+        L.status = "anmelden";
+        throw soft("Dieses Gerät ist bei der Liga nicht mehr angemeldet. Bitte mit der bisherigen PIN anmelden.");
+      }
+      return true;
+    }
+    // Profil in dieser Liga anlegen: PIN merken, bis der Server sie angenommen hat
+    F.setPendingPin(S.id, ph);
+    if (await L.push(true)) return true;
+    if (L.status === "anmelden") {
+      // Profil gibt es in dieser Liga schon, dieses Gerät kennt sie nicht: dann gilt die dort festgelegte PIN
+      F.setPendingPin(S.id, "");
+      throw soft("Dieses Profil ist in der Liga schon angelegt. Bitte mit der dort festgelegten PIN anmelden.");
+    }
+    if (L.lastCode === "FULL" || L.lastCode === "BIG") throw soft(L.lastError);
+    throw soft("Liga gerade nicht erreichbar. Die PIN wird übertragen, sobald die Liga erreichbar ist.");
+  };
+  /* Bei der Liga mit PIN anmelden – who = { pub } (aus der Rangliste) oder { id } (eigenes Profil).
+     Erzeugt einen neuen Geräteschlüssel, speichert aber nichts: das macht der Aufrufer erst, wenn das Profil
+     wirklich übernommen wird (L.remember). So bleibt bei Fehler oder Abbruch nichts liegen. */
+  L.login = async function (who, ph) {
+    const key = F.newDevKey();
+    const j = await call(Object.assign({ a: "login", g: F.ligaCfg().code, pin: ph, key }, who));
+    return { id: j.id, pub: j.pub, key, state: j.state ? JSON.parse(j.state) : null, srvRev: j.srvRev || 0 };
+  };
+  L.remember = got => F.devSet(got.id, { k: got.key, ok: true, p: undefined, pub: got.pub, srv: got.srvRev });
+  /* Dieses Gerät für das aktive Profil anmelden (z. B. nach dem Laden einer Sicherung) und danach übertragen.
+     Der Stand auf diesem Gerät bleibt (Konflikte löst erst B-083). */
+  L.connect = async function (ph) {
+    const S = F.S;
+    const got = await L.login({ id: S.id }, ph);
+    L.remember(got);
+    L.status = "ok";
+    return L.push(true);
+  };
 
-  function storeBoard(b) {
-    const cfg = F.ligaCfg();
-    F.ls.set(kBoard(cfg.code), {
+  function storeBoard(b, scope = F.ligaScope()) {
+    F.ls.set(kBoard(scope), {
       at: Date.now(),
       players: Array.isArray(b.players) ? b.players : [],
       duel: Array.isArray(b.duel) ? b.duel : []
@@ -182,13 +288,18 @@
       return false;
     }
     const cfg = F.ligaCfg();
+    const scope = F.ligaScope();
     const wk = F.weekOf(new Date());
     try {
-      const j = await call({ a: "board", g: cfg.code, w: wk.id, d: F.today() }, "GET");
-      storeBoard(j.board || j);
-      L.status = "ok";
+      const j = await call({ a: "board", g: cfg.code, w: wk.id, d: F.today() }, "GET", cfg);
+      storeBoard(j.board || j, scope);
       L.lastError = "";
-      if (qPending()) L.push(true);
+      const S = F.S;
+      if (S && S.onb && !F.devRec(S.id, scope).ok) await L.push(true); // klärt den Status (pin/anmelden) ohne Daten zu senden
+      else {
+        L.status = "ok";
+        if (qPending()) L.push(true);
+      }
       return true;
     } catch (e) {
       L.status = navigator.onLine === false ? "offline" : "fehler";
@@ -196,17 +307,17 @@
       return false;
     }
   };
-  L.pull = async function (id, pinHash) {
-    const cfg = F.ligaCfg();
-    const j = await call({ a: "pull", g: cfg.code, id, pin: pinHash });
-    if (!j.state) throw new Error("Kein Spielstand gefunden");
-    return JSON.parse(j.state);
-  };
   L.test = async function (url) {
-    const res = await fetch(url + (url.includes("?") ? "&" : "?") + "a=ping", { redirect: "follow" });
-    const j = JSON.parse(await res.text());
-    if (!j.ok) throw new Error(j.error || "kein ok");
-    return j;
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const to = setTimeout(() => ctl && ctl.abort(), 15000);
+    try {
+      const res = await fetch(url + (url.includes("?") ? "&" : "?") + "a=ping", { redirect: "follow", signal: ctl && ctl.signal });
+      const j = JSON.parse(await res.text());
+      if (!j.ok) throw new Error(j.error || "kein ok");
+      return j;
+    } finally {
+      clearTimeout(to);
+    }
   };
   window.addEventListener("online", () => {
     if (qPending()) L.push(true);
@@ -241,15 +352,16 @@
     const cfg = F.ligaCfg();
     const tier = S.league.tier;
     const board = L.board();
+    const pub = L.myPub();
     const me = F.weekXP(wk);
     const rows = [{ id: S.id, name: S.name || "Du", color: S.color, av: S.av, xp: me, me: true, lvl: F.LV[S.level] }];
     for (const p of board.players || []) {
-      if (!p || p.id === S.id) continue;
+      if (!p || (pub && p.pub === pub)) continue;
       rows.push({
-        id: p.id,
+        id: p.pub,
         name: p.name || "?",
         color: p.color,
-        av: F.parseAv(p.av) || p.id,
+        av: F.parseAv(p.av) || p.pub,
         xp: p.week === wk.id ? +p.weekXP || 0 : 0,
         real: true,
         lvl: p.lvl,
@@ -320,10 +432,11 @@
     const d = F.today();
     const rows = [];
     const mine = S.duel[d];
+    const pub = L.myPub();
     if (mine) rows.push({ name: S.name, color: S.color, av: S.av, score: mine.score, ms: mine.ms, me: true });
     for (const p of L.board().duel || []) {
-      if (p.id === S.id || p.date !== d || p.score < 0 || (p.lang || "en") !== F.L.code) continue;
-      rows.push({ name: p.name, color: p.color, av: F.parseAv(p.av) || p.id, score: +p.score, ms: +p.ms });
+      if ((pub && p.pub === pub) || p.date !== d || p.score < 0 || (p.lang || "en") !== F.L.code) continue;
+      rows.push({ name: p.name, color: p.color, av: F.parseAv(p.av) || p.pub, score: +p.score, ms: +p.ms });
     }
     // Bots, solange wenige echte Mitspieler da sind
     const reals = rows.filter(r => !r.me).length;
@@ -353,12 +466,16 @@
     const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ u: cfg.url, g: cfg.code }))));
     return base + "#join=" + payload;
   };
+  /* Nur echte Web-App-Adressen (/macros/s/<ID>/exec). Eine fremde Adresse dieser Form ist trotzdem möglich,
+     deshalb übernimmt die App eine Einladung erst nach Rückfrage (B-053, F.handleInvite). */
+  L.URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
   L.readInvite = function () {
     const m = location.hash.match(/#join=([A-Za-z0-9+/=]+)/);
     if (!m) return null;
     try {
       const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
-      if (o && typeof o.u === "string" && /^https:\/\/script\.google(usercontent)?\.com\//.test(o.u)) return o;
+      if (o && typeof o.u === "string" && L.URL_RE.test(o.u))
+        return { u: o.u, g: F.normGroup(o.g) };
     } catch (e) {}
     return null;
   };
