@@ -4,8 +4,8 @@ Stand: 29.11.2026, Aufräum-Schritt 4. **Quelle ist der Code** (Commit `28bb4c1`
 Grundsätzliche Verbote (kein Framework, keine ES-Module, keine externen Dienste): `CLAUDE.md`. Verhalten der Funktionen (F-IDs): `03-Anforderungen.md`.
 
 ## 1. Betrieb
-- Quelle: privates Git-Repo `bastiii96/Fluenta`, einzige Quelle (E-021). Artifact „Fluenta“ und OneDrive-Ordner (file://) sind nur Ausgaben aus `main`.
-- Hosting: offen (B-012). GitHub Pages ist bei privatem Repo mit Free-Konto nicht verfügbar (D-05).
+- Quelle: öffentliches Git-Repo `bastiii96/Fluenta` (seit 02.12.2026, E-035), einzige Quelle (E-021). Artifact „Fluenta“ und OneDrive-Ordner (file://) sind nur Ausgaben aus `main`.
+- Hosting: GitHub Pages aus `main`, aktiv seit 02.12.2026 (E-035, B-012): https://bastiii96.github.io/Fluenta/ . Nie Liga-Adresse, PINs oder Zugangsdaten ins Repo (E-019).
 - Startwege (GitHub Pages, lokaler Server, Ordner) und Offline-Verhalten je Weg: `README.md`, F-070–F-072.
 - Fortschritt: localStorage pro Gerät und Profil. Mit Liga zusätzlich als Sicherung in der Tabelle (Profil laden mit PIN, F-061).
 - **Liga bisher nicht in Betrieb** (Stand 29.11.2026): Es gibt keine Liga-Tabelle und keine Bereitstellung, `config.js` ist leer. Die App läuft überall im Modus „Nur Bots“. `backend/Code.gs` wurde nie gegen echtes Google getestet (`backend/README.md`).
