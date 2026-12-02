@@ -6,8 +6,8 @@ offline als installierbare Web-App (PWA) und direkt aus einem Ordner (`index.htm
 ## Starten
 | Weg | Wie | Offline |
 |---|---|---|
-| GitHub Pages | Ordner ins Repo, Pages aktivieren | ja, nach dem ersten Öffnen |
-| Lokal mit Server | `python3 -m http.server 8765` → http://localhost:8765 | ja |
+| GitHub Pages | https://bastiii96.github.io/Fluenta/ (aus `main`) | ja, nach dem ersten Öffnen |
+| Lokal mit Server | `node tools/serve.mjs` (oder `python3 -m http.server 8765`) → http://127.0.0.1:8765 | ja |
 | Ordner (OneDrive) | `index.html` öffnen | läuft, aber ohne Offline-Cache |
 
 Am Handy: Seite öffnen → iPhone: Teilen → „Zum Home-Bildschirm“; Android (Chrome): „App installieren“. Dann startet Fluenta wie eine App.
@@ -17,3 +17,6 @@ Am Handy: Seite öffnen → iPhone: Teilen → „Zum Home-Bildschirm“; Androi
 - `CLAUDE.md` – Arbeitsregeln, Feature-Sperre, Verbote, Testbefehle, Versionsregel
 - `docs/` – Vision, Didaktik, Anforderungen, Architektur (Ordner und Dateien), Design, Inhaltsformat, Entscheidungen, Backlog, Testplan
 - `CHANGELOG.md` – Versionen
+
+## Tests
+`node tools/test-all.mjs` im App-Ordner prüft alles (Node 22 und Google Chrome nötig, ca. 2 min). Details: `docs/09-Testplan.md`.

@@ -57,7 +57,11 @@ Cache-Bust der Inhalte: über http(s) hängt `content.js` `?v=<Version>` an; unt
 | `content/<sprache>/curriculum.js` | 65 | Lernpfad: Stufen mit `units` (Pflicht) und `extra` | – |
 | `content/<sprache>/*.js` | | Inhaltspakete, je Datei ein `Fluenta.pack({...})` (`06`) | – |
 | `tools/check-content.mjs` | 153 | Inhaltsprüfung (Node, ohne Abhängigkeiten), Exit 1 bei Fehlern | – |
-| `tools/smoke.mjs`, `tools/cdp.mjs` | 83, 23 | Rauchtest: Headless-Chrome, simulierter Lerner, Handy + PC, Konsolenfehler, Screenshots | – |
+| `tools/test-all.mjs` | 62 | Alle Prüfungen mit einem Befehl, Zusammenfassung, Exit 0/1/2 (`09`) | – |
+| `tools/smoke.mjs`, `tools/cdp.mjs`, `tools/serve.mjs` | 766, 117, 62 | Rauchtest: Headless-Chrome mit Seed und fester Uhr, simulierter Lerner, gezielte Pfade, Fingerabdruck (`tools/smoke-fingerprint.json`), Handy + PC, Konsolenfehler, Screenshots; Chrome-Suche je Betriebssystem; eigener Webserver | – |
+| `tools/check-shell.mjs`, `tools/test-cdp.mjs` | 112, 29 | `SHELL` in `sw.js` gegen App-Dateien (mit Selbsttest); Chrome-Suche ohne Browser | – |
+| `tools/test-backend.mjs`, `tools/test-league.mjs`, `tools/gas-mock.mjs`, `tools/gas-server.mjs` | | Liga: `Code.gs`-Nachbau und App-Logik ohne Browser (`09`) | – |
+| `tools/check-content-selftest.mjs`, `tools/load-content.mjs`, `tools/freeze-ids.mjs`, `tools/ids-frozen.json` | | Feste Inhalts-IDs (B-064, `06`) | – |
 | `README.md` | 18 | Kurzanleitung | – |
 | `backend/Code.gs` | 118 | Liga-Server (Apps Script, läuft in Google, nicht im Browser): Tabellenblätter, `doGet`, `doPost`, Spielstand-Ablage | `board`, `doGet`, `doPost`, `writeState`, `readState`, `cleanup` |
 | `backend/README.md` | | Herkunft von `Code.gs`, Regel für Änderungen und Bereitstellung | – |

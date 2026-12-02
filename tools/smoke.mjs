@@ -492,6 +492,9 @@ const PATHS = {
     const r = await c.ev(`(async()=>{const out=[];const sl=ms=>new Promise(r=>setTimeout(r,ms));
       F.closeSheet();F.closeSession();F.setTab("profil");await sl(200);
       const id=F.S.id,keep=localStorage.getItem("fluenta.p."+id),keepP=localStorage.getItem("fluenta.profiles");
+      // Stand mit Inhalt in jedem wichtigen Feld, sonst fiele ein beim Laden verlorenes Feld nicht auf (leer = Standard)
+      const vs=F.C.v.slice(0,3);F.grade(vs[0].id,true);F.grade(vs[1].id,false);F.noteError(vs[1].id,"falsch");F.noteError(vs[2].id,"auch");
+      F.addXP(5);F.S.units["regress-export"]=F.S.units["regress-export"]||{done:1};F.S.seenRule["regress-export"]=1;F.save(true);
       const oc=URL.createObjectURL,ok=HTMLAnchorElement.prototype.click;let blob=null,name="";
       URL.createObjectURL=b=>{blob=b;return oc.call(URL,b);};HTMLAnchorElement.prototype.click=function(){name=this.download;};
       try{document.querySelector("#prExp").click();}finally{URL.createObjectURL=oc;HTMLAnchorElement.prototype.click=ok;}
@@ -663,7 +666,16 @@ let srv = null;
 const base = pos[0] || (srv = await startStatic(".", 0)).url;
 const IS_FILE = base.startsWith("file:");
 const gas = await startGasServer(8766); // Code.gs-Nachbau für den Pfad „Liga Ende-zu-Ende“
-const { proc, ws, port } = await launch();
+let launched;
+try {
+  launched = await launch();
+} catch (e) {
+  console.log("FEHLER: " + e.message);
+  gas.close();
+  if (srv) await srv.close();
+  process.exit(1);
+}
+const { proc, ws, port } = launched;
 const c = await connect(ws);
 if (!NO_SEED) await c.onNewDocument(determinism(SEED_NR, START_TIME));
 const ctx = { port, base, IS_FILE, runLearner, STEP, SEED, expectedPrecache, det: NO_SEED ? null : n => determinism(SEED_NR + n, START_TIME) };

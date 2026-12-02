@@ -11,9 +11,9 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 - Nach Schritt 9 gelten Feature-Zyklus und Vorlagen A–H. (→ Doku-Befund D-01)
 
 ## Grundprinzipien
-- Bei jeder Codeänderung: erst Plan mit betroffenen Dateien, Risiken und Testfällen vorlegen, Freigabe abwarten, dann umsetzen, `check-content` + `smoke` ausführen, Doku aktualisieren. Kein Merge ohne grüne Tests; bei mittlerem/großem Aufwand vorher Review in neuem Chat.
+- Bei jeder Codeänderung: erst Plan mit betroffenen Dateien, Risiken und Testfällen vorlegen, Freigabe abwarten, dann umsetzen, `node tools/test-all.mjs` ausführen, Doku aktualisieren. Kein Merge ohne grüne Tests; bei mittlerem/großem Aufwand vorher Review in neuem Chat.
 - Nur **ein** Chat arbeitet gleichzeitig am Code.
-- `main` ist immer lauffähig. Jede Änderung auf eigenem Branch (`docs/…`, `fix/B-0xx`, `refactor/n`, später `feature/…`). Merge auf `main` nur bei grünem `check-content` und `smoke`.
+- `main` ist immer lauffähig. Jede Änderung auf eigenem Branch (`docs/…`, `fix/B-0xx`, `refactor/n`, später `feature/…`). Merge auf `main` nur bei grünem `test-all`.
 - Erst Entwurf liefern, dann gemeinsam verbessern. Ehrlich auf Schwächen und Risiken hinweisen.
 - Neue Wünsche gegen die Grundsätze und die Feature-Sperre prüfen (kostenlos, offline, ohne KI nutzbar, neutral). Bei Konflikt: sagen und Alternative vorschlagen.
 - Aktuelle Dateien: immer aus dem Git-Repo (`main` bzw. aktueller Branch). Das Repo ist die einzige Quelle (E-021); Artifact „Fluenta“ und OneDrive-Ordner sind nur Ausgaben. Nie auf alten Kopien aufbauen.
@@ -28,12 +28,14 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 - Spielstand nur über `store.js` lesen/schreiben, mit Revisionsnummer; keine nur lokale Lösung, die den späteren Online-Abgleich (B-083) verbaut. Touch-Ziele ≥ 44 px.
 
 ## Testbefehle
-- `python3 -m http.server 8765` im App-Ordner, dann `node tools/smoke.mjs` und `node tools/check-content.mjs` (bei Änderungen an der Prüfung zusätzlich `node tools/check-content-selftest.mjs`). Bei Änderungen an `backend/Code.gs`, `league.js` oder dem Liga-Teil von `store.js`: `node tools/test-backend.mjs` (Code.gs-Nachbau, 5 Varianten) und `node tools/test-league.mjs` (App-Logik der Liga), beide ohne Browser. Was der Rauchtest abdeckt: `docs/09-Testplan.md`.
+- **`node tools/test-all.mjs`** im App-Ordner prüft alles (Inhalte, Selbsttests, `SHELL`, Liga-Nachbau, Rauchtest; ca. 2 min, startet Webserver und Code.gs-Nachbau selbst). Exit 0 = grün, 1 = Fehler, 2 = Teile übersprungen. Merge nur bei Exit 0. Voraussetzung: Node 22, Google Chrome (sonst `CHROME_PATH`). Schnell ohne Browser: `--skip-smoke` (nicht freigabefähig).
+- Rauchtest einzeln: `node tools/smoke.mjs`; nur einzelne Pfade: `--only <Name>`. Er vergleicht den Spielstand nach jedem Modus mit `tools/smoke-fingerprint.json`. Weicht er ab, hat sich Lernverhalten geändert: im Umbau (Schritt 8) ein Fehler; bei gewollter Änderung (Inhalte, Lernlogik) bewusst neu setzen mit `--update-fingerprint` und im CHANGELOG nennen. Was welcher Test abdeckt: `docs/09-Testplan.md`.
+- Neue App-Datei (z. B. in Schritt 8): in `index.html` **und** in `SHELL` (`sw.js`), sonst wird `check-shell` rot.
 - Inhalts-IDs sind fest (B-064): jede Aufgabe/Lesefrage/Dialog mit eigener `id`, nie ändern; neue IDs mit `check-content --update-ids` übernehmen. Regeln: `docs/06` „Feste IDs“.
-- Bei neuen Modi den Rauchtest um den Modus ergänzen. Jeder behobene Fehler bekommt einen Regressionstest.
+- Bei neuen Modi den Rauchtest um den Modus ergänzen. Jeder behobene Fehler bekommt einen Regressionstest, der am kaputten Stand nachweislich rot ist.
 
 ## Versionsregel
-- Bei Änderungen nur `js/version.js` hochzählen (aktuell 2.4.8). Cache-Name und Inhalts-Cache-Bust folgen automatisch. Ohne neue Nummer bekommen installierte Apps die Änderung nicht.
+- Bei Änderungen nur `js/version.js` hochzählen (aktuell 2.4.9). Cache-Name und Inhalts-Cache-Bust folgen automatisch. Ohne neue Nummer bekommen installierte Apps die Änderung nicht.
 - SemVer: 2.4.1 Fix, 2.5.0 Feature/Umbau, 3.0.0 nicht migrierbarer Bruch im Spielstand. Jede Version bekommt einen Tag und einen Eintrag in `CHANGELOG.md`. (Quelle: Projektplan, Grundregel 8 → D-09)
 
 ## Verweise

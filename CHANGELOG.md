@@ -4,6 +4,21 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.4.9] – 02.12.2026
+Aufräum-Schritt 7: Testplan und Testabdeckung. **Keine Änderung an der App** (nur `js/version.js`); neue Nummer, damit installierte Apps einen sauberen Stand haben.
+### Tests
+- Neu: `node tools/test-all.mjs` prüft alles mit einem Befehl (Inhalte, Selbsttests, `SHELL`, Chrome-Suche, Liga-Nachbau, Rauchtest), Zusammenfassung, Exit 0/1/2 (B-020).
+- Rauchtest zuverlässig: „Modus nicht beendet“ und Überschreiten einer Schrittgrenze je Modus sind Fehler (B-002); fester Zufalls-Seed und feste Startzeit (B-004); der simulierte Lerner legt „Satz bauen“ gezielt, richtig gelegte Sätze müssen als richtig gelten (B-001, neuer Pfad „B-001 Satz bauen“).
+- Fingerabdruck des Spielstands nach jedem Modus gegen `tools/smoke-fingerprint.json` – Schutz für den Umbau in Schritt 8 (erstmals gesetzt).
+- Neue Pfade: „Export → Import identisch“, „Zwei Tabs“ (echte zweite Seite, `storage`-Ereignis), „Offline-Start“ nach Erstinstallation mit Prüfung des Vorab-Caches (B-005, B-071).
+- Neu: `tools/check-shell.mjs` mit Selbsttest – jede App-Datei muss in `SHELL` (`sw.js`) stehen (B-070, Test-Teil).
+- `tools/cdp.mjs` findet Chrome unter Windows, macOS und Linux bzw. über `CHROME_PATH`, mit Test `tools/test-cdp.mjs` (B-006). Temp-Ordner über das Betriebssystem statt `/tmp`.
+- Neu: `tools/serve.mjs` – Webserver ohne Python; der Rauchtest startet ihn selbst.
+- Jeder neue Test am absichtlich kaputten Stand rot (Liste in `docs/09`).
+### Doku
+- `docs/09` vollständig: Testbefehle, Testfälle je Modus, Pfade, Release-Checkliste (iPhone als Home-Bildschirm-App, Android), bekannte Grenzen. `CLAUDE.md`: `test-all` statt Einzelbefehlen.
+- E-035 umgesetzt eingetragen (Repo öffentlich, GitHub Pages seit 02.12.2026). E-047: kein WebKit im Rauchtest (B-089).
+
 ## [2.4.8] – 01.12.2026
 Liga-Block (Aufräum-Schritt 6) inkl. Befunde aus dem Review (02.12.2026). Abgesichert und im Nachbau getestet, aber **nicht live gegen Google geprüft** – vor dem ersten Mitspieler `docs/09` „Liga live prüfen“ (B-050). App und `backend/Code.gs` passen nur in dieser Fassung zusammen.
 ### Behoben

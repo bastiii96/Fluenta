@@ -1,6 +1,6 @@
 # 07 – Entscheidungen
 
-Stand: 29.11.2026, Aufräum-Schritt 5 (E-035 – E-037 neu; Schritt 3 erledigte D-15). Wer eine Entscheidung ändern will, muss den alten Grund widerlegen (Projektplan, Grundregel 7) und einen neuen Eintrag anlegen, der den alten ausdrücklich ersetzt. Alte Einträge werden nicht gelöscht, sondern als „ersetzt durch E-0xx“ markiert.
+Stand: 02.12.2026, Aufräum-Schritt 7 (E-047 neu); vorher Schritt 5 (E-035 – E-037 neu; Schritt 3 erledigte D-15). Wer eine Entscheidung ändern will, muss den alten Grund widerlegen (Projektplan, Grundregel 7) und einen neuen Eintrag anlegen, der den alten ausdrücklich ersetzt. Alte Einträge werden nicht gelöscht, sondern als „ersetzt durch E-0xx“ markiert.
 
 Regeln für diesen Log:
 - „Grund nachtragen“ = Grund ist nirgends dokumentiert. Nicht raten, beim Nutzer erfragen.
@@ -70,7 +70,7 @@ Verbindlich laut `CLAUDE.md`. Details im Log unten.
 | E-029 | 29.11.2026 | Erst Aufräum-Fahrplan (Schritte 1–9), Feature-Sperre bis Schritt 9; danach nur über Backlog und Feature-Zyklus. Hörtexte zurückgestellt. (PP, N) | Features vor Fundament, mehrfach gedrehte Entscheidungen, keine Versionierung (PP, Ausgangslage) | Weiterbauen parallel zum Aufräumen |
 | E-034 | 29.11.2026 | Alte `Fluenta-Arbeitsanweisung.md` im Claude-Projekt schon jetzt durch `CLAUDE.md` ersetzt (nicht erst in Schritt 9). (N) | Grund nachtragen | Ersatz erst in Schritt 9 (PP) |
 
-Nummern sind nicht chronologisch, sondern in der Reihenfolge der Erfassung vergeben. Nächste freie Nummer: E-047.
+Nummern sind nicht chronologisch, sondern in der Reihenfolge der Erfassung vergeben. Nächste freie Nummer: E-048.
 
 ### Aufräum-Schritt 5 (Audit)
 | Nr. | Datum | Entscheidung | Grund | Verworfene Alternativen |
@@ -87,4 +87,5 @@ Nummern sind nicht chronologisch, sondern in der Reihenfolge der Erfassung verge
 | E-044 | 02.12.2026 | **Vision (SE1): Story ist Motivationsrahmen, nicht Kern.** Kernversprechen bleibt der Lernfortschritt; Story-Kampagne, eigener Charakter, Weltkarte und Rangliste sorgen nur dafür, dass man dranbleibt, und bestimmen nie, was gelernt wird. Neues Nicht-Ziel „Spielinhalte, die Lernzeit verdrängen“ (`01`). (N) | Forschung: Story wirkt auf Zufriedenheit und Dranbleiben, kaum auf Wissen, und kann Lernzeit kosten (Marktanalyse KS1 §2: Armstrong & Landers 2017, Sailer & Homner 2020) | Story als Kern der App; Spielwelt mit eigenem Wortschatz |
 | E-045 | 02.12.2026 | **Genre (SE3): Insel mit Schiff** – „Das Logbuch der Marlen“ (Story-Skizzen KS2, Skizze B). Grundlage für KS3 Story-Bibel. (N) | Wahl des Nutzers: zugänglich und warm für die Familie | Weltall „Funkstille“ (Empfehlung Claude: Sprache als Schlüssel am plausibelsten, geringster Grafikaufwand); Fantasy-Rettung (fast deckungsgleich mit WonderLang, für Erwachsene altbacken, hoher Grafikaufwand) |
 | E-046 | 02.12.2026 | **Liga ist Nebenschauplatz.** Spielen werden zuerst der Nutzer und seine Freundin, später etwa 4–5 Personen. Nach dem Liga-Block (2.4.8) kein weiterer Ausbau der Liga vor Schritt 9 und Pilot 1; Liga-Einträge (B-058, B-059, B-061, B-094–B-096, B-097) nur, wenn im Betrieb ein echtes Problem auftritt. Der Live-Test (B-050) ist die Einrichtung der Liga selbst (`09` „Liga live prüfen“). (N) | Ziel ist eine Sprachlern-App; Zeit gehört in Lernwirkung (T-01/B-101, Input, Messung), nicht in Absicherung für eine Gruppe von 2–5 Bekannten | weitere Härtung (Geräte verwalten, Wochenabschluss mit echten Mitspielern, Lastmessung) vor dem Pilot |
+| E-047 | 02.12.2026 | **Kein WebKit im Rauchtest (B-089).** iOS wird auf dem echten iPhone als Home-Bildschirm-App geprüft (Release-Checkliste `09`). Neu bewerten, wenn ein iOS-Fehler auftaucht, den der Gerätetest zu spät findet. Prüfwerkzeuge bleiben ohne Bibliotheken (nur Node + Chrome). (N) | Playwright-WebKit ist nicht iOS Safari: keine Home-Bildschirm-App, keine getrennten Speicher, keine 7-Tage-Löschung, kein Stummschalter – genau die Risiken aus `04` §11. Bei zwei Nutzern ist das echte Gerät genauer und billiger. | Playwright-WebKit als Testwerkzeug (npm-Abhängigkeit, ca. 100–200 MB Browser-Download, zweiter Treiber neben `cdp.mjs`) |
 
