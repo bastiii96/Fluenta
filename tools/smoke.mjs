@@ -1,24 +1,56 @@
 /* Fluenta – Rauchtest ohne Abhängigkeiten.
-   Startet Headless-Chrome, legt ein Testprofil an, klickt sich als simulierter Lerner durch alle Modi
-   und meldet Konsolenfehler. Screenshots landen im Ausgabeordner.
-   Aufruf:  (im App-Ordner)  python3 -m http.server 8765   und dann
-            node tools/smoke.mjs [url] [ausgabeordner] */
-import { launch, connect } from "./cdp.mjs";
-import { mkdirSync } from "node:fs";
+   Startet Headless-Chrome, legt ein Testprofil an, klickt sich als simulierter Lerner durch alle Modi,
+   prüft gezielte Pfade (Regressionstests) und meldet Konsolenfehler. Screenshots landen im Ausgabeordner.
+   Aufruf (im App-Ordner):  node tools/smoke.mjs [url] [ausgabeordner] [--update-fingerprint] [--no-seed]
+   - ohne url startet der Test selbst einen Webserver (tools/serve.mjs) und den Code.gs-Nachbau (Port 8766)
+   - file://<pfad>/index.html geht auch (ohne Service Worker: Pfad „Offline-Start“ wird übersprungen, Exit-Code 2)
+   - fester Zufall und feste Startzeit (B-004); Fingerabdruck des Spielstands je Modus gegen
+     tools/smoke-fingerprint.json (Schutz für den Umbau in Schritt 8). Neu setzen nur bei gewollter Verhaltensänderung:
+     --update-fingerprint. --no-seed nur für den Nachweis, dass der Fingerabdruck ohne Seed nicht stabil ist.
+   Exit-Code: 0 grün, 1 Fehler, 2 grün aber mit übersprungenen Teilen. */
+import { launch, connect, openTab, determinism } from "./cdp.mjs";
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createHash } from "node:crypto";
+import vm from "node:vm";
 import { startGasServer } from "./gas-server.mjs";
-const base = process.argv[2] || "http://localhost:8765/index.html";
-const out = process.argv[3] || "/tmp/fluenta-shots";
+import { startStatic } from "./serve.mjs";
+import { readShell } from "./check-shell.mjs";
+
+const args = process.argv.slice(2);
+const flag = f => args.includes(f);
+const pos = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--only");
+const UPDATE_FP = flag("--update-fingerprint");
+const NO_SEED = flag("--no-seed");
+const oi = args.indexOf("--only"); // nur Pfade mit diesem Namensteil, ohne Modi/Fingerabdruck (zur Fehlersuche, Exit-Code 2)
+const ONLY = oi >= 0 ? args[oi + 1] : null;
+const out = pos[1] || join(tmpdir(), "fluenta-shots");
 mkdirSync(out, { recursive: true });
+const FP_FILE = new URL("./smoke-fingerprint.json", import.meta.url);
+const SEED_NR = 20261202;
+const START_TIME = "2026-06-01T08:00:00+02:00"; // Montag: Wochen- und Tageswechsel liegen nicht im Lauf
 
 const SEED = `(()=>{localStorage.clear();const id="t1";const S={id,name:"Test",onb:true,level:2,maxLevel:2,lang:"en",
   goal:{level:3,minutes:10,rubrics:["alltag","reisen","ingenieur"]}};
   localStorage.setItem("fluenta.p."+id,JSON.stringify(S));localStorage.setItem("fluenta.profiles",JSON.stringify([{id,name:"Test"}]));
   localStorage.setItem("fluenta.current",JSON.stringify(id));})()`;
 
-/* Ein Schritt des simulierten Lerners: antwortet zufällig, tippt Unsinn oder „Weiß ich nicht“ */
+/* Ein Schritt des simulierten Lerners: antwortet zufällig (mit festem Seed reproduzierbar), tippt Unsinn oder „Weiß ich nicht“.
+   „Satz bauen“ (B-001): legt die Wörter gezielt – meist richtig, sonst bewusst falsch (umgekehrt). Ergebnis in window.__sStat:
+   jede richtig gelegte Reihenfolge muss als richtig gewertet werden (sonst Fehler „Satz bauen“). */
 const STEP = `(()=>{const b=s=>document.querySelector(s);const ok=x=>x&&!x.disabled;
   if(b("#lesson").hidden)return "closed";
   for(const id of ["#fNext","#fGo","#fDone"]) if(ok(b(id))){b(id).click();return id;}
+  const ses=F.session&&F.session(),q=ses&&ses.queue&&ses.queue[ses.i];
+  if(q&&q.type==="s"&&q.ws&&b("#bank")&&!ses.answered){
+    const st=window.__sStat=window.__sStat||{good:0,goodOk:0,bad:0,badOk:0};
+    const good=q.ws.length<2||Math.random()<.75;let order=q.ws.map((_,i)=>i);if(!good)order.reverse();
+    q.pickd.length=0;for(const i of order){const w=b('#bank .w[data-i="'+i+'"]');w&&w.click();}
+    if(!ok(b("#fCheck")))return "s-nocheck";
+    b("#fCheck").click();const right=!b("#lsFoot").classList.contains("no");
+    if(good){st.good++;if(right)st.goodOk++;}else{st.bad++;if(right)st.badOk++;}
+    return "sentence";}
   const opts=[...document.querySelectorAll("#opts .opt:not([disabled])")];
   if(opts.length){opts[Math.random()*opts.length|0].click(); if(ok(b("#fCheck")))b("#fCheck").click(); return "opt";}
   const ans=b("#ans"); if(ans&&!ans.readOnly){ if(Math.random()<.3&&ok(b("#fDunno"))){b("#fDunno").click();return "dunno";}
@@ -28,6 +60,46 @@ const STEP = `(()=>{const b=s=>document.querySelector(s);const ok=x=>x&&!x.disab
   if(ok(b("#fCheck"))){b("#fCheck").click();return "check";}
   if(ok(b("#fDunno"))){b("#fDunno").click();return "dunno2";}
   return "stuck";})()`;
+
+/* Lerner laufen lassen, bis die Runde zu ist. Liefert Schritte und Ergebnis ("beendet" oder "offen: …") */
+async function runLearner(c, max = 400, onStep = null) {
+  let steps = 0, stuck = 0, last = "";
+  while (steps < max) {
+    last = await c.ev(STEP);
+    steps++;
+    if (onStep) await onStep(steps);
+    if (last === "closed") break;
+    if (last === "stuck") { if (++stuck > 6) break; } else stuck = 0;
+    await c.sleep(60);
+  }
+  const res = await c.ev(`document.querySelector("#lesson").hidden?"beendet":"offen: "+(document.querySelector("#lsBody")?.textContent||"").slice(0,80)`);
+  return { steps, res };
+}
+
+/* Fingerabdruck des Spielstands: kurze Übersicht (lesbar) + Prüfsumme je Feld. Ohne Werte, die von Laufzeit
+   oder Speichern abhängen (rev, updatedAt, sync, time, Duell-Dauer ms). Gemessen: mit Seed drei Läufe identisch (docs/09). */
+const VOLATILE = ["rev", "updatedAt", "sync", "time"];
+const FP_EXPR = `JSON.stringify(F.S)`;
+function fingerprint(json) {
+  const S = JSON.parse(json);
+  for (const d of Object.values(S.duel || {})) if (d && "ms" in d) d.ms = "Laufzeit"; // Duell-Zeit = echte Dauer
+  const stages = {};
+  for (const r of Object.values(S.srs || {})) stages[r.s] = (stages[r.s] || 0) + 1;
+  const sum = {
+    xp: S.xp.total, gems: S.gems, level: S.level, maxLevel: S.maxLevel, srs: Object.keys(S.srs).length, stufen: stages,
+    fehlerheft: Object.keys(S.err).length, units: Object.keys(S.units).length, lektionen: S.records.lessons, serie: S.streak.count,
+    boss: Object.keys(S.boss).length, endboss: Object.keys(S.endboss).length
+  };
+  const keys = {};
+  for (const k of Object.keys(S).sort()) if (!VOLATILE.includes(k)) keys[k] = createHash("sha1").update(JSON.stringify(S[k]) ?? "u").digest("hex").slice(0, 10);
+  return { sum, keys };
+}
+function fpDiff(a, b) {
+  const d = [];
+  for (const k of new Set([...Object.keys(a.sum), ...Object.keys(b.sum)])) if (JSON.stringify(a.sum[k]) !== JSON.stringify(b.sum[k])) d.push(`${k}: erwartet ${JSON.stringify(a.sum[k])}, ist ${JSON.stringify(b.sum[k])}`);
+  for (const k of new Set([...Object.keys(a.keys), ...Object.keys(b.keys)])) if (a.keys[k] !== b.keys[k]) d.push(`Feld ${k} anders`);
+  return d;
+}
 
 const MODES = {
   lektion: `F.startUnit(F.nextStep().unit)`,
@@ -65,6 +137,25 @@ const PATHS = {
     await c.sleep(200);
     if (!(await c.ev(`!!document.querySelector("#slot")&&!document.querySelector("#fNext")`))) return "Runde läuft nach Weiter nicht weiter";
     await c.ev(`F.closeSession();F.render()`);
+    return "ok";
+  },
+  // B-001: Der simulierte Lerner legt „Satz bauen“ gezielt (lange Sätze schafft Zufallsklicken nicht, A-01).
+  // Richtig gelegte Sätze müssen als richtig gelten, bewusst falsch gelegte als falsch; die Runde endet.
+  "B-001 Satz bauen": async (c, ctx) => {
+    const n = await c.ev(`(()=>{const all=[];for(const t of Object.keys(F.C.tb))for(const x of F.buildLesson(t))if(x.type==="s")all.push(x);
+      if(!all.length)return 0;all.sort((a,b)=>b.it.s.split(" ").length-a.it.s.split(" ").length);
+      const q=all.slice(0,8).map(x=>({it:x.it,type:"s"}));
+      F.closeSheet();F.closeSession();F.render();window.__sStat=null;window.__reseed&&__reseed(4711);
+      F.runSession({mode:"lesson",title:"Regress",queue:q,noRetry:true,onFinish:()=>{}});return q[0].it.s.split(" ").length;})()`);
+    if (!n) return "keine s-Aufgabe gefunden";
+    await c.sleep(200);
+    const r = await ctx.runLearner(c, 200);
+    const st = JSON.parse((await c.ev(`JSON.stringify(window.__sStat)`)) || "null");
+    await c.ev(`F.closeSession();F.render()`);
+    if (r.res !== "beendet") return "Runde nicht beendet: " + r.res;
+    if (!st || !st.good) return "kein Satz gezielt gelegt";
+    if (st.goodOk !== st.good) return `${st.good - st.goodOk} von ${st.good} richtig gelegten Sätzen als falsch gewertet`;
+    if (st.bad && st.badOk === st.bad) return "bewusst falsch gelegte Sätze als richtig gewertet";
     return "ok";
   },
   // B-054: Farbe und Grammatik-Lückentext dürfen kein HTML/Skript ins Dokument bringen
@@ -395,23 +486,197 @@ const PATHS = {
       return out.join("; ")||"ok";})()`);
     await c.ev(`F.render()`);
     return r;
+  },
+  // B-005/B-071: Sicherung speichern (echter Knopf im Profil) → Profil weg → Sicherung laden ergibt denselben Spielstand
+  "Export → Import identisch": async c => {
+    const r = await c.ev(`(async()=>{const out=[];const sl=ms=>new Promise(r=>setTimeout(r,ms));
+      F.closeSheet();F.closeSession();F.setTab("profil");await sl(200);
+      const id=F.S.id,keep=localStorage.getItem("fluenta.p."+id),keepP=localStorage.getItem("fluenta.profiles");
+      const oc=URL.createObjectURL,ok=HTMLAnchorElement.prototype.click;let blob=null,name="";
+      URL.createObjectURL=b=>{blob=b;return oc.call(URL,b);};HTMLAnchorElement.prototype.click=function(){name=this.download;};
+      try{document.querySelector("#prExp").click();}finally{URL.createObjectURL=oc;HTMLAnchorElement.prototype.click=ok;}
+      if(!blob)return "Knopf „Sicherung speichern“ liefert keine Datei";
+      if(!/^fluenta-.*\\.json$/.test(name))out.push("Dateiname "+name);
+      const text=await blob.text();const before=JSON.parse(JSON.stringify(F.S));
+      try{
+        // wie auf einem neuen Gerät: Profil gelöscht, dann Sicherung laden
+        F.deleteProfile(id);F.logout();
+        const m=await F.importBackup(text);if(m)out.push("Meldung beim Laden: "+m);
+        await sl(500);
+        if(document.querySelector("#cfOk"))out.push("Rückfrage, obwohl kein Profil auf dem Gerät war");
+        if(!F.S||F.S.id!==id)out.push("Profil nach dem Laden nicht aktiv");
+        else{const skip=new Set(["rev","updatedAt"]);
+          const disk=JSON.parse(localStorage.getItem("fluenta.p."+id)||"null");
+          for(const [n,st] of [["geladen",F.S],["gespeichert",disk]]){
+            if(!st){out.push(n+": fehlt");continue;}
+            for(const k of new Set([...Object.keys(before),...Object.keys(st)]))
+              if(!skip.has(k)&&JSON.stringify(before[k])!==JSON.stringify(st[k]))out.push(n+": Feld "+k+" anders");}
+          if(!F.profiles().some(p=>p.id===id))out.push("nicht in der Profilliste");}
+      }catch(e){out.push("Ausnahme "+e.message);}
+      finally{localStorage.setItem("fluenta.p."+id,keep);localStorage.setItem("fluenta.profiles",keepP);
+        localStorage.setItem("fluenta.current",JSON.stringify(id));F.loadProfile(id);F.closeSheet();F.setTab("lernen");}
+      return out.join("; ")||"ok";})()`);
+    await c.ev(`F.render()`);
+    return r;
+  },
+  // B-003/B-071: zwei echte Seiten mit demselben Profil (storage-Ereignis, kein Nachbau)
+  "Zwei Tabs": async (c, ctx) => {
+    const out = [];
+    await c.ev(`F.closeSheet();F.closeSession();F.setTab("lernen");F.save(true)`);
+    const xp0 = await c.ev(`F.S.xp.total`);
+    const tab = await openTab(ctx.port);
+    const b = await connect(tab.ws);
+    try {
+      await b.size(390, 844, true);
+      if (ctx.det) await b.onNewDocument(ctx.det(77)); // gleiche Uhr wie Tab A, sonst ist „heute“ verschieden
+      await b.goto(ctx.base, 400);
+      if ((await b.ev(`F.S&&F.S.id`)) !== (await c.ev(`F.S.id`))) return "zweiter Tab hat nicht dasselbe Profil";
+      // a) Tab B lernt eine ganze Lektion, Tab A ist untätig → A übernimmt den neuen Stand (storage-Ereignis)
+      await b.ev(`F.startUnit(F.nextStep().unit)`);
+      await b.sleep(300);
+      const rb = await ctx.runLearner(b, 400);
+      if (rb.res !== "beendet") out.push("Lektion in Tab B nicht beendet");
+      await b.ev(`F.save(true)`);
+      await c.sleep(500);
+      const xpB = await b.ev(`JSON.parse(localStorage.getItem("fluenta.p."+F.S.id)).xp.total`);
+      if (!(xpB > xp0)) out.push(`Tab B hat keine XP gespeichert (${xp0} → ${xpB})`);
+      const a1 = await c.ev(`JSON.stringify({xp:F.S.xp.total,rev:F.S.rev,disk:JSON.parse(localStorage.getItem("fluenta.p."+F.S.id)).rev})`);
+      const A1 = JSON.parse(a1);
+      if (A1.xp !== xpB || A1.rev !== A1.disk) out.push("Tab A übernimmt den Stand aus Tab B nicht: " + a1 + " B=" + xpB);
+      // b) Tab A hat eine Lektion offen, Tab B speichert in der Zeit → A beendet die Lektion, B-Fortschritt bleibt erhalten
+      await c.ev(`F.startUnit(F.nextStep().unit)`);
+      await c.sleep(300);
+      for (let i = 0; i < 4; i++) { await c.ev(ctx.STEP); await c.sleep(60); }
+      await b.ev(`F.addXP(7);F.S.gems+=3;F.save(true)`);
+      const xpB2 = await b.ev(`F.S.xp.total`);
+      await c.sleep(300);
+      const ra = await ctx.runLearner(c, 400);
+      if (ra.res !== "beendet") out.push("Lektion in Tab A nach Speichern in B nicht beendet: " + ra.res);
+      await c.ev(`F.save(true)`);
+      await c.sleep(300);
+      const disk = JSON.parse(await c.ev(`localStorage.getItem("fluenta.p."+F.S.id)`));
+      if (!(disk.xp.total >= xpB2)) out.push(`Fortschritt aus Tab B verloren (Platte ${disk.xp.total} < ${xpB2})`);
+      await b.sleep(400);
+      const bNow = await b.ev(`F.S.xp.total`);
+      if (bNow !== disk.xp.total) out.push(`Tab B nicht auf neuestem Stand (${bNow} statt ${disk.xp.total})`);
+      const be = b.logs.filter(l => !/speech|voices/i.test(l) && !(ctx.IS_FILE && /manifest/i.test(l)));
+      if (be.length) out.push("Konsolenfehler in Tab B: " + be[0].slice(0, 120));
+    } catch (e) {
+      out.push("Ausnahme " + e.message);
+    } finally {
+      b.close();
+      await tab.close();
+      await c.ev(`F.closeSession();F.render()`);
+    }
+    return out.join("; ") || "ok";
+  },
+  // B-005: nach der Installation (erster Besuch) offline starten und eine Lektion lernen. Eigene Herkunft (neuer Port),
+  // damit der Service Worker wie bei einer Erstinstallation startet. Offline = Webserver beendet (CDP-Netzemulation
+  // erreicht den Service Worker nicht).
+  "Offline-Start": async (c, ctx) => {
+    if (ctx.IS_FILE) return "übersprungen (file://: kein Service Worker)";
+    const out = [];
+    const s2 = await startStatic(".", 0);
+    let open = true;
+    const tab = await openTab(ctx.port);
+    const o = await connect(tab.ws);
+    try {
+      await o.size(390, 844, true);
+      if (ctx.det) await o.onNewDocument(ctx.det(99));
+      // Testprofil schon vor dem ersten Laden (sonst lädt die Seite ohne Profil und das Neuladen nach der Installation
+      // kommt dem Anlegen zuvor). Nur einmal: danach bleibt der gespeicherte Stand.
+      await o.onNewDocument(`if(location.protocol.startsWith("http")&&!localStorage.getItem("fluenta.current"))${ctx.SEED}`);
+      await o.goto(s2.url, 200);
+      // Installation abwarten: Worker aktiv und steuert die Seite (inkl. Neuladen nach controllerchange)
+      let ready = false, why = "";
+      for (let i = 0; i < 80 && !ready; i++) {
+        await o.sleep(250);
+        try {
+          why = await o.ev(`JSON.stringify({ctl:!!navigator.serviceWorker.controller,rs:document.readyState,v:!!(window.F&&F.C&&F.C.v&&F.C.v.length),url:location.href,c:window.F&&F.C?Object.keys(F.C).join(","):"-",p:window.F&&F.C&&F.C.problems,S:!!(window.F&&F.S),ls:Object.keys(localStorage).join(","),cur:localStorage.getItem("fluenta.current")})`);
+          const w = JSON.parse(why);
+          ready = w.ctl && w.rs === "complete" && w.v && w.S;
+        } catch (e) {
+          why = e.message;
+        }
+      }
+      if (!ready) return "Service Worker nicht aktiv geworden: " + why;
+      await o.sleep(500);
+      const online = JSON.parse(await o.ev(`JSON.stringify({v:F.C.v.length,items:F.C.items.length,ver:FLUENTA_VERSION})`));
+      // Vorab-Cache vollständig? (fehlende Dateien übergeht sw.js bei der Installation still, B-070)
+      const keys = await o.ev(`caches.open("fluenta-"+FLUENTA_VERSION).then(c=>c.keys()).then(k=>k.map(r=>{const u=new URL(r.url);return u.pathname.replace(/^\\//,"")+u.search;}))`);
+      const have = new Set(keys);
+      const miss = ctx.expectedPrecache(online.ver).filter(x => !have.has(x));
+      if (miss.length) out.push(`${miss.length} Datei(en) fehlen im Vorab-Cache: ${miss.slice(0, 3).join(", ")}`);
+      // offline
+      await s2.close();
+      open = false;
+      await o.goto(s2.url, 800);
+      const off = JSON.parse(await o.ev(`JSON.stringify({F:!!window.F,v:window.F&&F.C&&F.C.v?F.C.v.length:0,items:window.F&&F.C&&F.C.items?F.C.items.length:0,probleme:window.F&&F.C?F.C.problems:["F fehlt"],S:!!(window.F&&F.S),ver:window.FLUENTA_VERSION})`));
+      if (!off.F || off.v !== online.v || off.items !== online.items || off.probleme.length || !off.S || off.ver !== online.ver)
+        out.push("offline nicht vollständig gestartet: " + JSON.stringify(off).slice(0, 200));
+      else {
+        await o.ev(`F.startUnit(F.nextStep().unit)`);
+        await o.sleep(300);
+        const r = await ctx.runLearner(o, 400);
+        if (r.res !== "beendet") out.push("Lektion offline nicht beendet: " + r.res);
+        const xp = await o.ev(`JSON.parse(localStorage.getItem("fluenta.p."+F.S.id)).xp.total`);
+        if (!(xp > 0)) out.push("offline kein Fortschritt gespeichert");
+      }
+      // Netzfehler der Seite offline sind erwartet (Liga, Update-Prüfung); Skriptfehler nicht
+      const oe = o.logs.filter(l => !/speech|voices|net::ERR|Failed to (load|fetch)|sw\.js|ERR_CONNECTION/i.test(l));
+      if (oe.length) out.push("Konsolenfehler offline: " + oe[0].slice(0, 160));
+    } catch (e) {
+      out.push("Ausnahme " + e.message);
+    } finally {
+      o.close();
+      await tab.close();
+      if (open) await s2.close();
+    }
+    return out.join("; ") || "ok";
   }
 };
 
+/* Schrittgrenze je Modus (B-002): gemessen mit Seed (docs/09, Testfälle je Modus) plus Puffer. Darüber = Fehler,
+   auch wenn der Modus noch endet – ein deutlich längerer Lauf zeigt eine Endlosschleife oder einen Hänger. */
+const LIMIT = { lektion: 200, wortschatz: 200, lesen: 100, boss: 150, endboss: 120, check: 180, dialoge: 80, hoeren: 90, duell: 60 }; // gemessen 2.4.8: 86, 77, 40, 31, 45, 74, 26, 34, 22
+
+/* Erwartete Dateien im Vorab-Cache (SHELL + Inhalte aus den Manifesten, wie sw.js sie liest) */
+function expectedPrecache(version) {
+  const q = "?v=" + version;
+  const list = readShell(".").filter(x => x !== "./");
+  let langs = [], files = [];
+  const ctx = { Fluenta: { languages: l => (langs = l || []), manifest: f => (files = f || []), pack() {}, curriculum() {} } };
+  ctx.self = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync("content/languages.js", "utf8"), ctx);
+  list.push("content/languages.js" + q);
+  for (const L of langs) {
+    files = [];
+    vm.runInContext(readFileSync(`content/${L.folder}/manifest.js`, "utf8"), ctx);
+    list.push(`content/${L.folder}/manifest.js` + q);
+    for (const f of files) list.push(`content/${L.folder}/${f}` + q);
+  }
+  return list;
+}
+
+let srv = null;
+const base = pos[0] || (srv = await startStatic(".", 0)).url;
+const IS_FILE = base.startsWith("file:");
 const gas = await startGasServer(8766); // Code.gs-Nachbau für den Pfad „Liga Ende-zu-Ende“
-const { proc, ws } = await launch();
+const { proc, ws, port } = await launch();
 const c = await connect(ws);
-let fail = 0,
-  pathFail = 0;
+if (!NO_SEED) await c.onNewDocument(determinism(SEED_NR, START_TIME));
+const ctx = { port, base, IS_FILE, runLearner, STEP, SEED, expectedPrecache, det: NO_SEED ? null : n => determinism(SEED_NR + n, START_TIME) };
+let modeFail = 0, pathFail = 0, skipped = [];
+const fpNow = {};
+try {
 for (const [tag, w, h, m] of [["mobil", 390, 844, true], ["pc", 1440, 900, false]]) {
   await c.size(w, h, m);
-  await c.send("Page.navigate", { url: base });
-  await c.sleep(800);
+  await c.goto(base, 200);
   await c.ev(SEED);
-  await c.send("Page.reload");
-  await c.sleep(1500);
+  await c.goto(base, 600);
   const info = await c.ev(`JSON.stringify({load:Math.round(performance.getEntriesByType("navigation")[0].loadEventEnd),
-    probleme:F.C.problems.length, version:window.FLUENTA_VERSION})`);
+    probleme:F.C.problems.length, version:window.FLUENTA_VERSION, seed:!!window.__determinism})`);
   console.log(tag, info);
   for (const tab of ["lernen", "ueben", "liga", "profil"]) {
     await c.ev(`F.setTab("${tab}")`);
@@ -419,37 +684,71 @@ for (const [tag, w, h, m] of [["mobil", 390, 844, true], ["pc", 1440, 900, false
     await c.shot(`${out}/${tag}-${tab}.png`);
   }
   if (tag === "pc") continue; // Modi einmal reichen
-  for (const [mode, start] of Object.entries(MODES)) {
-    await c.ev(`F.closeSheet();F.closeSession();F.render();${start}`);
+  let mi = 0;
+  if (ONLY) skipped.push("Modi (--only)");
+  for (const [mode, start] of Object.entries(ONLY ? {} : MODES)) {
+    await c.ev(`F.closeSheet();F.closeSession();F.render();window.__reseed&&__reseed(${SEED_NR + ++mi});window.__sStat=null;${start}`);
     await c.sleep(300);
-    let steps = 0, stuck = 0, last = "";
-    while (steps < 400) {
-      last = await c.ev(STEP);
-      steps++;
-      if (steps === 3) await c.shot(`${out}/${tag}-${mode}.png`);
-      if (last === "closed") break;
-      if (last === "stuck") { if (++stuck > 6) break; } else stuck = 0;
-      await c.sleep(60);
-    }
-    const res = await c.ev(`document.querySelector("#lesson").hidden?"beendet":"offen: "+(document.querySelector("#lsBody")?.textContent||"").slice(0,80)`);
-    console.log(`  ${mode.padEnd(10)} ${steps} Schritte, ${res}`);
+    const { steps, res } = await runLearner(c, 400, n => n === 3 && c.shot(`${out}/${tag}-${mode}.png`));
+    const sst = JSON.parse((await c.ev(`JSON.stringify(window.__sStat)`)) || "null");
+    let bad = "";
+    if (res !== "beendet") bad = "Modus nicht beendet (B-002)";
+    else if (steps > LIMIT[mode]) bad = `zu viele Schritte (> ${LIMIT[mode]}, B-002)`;
+    else if (sst && sst.goodOk !== sst.good) bad = `„Satz bauen“: ${sst.good - sst.goodOk} richtig gelegte Sätze als falsch gewertet (B-001)`;
+    if (bad) modeFail++;
+    const sTxt = sst ? `, Sätze ${sst.goodOk}/${sst.good} richtig erkannt, ${sst.bad - sst.badOk}/${sst.bad} falsche erkannt` : "";
+    console.log(`  ${mode.padEnd(10)} ${String(steps).padStart(3)} Schritte, ${res}${sTxt}${bad ? "  FEHLER: " + bad : ""}`);
+    fpNow[mode] = fingerprint(await c.ev(FP_EXPR));
   }
   for (const [name, run] of Object.entries(PATHS)) {
+    if (ONLY && !name.includes(ONLY)) continue;
     let res;
     try {
-      res = await run(c);
+      res = await run(c, ctx);
     } catch (e) {
       res = "Ausnahme: " + e.message;
     }
     console.log(`  Pfad ${name}: ${res}`);
-    if (res !== "ok") pathFail++;
+    if (String(res).startsWith("übersprungen")) skipped.push(name);
+    else if (res !== "ok") pathFail++;
   }
 }
-const errs = c.logs.filter(l => !/speech|voices/i.test(l));
+} finally {
+  c.close();
+  gas.close();
+  proc.kill();
+  if (srv) await srv.close();
+}
+
+/* Fingerabdruck vergleichen (B-004, Schutz für Schritt 8) */
+let fpFail = 0;
+if (NO_SEED || ONLY) skipped.push("Fingerabdruck");
+else if (UPDATE_FP) {
+  writeFileSync(FP_FILE, JSON.stringify({ hinweis: "Erwarteter Spielstand je Modus im Rauchtest (Seed " + SEED_NR + "). Neu setzen nur bei gewollter Verhaltensänderung: node tools/smoke.mjs --update-fingerprint", modes: fpNow }, null, 1) + "\n");
+  console.log("Fingerabdruck neu gesetzt: tools/smoke-fingerprint.json");
+} else if (!existsSync(FP_FILE)) {
+  fpFail++;
+  console.log("FEHLER: tools/smoke-fingerprint.json fehlt (einmal mit --update-fingerprint erzeugen).");
+} else {
+  const exp = JSON.parse(readFileSync(FP_FILE, "utf8")).modes;
+  for (const mode of Object.keys(MODES)) {
+    if (!exp[mode] || !fpNow[mode]) { fpFail++; console.log(`FEHLER Fingerabdruck ${mode}: fehlt`); continue; }
+    const d = fpDiff(exp[mode], fpNow[mode]);
+    if (d.length) {
+      fpFail++;
+      console.log(`FEHLER Fingerabdruck nach ${mode}: ${d.join("; ")}`);
+      break; // Folgefehler der weiteren Modi nicht wiederholen
+    }
+  }
+  if (!fpFail) console.log("Fingerabdruck: Spielstand nach allen Modi wie erwartet.");
+}
+
+// Ausnahmen: Sprachausgabe (Headless ohne Stimmen); Manifest unter file://; Netzfehler zu script.google.com (Pfad
+// B-053 stellt eine erfundene Liga-Adresse ein, die App ruft sie im Hintergrund ab – im Test gibt es kein Google)
+const errs = c.logs.filter(l => !/speech|voices/i.test(l) && !(IS_FILE && /manifest/i.test(l)) && !/^LOG Failed to load resource: net::\S+ https:\/\/script\.google\.com\//.test(l));
 console.log(errs.length ? "FEHLER:\n" + errs.join("\n") : "Keine Konsolenfehler.");
+if (modeFail) console.log(`FEHLER: ${modeFail} Modus/Modi nicht sauber beendet.`);
 if (pathFail) console.log(`FEHLER: ${pathFail} gezielte(r) Pfad(e) fehlgeschlagen.`);
-fail = errs.length || pathFail ? 1 : 0;
-c.close();
-gas.close();
-proc.kill();
+if (skipped.length) console.log("ÜBERSPRUNGEN: " + skipped.join(", "));
+const fail = errs.length || pathFail || modeFail || fpFail ? 1 : skipped.length ? 2 : 0;
 process.exit(fail);
