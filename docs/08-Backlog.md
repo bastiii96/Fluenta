@@ -1,7 +1,7 @@
 # 08 – Backlog
 
 Stand: 29.11.2026, Aufräum-Schritt 5 (Audit, `10-Audit.md`). Alles, was keinem Aufräum-Schritt zugeordnet ist, bleibt bis Schritt 9 gesperrt (Feature-Sperre, `CLAUDE.md`).
-Neue Einträge über Vorlage H. Nächste freie ID: B-097.
+Neue Einträge über Vorlage H. Nächste freie ID: B-102.
 
 **Spalten:** Typ = Feature / Fix / Inhalt / Umbau („Fix (Doku)“ = nur Dokumentation, „Fix (Test)“ = nur Prüfwerkzeuge). Nutzen und Aufwand: hoch/mittel/niedrig bzw. klein/mittel/groß, grobe **Schätzung**. Priorität: Must / Should / Could / Won't. Wann: Aufräum-Schritt (S4 …) oder „nach S9“. Status: offen, sofern nicht anders angegeben.
 Quelle: A-xx / D-xx = `00-Ausgangslage.md`, K = Erfolgskriterium in `01`, E = Entscheidung in `07`.
@@ -123,7 +123,7 @@ Grundlage: E-038, E-039, Spielkonzept-Fahrplan im Projektplan. `docs/01-Vision.m
 | ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
 |---|---|---|---|---|---|---|---|
 | B-074 | Spielschicht in Architektur Stufe 2 vorbereiten (SE9): Lernlogik und Spielschicht trennen, Platz im Spielstand-Schema | Umbau | E-038 | hoch | mittel | Should | S8 |
-| B-075 | Spielkonzept-Doku KS1–KS3 (Marktanalyse, Story-Skizzen, Story-Bibel), danach als `docs/11`–`13` ins Repo | Doku | E-038 | hoch | mittel | Must | vor P1 |
+| B-075 | Spielkonzept-Doku KS1–KS3 (Marktanalyse, Story-Skizzen, Story-Bibel), danach als `docs/11`–`13` ins Repo. **KS1 + KS2 erledigt 02.12.2026** (im Claude-Projekt, Ergebnisse in E-044, E-045, `01`, B-097–B-101); KS3 offen | Doku | E-038 | hoch | mittel | Must | vor P1 |
 | B-076 | Spielwelt-Prototyp P1: eine Welt mit 6 Missionen, 3 Story-Gegenständen, 1 Boss, 1 Minigame | Feature | E-038 | hoch | groß | Should | nach Pilot 1 |
 | B-077 | Charakter-Editor Version 1 (Umfang SE6) | Feature | E-038 | mittel | mittel | Should | mit P1 |
 | B-078 | Minigames Version 1 (1–2 Stück, SE7) | Feature | E-038 | mittel | mittel | Should | mit P1 |
@@ -142,7 +142,7 @@ Grundlage: E-038, E-039, Spielkonzept-Fahrplan im Projektplan. `docs/01-Vision.m
 | 5. Schritt 8 | B-007, dann B-024 mit B-044, B-066, B-072, B-014, B-074, B-088; Speicher-Schicht mit Revision und Schnittstelle für Online-Abgleich (E-041) | Prettier-Konfiguration vor dem Umbau, sonst entstehen Formatierungs-Diffs, die echte Änderungen verdecken. |
 | 6. Schritt 9 | B-013, B-040 | Doppelte Anweisungen beim Übergang beseitigen. |
 | 7. Erstes Feature | **B-027 + B-029**, zusammen mit **B-083** (Online-Spielstand, E-041); B-082 | Ohne Messung sind K1–K4 nicht prüfbar, und kein späteres Feature lässt sich bewerten. **Weicht vom Projektplan ab** (dort: Hörtexte zuerst). |
-| 8. Pilot | Vorher: B-050, B-058, B-061, B-063, B-065 (und B-059 entscheiden). Dann 2–4 Personen, 4 Wochen, gegen K1–K4 | Pilot erst mit Messung. Ein Pilot nach Schritt 7 ohne B-027 liefert nur Meinungen. |
+| 8. Pilot | Vorher: **B-101** (gelernt erst nach mehreren Tagen), B-063, B-065; Liga nur einrichten (B-050 = Checkliste `09`), B-058/B-059/B-061 nur bei echtem Problem (E-046). Dann 2–4 Personen, 4 Wochen, gegen K1–K4 | Pilot erst mit Messung. Ein Pilot nach Schritt 7 ohne B-027 liefert nur Meinungen. |
 | 9. Danach | B-022, B-031, B-030, B-037, B-033, B-035, B-036, B-038, B-032 | Inhaltskorrektur (B-022) und Produktion (B-031) sind klein und wirken direkt auf K2/K4. Hörtexte als großer Lernbaustein danach. Weltkarte erst, wenn der Pilot zeigt, ob Dranbleiben (K1) das Problem ist. Sonst wiederholt sich „Features vor Fundament“. |
 
 ## 10. Mobil und Online-Spielstand (01.12.2026)
@@ -177,3 +177,15 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
 |---|---|---|---|---|---|---|---|
 | B-093 | **Start bei 0:** Beim Start-Release (Nutzer erklärt die App für „bereit zum Spielen“) alle Spielstände aus der Testphase verwerfen – auf den Geräten (z. B. neuer Speicher-Schlüssel oder einmaliges Zurücksetzen mit Hinweis) und in der Liga-Tabelle; Tag und CHANGELOG-Eintrag „Start-Release“. Ab dann Migrationspflicht. | Umbau | E-042 | hoch | klein | Must | beim Start-Release (frühestens nach S9) |
+
+## 13. Aus KS1/KS2 (Marktanalyse, Story-Skizzen) und Testbefund T-01 (02.12.2026)
+Übergabe aus dem Claude-Projekt (`Fluenta-Marktanalyse.md` §6, `Fluenta-Testbefunde.md`). Nichts davon vor Schritt 9 bauen. **Liga-Einträge ab hier: E-046** – Liga ist Nebenschauplatz; B-058, B-059, B-061, B-094, B-095, B-096, B-097 gelten als Could und werden nur bei einem echten Problem im Betrieb angefasst.
+
+| ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
+|---|---|---|---|---|---|---|---|
+| B-097 | Liga-Punkte an Lernleistung koppeln (neu gefestigte Elemente, richtige Wiederholungen) statt reiner XP, Tagesdeckel. Heute zählt die Liga Wochen-XP (`04` §8). Vorher prüfen, ob es bei 2–5 Personen ein Problem gibt (K-01) | Feature | Marktanalyse §2/§5 („Gamification Misuse“), E-046 | niedrig | mittel | Could | nur bei Bedarf nach Pilot 1 |
+| B-098 | Serie/Tagesziel mit Nachsicht (Pausentag oder Wochenziel), keine Druck-Texte (K-02). Heute gibt es Serie, Serienschutz im Shop und Tagesziel | Feature | Marktanalyse §2 (Verlustangst, Khan Academy) | mittel | klein | Should | nach S9 |
+| B-099 | Gruppenziel der Woche (gemeinsam X Lektionen), neben oder statt der Liga (K-03). Passt bei 2 Personen eher als eine Rangliste | Feature | Marktanalyse §2 (Wettbewerb + Zusammenarbeit) | mittel | klein–mittel | Should | nach Pilot 1 |
+| B-100 | Akzeptanzkriterium für P1: Story-Anteil ≤ 10 % der Sessionzeit, alles überspringbar (K-04) | Regel | E-044, Marktanalyse §5 | hoch | – | Must | mit P1 (B-076) |
+| B-101 | **Gelernt erst nach mehreren Tagen abhaken (T-01):** Nach Fehler oder „Weiß ich nicht“ zählen richtige Antworten in derselben Session nicht als gelernt; erneute Abfrage frühestens am nächsten Tag; abgehakt erst nach mehreren getrennten Kalendertagen (Vorschlag ≥ 2). Beim ersten Mal sofort richtig → abhaken, bei Auswahlaufgaben (Zufallstreffer ca. 33 %) trotzdem eine späte Kontrollwiederholung (mit Nutzer klären). Braucht im Spielstand je Element Datum des letzten Fehlers und Zahl der Tage mit richtiger Antwort. Gestützt durch Kim & Webb 2022 (Abstand ≥ 1 Tag wirkt im Langzeittest besser). Zusammenhang SE8, K2 | Feature (Didaktik) | Testbefund T-01 (Nutzer, 29.11.2026), Marktanalyse §1 | hoch (Kern der Lernwirkung) | mittel | Must | nach S9, **vor Pilot 1** |
+
