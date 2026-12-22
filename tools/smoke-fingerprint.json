@@ -3,7 +3,7 @@
  "modes": {
   "lektion": {
    "sum": {
-    "xp": 28,
+    "xp": 38,
     "gems": 26,
     "level": 2,
     "maxLevel": 2,
@@ -11,7 +11,7 @@
     "stufen": {
      "1": 11
     },
-    "fehlerheft": 10,
+    "fehlerheft": 9,
     "units": 1,
     "lektionen": 1,
     "serie": 1,
@@ -26,10 +26,10 @@
     "bossFail": "bf21a9e8fb",
     "color": "5b41560f1e",
     "created": "0f12a25272",
-    "day": "f04cf948bb",
+    "day": "150f67c565",
     "duel": "bf21a9e8fb",
     "endboss": "a4959b17dc",
-    "err": "8e84e24db7",
+    "err": "e3dae141a7",
     "errFixed": "b6589fc6ab",
     "gems": "887309d048",
     "goal": "71abf6e197",
@@ -43,23 +43,23 @@
     "open": "bf21a9e8fb",
     "place": "2be88ca424",
     "plevel": "356a192b79",
-    "records": "2454f13bfc",
+    "records": "f6eb856a08",
     "reports": "97d170e155",
     "seenRule": "8ba4423a7c",
     "self": "356a192b79",
     "settings": "057c35827a",
-    "srs": "4c8431f1f7",
+    "srs": "e4983b3e67",
     "story": "fb3f7662ce",
     "streak": "0c511a84ba",
-    "units": "ec7a0db32b",
+    "units": "a7584bab61",
     "v": "356a192b79",
     "viewLevel": "2be88ca424",
-    "xp": "16b88e2d7f"
+    "xp": "08c3f50069"
    }
   },
   "wortschatz": {
    "sum": {
-    "xp": 42,
+    "xp": 52,
     "gems": 31,
     "level": 2,
     "maxLevel": 2,
@@ -67,7 +67,7 @@
     "stufen": {
      "1": 18
     },
-    "fehlerheft": 17,
+    "fehlerheft": 16,
     "units": 2,
     "lektionen": 2,
     "serie": 1,
@@ -82,10 +82,10 @@
     "bossFail": "bf21a9e8fb",
     "color": "5b41560f1e",
     "created": "0f12a25272",
-    "day": "3aa966acae",
+    "day": "03d1d63c60",
     "duel": "bf21a9e8fb",
     "endboss": "a4959b17dc",
-    "err": "2cf43241fb",
+    "err": "1a33134b4d",
     "errFixed": "b6589fc6ab",
     "gems": "632667547e",
     "goal": "71abf6e197",
@@ -99,23 +99,23 @@
     "open": "bf21a9e8fb",
     "place": "2be88ca424",
     "plevel": "356a192b79",
-    "records": "acaf6b2fdb",
+    "records": "d6cbd9f6a1",
     "reports": "97d170e155",
     "seenRule": "8ba4423a7c",
     "self": "356a192b79",
     "settings": "057c35827a",
-    "srs": "16f57f32f9",
+    "srs": "caa6841004",
     "story": "fb3f7662ce",
     "streak": "0c511a84ba",
-    "units": "42c848354a",
+    "units": "59f2e7e463",
     "v": "356a192b79",
     "viewLevel": "2be88ca424",
-    "xp": "04e9cf9c6e"
+    "xp": "c2240cbabe"
    }
   },
   "lesen": {
    "sum": {
-    "xp": 64,
+    "xp": 74,
     "gems": 37,
     "level": 2,
     "maxLevel": 2,
@@ -123,7 +123,7 @@
     "stufen": {
      "1": 26
     },
-    "fehlerheft": 25,
+    "fehlerheft": 24,
     "units": 3,
     "lektionen": 3,
     "serie": 1,
@@ -141,7 +141,7 @@
     "day": "3d23f9a3b5",
     "duel": "bf21a9e8fb",
     "endboss": "a4959b17dc",
-    "err": "a1577d45a1",
+    "err": "cc06d59c63",
     "errFixed": "b6589fc6ab",
     "gems": "cb7a1d775e",
     "goal": "71abf6e197",
@@ -160,26 +160,26 @@
     "seenRule": "8ba4423a7c",
     "self": "356a192b79",
     "settings": "057c35827a",
-    "srs": "6263b8ed95",
+    "srs": "35099819e0",
     "story": "fb3f7662ce",
     "streak": "0c511a84ba",
-    "units": "ee798c1708",
+    "units": "6316c6a31f",
     "v": "356a192b79",
     "viewLevel": "2be88ca424",
-    "xp": "10ecf99ec9"
+    "xp": "c9d41ba0d2"
    }
   },
   "boss": {
    "sum": {
-    "xp": 94,
-    "gems": 38,
+    "xp": 104,
+    "gems": 58,
     "level": 2,
     "maxLevel": 2,
     "srs": 33,
     "stufen": {
      "1": 33
     },
-    "fehlerheft": 30,
+    "fehlerheft": 28,
     "units": 3,
     "lektionen": 3,
     "serie": 1,
@@ -197,63 +197,7 @@
     "day": "8a31727989",
     "duel": "bf21a9e8fb",
     "endboss": "a4959b17dc",
-    "err": "14079d7c6f",
-    "errFixed": "b6589fc6ab",
-    "gems": "5b384ce32d",
-    "goal": "71abf6e197",
-    "id": "5134cd606e",
-    "lang": "c2906cd829",
-    "league": "280009ca8d",
-    "level": "da4b9237ba",
-    "maxLevel": "da4b9237ba",
-    "name": "4986f73de9",
-    "onb": "5ffe533b83",
-    "open": "bf21a9e8fb",
-    "place": "2be88ca424",
-    "plevel": "356a192b79",
-    "records": "3602c8386e",
-    "reports": "97d170e155",
-    "seenRule": "8ba4423a7c",
-    "self": "356a192b79",
-    "settings": "057c35827a",
-    "srs": "8ca9d07521",
-    "story": "fb3f7662ce",
-    "streak": "0c511a84ba",
-    "units": "ee798c1708",
-    "v": "356a192b79",
-    "viewLevel": "2be88ca424",
-    "xp": "178dd2de85"
-   }
-  },
-  "endboss": {
-   "sum": {
-    "xp": 104,
-    "gems": 58,
-    "level": 2,
-    "maxLevel": 2,
-    "srs": 53,
-    "stufen": {
-     "1": 53
-    },
-    "fehlerheft": 50,
-    "units": 3,
-    "lektionen": 3,
-    "serie": 1,
-    "boss": 12,
-    "endboss": 2
-   },
-   "keys": {
-    "av": "db6130fb8f",
-    "badges": "a4c24536bf",
-    "boost": "b6589fc6ab",
-    "boss": "e2f3ca7a92",
-    "bossFail": "b93a66cfdd",
-    "color": "5b41560f1e",
-    "created": "0f12a25272",
-    "day": "e05f770fc6",
-    "duel": "bf21a9e8fb",
-    "endboss": "a4959b17dc",
-    "err": "35aed01ca5",
+    "err": "b1bfe44ae4",
     "errFixed": "b6589fc6ab",
     "gems": "667be543b0",
     "goal": "71abf6e197",
@@ -272,26 +216,26 @@
     "seenRule": "8ba4423a7c",
     "self": "356a192b79",
     "settings": "057c35827a",
-    "srs": "56d7fea687",
+    "srs": "b919e8677b",
     "story": "fb3f7662ce",
     "streak": "0c511a84ba",
-    "units": "ee798c1708",
+    "units": "6316c6a31f",
     "v": "356a192b79",
     "viewLevel": "2be88ca424",
     "xp": "d68d33df78"
    }
   },
-  "check": {
+  "endboss": {
    "sum": {
-    "xp": 126,
+    "xp": 124,
     "gems": 59,
     "level": 2,
     "maxLevel": 2,
-    "srs": 65,
+    "srs": 53,
     "stufen": {
-     "1": 65
+     "1": 53
     },
-    "fehlerheft": 62,
+    "fehlerheft": 47,
     "units": 3,
     "lektionen": 3,
     "serie": 1,
@@ -306,10 +250,10 @@
     "bossFail": "b93a66cfdd",
     "color": "5b41560f1e",
     "created": "0f12a25272",
-    "day": "5e17da33a5",
+    "day": "e05f770fc6",
     "duel": "bf21a9e8fb",
     "endboss": "a4959b17dc",
-    "err": "659c794c58",
+    "err": "8689178d00",
     "errFixed": "b6589fc6ab",
     "gems": "5a5b0f9b7d",
     "goal": "71abf6e197",
@@ -328,26 +272,26 @@
     "seenRule": "8ba4423a7c",
     "self": "356a192b79",
     "settings": "057c35827a",
-    "srs": "e41398577e",
+    "srs": "b49c84ea2a",
     "story": "fb3f7662ce",
     "streak": "0c511a84ba",
-    "units": "ee798c1708",
+    "units": "6316c6a31f",
     "v": "356a192b79",
     "viewLevel": "2be88ca424",
-    "xp": "ecb54e6a1c"
+    "xp": "f81d72d418"
    }
   },
-  "dialoge": {
+  "check": {
    "sum": {
-    "xp": 160,
+    "xp": 150,
     "gems": 60,
     "level": 2,
     "maxLevel": 2,
-    "srs": 73,
+    "srs": 65,
     "stufen": {
-     "1": 73
+     "1": 65
     },
-    "fehlerheft": 68,
+    "fehlerheft": 59,
     "units": 3,
     "lektionen": 3,
     "serie": 1,
@@ -365,7 +309,7 @@
     "day": "5e17da33a5",
     "duel": "bf21a9e8fb",
     "endboss": "a4959b17dc",
-    "err": "89d7012fdd",
+    "err": "6862b9a1ee",
     "errFixed": "b6589fc6ab",
     "gems": "e6c3dd6304",
     "goal": "71abf6e197",
@@ -384,26 +328,82 @@
     "seenRule": "8ba4423a7c",
     "self": "356a192b79",
     "settings": "057c35827a",
-    "srs": "d00b505b24",
+    "srs": "27dad71444",
     "story": "fb3f7662ce",
     "streak": "0c511a84ba",
-    "units": "ee798c1708",
+    "units": "6316c6a31f",
     "v": "356a192b79",
     "viewLevel": "2be88ca424",
-    "xp": "b4ef494c8b"
+    "xp": "03d300aeda"
+   }
+  },
+  "dialoge": {
+   "sum": {
+    "xp": 184,
+    "gems": 61,
+    "level": 2,
+    "maxLevel": 2,
+    "srs": 73,
+    "stufen": {
+     "1": 73
+    },
+    "fehlerheft": 65,
+    "units": 3,
+    "lektionen": 3,
+    "serie": 1,
+    "boss": 12,
+    "endboss": 2
+   },
+   "keys": {
+    "av": "db6130fb8f",
+    "badges": "a4c24536bf",
+    "boost": "b6589fc6ab",
+    "boss": "e2f3ca7a92",
+    "bossFail": "b93a66cfdd",
+    "color": "5b41560f1e",
+    "created": "0f12a25272",
+    "day": "5e17da33a5",
+    "duel": "bf21a9e8fb",
+    "endboss": "a4959b17dc",
+    "err": "9b8e619775",
+    "errFixed": "b6589fc6ab",
+    "gems": "6c1e671f9a",
+    "goal": "71abf6e197",
+    "id": "5134cd606e",
+    "lang": "c2906cd829",
+    "league": "280009ca8d",
+    "level": "da4b9237ba",
+    "maxLevel": "da4b9237ba",
+    "name": "4986f73de9",
+    "onb": "5ffe533b83",
+    "open": "bf21a9e8fb",
+    "place": "2be88ca424",
+    "plevel": "356a192b79",
+    "records": "3602c8386e",
+    "reports": "97d170e155",
+    "seenRule": "8ba4423a7c",
+    "self": "356a192b79",
+    "settings": "057c35827a",
+    "srs": "69e1f046f5",
+    "story": "fb3f7662ce",
+    "streak": "0c511a84ba",
+    "units": "6316c6a31f",
+    "v": "356a192b79",
+    "viewLevel": "2be88ca424",
+    "xp": "648ba2ddbf"
    }
   },
   "hoeren": {
    "sum": {
-    "xp": 170,
-    "gems": 60,
+    "xp": 194,
+    "gems": 61,
     "level": 2,
     "maxLevel": 2,
-    "srs": 81,
+    "srs": 80,
     "stufen": {
-     "1": 81
+     "1": 80
     },
-    "fehlerheft": 76,
+    "fehlerheft": 72,
     "units": 3,
     "lektionen": 3,
     "serie": 1,
@@ -418,12 +418,12 @@
     "bossFail": "b93a66cfdd",
     "color": "5b41560f1e",
     "created": "0f12a25272",
-    "day": "763dc8f668",
+    "day": "8ac645f82d",
     "duel": "bf21a9e8fb",
     "endboss": "a4959b17dc",
-    "err": "33759fa404",
+    "err": "3ee03a36aa",
     "errFixed": "b6589fc6ab",
-    "gems": "e6c3dd6304",
+    "gems": "6c1e671f9a",
     "goal": "71abf6e197",
     "id": "5134cd606e",
     "lang": "c2906cd829",
@@ -440,26 +440,26 @@
     "seenRule": "8ba4423a7c",
     "self": "356a192b79",
     "settings": "057c35827a",
-    "srs": "32ea7c2e3c",
+    "srs": "59eff1ded6",
     "story": "fb3f7662ce",
     "streak": "0c511a84ba",
-    "units": "ee798c1708",
+    "units": "6316c6a31f",
     "v": "356a192b79",
     "viewLevel": "2be88ca424",
-    "xp": "1b25d51883"
+    "xp": "9fcebdcb9f"
    }
   },
   "duell": {
    "sum": {
-    "xp": 193,
-    "gems": 66,
+    "xp": 217,
+    "gems": 67,
     "level": 2,
     "maxLevel": 2,
-    "srs": 81,
+    "srs": 80,
     "stufen": {
-     "1": 81
+     "1": 80
     },
-    "fehlerheft": 82,
+    "fehlerheft": 78,
     "units": 3,
     "lektionen": 3,
     "serie": 1,
@@ -474,12 +474,12 @@
     "bossFail": "b93a66cfdd",
     "color": "5b41560f1e",
     "created": "0f12a25272",
-    "day": "763dc8f668",
+    "day": "8ac645f82d",
     "duel": "69e864318a",
     "endboss": "a4959b17dc",
-    "err": "4704b92ed8",
+    "err": "3e027fe9b3",
     "errFixed": "b6589fc6ab",
-    "gems": "59129aacfb",
+    "gems": "4d89d294cd",
     "goal": "71abf6e197",
     "id": "5134cd606e",
     "lang": "c2906cd829",
@@ -496,13 +496,13 @@
     "seenRule": "8ba4423a7c",
     "self": "356a192b79",
     "settings": "057c35827a",
-    "srs": "32ea7c2e3c",
+    "srs": "59eff1ded6",
     "story": "fb3f7662ce",
     "streak": "0c511a84ba",
-    "units": "ee798c1708",
+    "units": "6316c6a31f",
     "v": "356a192b79",
     "viewLevel": "2be88ca424",
-    "xp": "1017efbd00"
+    "xp": "21fc9561a3"
    }
   }
  }

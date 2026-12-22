@@ -60,6 +60,7 @@ Start im Handy-Durchlauf, Lerner bis die Runde schließt (höchstens 400 Schritt
 Die Schrittzahlen sind mit Seed fest; ändert sich eine, ändert sich auch der Fingerabdruck.
 
 ### Gezielte Pfade (Ende des Handy-Durchlaufs, `PATHS`)
+- Seit 2.5.0: Karte, Story, Wiederholung, Hörtext, Sprechen, Minispiele (F-083 bis F-088, E-049). Seit 2.5.1: Anfänger (B-102: Stern trotz unbekannter Wörter, keine Wörter aus geschlossenen Einheiten).
 Je Pfad ein Ablauf mit festem Ergebnis; jeder Pfad ≠ „ok“ ist rot.
   - B-051: „Satz bauen“, ein Wort legen, „Weiß ich nicht“ → Feedback „falsch“ mit Lösung und „Weiter“, danach läuft die Runde weiter.
   - B-054: Farbe mit Markup in `F.avatar`/`F.face` und `g`-Aufgabe mit `<img onerror>` im Lückentext → kein Element, kein Skript, Text sichtbar.

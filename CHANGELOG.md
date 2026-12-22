@@ -4,6 +4,12 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.5.1] – 22.12.2026
+### Behoben
+- **Anfänger blieben in der zweiten Einheit hängen (B-102, kritisch):** Grammatik-Lektionen mischten unbekannte Wörter aus noch geschlossenen Einheiten ein, und jedes davon zählte gegen den Stern. Jetzt kommen nur Wörter aus begonnenen Einheiten, für den Stern zählen in Grammatik-Einheiten allein die Aufgaben des Themas, und ein neues Wort, das man beim ersten Mal nicht kennt, ist kein Fehler.
+### Tests
+- Neuer Rauchtest-Pfad „Anfänger“ (am Stand 2.5.0 rot). Fingerabdruck bewusst neu gesetzt (andere Wortauswahl in Lektionen).
+
 ## [2.5.0] – 22.12.2026
 Spielwelt: Aus der Liste wird eine Seekarte mit Geschichte (E-048 bis E-054).
 ### Neu

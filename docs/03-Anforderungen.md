@@ -148,7 +148,7 @@ Verhalten (`F.startReadUnit`): Alle Fragen zum Text, danach gemischt bis zu 4 Di
 - AK1: Einheit startet mit den Textfragen in Originalreihenfolge.
 
 ### F-025 Sterne einer Einheit
-Verhalten (`unitDone`): Stern bei ≥ 70 % richtig beim ersten Versuch und Zusatzbedingung (Grammatik: ≥ 6 beantwortete Aufgaben; Wortschatz: alle Wörter gesehen; Lesen: keine). Höchstens 3 Sterne. Stern 2 und 3 nur an einem späteren Tag als der vorige Stern. Bestwert in % wird gespeichert.
+Verhalten (`unitDone`, `starAcc`): In Grammatik-Einheiten zählen für den Stern nur Aufgaben des Themas; ein neues Wort, das bei der allerersten Begegnung nicht gewusst wird, zählt nirgends als Fehler (B-102). Eingemischte Wörter stammen nur aus begonnenen Einheiten. Stern bei ≥ 70 % richtig beim ersten Versuch und Zusatzbedingung (Grammatik: ≥ 6 beantwortete Aufgaben; Wortschatz: alle Wörter gesehen; Lesen: keine). Höchstens 3 Sterne. Stern 2 und 3 nur an einem späteren Tag als der vorige Stern. Bestwert in % wird gespeichert.
 - AK1: Zwei Runden am selben Tag mit je 90 % → 1 Stern und Hinweis „Den nächsten Stern gibt es ab morgen“.
 - AK2: 69 % → kein Stern, Hinweis „Ab 70 % gibt es einen Stern“.
 
