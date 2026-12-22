@@ -8,6 +8,8 @@
      tools/smoke-fingerprint.json (Schutz für den Umbau in Schritt 8). Neu setzen nur bei gewollter Verhaltensänderung:
      --update-fingerprint. --no-seed nur für den Nachweis, dass der Fingerabdruck ohne Seed nicht stabil ist.
    Exit-Code: 0 grün, 1 Fehler, 2 grün aber mit übersprungenen Teilen. */
+// Abzeichen und Tageswechsel hängen an der Ortszeit: überall gleich rechnen, auch in UTC-Containern
+process.env.TZ = "Europe/Berlin";
 import { launch, connect, openTab, determinism } from "./cdp.mjs";
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -116,6 +118,64 @@ const MODES = {
 /* Gezielte Pfade (Regressionstests je behobenem Audit-Befund). Jeder Pfad liefert "ok" oder eine Fehlermeldung. */
 const firstQ = `(async()=>{for(let i=0;i<5&&!document.querySelector("#lsBody [data-q], #slot, #ans, #opts");i++){document.querySelector("#fGo,#fNext")?.click();await new Promise(r=>setTimeout(r,150));}})()`;
 const PATHS = {
+  // F-083: jede Stufe hat eine Insel, die Karte zeichnet alle Niveaus, Knoten und Boss öffnen ihr Fenster
+  "Karte": async c =>
+    c.ev(`(()=>{F.closeSheet();F.closeSession();const S=F.S,keep=JSON.stringify([S.viewLevel,S.maxLevel]);
+      try{for(let i=0;i<5;i++){S.maxLevel=i;S.viewLevel=i;F.setTab("lernen");
+        const want=F.stagesOf(F.LV[i]).length;if(document.querySelectorAll(".isle[data-st]").length!==want)return "Niveau "+F.LV[i]+": Inseln fehlen";
+        if(!document.querySelector(".isle.open .mnode.next"))return "Niveau "+F.LV[i]+": kein nächster Schritt markiert";
+        if(document.querySelector(".map").innerHTML.match(/NaN|undefined/))return "Niveau "+F.LV[i]+": NaN/undefined in der Karte";}
+        document.querySelector(".mnode.next").click();if(!document.querySelector("#shStart"))return "Einheit öffnet nicht";F.closeSheet();
+        document.querySelector(".isle.open .mboss").click();if(!document.querySelector("#bDirect,#bGo"))return "Boss öffnet nicht";F.closeSheet();
+        document.querySelector("#goMap").click();if(document.querySelectorAll(".ovl").length!==5)return "Seekarte unvollständig";F.closeSheet();return "ok";
+      }finally{const k=JSON.parse(keep);S.viewLevel=k[0];S.maxLevel=k[1];F.setTab("lernen");}})()`),
+  // F-083: Szenen erscheinen einmal, lassen sich überspringen und halten den Lernschritt nicht auf
+  "Story": async c =>
+    c.ev(`(()=>{F.closeSheet();F.closeSession();const S=F.S,keep=JSON.stringify([S.story,S.boss]);
+      try{S.story={seen:{}};const st=F.stagesOf("B1")[0];let went=0;const go=()=>went++;
+        F.beforeStep(st,go);let n=0;while(!went&&n++<9){const b=document.querySelector("#scSkip,#scNext");if(!b)return "Szene ohne Knopf";b.click();}
+        if(went!==1)return "Lernschritt startet nicht nach der Szene";
+        F.beforeStep(st,go);if(went!==2)return "Szene kommt doppelt";
+        const before=F.logPages().filter(p=>p.open).length;S.boss[st.id]=F.today();
+        if(F.logPages().filter(p=>p.open).length<=before)return "keine neue Logbuchseite nach dem Boss";
+        F.logbookSheet();if(!document.querySelector(".logpage"))return "Logbuch leer";return "ok";
+      }finally{F.closeSheet();const k=JSON.parse(keep);S.story=k[0];S.boss=k[1];}})()`),
+  // E-049: Stufe steigt nur bei Fälligkeit, nicht mehrfach am selben Tag; Fehler setzt zurück
+  "Wiederholung": async c =>
+    c.ev(`(()=>{const S=F.S,id="v:regress-e049",err=JSON.stringify(S.err);try{
+      F.grade(id,true);if(S.srs[id].s!==1)return "neu: Stufe "+S.srs[id].s;
+      F.grade(id,true);F.grade(id,true);if(S.srs[id].s!==1)return "gleicher Tag hebt die Stufe";
+      S.srs[id].d=F.today();S.srs[id].l=F.addDays(F.today(),-1);F.grade(id,true);if(S.srs[id].s!==2)return "fällig: Stufe bleibt";
+      F.grade(id,false);if(S.srs[id].s!==1||F.isLearned(id))return "Fehler setzt nicht zurück";
+      F.grade(id,true);if(S.srs[id].s!==1)return "nach Fehler am selben Tag wieder hochgestuft";
+      delete S.srs[id];F.grade(id,true,true);if(S.srs[id].s!==3||!F.isLearned(id))return "sicher gewusst: Stufe "+S.srs[id].s;return "ok";
+    }finally{delete S.srs[id];S.err=JSON.parse(err);}})()`),
+  // F-086: Hörtext bleibt verdeckt, lässt sich auf Wunsch zeigen
+  "Hörtext": async c =>
+    c.ev(`(async()=>{F.closeSheet();F.closeSession();const r=F.C.reads[0],was=r.listen,can=F.canSpeak;r.listen=true;F.canSpeak=()=>true;
+      try{F.runSession({mode:"practice",title:"Regress",queue:[{it:r.qs[0],type:"rd"}]});await new Promise(x=>setTimeout(x,150));document.querySelector("#fGo")?.click();
+        if(!document.querySelector("#lpPlay"))return "kein Player";if(document.querySelector("#lsBody").textContent.includes(r.text.slice(0,30)))return "Text sichtbar";
+        document.querySelector("#lpShow").click();if(!document.querySelector(".ptext"))return "Text lässt sich nicht zeigen";
+        const p=F.speechParts("Tom: Hi! How are you?\\nAnn: Fine.");if(p.length!==3||p[0].t!=="Hi!"||p[2].pitch===p[0].pitch)return "Sprecher falsch zerlegt";return "ok";
+      }finally{r.listen=was;F.canSpeak=can;F.closeSession();}})()`),
+  // F-088: Sprechen ohne Mikrofon ist möglich und bewertet nichts im Wiederholungssystem
+  "Sprechen": async c =>
+    c.ev(`(async()=>{F.closeSheet();F.closeSession();const v=F.C.v.find(x=>x.ex&&!F.S.srs[x.id]),can=F.canRecord;F.canRecord=()=>false;
+      try{F.runSession({mode:"practice",title:"Regress",noRetry:true,queue:[{it:v,type:"speak"}]});await new Promise(x=>setTimeout(x,150));document.querySelector("#fGo")?.click();
+        const b=document.querySelector('[data-rate="good"]');if(!b||b.parentElement.hidden)return "keine Selbsteinschätzung";b.click();await new Promise(x=>setTimeout(x,150));
+        if(!document.querySelector("#fNext"))return "kein Weiter";if(F.S.srs[v.id])return "hat das Wort bewertet";return "ok";
+      }finally{F.canRecord=can;F.closeSession();}})()`),
+  // F-084: Minispiele nur mit bekannten Wörtern, Kristalle gedeckelt
+  "Minispiele": async c =>
+    c.ev(`(async()=>{F.closeSheet();F.closeSession();const S=F.S,keep=JSON.stringify([S.srs,S.gems,S.day]);
+      try{F.C.v.filter(v=>v.lv==="A1").slice(0,40).forEach(v=>F.grade(v.id,true));F.dayRec().games=3;const g=S.gems;
+        F.gameMemory();const cs=()=>[...document.querySelectorAll(".memc")];if(cs().length!==12)return "Kartenpaare: "+cs().length+" Karten";
+        const t=[];for(let i=0;i<12;i+=2){cs()[i].click();cs()[i+1].click();t.push([i,cs()[i].textContent],[i+1,cs()[i+1].textContent]);await new Promise(r=>setTimeout(r,1150));}
+        const m={};for(const[i,x]of t){const v=F.C.v.find(v=>v.de===x||F.vDisplay(v).replace(/^(to|the|a|an)\\s+/i,"")===x);(m[v.id]=m[v.id]||[]).push(i);}
+        for(const k in m){for(const i of m[k])if(!cs()[i].classList.contains("ok"))cs()[i].click();}
+        await new Promise(r=>setTimeout(r,900));if(!document.querySelector("#gmAgain"))return "Kartenpaare endet nicht";if(S.gems!==g)return "Tagesgrenze für Kristalle greift nicht";
+        F.gameScramble();if(!document.querySelector("#scSlot"))return "Buchstabensalat startet nicht";return "ok";
+      }finally{F.closeSheet();const k=JSON.parse(keep);S.srs=k[0];S.gems=k[1];S.day=k[2];}})()`),
   // B-051: „Weiß ich nicht“ bei „Satz bauen“ darf die Runde nicht einfrieren
   "B-051 s+WeißNicht": async c => {
     const n = await c.ev(`(()=>{let q=[];for(const t of Object.keys(F.C.tb)){q=F.buildLesson(t).filter(x=>x.type==="s");if(q.length)break;}

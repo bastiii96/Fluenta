@@ -303,7 +303,7 @@
       v.innerHTML = `<div class="onb">${steps}<div class="row">${F.mascot("happy", 64)}<div><span class="lbl">Schritt 1 von 5 · Profil</span><h1>Hallo! Wie heißt du?</h1></div></div>
         <div class="card"><label class="lbl" for="obName">Name (sichtbar in der Liga)</label><input id="obName" maxlength="20" placeholder="z. B. Alex" value="${esc(S.name)}" autocomplete="off">
         ${F.LANGS.length > 1 ? `<span class="lbl">Welche Sprache lernst du?</span><div class="seg" id="obLang">${F.LANGS.map(l => `<button class="chip ${S.lang === l.code ? "on" : ""}" data-l="${F.esc(l.code)}">${F.esc(l.name)}</button>`).join("")}</div>` : ""}
-        <span class="lbl">Dein Gesicht</span><div class="obface"><button class="obav" id="obAv" aria-label="Gesicht anpassen">${F.face(S.av, S.color, "happy", 76)}<em>${IC.edit}</em></button><span class="small mute">Tippe zum Anpassen: Frisur, Haarfarbe, Hautton, Brille, Bart und Hintergrund. Das Gesicht sehen deine Mitspieler in der Liga.</span></div>
+        <span class="lbl">Dein Gesicht</span><div class="obface"><button class="obav" id="obAv" aria-label="Gesicht anpassen">${F.face(S.av, S.color, "happy", 76, F.outfitOf(S))}<em>${IC.edit}</em></button><span class="small mute">Tippe zum Anpassen: Frisur, Haarfarbe, Hautton, Brille, Bart und Hintergrund. Das Gesicht sehen deine Mitspieler in der Liga.</span></div>
         ${liga ? `<label class="lbl" for="obPin">PIN (6 Ziffern)</label><input id="obPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Damit öffnest du dein Profil auf anderen Geräten"><p class="small mute">Kein Bankschutz, nur gegen versehentliches Überschreiben. Keine wichtige PIN verwenden.</p>` : ""}
         </div>
         <button class="btn primary wide" id="obNext">Weiter</button>${F.profiles().length ? '<button class="link center" id="obBack">Zurück zur Profilauswahl</button>' : ""}</div>`;
@@ -508,8 +508,8 @@
     if (revFirst) {
       lbl = "Zuerst wiederholen";
       title = `${due} Karten sind fällig`;
-      sub = "Kurz auffrischen, bevor Neues dazukommt.";
-      btn = `${IC.rep} Wiederholen`;
+      sub = "Danach kommt Neues.";
+      btn = `Los ${IC.arrow}`;
       face = F.mascot("think", 54);
     } else if (!ns) {
       lbl = "Alles geschafft";
@@ -650,6 +650,52 @@
     const el = $(".mnode.next") || $(".mboss.ready") || $(".shipat");
     if (el) el.scrollIntoView({ block: "center" });
   }
+  /* Fehler in einer Aufgabe melden (B-029): Die Meldung bleibt auf dem Gerät, bis man sie im Profil teilt. */
+  F.reportSheet = function (q) {
+    F.sheet(
+      `<div class="spread"><h2>Fehler melden</h2>${closeBtn}</div><p class="small mute">Aufgabe: ${esc(F.itemTitle(q.it))}<br>Lösung: ${esc(F.itemSolution(q.it))}</p>
+      <label class="lbl" for="rpTxt">Was stimmt nicht? (freiwillig)</label><textarea id="rpTxt" maxlength="300" placeholder="z. B. Meine Antwort war auch richtig"></textarea>
+      <button class="btn primary wide" id="rpGo">Merken</button>`,
+      el =>
+        (el.querySelector("#rpGo").onclick = () => {
+          F.S.reports.push({ id: q.it.id, at: F.today(), ans: String(q.ansText || "").slice(0, 140), note: el.querySelector("#rpTxt").value.trim().slice(0, 300) });
+          F.S.reports = F.S.reports.slice(-100);
+          F.save(true);
+          F.closeSheet();
+          F.toast("Gemerkt. Im Profil kannst du alle Meldungen teilen.");
+        })
+    );
+  };
+  async function shareReports() {
+    const text =
+      `Fluenta ${window.FLUENTA_VERSION}, gemeldete Aufgaben:\n` +
+      F.S.reports
+        .map(r => {
+          const it = F.find(r.id);
+          return `- ${r.id}${it ? ` | ${F.itemTitle(it)} | Lösung: ${F.itemSolution(it)}` : ""}${r.ans ? ` | Antwort: ${r.ans}` : ""}${r.note ? ` | ${r.note}` : ""}`;
+        })
+        .join("\n");
+    try {
+      if (navigator.share) await navigator.share({ title: "Fluenta-Meldungen", text });
+      else {
+        await navigator.clipboard.writeText(text);
+        F.toast("Meldungen kopiert");
+      }
+    } catch (e) {
+      if (e.name !== "AbortError") F.sheet(`<h2>Meldungen</h2><textarea readonly rows="8">${esc(text)}</textarea><button class="btn wide" data-close>Fertig</button>`);
+    }
+  }
+  /* Anleitung für den Home-Bildschirm (B-082) */
+  const installed = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  function installSheet() {
+    F.sheet(
+      `<div class="spread"><h2>Als App auf das Handy</h2>${closeBtn}</div>
+      <div class="howlist"><div><b>i</b><p><strong>iPhone:</strong> Diese Seite in Safari öffnen, unten auf „Teilen“ (Quadrat mit Pfeil nach oben) tippen, dann „Zum Home-Bildschirm“ und „Hinzufügen“.</p></div>
+      <div><b>A</b><p><strong>Android:</strong> Diese Seite in Chrome öffnen, oben rechts auf die drei Punkte tippen, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p></div></div>
+      <p class="note">Mach das am besten, <b>bevor</b> du losspielst: Auf dem iPhone hat die App auf dem Home-Bildschirm einen eigenen Speicher. Was du vorher in Safari gelernt hast, holst du mit „Sicherung speichern“ und „Sicherung laden“ hinüber.</p>
+      <p class="small mute">Danach startet Fluenta wie eine normale App und läuft auch ohne Internet.</p><button class="btn primary wide" data-close>Alles klar</button>`
+    );
+  }
   function daySheet() {
     const S = F.S;
     F.sheet(
@@ -679,7 +725,7 @@
     }
     if (u.kind === "r") {
       const r = F.C.rb[u.read];
-      body = `<p class="small mute">Erst ein kurzer Text mit ${r.qs.length} Fragen, dann Dialoge auf Niveau ${u.lv}: Welche Antwort passt am besten?</p>`;
+      body = `<p class="small mute">${r.listen ? `Erst ein Hörtext mit ${r.qs.length} Fragen, du kannst ihn so oft abspielen, wie du willst. Danach` : `Erst ein kurzer Text mit ${r.qs.length} Fragen, dann`} Dialoge auf Niveau ${u.lv}: Welche Antwort passt am besten?</p>`;
     }
     F.sheet(
       `<div class="spread"><span class="lbl">Stufe ${esc(st.id)} · ${u.kn}${u.optional ? " · Extra" : ""}</span>${closeBtn}</div><h2>${esc(u.title)}</h2><div class="row">${F.stars(us.st)}<span class="small mute">${us.st >= 3 ? "gemeistert" : us.st ? "weiter üben für mehr Sterne" : "Ab 70 % beim ersten Versuch gibt es einen Stern"}</span></div>
@@ -744,24 +790,24 @@
       <p class="small mute">Jede erledigte Aufgabe: +15 XP und 10 Kristalle. Serie: ${F.streakNow()} ${F.streakNow() === 1 ? "Tag" : "Tage"} · Serienschutz ${F.S.streak.freezes}.</p><button class="btn wide" data-close>OK</button>`);
   }
   function pathHelp() {
-    F.sheet(`<div class="spread"><h2>So funktioniert der Lernpfad</h2>${closeBtn}</div>
+    F.sheet(`<div class="spread"><h2>So funktioniert die Karte</h2>${closeBtn}</div>
       <div class="howlist">
-        <div><b>1</b><p><strong>5 Niveaus, je 3 Stufen.</strong> A1 bis C1 nach dem Europäischen Referenzrahmen. Jede Stufe hat ein klares Ziel („Ich kann …“) und 5 bis 10 Einheiten.</p></div>
-        <div><b>2</b><p><strong>Drei Arten von Einheiten.</strong> ${IC.book} Grammatik mit Erklärung, ${IC.cards} Wortschatz (erst erkennen, dann schreiben), ${IC.chat} Lesen & Dialoge. Ab 70 % gibt es einen Stern, der die nächste Einheit öffnet.</p></div>
-        <div><b>3</b><p><strong>Boss am Ende jeder Stufe.</strong> Er fragt alles aus der Stufe ab, ohne zweiten Versuch. 80 % besiegen ihn und öffnen die nächste Stufe.</p></div>
-        <div><b>4</b><p><strong>Endboss am Ende des Niveaus.</strong> 24 Fragen aus allen Stufen. Erst wer ihn besiegt, steigt ins nächste Niveau auf.</p></div>
+        <div><b>1</b><p><strong>5 Niveaus, je 6 Inseln.</strong> A1 bis C1 nach dem Europäischen Referenzrahmen. Jede Insel ist eine Stufe mit einem klaren Ziel („Ich kann …“).</p></div>
+        <div><b>2</b><p><strong>Drei Arten von Einheiten.</strong> ${IC.book} Grammatik mit Erklärung, ${IC.cards} Wortschatz, ${IC.chat} Lesen, Hören und Dialoge. Ab 70 % gibt es einen Stern, der die nächste Einheit öffnet.</p></div>
+        <div><b>3</b><p><strong>Zwischenboss auf jeder Insel.</strong> Er fragt alles aus der Stufe ab, ohne zweiten Versuch. 80 % besiegen ihn und öffnen die nächste Stufe.</p></div>
+        <div><b>4</b><p><strong>Endboss am Ende des Niveaus.</strong> Bis zu 24 Fragen aus allen Stufen. Erst wer ihn besiegt, steigt ins nächste Niveau auf.</p></div>
         <div><b>5</b><p><strong>Schon fit?</strong> Jeden Boss darfst du direkt herausfordern. Gewinnst du, gilt die Stufe bzw. das Niveau als geschafft.</p></div>
       </div>
       <details class="why-sci"><summary>Warum so? Die Lernmethoden dahinter</summary><div class="small">
         <p><b>Abrufen statt Wiederlesen:</b> Du beantwortest fast nur Fragen und schreibst selbst. Selbsttests gehören zu den am besten belegten Lerntechniken (Dunlosky u. a. 2013).</p>
-        <p><b>Verteiltes Wiederholen:</b> Gelerntes kommt nach 1, 3, 7, 16, 35 und 75 Tagen zurück. Stern 2 und 3 gibt es nur an späteren Tagen (Dunlosky u. a. 2013).</p>
+        <p><b>Verteiltes Wiederholen:</b> Gelerntes kommt nach 1, 3, 7, 16, 35 und 75 Tagen zurück. Ein Wort gilt erst als sicher, wenn es an mehreren Tagen saß. Stern 2 und 3 gibt es nur an späteren Tagen (Dunlosky u. a. 2013).</p>
         <p><b>Mischen:</b> Lektionen und Bosse mischen Themen und Aufgabentypen, damit du lernst, die richtige Regel selbst zu erkennen.</p>
         <p><b>Erst beherrschen, dann weiter (Mastery Learning):</b> Die nächste Stufe öffnet sich erst ab 80 % im Boss (Bloom 1968; Meta-Analyse Kulik u. a. 1990).</p>
         <p><b>Grammatik ausdrücklich erklären:</b> Regel mit Beispielen vor dem Üben wirkt bei Erwachsenen besser als reines Nachahmen (Norris & Ortega 2000).</p>
         <p><b>Sofortiges, erklärendes Feedback:</b> Jeder Fehler wird begründet und später wiederholt (Lyster & Saito 2010).</p>
         <p><b>Stufen nach GER:</b> Inhalte je Niveau orientieren sich am Europäischen Referenzrahmen und am Core Inventory von British Council und EAQUALS.</p>
         <p class="mute">Was eine App nicht ersetzt: freies Sprechen mit echten Menschen und viel Hören und Lesen im Alltag.</p></div></details>
-      <p class="small mute">Fehler landen im Fehlerheft und verschwinden erst, wenn du sie zweimal richtig hast.</p><button class="btn primary wide" data-close>Alles klar</button>`);
+      <p class="small mute">Die Geschichte ist nur Rahmen: Jede Szene lässt sich überspringen, Fundstücke gibt es allein fürs Lernen. Fehler landen im Fehlerheft und verschwinden erst, wenn du sie zweimal richtig hast.</p><button class="btn primary wide" data-close>Alles klar</button>`);
   }
 
   /* ================= Üben ================= */
@@ -777,7 +823,9 @@
       <button class="tile mint" id="pListen" ${F.canSpeak() ? "" : "disabled"}><span class="ic">${IC.ear}</span><b>Hörtraining</b><span>${F.canSpeak() ? "Sätze hören und aufschreiben" : "Keine Sprachausgabe auf diesem Gerät"}</span></button>
       <button class="tile" id="pDlg"><span class="ic">${IC.chat}</span><b>Dialoge</b><span>Die passende Antwort in echten Situationen</span></button>
       <button class="tile" id="pRead"><span class="ic">${IC.book}</span><b>Lesen</b><span>Kurze Texte mit Verständnisfragen</span></button>
-      <button class="tile pink" id="pSpeak" ${F.canListen() ? "" : "disabled"}><span class="ic">${IC.mic}</span><b>Aussprache</b><span>${F.canListen() ? "Nachsprechen, die App hört zu" : "Nur in Chrome, Edge oder Safari"}</span></button>
+      <button class="tile mint" id="pHear" ${F.canSpeak() ? "" : "disabled"} ${F.C.reads.some(r => r.listen) ? "" : "hidden"}><span class="ic">${IC.sound}</span><b>Hörtexte</b><span>Gespräche und Durchsagen verstehen</span></button>
+      <button class="tile pink" id="pSpeak"><span class="ic">${IC.mic}</span><b>Sprechen</b><span>${F.canRecord() ? "Nachsprechen, aufnehmen, vergleichen" : "Laut nachsprechen"}</span></button>
+      <button class="tile sun" id="pGames"><span class="ic">${IC.star}</span><b>Hafentaverne</b><span>Minispiele mit deinen Wörtern</span></button>
       </div>
       <section class="card"><h3>Themen-Training</h3><div class="rubgrid" id="pTheme">${Object.entries(F.RUB)
         .map(
@@ -806,8 +854,10 @@
     if (pc) pc.onclick = F.startVocabCheck;
     $("#pListen").onclick = F.startListening;
     $("#pDlg").onclick = F.startDialogs;
-    $("#pRead").onclick = F.startReading;
+    $("#pRead").onclick = () => F.startReading();
+    $("#pHear").onclick = () => F.startReading(true);
     $("#pSpeak").onclick = F.startSpeaking;
+    $("#pGames").onclick = F.tavern;
     $("#pTheme").onclick = e => {
       const b = e.target.closest("[data-k]");
       if (b) F.startTheme(b.dataset.k);
@@ -976,8 +1026,13 @@
     const row = (lbl, key, list, render) =>
       `<span class="lbl">${lbl}</span><div class="fe-row" data-k="${key}">${list.map((x, i) => render(x, i)).join("")}</div>`;
     const mini = patch => F.face(Object.assign({}, a, patch), col, "calm", 46);
+    const wins = Object.values(S.boss || {}).filter(x => x && x !== "frei").length;
+    const gear = (x, i, k, extra) => {
+      const off = (x.need || 0) > wins;
+      return `<button class="fe-opt gear ${(a[k] || 0) === i ? "on" : ""}" ${off ? "disabled" : `data-v="${i}"`} title="${esc(x.n)}">${F.face(a, col, "calm", 46, extra)}<small>${off ? `${IC.lock}${x.need}` : esc(x.n)}</small></button>`;
+    };
     const draw = el => {
-      el.querySelector("#fePrev").innerHTML = F.face(a, col, mood, 120);
+      el.querySelector("#fePrev").innerHTML = F.face(a, col, mood, 120, F.outfitOf({ av: a }));
       el.querySelector("#feRows").innerHTML =
         row(
           "Vorschläge",
@@ -1030,7 +1085,10 @@
           "bg",
           F.COLORS,
           c => `<button class="fe-sw ${col === c ? "on" : ""}" data-v="${c}" style="--c:${c}"></button>`
-        );
+        ) +
+        `<p class="small mute">Kleidung und Hüte schaltest du frei, indem du Bosse besiegst. Bisher: ${wins}.</p>` +
+        row("Kleidung", "o", F.OUTFITS, (x, i) => gear(x, i, "o", { shirt: x.c || undefined, hat: a.ht || 0 })) +
+        row("Kopfbedeckung", "ht", F.HATS, (x, i) => gear(x, i, "ht", { shirt: F.outfitOf({ av: a }).shirt, hat: i }));
     };
     F.sheet(
       `<div class="spread"><h2>${withName ? "Name und Gesicht" : "Dein Gesicht"}</h2>${closeBtn}</div>
@@ -1053,7 +1111,7 @@
           el.querySelector("#feRows").scrollTop = sc;
         };
         el.querySelector("#feRnd").onclick = () => {
-          Object.assign(a, F.avFromSeed(F.uid()));
+          Object.assign(a, F.avFromSeed(F.uid())); // Kleidung bleibt
           col = F.COLORS[Math.floor(Math.random() * F.COLORS.length)];
           draw(el);
         };
@@ -1226,7 +1284,7 @@
       .slice(0, 4);
     const mins = Math.round(Object.values(S.time).reduce((a, b) => a + b, 0) / 60);
     const lp = F.levelProgress();
-    v.innerHTML = `<button class="profhead" id="prHead" aria-label="Name und Gesicht ändern"><span class="pav">${F.face(S.av, S.color, "happy", 76)}<em>${IC.edit}</em></span><div><h1>${esc(S.name)} <span class="editic">${IC.edit}</span></h1><span class="small mute">${esc(F.L.name)} ${F.LV[S.level]} · Liga ${esc(F.TIERS[S.league.tier][0])} · seit ${esc(S.created.split("-").reverse().join("."))}</span></div></button>
+    v.innerHTML = `<button class="profhead" id="prHead" aria-label="Name und Gesicht ändern"><span class="pav">${F.face(S.av, S.color, "happy", 76, F.outfitOf(S))}<em>${IC.edit}</em></span><div><h1>${esc(S.name)} <span class="editic">${IC.edit}</span></h1><span class="small mute">${esc(F.L.name)} ${F.LV[S.level]} · Liga ${esc(F.TIERS[S.league.tier][0])} · seit ${esc(S.created.split("-").reverse().join("."))}</span></div></button>
       <section class="card lvcard"><div class="spread"><b class="plvbig">Level ${lp.L}</b><span class="small mute num">${lp.cur} / ${lp.need} XP bis Level ${lp.L + 1}</span></div><div class="bar lv"><i style="width:${lp.p}%"></i></div></section>
       <section class="card"><div class="spread"><h3>Diese Woche</h3><span class="lbl">Tagesziel ${g} XP</span></div><div class="bars">${vals.map((x, i) => `<div><i class="${x >= g ? "hit" : ""}" style="height:${Math.max(4, Math.round((x / mx) * 96))}px" title="${x} XP"></i><span>${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i]}</span></div>`).join("")}</div></section>
       <section class="card"><h3>Fortschritt</h3><div class="stat3"><div class="stat"><b>${vl}</b><span>Wörter sicher</span></div><div class="stat"><b>${vm}</b><span>gemeistert</span></div><div class="stat"><b>${acc}%</b><span>Trefferquote</span></div>
@@ -1252,7 +1310,10 @@
           .join("")}</select></label>
         ${F.League.enabled() ? `<div class="li row"><span>Liga-PIN ${F.devRec(S.id).ok ? "gesetzt" : "nicht gesetzt"}</span><button class="link" id="prPin">${F.devRec(S.id).ok ? "Ändern" : "Festlegen"}</button></div>` : ""}</div></section>
       <section class="card" id="ligaSec"><h3>Liga</h3><p class="small mute">Status: ${esc({ aus: "nur Bots", ok: "verbunden", offline: "offline", fehler: "Fehler: " + F.League.lastError, pin: "PIN fehlt – ohne PIN wird nichts übertragen", anmelden: "Dieses Gerät ist noch nicht angemeldet" }[F.League.status] || "")}${S.sync.last ? ` · zuletzt synchronisiert ${new Date(S.sync.last).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}` : ""}</p>${F.League.status === "pin" || F.League.status === "anmelden" ? `<button class="btn primary wide" id="lgPin">${F.League.status === "pin" ? "PIN festlegen" : "Mit PIN anmelden"}</button>` : ""}${ligaForm()}</section>
+      ${installed() ? "" : `<button class="card shopcard" id="prInst"><span class="ic gemic">${IC.home}</span><span><b>Als App auf das Handy</b><span class="small mute">In zwei Schritten auf den Home-Bildschirm</span></span>${IC.arrow}</button>`}
+      ${S.reports.length ? `<section class="card"><h3>Gemeldete Fehler (${S.reports.length})</h3><p class="small mute">Teile sie, damit sie in der nächsten Version korrigiert werden.</p><div class="row"><button class="btn ghost" id="prShare">${IC.share} Teilen</button><button class="btn ghost" id="prClear">Leeren</button></div></section>` : ""}
       <section class="card"><h3>Daten</h3><p class="small mute">Dein Fortschritt liegt auf diesem Gerät${F.League.enabled() ? " und als Sicherung in der Liga-Tabelle" : ""}. Zusätzlich kannst du eine Sicherungsdatei speichern.</p>
+        <details><summary class="small">Welche Daten werden wo gespeichert?</summary><p class="small mute">Auf dem Gerät: Name, Gesicht, Lernstand und Antworten. ${F.League.enabled() ? "In der Google-Tabelle der Gruppe: Name, Gesicht, XP und der Lernstand, damit du auf einem neuen Handy weitermachen kannst. Die Tabelle gehört der Person, die sie eingerichtet hat." : "Es wird nichts übertragen, solange keine Liga eingerichtet ist."} Sprachaufnahmen werden nie gespeichert oder gesendet. Es gibt keine Werbung und keine Auswertung durch Dritte. Beim Abruf der App sieht GitHub als Anbieter der Seite deine IP-Adresse, bei der Liga Google.</p></details>
         <div class="row"><button class="btn ghost" id="prExp">Sicherung speichern</button><button class="btn ghost" id="prImp">Sicherung laden</button></div>
         <div class="row"><button class="btn ghost" id="prRe">Einstufung wiederholen</button><button class="btn ghost" id="prOut">${IC.logout} Abmelden</button></div>
         <div class="li"><span><b>Inhaltspakete</b><br><span class="small mute">Eigene Pakete (.js oder .json) gelten nur auf diesem Gerät. Für alle: Datei in den Ordner content/${esc(F.L.folder)} legen.</span></span></div>
@@ -1302,6 +1363,15 @@
         F.League.push(true);
         F.render();
       }, true);
+    if ($("#prInst")) $("#prInst").onclick = installSheet;
+    if ($("#prShare")) {
+      $("#prShare").onclick = shareReports;
+      $("#prClear").onclick = () => {
+        S.reports = [];
+        F.save(true);
+        F.render();
+      };
+    }
     $("#prSnd").onchange = e => {
       S.settings.sound = e.target.checked;
       F.save();

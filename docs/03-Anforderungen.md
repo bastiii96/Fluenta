@@ -20,6 +20,7 @@ Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-083**.
 | I. Offline und Betrieb | F-070 – F-072 |
 | J. Import und Export | F-075 – F-077 |
 | K. Querschnitt | F-080 – F-082 |
+| L. Spielwelt | F-083 – F-088 |
 
 ---
 
@@ -87,7 +88,7 @@ Verhalten: Auswahl, Option 0 ist richtig, Reihenfolge zufällig. Dialog zeigt Sp
 - AK1: Bei falscher Wahl erscheinen „Deine Wahl“, „Warum falsch“ (falls `w`) und die richtige Antwort.
 
 ### F-012 Hören, Diktat, Nachsprechen
-Verhalten: `vlisten` siehe F-002. `dict`: Beispielsatz wird vorgelesen, man schreibt ihn auf („Langsamer abspielen“ = Tempo 0,65). `speak`: Browser-Spracherkennung (3 Alternativen), richtig ab 80 % Ähnlichkeit (Levenshtein); „Gerade nicht sprechen“ überspringt ohne Wertung. `speak` wird nie bewertet (kein Leitner, kein Fehlerheft).
+Verhalten: `vlisten` siehe F-002. `dict`: Beispielsatz wird vorgelesen, man schreibt ihn auf („Langsamer abspielen“ = Tempo 0,65). `speak`: siehe F-088; „Gerade nicht sprechen“ überspringt ohne Wertung. `speak` wird nie bewertet (kein Leitner, kein Fehlerheft).
 - AK1: Ohne Spracherkennung ist „Aussprache“ unter Üben deaktiviert.
 - Plattform (01.12.2026): in der iOS-Home-Bildschirm-App laut Quellen keine Spracherkennung, Android Chrome nutzt Googles Server (B-087, `04` §11). Geprüft wird heute nur, ob die Schnittstelle vorhanden ist.
 - AK2: `dict` richtig zählt für die Tagesaufgabe „5 Höraufgaben“.
@@ -200,7 +201,7 @@ Verhalten (`F.startVocabCheck`): Pool = noch nie gesehene Wörter unter dem eige
 ## E. Wiederholung und freies Üben
 
 ### F-040 Verteiltes Wiederholen (Leitner)
-Verhalten (`F.grade`): Stufen 0–6 mit Abständen 0, 1, 3, 7, 16, 35, 75 Tagen. Richtig: Stufe +1 (max. 6); falsch: Stufe 1 (1 Tag). Gezählt werden richtig/falsch je Aufgabe. Bewertet wird nur der erste Versuch, nicht in Blitz, Duell, Einstufung, Paare, Sprechen.
+Verhalten (`F.grade`): Stufen 0–6 mit Abständen 0, 1, 3, 7, 16, 35, 75 Tagen. Richtig: Stufe +1 (max. 6), aber nur wenn die Karte neu oder fällig ist (E-049); neu und ohne Hilfe geschrieben: Stufe 3; falsch: Stufe 1 (1 Tag). Gezählt werden richtig/falsch je Aufgabe. Bewertet wird nur der erste Versuch, nicht in Blitz, Duell, Einstufung, Paare, Sprechen.
 - AK1: Stufe 3 richtig → Stufe 4, fällig in 16 Tagen.
 - AK2: Stufe 5 falsch → Stufe 1, fällig morgen.
 
@@ -238,7 +239,7 @@ Verhalten (`F.questsToday`): Täglich 3: immer „Tagesziel erreichen“, dazu 2
 - AK1: Gleiches Profil, gleicher Tag → gleiche 3 Aufgaben nach Neustart.
 
 ### F-048 Abzeichen
-Verhalten (`F.BADGES`): 22 Abzeichen (Lektionen, Serie 3/7/30/100, XP 1.000/10.000, fehlerfrei, 15 in Folge, 20 Blitz-Treffer, 100/500 sichere Wörter [Leitner ≥ 2], 10 Fehler behoben, Endboss, 1/5 Stufen-Bosse [ohne „frei“], C1-Endboss, Ligaaufstieg, Wochensieg, Duell 100 Punkte, Lektion vor 7 bzw. nach 22 Uhr). Vergeben beim Rundenende, Datum gespeichert.
+Verhalten (`F.BADGES`): 22 Abzeichen (Lektionen, Serie 3/7/30/100, XP 1.000/10.000, fehlerfrei, 15 in Folge, 20 Blitz-Treffer, 100/500 sichere Wörter [Leitner ≥ 3], 10 Fehler behoben, Endboss, 1/5 Stufen-Bosse [ohne „frei“], C1-Endboss, Ligaaufstieg, Wochensieg, Duell 100 Punkte, Lektion vor 7 bzw. nach 22 Uhr). Vergeben beim Rundenende, Datum gespeichert.
 - AK1: Erste abgeschlossene Lektion → Abzeichen „Erste Lektion“.
 - Abweichung: „Duellant“ (100 Punkte) ist nicht erreichbar, das Duell hat höchstens 97 Punkte (→ B-042).
 
@@ -301,7 +302,7 @@ Verhalten (Profil): Ziel-Niveau, Minuten pro Tag, Rubriken (mindestens eine), T�
 - AK1: Letzte Rubrik abwählen → „Mindestens eine Rubrik“, keine Änderung.
 
 ### F-065 Statistik im Profil
-Verhalten: Spielerlevel mit Fortschritt, XP je Wochentag gegen Tagesziel, sichere Wörter (Leitner ≥ 2), gemeisterte Wörter (≥ 4), Trefferquote gesamt, XP gesamt, Lernminuten, behobene Fehler, bis zu 4 Schwachstellen (Themen mit > 25 % falsch bei ≥ 4 Antworten, antippen = Themen-Training), Rekorde, Abzeichen.
+Verhalten: Spielerlevel mit Fortschritt, XP je Wochentag gegen Tagesziel, sichere Wörter (Leitner ≥ 3), gemeisterte Wörter (≥ 4), Trefferquote gesamt, XP gesamt, Lernminuten, behobene Fehler, bis zu 4 Schwachstellen (Themen mit > 25 % falsch bei ≥ 4 Antworten, antippen = Themen-Training), Rekorde, Abzeichen.
 - AK1: Thema mit 3 von 8 falsch erscheint als Schwachstelle „38 % falsch“.
 
 ## I. Offline und Betrieb
@@ -348,3 +349,30 @@ Verhalten: Lektion und Sheets als Dialog (`aria-modal`), Hintergrund `inert`, Fo
 ### F-082 Mehrere Lernsprachen (vorbereitet)
 Verhalten: Sprachen in `content/languages.js`; bei mehr als einer Sprache Auswahl in der Einrichtung. Heute nur Englisch. Liga-Kurzwert `lvl` bekommt bei anderen Sprachen ein Sprachkürzel, Duell nur gegen Spieler derselben Sprache.
 - AK1: Mit nur einer Sprache erscheint keine Sprachauswahl.
+
+## L. Spielwelt
+Seit 2.5.0. Code: `js/world.js`, `js/games.js`, `css/world.css`; Inhalt: `content/en/story.js`; Hintergrund: `docs/11-Story.md`.
+
+### F-083 Inselkarte und Story
+Verhalten: Der Reiter „Lernen“ ist eine Seekarte je Niveau, die man von unten nach oben befährt: 6 Inseln (Stufen), oben der Endboss. Die aktuelle Insel ist aufgeklappt, Einheiten sind Knoten auf dem Weg, gesperrte liegen unter Wolken. Landschaft gewinnt mit Sternen Farbe, das Schiff wächst mit dem Niveau. „Seekarte“ zeigt alle 5 Akte, „Logbuch“ Marlens gefundene Seiten und Fundstücke. Die Leiste unten zeigt immer den nächsten Schritt (bei ≥ 8 fälligen Karten zuerst die Wiederholung), Minuten, Tagesaufgaben. Szenen kommen vor einem Lernschritt und nach Boss-Siegen, je einmal.
+- AK1: Jede Stufe hat eine Insel, genau ein nächster Schritt ist markiert.
+- AK2: Jede Szene lässt sich mit einem Tipp überspringen, danach startet der Lernschritt.
+- AK3: Fundstücke und Seiten hängen nur an Lernfortschritt, nie an Kristallen.
+
+### F-084 Hafentaverne (Minispiele)
+Verhalten: Kartenpaare und Buchstabensalat, nur mit schon gesehenen Wörtern (ab 6). Je Runde 3 Kristalle, höchstens 3 Runden pro Tag, keine XP, keine Leitner-Bewertung.
+- AK1: Eine Lektion bringt immer mehr als die Minispiele.
+
+### F-085 Kleidung und Hüte
+Verhalten: Im Gesichtseditor, freigeschaltet durch die Zahl besiegter Bosse (ohne „frei“). Nur Aussehen.
+
+### F-086 Hörtexte
+Verhalten: Lesetext mit `listen: 1`. Der Text ist verdeckt; abspielen, einen Satz zurück, langsam. „Text zeigen“ ist jederzeit möglich. Mitlesen nach einem Fehler oder nach der letzten Frage. Personen („Name: …“) klingen verschieden hoch. Ohne Sprachausgabe erscheint der Text.
+- AK1: Der Text ist vor der Antwort nicht sichtbar.
+
+### F-087 Fehler melden
+Verhalten: Link nach jeder Antwort; Meldung (Aufgabe, eigene Antwort, Kommentar) bleibt auf dem Gerät (max. 100) und lässt sich im Profil teilen.
+
+### F-088 Sprechen
+Verhalten: Satz anhören, aufnehmen (max. 15 s), beides vergleichen, sich selbst einschätzen. Ohne Mikrofon nur nachsprechen und einschätzen. Zählt nicht für die Wiederholung.
+- AK1: Die Aufnahme wird weder gespeichert noch gesendet.

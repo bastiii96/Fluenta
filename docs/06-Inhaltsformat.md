@@ -138,3 +138,8 @@ Fortschritt (Leitner-Stand, Fehlerheft, Sterne) hängt an IDs. Damit Inhaltsarbe
 ## Inhaltsstand Englisch (29.11.2026, 2.4.0)
 59 Grammatikthemen mit 525 Aufgaben (davon 257 Auswahl-Lücken auch tippbar), 746 Vokabeln, 65 Dialoge, 15 Lesetexte mit 50 Fragen, 15 Stufen mit 129 Einheiten. Neu: `vocab-verwechslung.js` (Sets `b1-wortpaare`, `b1-falsefriends`, `b2-falsefriends`).
 Inhaltliche Lücken: `08-Backlog.md`.
+
+## Hörtexte und Story (seit 2.5.0)
+- Hörtext = Eintrag in `reads` mit `listen: 1`. Kurze Sätze; bei Gesprächen beginnt jede Zeile mit `Name: `, höchstens drei Personen.
+- Lernpfad: 6 Stufen je Niveau, jede braucht einen Eintrag in `story.js` (`island`, `boss`, `item`, `log`, `arrive`, `win`). `check-content` prüft das.
+- Neue Wörter immer in Gruppen mit eigenem `set` und `title`, rund 20 je Gruppe.

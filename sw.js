@@ -29,6 +29,7 @@ const SHELL = [
   "js/check.js",
   "js/session.js",
   "js/world.js",
+  "js/games.js",
   "js/views.js",
   "js/main.js"
 ];

@@ -143,6 +143,8 @@
 
   /* ================= Sitzung ================= */
   function closeUI() {
+    stopRec();
+    if (F.canSpeak()) F.stopSpeak();
     const L = $("#lesson");
     L.hidden = true;
     L.innerHTML = "";
@@ -479,9 +481,9 @@
       dict: "Diktat",
       rd: "Lesen",
       pairs: "Paare finden",
-      speak: "Nachsprechen"
+      speak: "Sprechen"
     }[q.type];
-    const tags = [`<span class="tag">${m}</span>`];
+    const tags = [`<span class="tag">${it.kind === "rd" && (F.C.rb[it.read] || {}).listen ? "Hören" : m}</span>`];
     if (t) tags.push(`<span class="tag soft">${esc(t.lv)} · ${esc(t.title)}</span>`);
     else if (it.kind === "v" && q.type !== "pairs")
       tags.push(
@@ -705,7 +707,12 @@
       case "rd": {
         q.order = F.shuffle(it.o.map((_, i) => i));
         const r = F.C.rb[it.read] || { title: "", text: "" };
-        h += `<details class="passage" open><summary><b>${esc(r.title)}</b>${say(r.text.replace(/\n/g, " "), "sm")}</summary><div class="ptext">${esc(r.text)}</div></details><p class="prompt q">${esc(it.q)}</p>${optsHtml(q.order.map(i => it.o[i]))}`;
+        const hear = r.listen && F.canSpeak() && !q.showText;
+        h += `${
+          hear
+            ? `<div class="player"><b>${esc(r.title)}</b><div class="prow2"><button class="btn ghost" id="lpBack" aria-label="Einen Satz zurück">${IC.back}</button><button class="play" id="lpPlay" aria-label="Abspielen">${IC.sound}</button><button class="btn ghost" id="lpSlow" aria-pressed="false">langsam</button></div><div class="bar thin"><i id="lpBar" style="width:0"></i></div><button class="link center" id="lpShow">Kann gerade nicht hören: Text zeigen</button></div>`
+            : `<details class="passage" open><summary><b>${esc(r.title)}</b>${say(r.text.replace(/\n/g, " "), "sm")}</summary><div class="ptext">${esc(r.text)}</div></details>`
+        }<p class="prompt q">${esc(it.q)}</p>${optsHtml(q.order.map(i => it.o[i]))}`;
         break;
       }
       case "sw":
@@ -777,7 +784,9 @@
         h += `<p class="lbl">Hör zu und schreib den Satz auf</p><button class="play" data-say="${esc(it.ex)}" aria-label="Abspielen">${IC.sound}</button><button class="link center" id="slow">Langsamer abspielen</button><textarea id="ans" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Was hast du gehört?"></textarea>`;
         break;
       case "speak":
-        h += `<p class="lbl">Sprich den Satz laut nach</p><div class="bubble">${esc(it.ex)} ${say(it.ex, "sm")}</div><p class="de">${esc(it.de)}</p><button class="play mic" id="micBtn" aria-label="Aufnehmen">${IC.mic}</button><p class="small mute center" id="micMsg">Tippen und sprechen</p>`;
+        h += `<p class="lbl">Sprich den Satz laut nach</p><div class="bubble">${esc(it.ex)} ${say(it.ex, "sm")}</div><p class="de">${esc(it.de)}</p><button class="play mic" id="micBtn" aria-label="Aufnehmen">${IC.mic}</button><p class="small mute center" id="micMsg">Erst anhören, dann aufnehmen. Die Aufnahme bleibt auf deinem Gerät und wird danach gelöscht.</p>
+          <div class="grid2" id="spCmp" hidden><button class="btn ghost" id="spMine">${IC.user} Meine Aufnahme</button><button class="btn ghost" data-say="${esc(it.ex)}">${IC.sound} Original</button></div>
+          <div class="grid2" id="spRate" hidden><button class="btn ghost" data-rate="again">Noch holprig</button><button class="btn good" data-rate="good">Klingt gut</button></div>`;
         break;
       case "pairs": {
         const ps = q.pairs;
@@ -793,8 +802,143 @@
     return h;
   }
 
+  /* Hörtext: Der Text bleibt verdeckt. Abspielen/Stopp, einen Satz zurück, langsamer. */
+  function mountPlayer(q, body) {
+    const play = body.querySelector("#lpPlay");
+    if (!play) return;
+    const text = F.C.rb[q.it.read].text;
+    let at = 0,
+      on = false,
+      slow = false;
+    const go = async from => {
+      on = true;
+      play.classList.add("rec");
+      play.setAttribute("aria-label", "Stopp");
+      const end = await F.speakLong(
+        text,
+        slow ? 0.7 : null,
+        (i, n) => {
+          at = i;
+          const bar = document.getElementById("lpBar");
+          if (bar) bar.style.width = Math.round(((i + 1) / n) * 100) + "%";
+        },
+        from
+      );
+      if (end) {
+        at = 0;
+        stop();
+      }
+    };
+    const stop = () => {
+      on = false;
+      play.classList.remove("rec");
+      play.setAttribute("aria-label", "Abspielen");
+    };
+    play.onclick = () => {
+      if (!on) return go(at);
+      F.stopSpeak();
+      stop();
+    };
+    body.querySelector("#lpBack").onclick = () => go(Math.max(0, at - 1));
+    body.querySelector("#lpSlow").onclick = e => {
+      slow = !slow;
+      e.currentTarget.setAttribute("aria-pressed", slow);
+      if (on) go(at);
+    };
+    body.querySelector("#lpShow").onclick = () => {
+      F.stopSpeak();
+      q.showText = true;
+      body.innerHTML = renderQ(q);
+      mountQ(q, body);
+      setFoot("ask");
+    };
+  }
+  /* Sprechen: anhören, aufnehmen, vergleichen, selbst einschätzen. Ohne Mikrofon: laut nachsprechen und einschätzen. */
+  let REC = null;
+  function stopRec() {
+    if (!REC) return;
+    try {
+      if (REC.mr && REC.mr.state !== "inactive") REC.mr.stop();
+    } catch (e) {}
+    if (REC.stream) REC.stream.getTracks().forEach(t => t.stop());
+    if (REC.url) URL.revokeObjectURL(REC.url);
+    REC = null;
+  }
+  function mountSpeak(q, body) {
+    const mic = body.querySelector("#micBtn");
+    if (!mic) return;
+    stopRec();
+    const msg = t => {
+      const m = body.querySelector("#micMsg");
+      if (m) m.textContent = t;
+    };
+    const rate = () => (body.querySelector("#spRate").hidden = false);
+    body.querySelectorAll("[data-rate]").forEach(
+      b =>
+        (b.onclick = () => {
+          q.ans = b.dataset.rate;
+          stopRec();
+          check();
+        })
+    );
+    if (!F.canRecord()) {
+      mic.hidden = true;
+      msg("Sprich den Satz zweimal laut nach und schätze dich ein.");
+      rate();
+      return;
+    }
+    mic.onclick = async () => {
+      if (REC && REC.mr && REC.mr.state === "recording") {
+        REC.mr.stop();
+        return;
+      }
+      stopRec();
+      F.stopSpeak();
+      const me = (REC = {});
+      try {
+        me.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        REC = null;
+        msg("Kein Zugriff auf das Mikrofon. Sprich laut nach und schätze dich selbst ein.");
+        rate();
+        return;
+      }
+      if (REC !== me || !document.body.contains(mic)) {
+        me.stream.getTracks().forEach(t => t.stop()); // Aufgabe wurde inzwischen verlassen
+        return;
+      }
+      const parts = [];
+      me.mr = new MediaRecorder(me.stream);
+      me.mr.ondataavailable = e => e.data.size && parts.push(e.data);
+      me.mr.onstop = () => {
+        me.stream.getTracks().forEach(t => t.stop());
+        mic.classList.remove("rec");
+        if (REC !== me) return;
+        me.url = URL.createObjectURL(new Blob(parts, { type: me.mr.mimeType }));
+        const mine = body.querySelector("#spMine");
+        body.querySelector("#spCmp").hidden = false;
+        mine.onclick = () => {
+          F.stopSpeak();
+          new Audio(me.url).play().catch(() => msg("Wiedergabe nicht möglich."));
+        };
+        msg("Hör beides nacheinander an. Klingt es ähnlich?");
+        rate();
+      };
+      me.mr.start();
+      mic.classList.add("rec");
+      msg("Aufnahme läuft. Nochmal tippen zum Beenden.");
+      setTimeout(() => me.mr.state === "recording" && me.mr.stop(), 15000);
+    };
+  }
   function mountQ(q, body) {
-    body.querySelectorAll("[data-say]").forEach(b => (b.onclick = () => F.speak(b.dataset.say)));
+    body.querySelectorAll("[data-say]").forEach(
+      b =>
+        (b.onclick = e => {
+          e.preventDefault(); // Lautsprecher im Lesetext soll den Text nicht zuklappen
+          b.dataset.say.length > 160 ? F.speakLong(b.dataset.say) : F.speak(b.dataset.say);
+        })
+    );
+    mountPlayer(q, body);
     const opts = body.querySelector("#opts");
     if (opts)
       opts.onclick = e => {
@@ -924,33 +1068,7 @@
     if (slow) slow.onclick = () => F.speak(q.it.ex, 0.65);
     if (q.type === "vlisten" || q.type === "dict")
       setTimeout(() => F.speak(q.type === "dict" ? q.it.ex : F.vDisplay(q.it)), 250);
-    const mic = body.querySelector("#micBtn");
-    if (mic)
-      mic.onclick = () => {
-        const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!R) return;
-        const r = new R();
-        r.lang = F.L.speech;
-        r.interimResults = false;
-        r.maxAlternatives = 3;
-        mic.classList.add("rec");
-        $("#micMsg").textContent = "Ich höre zu …";
-        r.onresult = ev => {
-          const alts = Array.from(ev.results[0]).map(a => a.transcript);
-          q.ans = alts;
-          mic.classList.remove("rec");
-          check();
-        };
-        r.onerror = ev => {
-          mic.classList.remove("rec");
-          $("#micMsg").textContent =
-            ev.error === "not-allowed" ? "Mikrofon nicht erlaubt" : "Nicht verstanden, nochmal tippen";
-        };
-        r.onend = () => mic.classList.remove("rec");
-        try {
-          r.start();
-        } catch (e) {}
-      };
+    mountSpeak(q, body);
   }
 
   function setFoot(mode, res) {
@@ -990,12 +1108,14 @@
       Fo.className = "ls-foot fb " + (ok ? "ok" : "no");
       const t = q.it.topic && F.C.tb[q.it.topic];
       Fo.innerHTML = `<div><div class="fb-h">${F.mascot(ok ? "happy" : "sad", 40)}<span>${res.title}</span>${res.xp ? `<em class="xpchip">+${res.xp} XP</em>` : ""}</div><div class="fb-scroll">${res.html}</div>
-        <div class="foot-btns"><button class="btn ${ok ? "good" : "bad"} wide" id="fNext">Weiter</button><div class="side">${res.speak && F.canSpeak() ? `<button class="say" id="fSay" aria-label="Anhören">${IC.sound}</button>` : ""}${t ? '<button class="link" id="fRule">Regel</button>' : ""}${res.override ? '<button class="link" id="fOver">Ich hatte recht</button>' : ""}</div></div></div>`;
+        <div class="foot-btns"><button class="btn ${ok ? "good" : "bad"} wide" id="fNext">Weiter</button><div class="side">${res.speak && F.canSpeak() ? `<button class="say" id="fSay" aria-label="Anhören">${IC.sound}</button>` : ""}${t ? '<button class="link" id="fRule">Regel</button>' : ""}${res.override ? '<button class="link" id="fOver">Ich hatte recht</button>' : ""}${q.type === "speak" ? "" : '<button class="link mutelink" id="fRep">Fehler melden</button>'}</div></div></div>`;
       $("#fNext").onclick = advance;
       const fs = $("#fSay");
       if (fs) fs.onclick = () => F.speak(res.speak);
       const fr = $("#fRule");
       if (fr) fr.onclick = () => F.showRule(t.id);
+      const fp = $("#fRep");
+      if (fp) fp.onclick = () => F.reportSheet(q);
       const fo = $("#fOver");
       if (fo)
         fo.onclick = () => {
@@ -1117,6 +1237,13 @@
             tipOf(it);
         }
         q.ansText = chosen >= 0 ? it.o[chosen] : "";
+        if (q.type === "rd" && F.C.rb[it.read] && F.C.rb[it.read].listen) {
+          if (r.ok && !q.showText) F.dayRec().listenOk++;
+          // Mitlesen erst nach einem Fehler oder nach der letzten Frage, sonst wären die übrigen Fragen verraten
+          const more = SES.queue.slice(SES.i + 1).some(x => x.type === "rd" && x.it.read === it.read);
+          if (!SES.boss && (!r.ok || !more))
+            r.html += `<details><summary class="small">Gehörten Text mitlesen</summary><div class="ptext small">${esc(F.C.rb[it.read].text)}</div></details>`;
+        }
         break;
       }
       case "sw":
@@ -1424,27 +1551,13 @@
         break;
       }
       case "speak": {
-        const alts = Array.isArray(q.ans) ? q.ans : [];
-        const target = F.norm(it.ex);
-        let best = 0,
-          bestT = "";
-        for (const t of alts) {
-          const n = F.norm(t);
-          const s = 1 - F.lev(n, target) / Math.max(n.length, target.length, 1);
-          if (s > best) {
-            best = s;
-            bestT = t;
-          }
-        }
-        r.ok = best >= 0.8;
+        r.ok = q.ans === "good";
         r.speak = it.ex;
-        r.title = r.ok ? "Gut ausgesprochen!" : "Noch nicht ganz verständlich.";
-        const d = F.wordDiff(bestT, it.ex);
+        r.title = r.ok ? "Gut gemacht!" : "Ehrlich eingeschätzt.";
         r.html =
-          W("Verstanden wurde", `<span class="diff">${d.you || "–"}</span>`) +
-          W("Ziel", `<span class="diff sol">${d.right}</span>`) +
-          `<p class="small mute">Die Erkennung ist nicht perfekt. Hör dir den Satz an und versuch es später noch mal.</p>`;
-        q.ansText = bestT;
+          W("Satz", `<span class="sol">${esc(it.ex)}</span>`) +
+          `<p class="small mute">${r.ok ? "Lautes Nachsprechen hilft dir, den Satz später schneller abzurufen." : "Hör auf die Betonung und sprich ihn noch zweimal langsam mit."}</p>`;
+        q.ansText = "";
         break;
       }
       case "pairs": {
@@ -1542,6 +1655,8 @@
     }
   }
   function advance() {
+    stopRec();
+    if (F.canSpeak()) F.stopSpeak();
     const q = cur();
     if (q && q.overridden) {
       const id = q.it.id,
@@ -1795,22 +1910,26 @@
     F.runSession({
       mode: "lesson",
       title: u.title,
-      queue: [...r.qs.map(x => ({ it: x, type: "rd" })), ...F.shuffle([...dls.map(d => F.qFor(d)), ...vs])],
+      queue: [
+        ...r.qs.map(x => ({ it: x, type: "rd" })),
+        ...F.shuffle([...(r.listen ? dls.slice(0, 2) : dls).map(d => F.qFor(d)), ...vs]),
+        ...(r.listen ? speakPool(2).map(v => ({ it: v, type: "speak" })) : [])
+      ],
       onFinish: s => unitDone(u.key, s, true)
     });
   };
-  F.startReading = function () {
+  F.startReading = function (listen) {
     const max = F.S.maxLevel;
-    const pool = F.C.reads.filter(r => F.LV.indexOf(r.lv) <= max);
+    const pool = F.C.reads.filter(r => F.LV.indexOf(r.lv) <= max && !!r.listen === (listen === true));
     if (!pool.length) {
-      F.toast("Noch keine Lesetexte freigeschaltet.");
+      F.toast(listen === true ? "Noch keine Hörtexte freigeschaltet." : "Noch keine Lesetexte freigeschaltet.");
       return;
     }
     const r = F.pickFrom(
       pool.map(x => ({ id: "rx:" + x.id, x })),
       1
     )[0].x;
-    F.runSession({ mode: "practice", title: "Lesen: " + r.title, queue: r.qs.map(x => ({ it: x, type: "rd" })) });
+    F.runSession({ mode: "practice", title: (r.listen ? "Hören: " : "Lesen: ") + r.title, queue: r.qs.map(x => ({ it: x, type: "rd" })) });
   };
 
   /* ================= Bosse ================= */
@@ -1927,7 +2046,7 @@
     const units = st.units;
     const used = new Set();
     let q = [];
-    const per = units.length <= 6 ? 3 : 2;
+    const per = Math.max(units.length <= 6 ? 3 : 2, Math.ceil(12 / units.length)); // auch kurze Stufen: mindestens rund 12 Fragen
     for (const u of units) q.push(...unitQs(u, u.kind === "r" ? 2 : per, used));
     q = F.shuffle(q).slice(0, 18);
     bossRun({
@@ -2096,18 +2215,19 @@
       queue: F.sample(pool, 8).map(v => ({ it: v, type: "dict" }))
     });
   };
-  F.startSpeaking = function () {
-    if (!F.canListen()) {
-      F.toast("Spracherkennung gibt es nur in Chrome, Edge und Safari.");
-      return;
-    }
+  /* Sätze zum Nachsprechen: am liebsten mit Wörtern, die schon dran waren */
+  function speakPool(n) {
     const li = F.S.level;
     const pool = F.C.v.filter(v => v.ex && v.ex.split(" ").length <= 10 && F.LV.indexOf(v.lv) <= li);
+    const known = pool.filter(v => F.S.srs[v.id]);
+    return F.sample(known.length >= n ? known : pool, n);
+  }
+  F.startSpeaking = function () {
     F.runSession({
       mode: "practice",
-      title: "Aussprache",
+      title: "Sprechen",
       noRetry: true,
-      queue: F.sample(pool, 6).map(v => ({ it: v, type: "speak" }))
+      queue: speakPool(6).map(v => ({ it: v, type: "speak" }))
     });
   };
   /* Wortschatz-Check: ungesehene Wörter unterhalb des eigenen Niveaus (z. B. nach der Einstufung) schnell prüfen.

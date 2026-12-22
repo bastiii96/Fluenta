@@ -23,6 +23,8 @@ Alle Skripte sind klassische Skripte (kein `defer`, kein `async`, keine Module) 
 | 6 | `js/league.js` | `F.ls`, `F.ligaCfg` | `F.League`, `online`-Listener |
 | 7 | `js/check.js` | `F.esc` | Antwortvergleich |
 | 8 | `js/session.js` | `F.$`, `F.esc`, `F.IC` (beim Laden kopiert) | Runden, Aufgabentypen, Bosse, Modi; `keydown`-Listener |
+| 8a | `js/world.js` | `F.esc`, `F.IC` (beim Laden kopiert) | Inselkarte, Schiff, Szenen, Logbuch; liest Lernstand, schreibt nur `S.story` |
+| 8b | `js/games.js` | `F.esc`, `F.IC` | Minispiele (F-084) |
 | 9 | `js/views.js` | `F.$`, `F.esc`, `F.IC` (beim Laden kopiert) | Oberflächen, Sheets, Einrichtung |
 | 10 | `js/main.js` | alles | Start (`boot`), Service-Worker-Registrierung, Update-Hinweis |
 
@@ -103,6 +105,8 @@ Definiert in `F.defState()` (`store.js`). Beim Laden ergänzt `F.mergeState` feh
 | `xp` | `{ total, days: { Datum: XP } }` | XP; `days` max. 400 Einträge |
 | `streak` | `{ count, last: Datum, best, freezes: 0–2 }` | Serie und Serienschutz |
 | `srs` | `{ Aufgaben-ID: { s: 0–6, d: fällig am, ok, ko, l: zuletzt } }` | Leitner je Aufgabe/Vokabel (F-040). IDs: Vokabel `v:<slug>`; Grammatik, Lesefrage, Dialog: eigene `id` aus der Inhaltsdatei (seit 2.4.7 Pflicht, B-064; ohne `id` berechnet: `<thema>:<n>`, `r:<text>:<n>`, `d:<paket>:<n>`) |
+| `story` | `{ seen: { Szene/Logbuchseite: Datum } }` | gesehene Szenen (F-083); Fundstücke werden aus `boss` abgeleitet |
+| `reports` | `[{ id, at, ans, note }]` | gemeldete Aufgaben (F-087) |
 | `err` | `{ Aufgaben-ID: { n, at: Datum, ans, fix } }` | Fehlerheft, max. 200 |
 | `errFixed` | Zahl | Behobene Fehler gesamt |
 | `units` | `{ Einheiten-Schlüssel: { st: 0–3, best: %, open: Bool, ls: Datum letzter Stern } }` | Sterne; Schlüssel = Themen-ID bzw. `v:<set>` / `r:<text>` |

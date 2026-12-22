@@ -40,6 +40,8 @@
     if (hasInvite) setTimeout(() => F.handleInvite(), 300);
 
     registerOffline();
+    // Browser bitten, den Spielstand nicht bei Platzmangel zu löschen (B-065)
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     window.addEventListener("storage", e => {
       if (F.S && (e.key === null || e.key === "fluenta.p." + F.S.id)) F.syncFromDisk();
     });

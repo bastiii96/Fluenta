@@ -386,18 +386,18 @@ window.F = window.F || {};
   F.OUTFITS = [
     { n: "Schlicht", c: "" },
     { n: "Matrose", c: "#24507a", need: 1 },
-    { n: "Ölzeug", c: "#ffc531", need: 4 },
-    { n: "Offizier", c: "#1c2340", need: 9 },
-    { n: "Entdecker", c: "#8a6a3a", need: 15 },
-    { n: "Nebelmantel", c: "#6a69bd", need: 24 }
+    { n: "Ölzeug", c: "#ffc531", need: 3 },
+    { n: "Offizier", c: "#1c2340", need: 6 },
+    { n: "Entdecker", c: "#8a6a3a", need: 10 },
+    { n: "Nebelmantel", c: "#6a69bd", need: 14 }
   ];
   F.HATS = [
     { n: "Kein Hut" },
     { n: "Lotsenmütze", need: 2 },
-    { n: "Südwester", need: 6 },
-    { n: "Kapitänsmütze", need: 12 },
-    { n: "Entdeckerhut", need: 18 },
-    { n: "Krone der Worte", need: 30 }
+    { n: "Südwester", need: 4 },
+    { n: "Kapitänsmütze", need: 8 },
+    { n: "Entdeckerhut", need: 12 },
+    { n: "Krone der Worte", need: 16 }
   ];
   F.outfitOf = S => ({ shirt: (F.OUTFITS[(S.av && S.av.o) || 0] || {}).c || undefined, hat: (S.av && S.av.ht) || 0 });
   F.mascot = function (mood = "happy", size = 64) {
@@ -417,7 +417,7 @@ window.F = window.F || {};
   F.avatar = function (name, color, cls, av) {
     const cfg = F.avValid(av) ? av : F.avFromSeed(av || name || "?");
     const px = cls === "lg" ? 72 : cls === "sm" ? 34 : 44;
-    return `<span class="av ${cls || ""}">${F.face(cfg, color || F.COLORS[0], "calm", px)}</span>`;
+    return `<span class="av ${cls || ""}">${F.face(cfg, color || F.COLORS[0], "calm", px, F.outfitOf({ av: cfg }))}</span>`;
   };
   F.logo = (size = 28) => `<span class="logo">${F.bubble(size)}<b>Fluenta</b></span>`;
 })(window.F);

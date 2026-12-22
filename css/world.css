@@ -464,6 +464,20 @@
   }
 }
 
+@media (max-width: 379px) {
+  .dockface {
+    display: none;
+  }
+  .dockrow {
+    grid-template-columns: 1fr auto;
+  }
+  .dock .dchip {
+    font-size: 13px;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+}
+
 /* Seekarte */
 .overview {
   position: relative;
@@ -615,4 +629,113 @@
 }
 #sheet > div:focus {
   outline: none;
+}
+
+/* Hörtext-Player, Sprechen, Minispiele, Kleidung */
+.player {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--mint-soft);
+  text-align: center;
+}
+.prow2 {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.prow2 .btn {
+  justify-self: center;
+  min-height: 48px;
+}
+.prow2 .btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.ptext {
+  white-space: pre-line;
+}
+[hidden] {
+  display: none !important;
+}
+.mutelink {
+  color: var(--mute);
+  font-size: 13px;
+}
+.mem {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.memc {
+  min-height: 78px;
+  padding: 6px;
+  border-radius: 14px;
+  background: repeating-linear-gradient(45deg, var(--primary) 0 8px, var(--primary-d) 8px 16px);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.memc.up {
+  background: var(--sunk);
+}
+.memc.up.en {
+  background: var(--primary-soft);
+}
+.memc.ok {
+  background: var(--mint-soft) !important;
+  outline: 3px solid var(--mint);
+}
+.scr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.scr .w {
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 20px;
+  justify-content: center;
+}
+.scr-slot {
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--sunk);
+  font: 800 26px/1 var(--f);
+  letter-spacing: 3px;
+}
+.scr-slot.ok {
+  background: var(--mint-soft);
+}
+.scr-slot.no {
+  background: var(--bad-soft);
+}
+.fe-opt.gear {
+  border-radius: 16px;
+  padding: 4px 6px;
+  display: grid;
+  justify-items: center;
+  width: auto;
+  min-width: 74px;
+  height: auto;
+}
+.fe-opt.gear small {
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.fe-opt.gear small svg {
+  width: 11px;
+  height: 11px;
+}
+.fe-opt.gear:disabled {
+  opacity: 0.5;
 }

@@ -279,6 +279,7 @@
           rub: r.rub || "alltag",
           title: r.title || "",
           text: r.text,
+          listen: !!r.listen,
           qs: []
         };
         r.q.forEach((x, i) => {
@@ -383,9 +384,10 @@
         ref,
         key: ref,
         kind: "r",
-        kn: KINDN.r,
+        kn: r.listen ? "Hören" : KINDN.r,
+        listen: r.listen,
         title: r.title,
-        sub: r.qs.length + " Fragen zum Text + Dialoge",
+        sub: r.qs.length + (r.listen ? " Fragen zum Gehörten" : " Fragen zum Text + Dialoge"),
         lv: r.lv,
         rub: r.rub,
         stage: stage.id,

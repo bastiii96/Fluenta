@@ -66,6 +66,7 @@
     boss: {},
     endboss: {},
     bossFail: {},
+    reports: [], // gemeldete Aufgaben (F-087), bleiben auf dem Gerät, bis sie geteilt werden
     story: { seen: {} }, // gesehene Szenen und Logbuchseiten (js/world.js)
     open: {},
     sync: { last: 0 }, // Anmeldestand und Server-Revision liegen je Liga in fluenta.dev.<id> (F.devRec), nicht im Spielstand
@@ -230,6 +231,8 @@
     st.updatedAt = Date.now();
     if (!ls.set(KS(st.id), st)) {
       st.rev = base; // Schreiben fehlgeschlagen (Speicher voll o. Ä., B-065): Revision nicht verbrauchen
+      if (!F.saveWarned && F.toast) F.toast("Achtung: Dein Fortschritt konnte nicht gespeichert werden. Ist der Speicher voll?");
+      F.saveWarned = true;
       return false;
     }
     const list = F.profiles();
@@ -680,13 +683,25 @@
   /* Längeren Text satzweise vorlesen: iOS und Android brechen lange Ausgaben ab. Ein neuer Aufruf stoppt den alten. */
   let longRun = 0;
   F.sentences = t => String(t).match(/[^.!?…]+[.!?…]+["'”’)]*\s*|[^.!?…]+$/g) || [];
-  F.speakLong = async function (t, rate, onSent) {
+  /* Text in Sprechstücke zerlegen. „Name: …“ am Zeilenanfang wird nicht mitgelesen, jede Person klingt etwas anders. */
+  F.speechParts = function (text) {
+    const who = [];
+    const out = [];
+    for (const line of String(text).split("\n")) {
+      const m = line.match(/^([A-Z][A-Za-z.]*(?: [A-Z][a-z]+)?): /);
+      if (m && !who.includes(m[1])) who.push(m[1]);
+      for (const x of F.sentences(m ? line.slice(m[0].length) : line))
+        if (x.trim()) out.push({ t: x.trim(), pitch: m ? [1, 0.75, 1.3][who.indexOf(m[1]) % 3] : 1 });
+    }
+    return out;
+  };
+  F.speakLong = async function (t, rate, onSent, from = 0) {
     const run = ++longRun;
-    const list = F.sentences(t);
-    for (let i = 0; i < list.length; i++) {
+    const list = F.speechParts(t);
+    for (let i = from; i < list.length; i++) {
       if (run !== longRun) return false;
-      onSent && onSent(i);
-      await F.speak(list[i].trim(), rate, true);
+      onSent && onSent(i, list.length);
+      await F.speak(list[i].t, rate, list[i].pitch);
     }
     return run === longRun;
   };
@@ -697,7 +712,7 @@
     } catch (e) {}
   };
   F.speak = function (t, rate, part) {
-    if (!part) longRun++;
+    if (!part) longRun++; // part = Tonhöhe innerhalb von speakLong
     t = String(t || "")
       .replace(/___/g, "blank")
       .slice(0, 500);
@@ -708,6 +723,7 @@
         u.lang = voice ? voice.lang : F.L ? F.L.speech : "en-GB";
         if (voice) u.voice = voice;
         u.rate = rate || (F.S ? F.S.settings.rate : 0.95);
+        if (part) u.pitch = part;
         u.onend = res;
         u.onerror = res;
         speechSynthesis.cancel();
@@ -718,7 +734,8 @@
       }
     });
   };
-  F.canListen = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  /* Aufnahme nur zum eigenen Vergleich: bleibt im Arbeitsspeicher, wird nie gesendet oder gespeichert (E-051) */
+  F.canRecord = () => !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
   let AC = null;
   F.beep = function (ok) {
