@@ -3,19 +3,18 @@
 Kurze Arbeitsanweisung für alle Chats und Claude-Code-Sessions am Projekt Fluenta. Details stehen in `docs/`.
 Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluenta-Projektplan.md` im Claude-Projekt „Englisch Lernapp“.
 
-## Feature-Sperre – zuerst lesen (verbindlich ab 30.11.2026)
-- **Erst der Aufräum-Fahrplan, dann neue Features.** Der Fahrplan (Schritte 1–9) und die aktuelle **Statuszeile** stehen ganz oben in `Fluenta-Projektplan.md`. Prüfe die Statuszeile zu Beginn jedes Chats.
-- Solange die Sperre aktiv ist: **keine** neuen Funktionen, Aufgabentypen, Design-Änderungen oder Inhaltspakete. Erlaubt ist nur, was der aktuelle Aufräum-Schritt vorsieht.
-- Fragt der Nutzer nach einem Feature: nicht bauen. Auf Sperre und aktuellen Schritt hinweisen, Backlog-Eintrag formulieren (Vorlage H), zum aktuellen Schritt zurückkehren.
-- Aufheben nur durch ausdrückliche Anweisung des Nutzers („Feature-Sperre aufheben für …“); vorher das Risiko nennen.
-- Nach Schritt 9 gelten Feature-Zyklus und Vorlagen A–H. (→ Doku-Befund D-01)
+## Auftrag (gilt seit 22.12.2026, E-048)
+- **Feature-Sperre aufgehoben.** Der Nutzer hat beauftragt, Fluenta selbstständig fertig zu bauen: Karte, Story, Bosse, Inhalte A1–C1, Online-Spielstand. Vorerst fertiger Stand bis 28.12.2026, fertig bis Jahresende, ein Paket pro Tag.
+- Fertige Zwischenstände dürfen ohne Einzelfreigabe auf `main` (= live), **wenn `test-all` grün ist**. Offene Fragen sammeln und gebündelt im Interview stellen.
+- Kein Geld und keine Guthaben ausgeben ohne ausdrückliches OK. Grafiken (auch 3D) nur selbst gemacht.
+- Spielbar und geprüft geht vor Menge.
 
 ## Grundprinzipien
-- Bei jeder Codeänderung: erst Plan mit betroffenen Dateien, Risiken und Testfällen vorlegen, Freigabe abwarten, dann umsetzen, `node tools/test-all.mjs` ausführen, Doku aktualisieren. Kein Merge ohne grüne Tests; bei mittlerem/großem Aufwand vorher Review in neuem Chat.
+- Bei jeder Codeänderung: Plan mit Risiken und Testfällen machen, umsetzen, `node tools/test-all.mjs` ausführen, Doku aktualisieren. Kein Merge ohne grüne Tests.
 - Nur **ein** Chat arbeitet gleichzeitig am Code.
 - `main` ist immer lauffähig. Jede Änderung auf eigenem Branch (`docs/…`, `fix/B-0xx`, `refactor/n`, später `feature/…`). Merge auf `main` nur bei grünem `test-all`.
 - Erst Entwurf liefern, dann gemeinsam verbessern. Ehrlich auf Schwächen und Risiken hinweisen.
-- Neue Wünsche gegen die Grundsätze und die Feature-Sperre prüfen (kostenlos, offline, ohne KI nutzbar, neutral). Bei Konflikt: sagen und Alternative vorschlagen.
+- Neue Wünsche gegen die Grundsätze prüfen (kostenlos, offline, ohne KI nutzbar, neutral). Bei Konflikt: sagen und Alternative vorschlagen.
 - Aktuelle Dateien: immer aus dem Git-Repo (`main` bzw. aktueller Branch). Das Repo ist die einzige Quelle (E-021); Artifact „Fluenta“ und OneDrive-Ordner sind nur Ausgaben. Nie auf alten Kopien aufbauen.
 
 ## Verbote
@@ -35,7 +34,7 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 - Bei neuen Modi den Rauchtest um den Modus ergänzen. Jeder behobene Fehler bekommt einen Regressionstest, der am kaputten Stand nachweislich rot ist.
 
 ## Versionsregel
-- Bei Änderungen nur `js/version.js` hochzählen (aktuell 2.4.9). Cache-Name und Inhalts-Cache-Bust folgen automatisch. Ohne neue Nummer bekommen installierte Apps die Änderung nicht.
+- Bei Änderungen nur `js/version.js` hochzählen (aktuell 2.5.0). Cache-Name und Inhalts-Cache-Bust folgen automatisch. Ohne neue Nummer bekommen installierte Apps die Änderung nicht.
 - SemVer: 2.4.1 Fix, 2.5.0 Feature/Umbau, 3.0.0 nicht migrierbarer Bruch im Spielstand. Jede Version bekommt einen Tag und einen Eintrag in `CHANGELOG.md`. (Quelle: Projektplan, Grundregel 8 → D-09)
 
 ## Verweise
@@ -51,5 +50,6 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 | Festgelegte Entscheidungen | `docs/07-Entscheidungen.md` |
 | Geplantes, Lücken | `docs/08-Backlog.md` |
 | Rauchtest, Abschluss einer Änderung, bekannte Hinweise | `docs/09-Testplan.md` |
+| Karte, Story-Bibel, Szenen, Logbuch | `docs/11-Story.md` |
 | Audit-Befunde (Schritt 5, später je Review) | `docs/10-Audit.md` |
 | Versionen | `CHANGELOG.md` |

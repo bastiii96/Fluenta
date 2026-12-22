@@ -21,8 +21,10 @@ Fluenta.manifest([
   "vocab-gesundheit.js",
   "vocab-2.js",
   "vocab-verwechslung.js",
+  "vocab-a1.js",
   "dialogs.js",
   "dialogs-2.js",
   "reading.js",
-  "curriculum.js"
+  "curriculum.js",
+  "story.js"
 ]);

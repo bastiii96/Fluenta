@@ -4,6 +4,22 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.5.0] – 22.12.2026
+Spielwelt: Aus der Liste wird eine Seekarte mit Geschichte (E-048 bis E-054).
+### Neu
+- Inselkarte mit 30 Inseln in 5 Akten, wachsendem Schiff, Zwischenboss je Insel und Endboss je Niveau; Übersicht „Seekarte“ (F-083).
+- Story „Das Logbuch der Marlen“: Szenen, 30 Fundstücke, 60 Logbuchseiten zum Lesen und Anhören.
+- 553 neue A1-Wörter in 28 Themengruppen (jetzt rund 1.300 Wörter); Lernpfad mit 6 statt 3 Stufen je Niveau.
+- Sprechen mit eigener Aufnahme (F-088), Technik für Hörtexte (F-086), Minispiele (F-084), Kleidung und Hüte (F-085), „Fehler melden“ (F-087).
+- Anleitung für den Home-Bildschirm, Datenhinweis, Warnung bei fehlgeschlagenem Speichern, Bitte um dauerhaften Speicher.
+### Geändert
+- Wiederholung: Karten steigen nur bei Fälligkeit auf, „sicher“ erst ab Stufe 3 (E-049, B-101). Bei 8 oder mehr fälligen Karten kommt die Wiederholung zuerst.
+- Tagesziel in Minuten, höchstens 20 (E-050). Bosse haben auch in kurzen Stufen rund 12 Fragen.
+- Lange Texte werden satzweise vorgelesen. Spracherkennung entfällt (E-051).
+### Tests
+- Neue Rauchtest-Pfade: Karte, Story, Wiederholung, Hörtext, Sprechen, Minispiele. Rauchtest rechnet immer in Berliner Zeit. Fingerabdruck bewusst neu gesetzt (Lernpfad, Lernlogik, Inhalte).
+- `check-content` prüft die Story.
+
 ## [2.4.9] – 02.12.2026
 Aufräum-Schritt 7: Testplan und Testabdeckung. **Keine Änderung an der App** (nur `js/version.js`); neue Nummer, damit installierte Apps einen sauberen Stand haben.
 ### Tests

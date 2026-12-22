@@ -1,7 +1,7 @@
 # 02 – Didaktik
 
 ## Lernmethoden (wissenschaftliche Grundlage, nicht aufweichen)
-- Abrufen statt Wiederlesen (Fragen, selbst schreiben) und verteiltes Wiederholen (Leitner 1/3/7/16/35/75 Tage) – Dunlosky u. a. 2013.
+- Abrufen statt Wiederlesen (Fragen, selbst schreiben) und verteiltes Wiederholen (Leitner 1/3/7/16/35/75 Tage, Aufstieg nur bei Fälligkeit, E-049) – Dunlosky u. a. 2013.
 - Mastery Learning: nächste Stufe erst ab 80 % im Boss (Bloom 1968, Kulik u. a. 1990).
 - Explizite Grammatik + erklärendes Feedback (Norris & Ortega 2000, Lyster & Saito 2010).
 - Stern 2 und 3 einer Einheit nur an einem späteren Tag als der vorige Stern (verteiltes Lernen).

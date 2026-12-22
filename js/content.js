@@ -19,7 +19,8 @@
     sets: {},
     curr: null,
     stages: [],
-    units: {}
+    units: {},
+    story: null
   });
   let currDef = null;
   let manifestFiles = null;
@@ -35,6 +36,9 @@
     },
     curriculum(list) {
       currDef = list;
+    },
+    story(def) {
+      C.story = def;
     },
     pack(p) {
       C.packs.push(p);
@@ -76,6 +80,7 @@
     C.problems = [];
     manifestFiles = null;
     currDef = null;
+    C.story = null;
     await loadScript("content/" + L.folder + "/manifest.js" + bust());
     if (!manifestFiles) {
       C.problems.push("content/" + L.folder + "/manifest.js fehlt");
@@ -100,7 +105,7 @@
   /* Import läuft isoliert in einem Sandbox-iframe (eigener, leerer Ursprung): Eine fremde Paketdatei kann dort
      Code enthalten, kommt aber weder an den Spielstand (localStorage) noch an die Liga-Adresse.
      Zurück kommen nur reine Daten (JSON). */
-  const SANDBOX = `<script>onmessage=e=>{const got=[];const stub={pack:p=>got.push(p),manifest(){},languages(){},curriculum(){}};
+  const SANDBOX = `<script>onmessage=e=>{const got=[];const stub={pack:p=>got.push(p),manifest(){},languages(){},curriculum(){},story(){}};
     try{const t=String(e.data).trim();if(t.startsWith("{"))got.push(JSON.parse(t));else new Function("Fluenta",t)(stub);
     parent.postMessage({ok:1,packs:JSON.parse(JSON.stringify(got))},"*")}catch(x){parent.postMessage({ok:0,err:String(x&&x.message||x)},"*")}}<\/script>`;
   function evalIsolated(text) {
@@ -274,6 +279,7 @@
           rub: r.rub || "alltag",
           title: r.title || "",
           text: r.text,
+          listen: !!r.listen,
           qs: []
         };
         r.q.forEach((x, i) => {
@@ -378,9 +384,10 @@
         ref,
         key: ref,
         kind: "r",
-        kn: KINDN.r,
+        kn: r.listen ? "Hören" : KINDN.r,
+        listen: r.listen,
         title: r.title,
-        sub: r.qs.length + " Fragen zum Text + Dialoge",
+        sub: r.qs.length + (r.listen ? " Fragen zum Gehörten" : " Fragen zum Text + Dialoge"),
         lv: r.lv,
         rub: r.rub,
         stage: stage.id,

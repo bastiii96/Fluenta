@@ -39,7 +39,7 @@
     color: F.COLORS[0],
     created: F.today(),
     onb: false,
-    goal: { level: 2, minutes: 10, date: "", rubrics: ["alltag", "reisen"] },
+    goal: { level: 2, minutes: 15, date: "", rubrics: ["alltag", "reisen"] },
     self: 1,
     place: null,
     level: 0,
@@ -66,6 +66,8 @@
     boss: {},
     endboss: {},
     bossFail: {},
+    reports: [], // gemeldete Aufgaben (F-087), bleiben auf dem Gerät, bis sie geteilt werden
+    story: { seen: {} }, // gesehene Szenen und Logbuchseiten (js/world.js)
     open: {},
     sync: { last: 0 }, // Anmeldestand und Server-Revision liegen je Liga in fluenta.dev.<id> (F.devRec), nicht im Spielstand
     updatedAt: 0,
@@ -229,6 +231,8 @@
     st.updatedAt = Date.now();
     if (!ls.set(KS(st.id), st)) {
       st.rev = base; // Schreiben fehlgeschlagen (Speicher voll o. Ä., B-065): Revision nicht verbrauchen
+      if (!F.saveWarned && F.toast) F.toast("Achtung: Dein Fortschritt konnte nicht gespeichert werden. Ist der Speicher voll?");
+      F.saveWarned = true;
       return false;
     }
     const list = F.profiles();
@@ -319,18 +323,26 @@
     const r = F.S.srs[id];
     return r && r.d <= F.today();
   };
-  F.grade = function (id, ok) {
+  /* Eine Stufe höher geht es nur, wenn die Karte neu oder fällig ist (E-049): Mehrmals richtig am selben Tag oder
+     vor der Fälligkeit zählt als Übung, verlängert den Abstand aber nicht. sure = neu und ohne Hilfe selbst
+     geschrieben: gilt als vorhandenes Wissen und steigt gleich auf Stufe 3 (nächste Prüfung in 7 Tagen). */
+  F.grade = function (id, ok, sure) {
     const S = F.S;
-    const r = S.srs[id] || { s: 0, d: F.today(), ok: 0, ko: 0 };
-    if (ok) {
-      r.s = Math.min(6, r.s + 1);
-      r.ok++;
-    } else {
+    const t = F.today();
+    const isNew = !S.srs[id];
+    const r = S.srs[id] || { s: 0, d: t, ok: 0, ko: 0 };
+    if (!ok) {
       r.s = 1;
       r.ko++;
+      r.d = F.addDays(t, INT[1]);
+    } else {
+      r.ok++;
+      if (isNew || (r.d <= t && r.l !== t)) {
+        r.s = isNew && sure ? 3 : Math.min(6, r.s + 1);
+        r.d = F.addDays(t, INT[r.s]);
+      }
     }
-    r.d = F.addDays(F.today(), INT[r.s]);
-    r.l = F.today();
+    r.l = t;
     S.srs[id] = r;
     if (ok && S.err[id]) {
       S.err[id].fix = (S.err[id].fix || 0) + 1;
@@ -360,10 +372,19 @@
       .sort((a, b) => F.S.srs[a].d.localeCompare(F.S.srs[b].d))
       .map(F.find);
   };
-  F.learnedCount = () => F.C.v.filter(v => (F.S.srs[v.id] || {}).s >= 2).length;
+  /* „Gelernt“ heißt: an mindestens drei verschiedenen Tagen mit wachsendem Abstand richtig – oder schon beim ersten
+     Mal frei geschrieben. Nach einem Fehler beginnt die Zählung neu (B-101). */
+  F.isLearned = id => ((F.S.srs[id] || {}).s || 0) >= 3;
+  F.learnedCount = () => F.C.v.filter(v => F.isLearned(v.id)).length;
+  F.seenCount = () => F.C.v.filter(v => F.S.srs[v.id]).length;
 
   /* ---------- XP, Tagesziel, Serie ---------- */
   F.goalXP = () => F.S.goal.minutes * 30; // ca. 30 XP pro Lernminute (eine Lektion von 5 Min bringt 150–250 XP)
+  F.minToday = () => Math.floor((F.S.time[F.today()] || 0) / 60);
+  F.dayDone = () => F.minToday() >= F.S.goal.minutes;
+  /* Ab so vielen fälligen Karten kommt die Wiederholung vor neuem Stoff (E-049) */
+  F.REV_FIRST = 8;
+  F.reviewFirst = () => F.dueList().length >= F.REV_FIRST;
   F.xpToday = () => F.S.xp.days[F.today()] || 0;
   F.weekXP = (wk = F.weekOf(new Date())) => wk.days.reduce((s, d) => s + (F.S.xp.days[d] || 0), 0);
   F.dayRec = function () {
@@ -659,7 +680,39 @@
       speechSynthesis.onvoiceschanged = pickVoice;
     } catch (e) {}
   }
-  F.speak = function (t, rate) {
+  /* Längeren Text satzweise vorlesen: iOS und Android brechen lange Ausgaben ab. Ein neuer Aufruf stoppt den alten. */
+  let longRun = 0;
+  F.sentences = t => String(t).match(/[^.!?…]+[.!?…]+["'”’)]*\s*|[^.!?…]+$/g) || [];
+  /* Text in Sprechstücke zerlegen. „Name: …“ am Zeilenanfang wird nicht mitgelesen, jede Person klingt etwas anders. */
+  F.speechParts = function (text) {
+    const who = [];
+    const out = [];
+    for (const line of String(text).split("\n")) {
+      const m = line.match(/^([A-Z][A-Za-z.]*(?: [A-Z][a-z]+)?): /);
+      if (m && !who.includes(m[1])) who.push(m[1]);
+      for (const x of F.sentences(m ? line.slice(m[0].length) : line))
+        if (x.trim()) out.push({ t: x.trim(), pitch: m ? [1, 0.75, 1.3][who.indexOf(m[1]) % 3] : 1 });
+    }
+    return out;
+  };
+  F.speakLong = async function (t, rate, onSent, from = 0) {
+    const run = ++longRun;
+    const list = F.speechParts(t);
+    for (let i = from; i < list.length; i++) {
+      if (run !== longRun) return false;
+      onSent && onSent(i, list.length);
+      await F.speak(list[i].t, rate, list[i].pitch);
+    }
+    return run === longRun;
+  };
+  F.stopSpeak = function () {
+    longRun++;
+    try {
+      speechSynthesis.cancel();
+    } catch (e) {}
+  };
+  F.speak = function (t, rate, part) {
+    if (!part) longRun++; // part = Tonhöhe innerhalb von speakLong
     t = String(t || "")
       .replace(/___/g, "blank")
       .slice(0, 500);
@@ -670,17 +723,19 @@
         u.lang = voice ? voice.lang : F.L ? F.L.speech : "en-GB";
         if (voice) u.voice = voice;
         u.rate = rate || (F.S ? F.S.settings.rate : 0.95);
+        if (part) u.pitch = part;
         u.onend = res;
         u.onerror = res;
         speechSynthesis.cancel();
         speechSynthesis.speak(u);
-        setTimeout(res, 9000);
+        setTimeout(res, Math.max(9000, t.length * 130)); // manche Geräte melden das Ende nie
       } catch (e) {
         res();
       }
     });
   };
-  F.canListen = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  /* Aufnahme nur zum eigenen Vergleich: bleibt im Arbeitsspeicher, wird nie gesendet oder gespeichert (E-051) */
+  F.canRecord = () => !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
   let AC = null;
   F.beep = function (ok) {
