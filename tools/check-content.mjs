@@ -24,8 +24,9 @@ const H = (where, msg) => hints.push(`${where}: ${msg}`);
 
 let files = [];
 let curr = [];
+let story = null;
 const packs = [];
-const ctx = { Fluenta: { manifest: f => (files = f), curriculum: c => (curr = c), languages() {}, pack: p => packs.push(p) } };
+const ctx = { Fluenta: { manifest: f => (files = f), curriculum: c => (curr = c), languages() {}, story: s => (story = s), pack: p => packs.push(p) } };
 vm.createContext(ctx);
 const run = (file, tag) => {
   try {
@@ -157,6 +158,44 @@ for (const s of curr) {
   }
   const n = (s.units || []).length;
   if (n < 5 || n > 10) H(S, `${n} Pflicht-Einheiten (Ziel 5–10)`);
+}
+
+/* Story (docs/11): jede Stufe braucht Insel, Boss, Fundstück und zwei Logbuchseiten; Personen müssen existieren */
+if (story) {
+  const cards = (where, list) => {
+    for (const c of list || []) {
+      if (!Array.isArray(c) || c.length < 2 || c.some(x => !String(x || "").trim())) E(where, "Karte braucht [Person, Text(, Übersetzung)]");
+      else if (c[0] !== "ich" && !(story.people || {})[c[0]]) E(where, `unbekannte Person ${c[0]}`);
+    }
+  };
+  const boss = (where, b) => {
+    if (!Array.isArray(b) || b.length !== 4 || !["f", "m"].includes(b[3])) E(where, "boss braucht [Name, Rolle, Satz, f/m]");
+  };
+  cards("story › prologue", story.prologue);
+  cards("story › goal", story.goal);
+  for (const lv of ["A1", "A2", "B1", "B2", "C1"]) {
+    const a = (story.acts || {})[lv];
+    if (!a || !a.title) E(`story › ${lv}`, "Akt fehlt");
+    else {
+      boss(`story › ${lv}`, a.boss);
+      cards(`story › ${lv} intro`, a.intro);
+      cards(`story › ${lv} outro`, a.outro);
+    }
+  }
+  for (const id of stageIds) {
+    const s = (story.stages || {})[id];
+    const W = `story › ${id}`;
+    if (!s) {
+      E(W, "keine Insel für diese Stufe");
+      continue;
+    }
+    if (!s.island) E(W, "ohne island");
+    boss(W, s.boss);
+    if (!Array.isArray(s.item) || s.item.length !== 2) E(W, "item braucht [Symbol, Name]");
+    if (!Array.isArray(s.log) || s.log.length !== 2 || s.log.some(p => !p[0] || !p[1])) E(W, "log braucht zwei Seiten [Englisch, Deutsch]");
+    cards(W + " arrive", s.arrive);
+    cards(W + " win", s.win);
+  }
 }
 
 /* Eingefrorene IDs (B-064): mit der echten App-Logik laden und gegen tools/ids-frozen.json prüfen */

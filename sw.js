@@ -17,6 +17,7 @@ const SHELL = [
   "config.js",
   "manifest.webmanifest",
   "css/app.css",
+  "css/world.css",
   "img/icon.svg",
   "img/icon-192.png",
   "img/icon-512.png",
@@ -27,6 +28,7 @@ const SHELL = [
   "js/league.js",
   "js/check.js",
   "js/session.js",
+  "js/world.js",
   "js/views.js",
   "js/main.js"
 ];
@@ -36,7 +38,7 @@ const CONTENT = [];
 try {
   let langs = [];
   let files = [];
-  self.Fluenta = { languages: l => (langs = l || []), manifest: f => (files = f || []), pack() {}, curriculum() {} };
+  self.Fluenta = { languages: l => (langs = l || []), manifest: f => (files = f || []), pack() {}, curriculum() {}, story() {} };
   importScripts("content/languages.js");
   CONTENT.push("content/languages.js" + Q);
   for (const L of langs) {

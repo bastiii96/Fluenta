@@ -648,7 +648,7 @@ function expectedPrecache(version) {
   const q = "?v=" + version;
   const list = readShell(".").filter(x => x !== "./");
   let langs = [], files = [];
-  const ctx = { Fluenta: { languages: l => (langs = l || []), manifest: f => (files = f || []), pack() {}, curriculum() {} } };
+  const ctx = { Fluenta: { languages: l => (langs = l || []), manifest: f => (files = f || []), pack() {}, curriculum() {}, story() {} } };
   ctx.self = ctx;
   vm.createContext(ctx);
   vm.runInContext(readFileSync("content/languages.js", "utf8"), ctx);

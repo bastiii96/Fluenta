@@ -1535,9 +1535,7 @@
       !(q.retry && r.ok && F.S.srs[it.id] && F.S.srs[it.id].l === F.today() && F.S.srs[it.id].ko > 0 && false)
     ) {
       if (!q.retry && !(q.recall && r.ok)) {
-        const isNew = !F.S.srs[it.id];
-        F.grade(it.id, r.ok);
-        if (q.adaptive && isNew && r.ok && !q.hinted) F.grade(it.id, true);
+        F.grade(it.id, r.ok, q.adaptive && q.type === "vtype" && !q.hinted);
       } else if (r.ok && F.S.err[it.id]) F.S.err[it.id].fix = (F.S.err[it.id].fix || 0) + 1;
       if (!r.ok) F.noteError(it.id, q.ansText);
       if (q.rev && r.ok) F.dayRec().reviewOk++;
@@ -1651,6 +1649,7 @@
     $("#fDone").onclick = () => {
       closeUI();
       F.render();
+      if (s.after) F.afterWin(s.after, () => F.render()); // Schlussszene und Fundstück (js/world.js)
     };
     const fw = $("#fWeak");
     if (fw)
@@ -1815,35 +1814,28 @@
   };
 
   /* ================= Bosse ================= */
-  const BOSSN = {
-    "A1.1": "Hank",
-    "A1.2": "Molly",
-    "A1.3": "Rex",
-    "A2.1": "Greta",
-    "A2.2": "Otis",
-    "A2.3": "Wanda",
-    "B1.1": "Duke",
-    "B1.2": "Iris",
-    "B1.3": "Boris",
-    "B2.1": "Vera",
-    "B2.2": "Magnus",
-    "B2.3": "Sybil",
-    "C1.1": "Edgar",
-    "C1.2": "Odette",
-    "C1.3": "Maximilian"
-  };
-  const ENDN = {
-    A1: "Mr. Basic",
-    A2: "Mrs. Routine",
-    B1: "Captain Fluent",
-    B2: "Professor Nuance",
-    C1: "Lady Eloquence"
-  };
   const BOSSBG = { A1: "#17b890", A2: "#2d9cdb", B1: "#5b4cf5", B2: "#e84393", C1: "#24183d" };
-  F.bossName = st => BOSSN[st.id] || "Wächter " + st.id;
-  F.endName = lv => ENDN[lv] || "Endboss " + lv;
+  /* Name, Rolle und Satz der Bosse kommen aus der Story (content/<sprache>/story.js). Ohne Story: neutrale Namen. */
+  const bossDef = key => {
+    const s = F.C.story;
+    if (!s) return null;
+    const x = key.startsWith("end:") ? (s.acts || {})[key.slice(4)] : (s.stages || {})[key];
+    return (x && x.boss) || null;
+  };
+  F.bossName = st => (bossDef(st.id) || ["Wächter " + st.id])[0];
+  F.endName = lv => (bossDef("end:" + lv) || ["Endboss " + lv])[0];
+  F.bossRole = key => (bossDef(key) || ["", ""])[1];
+  F.bossLine = key => (bossDef(key) || ["", "", ""])[2];
   F.bossFace = function (key, lv, mood, size, crown) {
-    return F.face(F.avFromSeed("boss:" + key), BOSSBG[lv] || "#5b4cf5", mood, size, { crown, shirt: "#24183d" });
+    const av = F.avFromSeed("boss:" + key);
+    const d = bossDef(key);
+    if (d) {
+      const w = d[3] === "f" ? [3, 4, 5, 6] : [0, 1, 7, 8];
+      av.h = w[F.hash("h:" + key) % w.length];
+      if (d[3] === "f") av.b = 0;
+      else if (!av.b && F.hash("b:" + key) % 2) av.b = 2;
+    }
+    return F.face(av, BOSSBG[lv] || "#5b4cf5", mood, size, { crown, shirt: "#24183d" });
   };
 
   /* Aufgaben für Bosse: je Einheit gezielt, Schwerpunkt auf Selbst-Formulieren (tippen, übersetzen, Fehler finden) */
@@ -1944,7 +1936,7 @@
       label: `Boss-Kampf · Stufe ${st.id} · ${st.title}`,
       line: direct
         ? "Du traust dich direkt? Besiegst du mich, ist die Stufe geschafft."
-        : "Zeig mir, dass du alles aus dieser Stufe wirklich kannst.",
+        : F.bossLine(st.id) || "Zeig mir, dass du alles aus dieser Stufe wirklich kannst.",
       topics: units.map(u => u.title),
       queue: q,
       face: (size, mood) => F.bossFace(st.id, st.lv, mood, size),
@@ -1952,6 +1944,7 @@
       done: (win, hits, weak, s) => {
         F.S.bossFail[st.id] = win ? [] : Object.keys(weak);
         if (win) {
+          s.after = { stage: st.id };
           const first = !F.stageWon(st);
           F.S.boss[st.id] = F.today();
           units.forEach(u => {
@@ -2000,13 +1993,14 @@
       label: `Endboss · Niveau ${lv} · ${F.LVN[lv]}`,
       line: direct
         ? `Du willst ${lv} überspringen? Dann beweis, dass du alles aus ${lv} beherrschst.`
-        : `Alles aus ${lv} in einem Kampf. Wer mich besiegt, ist bereit für ${next || "die Meisterklasse"}.`,
+        : F.bossLine("end:" + lv) || `Alles aus ${lv} in einem Kampf. Wer mich besiegt, ist bereit für ${next || "die Meisterklasse"}.`,
       topics: sts.map(st => `${st.id} ${st.title}`),
       queue: q,
       face: (size, mood) => F.bossFace("end:" + lv, lv, mood, size, true),
       unitOf: it => unitOfItem(it, units),
       done: (win, hits, weak, s) => {
         if (win) {
+          s.after = { level: lv, goal: F.S.goal.level };
           const first = !F.S.endboss[lv] || F.S.endboss[lv] === "frei";
           F.S.endboss[lv] = F.today();
           sts.forEach(st => {

@@ -51,6 +51,7 @@
     v.classList.add("view-enter");
     (({ lernen: viewLearn, ueben: viewPractice, liga: viewLeague, profil: viewProfile })[TAB] || viewLearn)(v);
     window.scrollTo(0, 0);
+    if (TAB === "lernen") centerMap();
   };
 
   /* ---------- Sheet (Dialog von unten / mittig am PC) ----------
@@ -384,7 +385,7 @@
       v.innerHTML = `<div class="onb">${steps}<span class="lbl">Schritt 3 von 5 · Ziel</span><h1>Wohin willst du?</h1>
         <div class="card"><b>Ziel-Niveau</b><div class="seg" id="obLv">${F.LV.map((l, i) => `<button class="chip ${g.level === i ? "on" : ""}" data-i="${i}">${l} <small>${F.LVN[l]}</small></button>`).join("")}</div>
         <p class="small mute">A2: einfache Alltagssituationen. B1: Reisen, Alltag, einfache Gespräche im Job sicher. B2: Meetings, Mails und Diskussionen ohne Hilfe. C1: nahezu mühelos, auch fachlich.</p></div>
-        <div class="card"><b>Zeit pro Tag</b><div class="seg" id="obMin">${[5, 10, 15, 20, 30].map(m => `<button class="chip ${g.minutes === m ? "on" : ""}" data-m="${m}">${m} Min</button>`).join("")}</div><p class="small mute">Daraus ergibt sich dein Tagesziel (${F.goalXP()} XP). Jederzeit änderbar.</p></div>
+        <div class="card"><b>Zeit pro Tag</b><div class="seg" id="obMin">${[5, 10, 15, 20].map(m => `<button class="chip ${g.minutes === m ? "on" : ""}" data-m="${m}">${m} Min</button>`).join("")}</div><p class="small mute">Daraus ergibt sich dein Tagesziel (${F.goalXP()} XP). Jederzeit änderbar.</p></div>
         <button class="btn primary wide" id="obNext">Weiter</button><button class="link center" id="obBack">Zurück</button></div>`;
       $("#obLv").onclick = e => {
         const b = e.target.closest("[data-i]");
@@ -490,125 +491,109 @@
   };
 
   /* ================= Lernen ================= */
-  const KIC = { g: IC.book, v: IC.cards, r: IC.chat };
-  function stepHero(ns) {
+  let OPENST = {};
+  let CENTER = true; // nach dem Zeichnen zur aktuellen Stelle der Karte scrollen
+  /* Untere Leiste: was als Nächstes dran ist. Fällige Wiederholungen gehen vor neuem Stoff (E-049). */
+  function dockHtml(ns) {
     const S = F.S;
     const due = F.dueList().length;
-    if (!ns)
-      return `<section class="hero"><div class="hero-txt"><span class="lbl">Alles geschafft</span><h2>Du hast den Lernpfad durch!</h2><p>Wiederhole, übe frei oder fordere Freunde heraus.</p></div></section>`;
-    if (ns.kind === "boss") {
-      const st = ns.stage;
-      return `<section class="hero boss"><div class="hero-txt"><span class="lbl">Stufe ${st.id} · Boss-Kampf</span><h2>${esc(F.bossName(st))} wartet</h2><p>Alle Einheiten von „${esc(st.title)}“ geschafft. Besiege den Boss mit 80 %, dann öffnet sich die nächste Stufe.</p>
-        <button class="btn sun" id="goNext">${IC.swords} Kampf starten</button></div><div class="hero-m">${F.bossFace(st.id, st.lv, "grim", 96)}</div></section>`;
+    const min = F.minToday(),
+      goal = S.goal.minutes;
+    const p = Math.min(100, Math.round((min / goal) * 100));
+    const d = F.dayRec();
+    const qs = F.questsToday();
+    const qd = qs.filter(q => d.done.includes(q.id) || q.v(d) >= q.goal()).length;
+    const revFirst = F.reviewFirst();
+    let lbl, title, sub, btn, face;
+    if (revFirst) {
+      lbl = "Zuerst wiederholen";
+      title = `${due} Karten sind fällig`;
+      sub = "Kurz auffrischen, bevor Neues dazukommt.";
+      btn = `${IC.rep} Wiederholen`;
+      face = F.mascot("think", 54);
+    } else if (!ns) {
+      lbl = "Alles geschafft";
+      title = "Du hast die ganze Karte befahren";
+      sub = "Wiederhole oder übe frei.";
+      btn = `${IC.rep} Wiederholen`;
+      face = F.mascot("happy", 54);
+    } else if (ns.kind === "boss") {
+      lbl = `Stufe ${ns.stage.id} · Zwischenboss`;
+      title = F.bossName(ns.stage) + " wartet auf dich";
+      sub = F.bossRole(ns.stage.id);
+      btn = `${IC.swords} Kampf starten`;
+      face = F.bossFace(ns.stage.id, ns.stage.lv, "grim", 54);
+    } else if (ns.kind === "endboss") {
+      lbl = `Endboss ${ns.lv}`;
+      title = F.endName(ns.lv);
+      sub = F.bossRole("end:" + ns.lv);
+      btn = `${IC.swords} Herausfordern`;
+      face = F.bossFace("end:" + ns.lv, ns.lv, "grim", 54, true);
+    } else {
+      const u = ns.unit,
+        us = F.uState(u.key);
+      const w = u.kind === "v" ? F.wordsOfUnit(u) : null;
+      const n = w ? w.filter(x => S.srs[x.id]).length : 0;
+      lbl = `${ns.deepen ? "Vertiefen" : "Weiter"} · Stufe ${ns.stage.id} · ${u.kn}`;
+      title = u.title;
+      sub = w ? (n && n < w.length ? `${n} von ${w.length} Wörtern` : `${w.length} Wörter`) : u.kind === "g" ? "ca. 5 Minuten" : u.sub;
+      btn = `${us.st || n ? "Weiter" : "Starten"} ${IC.arrow}`;
+      face = F.mascot("happy", 54);
     }
-    if (ns.kind === "endboss") {
-      const lv = ns.lv;
-      return `<section class="hero boss end"><div class="hero-txt"><span class="lbl">Niveau ${lv} · Endboss</span><h2>${esc(F.endName(lv))}</h2><p>Der letzte Kampf auf ${lv}. Gewinnst du, steigst du auf ${F.LV[F.LV.indexOf(lv) + 1] || "Meisterstatus"} auf.</p>
-        <button class="btn sun" id="goNext">${IC.swords} Endboss herausfordern</button></div><div class="hero-m">${F.bossFace("end:" + lv, lv, "grim", 100, true)}</div></section>`;
-    }
-    const u = ns.unit;
-    const st = ns.stage;
-    const us = F.uState(u.key);
-    const i = st.units.indexOf(u);
-    const extra =
-      u.kind === "v"
-        ? (() => {
-            const w = F.wordsOfUnit(u);
-            const n = w.filter(x => S.srs[x.id]).length;
-            return n && n < w.length ? `${n}/${w.length} Wörter` : `${w.length} Wörter`;
-          })()
-        : u.kind === "r"
-          ? "Text + Dialoge"
-          : "ca. 5 Min";
-    return `<section class="hero"><div class="hero-txt"><span class="lbl">${ns.deepen ? "Vertiefen" : "Weiter geht's"} · Stufe ${st.id} · ${i + 1}/${st.units.length}</span><h2>${esc(u.title)}</h2><p>${esc(u.kind === "g" ? u.sub : u.kind === "v" ? "Neue Wörter erst erkennen, dann selbst schreiben." : "Einen kurzen Text verstehen und passend antworten.")}</p>
-      <div class="meta"><span class="kchip">${KIC[u.kind]}${u.kn}</span><span>${F.stars(us.st)}</span><span>${extra}</span>${due ? `<span>+ ${due} fällig</span>` : ""}</div>
-      <button class="btn sun" id="goNext">${us.st ? "Weiter üben" : "Starten"} ${IC.arrow}</button></div><div class="hero-m">${F.mascot("happy", 92)}</div></section>`;
+    if (F.dayDone() && !revFirst) sub = "Genug für heute, Tagesziel geschafft. Weiterlernen geht trotzdem.";
+    return `<section class="dock" id="dock"><div class="dockrow"><span class="dockface">${face}</span><div class="docktxt"><span class="lbl">${esc(lbl)}</span><b>${esc(title)}</b><small>${esc(sub)}</small></div>
+      <button class="btn sun" id="goNext">${btn}</button></div>
+      <div class="dockbar"><button class="dchip day ${p >= 100 ? "done" : ""}" id="goDay" style="--p:${p}" aria-label="Tagesziel: ${min} von ${goal} Minuten"><i></i><span class="num">${min}/${goal} Min</span></button><button class="dchip" id="goQuests" aria-label="Tagesaufgaben">${IC.trophy}<span>${qd}/${qs.length}</span></button><button class="dchip ${due ? "hot" : ""}" id="goRev" aria-label="Wiederholen" ${due ? "" : "disabled"}>${IC.rep}<span>${due}</span></button>${revFirst && ns ? `<button class="dchip skip" id="goNew">Neues ${IC.arrow}</button>` : ""}</div></section>`;
   }
-  function stageHtml(st, open, nextKey) {
-    const S = F.S;
-    const unl = F.stageUnlocked(st);
-    const won = F.stageWon(st);
-    const pr = F.stageProgress(st);
-    const ready = F.bossReady(st);
-    const extras = st.extra.filter(u => F.hasRub(u.rub));
-    const fail = S.bossFail[st.id] || [];
-    const nodes =
-      st.units
-        .map((u, i) => {
-          const us = F.uState(u.key);
-          const op = F.unitOpen(u);
-          const cls = !op ? "locked" : us.st >= 3 ? "done" : us.st ? "part" : "open";
-          return `<button class="node ${cls} ${u.key === nextKey ? "next" : ""}" data-u="${esc(u.key)}" style="--off:${[0, 1, 2, 1][i % 4]}"><span class="dot">${!op ? IC.lock : KIC[u.kind]}</span><span class="nt"><small>${u.kn}${fail.includes(u.key) ? ' · <em class="warnc">nochmal üben</em>' : ""}</small><b>${esc(u.title)}</b><span>${F.stars(us.st)}${u.kind === "v" ? ` · ${F.wordsOfUnit(u).filter(w => S.srs[w.id]).length}/${F.wordsOfUnit(u).length} Wörter` : us.best ? ` · ${us.best} %` : ""}</span></span></button>`;
-        })
-        .join("") +
-      extras
-        .map(u => {
-          const us = F.uState(u.key);
-          return `<button class="node extra ${us.st ? "part" : "open"}" data-u="${esc(u.key)}" style="--off:1"><span class="dot">${KIC[u.kind]}</span><span class="nt"><small>Extra · ${u.kn}</small><b>${esc(u.title)}</b><span>${F.stars(us.st)}</span></span></button>`;
-        })
-        .join("") +
-      `<button class="node bossnode ${won ? "won" : ready ? "ready" : "wait"}" data-boss="${esc(st.id)}"><span class="dot big">${F.bossFace(st.id, st.lv, won ? "sad" : "grim", 58)}</span><span class="nt"><small>Boss-Kampf</small><b>${esc(F.bossName(st))}</b><span>${won ? (S.boss[st.id] === "frei" ? "freigeschaltet" : "besiegt ✓") : ready ? "bereit, 80 % zum Sieg" : `erst alle ${pr.n} Einheiten mit Stern`}</span></span></button>`;
-    return `<section class="stage ${won ? "won" : ""} ${unl ? "" : "lockd"}" data-st="${esc(st.id)}">
-      <button class="stage-h" data-tog="${esc(st.id)}"><span class="stnum">${won ? IC.ok : unl ? esc(st.id.split(".")[1]) : IC.lock}</span><span class="sth"><small>Stufe ${esc(st.id)}</small><b>${esc(st.title)}</b></span><span class="stp num">${pr.d}/${pr.n}</span></button>
-      <div class="bar thin ${won ? "good" : ""}"><i style="width:${Math.round(pr.p * 100)}%"></i></div>
-      ${open ? `<p class="can">${esc(st.can)}</p>${unl ? `<div class="path">${nodes}</div>` : `<p class="small mute center">Besiege den Boss der vorherigen Stufe, um diese Stufe zu öffnen.</p>`}` : ""}
-    </section>`;
-  }
-  let OPENST = {};
   function viewLearn(v) {
     const S = F.S;
     const vl = F.clamp(S.viewLevel ?? S.maxLevel, 0, 4);
     const lv = F.LV[vl];
     const ns = F.nextStep();
-    const x = F.xpToday(),
-      g = F.goalXP(),
-      p = Math.min(100, Math.round((x / g) * 100));
-    const d = F.dayRec();
-    const due = F.dueList().length;
-    const qs = F.questsToday();
-    const qd = qs.filter(q => d.done.includes(q.id) || q.v(d) >= q.goal()).length;
     const sts = F.stagesOf(lv);
-    const cur = ns && ns.stage ? ns.stage.id : null;
     const locked = vl > S.maxLevel;
+    const cur = ns && ns.stage ? ns.stage.id : null;
+    const open = {};
+    for (const st of sts) open[st.id] = OPENST[st.id] ?? (st.id === cur || (!cur && F.stageUnlocked(st) && !F.stageWon(st)));
+    const pages = F.newLogPages();
     v.innerHTML = `
       ${S.league.msg ? `<div class="card banner"><b>Wochenabschluss</b><p>${esc(S.league.msg)}</p><button class="link" id="msgOk">OK</button></div>` : ""}
-      ${stepHero(ns)}
-      ${S.level > 0 && F.checkPool().length >= 12 ? `<section class="card flat checkcard"><div class="spread"><div><b>Wortschatz-Lücken prüfen</b><p class="small mute">${F.checkPool().length} Wörter unter ${F.LV[S.level]} hast du in Fluenta noch nicht gehabt. 12 pro Runde, was sitzt, ist sofort erledigt.</p></div><button class="btn ghost" id="goCheck">Prüfen</button></div></section>` : ""}
-      <section class="card daily"><div class="ring sm ${p >= 100 ? "done" : ""}" style="--p:${p}"><div>${p}%</div></div>
-        <div class="dtxt"><b>Tagesziel</b><span class="small mute num">${x} / ${g} XP</span></div>
-        <button class="dchip" id="goQuests">${IC.trophy}<span>${qd}/${qs.length}</span></button>
-        <button class="dchip ${due ? "hot" : ""}" id="goRev" ${due ? "" : "disabled"}>${IC.rep}<span>${due}</span></button></section>
-      <section class="pathsec"><div class="spread"><h2>Lernpfad</h2><button class="link" id="pathHelp">${IC.bulb} So funktioniert's</button></div>
-        <div class="lvtabs" id="lvTabs">${F.LV.map((l, i) => {
-          const pc = Math.round(F.levelProgress2(l) * 100);
-          return `<button class="lvt ${i === vl ? "on" : ""} ${i > S.maxLevel ? "lock" : ""} ${F.levelDone(l) ? "fin" : ""}" data-i="${i}" style="--p:${i > S.maxLevel ? 0 : pc}"><b>${i > S.maxLevel ? IC.lock : ""}${l}</b><small>${i > S.maxLevel ? "gesperrt" : F.levelDone(l) ? "fertig" : pc + " %"}</small></button>`;
-        }).join("")}</div>
-        <div class="lvhead"><b>${lv} · ${F.LVN[lv]}</b><span class="small mute">${sts.length} Stufen · ${sts.reduce((a, s2) => a + s2.units.length, 0)} Einheiten</span></div>
-        ${
-          locked
-            ? `<div class="card flat"><b>${lv} ist noch gesperrt</b><p class="small mute">Erst ${F.LV[S.maxLevel]} abschließen: alle Stufen-Bosse und den Endboss besiegen.</p><button class="link" id="lvSkip">${lv === F.LV[S.maxLevel + 1] ? `Du kannst ${F.LV[S.maxLevel]} schon? Endboss direkt herausfordern` : ""}</button></div>`
-            : sts
-                .map(st =>
-                  stageHtml(
-                    st,
-                    OPENST[st.id] ?? (st.id === cur || (!cur && F.stageUnlocked(st) && !F.stageWon(st))),
-                    ns && ns.kind === "unit" ? ns.unit.key : null
-                  )
-                )
-                .join("")
-        }
-        ${!locked ? `<button class="endcard ${S.endboss[lv] ? "won" : F.endbossReady(lv) ? "ready" : ""}" id="goEnd"><span>${F.bossFace("end:" + lv, lv, S.endboss[lv] ? "sad" : "grim", 56, true)}</span><span><small>Endboss ${lv}</small><b>${esc(F.endName(lv))}</b><span class="small">${S.endboss[lv] ? (S.endboss[lv] === "frei" ? "freigeschaltet" : "besiegt ✓ · nochmal antreten?") : F.endbossReady(lv) ? "bereit! 24 Fragen, 80 % zum Aufstieg" : "nach allen Stufen-Bossen"}</span></span>${IC.swords}</button>` : ""}
-      </section>`;
-    const gn = $("#goNext");
-    if (gn && ns)
-      gn.onclick = () =>
-        ns.kind === "boss"
-          ? F.startBoss(ns.stage.id)
-          : ns.kind === "endboss"
-            ? F.startEndboss(ns.lv)
-            : F.startUnit(ns.unit);
+      <div class="maptools"><div class="lvtabs" id="lvTabs">${F.LV.map((l, i) => {
+        const pc = Math.round(F.levelProgress2(l) * 100);
+        return `<button class="lvt ${i === vl ? "on" : ""} ${i > S.maxLevel ? "lock" : ""} ${F.levelDone(l) ? "fin" : ""}" data-i="${i}" style="--p:${i > S.maxLevel ? 0 : pc}"><b>${i > S.maxLevel ? IC.lock : ""}${l}</b><small>${i > S.maxLevel ? "gesperrt" : F.levelDone(l) ? "fertig" : pc + " %"}</small></button>`;
+      }).join("")}</div>
+      <div class="mapbtns"><button class="btn ghost" id="goMap">${IC.map} Seekarte</button><button class="btn ghost" id="goLog">${IC.scroll} Logbuch${pages ? `<em class="newdot">${pages}</em>` : ""}</button><button class="btn ghost" id="pathHelp" aria-label="So funktioniert's">${IC.bulb}</button></div></div>
+      ${S.level > 0 && F.checkPool().length >= 12 ? `<section class="card flat checkcard"><div class="spread"><div><b>Wortschatz-Lücken prüfen</b><p class="small mute">${F.checkPool().length} Wörter unter ${F.LV[S.level]} hattest du in Fluenta noch nicht. 12 pro Runde, was sitzt, ist sofort erledigt.</p></div><button class="btn ghost" id="goCheck">Prüfen</button></div></section>` : ""}
+      ${locked ? `<div class="card flat"><b>${lv} liegt noch im Nebel</b><p class="small mute">Besiege erst alle Bosse von ${F.LV[S.maxLevel]}, dann segelst du weiter.</p>${vl === S.maxLevel + 1 ? `<button class="btn ghost wide" id="lvSkip">Ich kann ${F.LV[S.maxLevel]} schon: Endboss direkt herausfordern</button>` : ""}</div>` : ""}
+      ${F.worldMap(lv, open, ns && ns.kind === "unit" ? ns.unit.key : null)}
+      ${dockHtml(ns)}`;
+    const goNew = () =>
+      ns.kind === "boss"
+        ? F.beforeStep(ns.stage, () => F.startBoss(ns.stage.id))
+        : ns.kind === "endboss"
+          ? F.startEndboss(ns.lv)
+          : F.beforeStep(ns.stage, () => F.startUnit(ns.unit));
+    $("#goNext").onclick = F.reviewFirst() || !ns ? F.startReview : goNew;
+    const gw = $("#goNew");
+    if (gw) gw.onclick = goNew;
     $("#goRev").onclick = F.startReview;
     $("#goQuests").onclick = questSheet;
+    $("#goDay").onclick = daySheet;
+    $("#goLog").onclick = F.logbookSheet;
+    $("#goMap").onclick = () =>
+      F.sheet(
+        `<div class="spread"><h2>Seekarte</h2>${closeBtn}</div><p class="small mute">${esc(F.SHIPS[S.maxLevel])} · Rang: ${esc(F.RANKS[S.maxLevel])}</p>${F.worldOverview()}`,
+        el =>
+          el.querySelectorAll("[data-lv]").forEach(
+            b =>
+              (b.onclick = () => {
+                S.viewLevel = +b.dataset.lv;
+                F.save();
+                F.closeSheet();
+                F.render();
+              })
+          )
+      );
     const gc = $("#goCheck");
     if (gc) gc.onclick = F.startVocabCheck;
     $("#pathHelp").onclick = pathHelp;
@@ -632,34 +617,46 @@
     const ge = $("#goEnd");
     if (ge)
       ge.onclick = () => {
-        if (F.endbossReady(lv) || S.endboss[lv]) return F.startEndboss(lv);
-        if (vl === S.maxLevel)
-          F.sheet(
-            `<div class="spread"><span class="lbl">Endboss ${lv}</span>${closeBtn}</div><div class="center">${F.bossFace("end:" + lv, lv, "grim", 96, true)}</div><h2 class="center">${esc(F.endName(lv))}</h2><p>Der Endboss prüft alles aus ${lv}: 24 Fragen, 80 % zum Sieg. Normalerweise trittst du an, wenn alle Stufen-Bosse besiegt sind.</p><p class="small mute">Wenn du ${lv} schon sicher kannst, darfst du ihn direkt herausfordern. Gewinnst du, ist ${lv} komplett abgeschlossen.</p><button class="btn coral wide" id="eDirect">${IC.swords} Direkt herausfordern</button><button class="btn ghost wide" data-close>Lieber erst lernen</button>`,
-            el => {
-              el.querySelector("#eDirect").onclick = () => {
-                F.closeSheet();
-                F.startEndboss(lv, true);
-              };
-            }
-          );
+        if (F.endbossReady(lv)) return F.startEndboss(lv);
+        const won = !!S.endboss[lv];
+        F.sheet(
+          `<div class="spread"><span class="lbl">Endboss ${lv}</span>${closeBtn}</div><div class="center">${F.bossFace("end:" + lv, lv, won ? "sad" : "grim", 96, true)}</div><h2 class="center">${esc(F.endName(lv))}</h2><p class="center small mute">${esc(F.bossRole("end:" + lv))}</p><p>Der Endboss prüft alles aus ${lv}: bis zu 24 Fragen, 80 % zum Sieg.${won ? "" : " Normalerweise trittst du an, wenn alle Zwischenbosse besiegt sind."}</p>${won ? "" : `<p class="small mute">Wenn du ${lv} schon sicher kannst, darfst du direkt antreten. Gewinnst du, ist ${lv} komplett abgeschlossen.</p>`}<button class="btn coral wide" id="eDirect">${IC.swords} ${won ? "Nochmal antreten" : "Direkt herausfordern"}</button><button class="btn ghost wide" data-close>${won ? "Schließen" : "Lieber erst lernen"}</button>`,
+          el => {
+            el.querySelector("#eDirect").onclick = () => {
+              F.closeSheet();
+              F.startEndboss(lv, !won);
+            };
+          }
+        );
       };
     v.querySelectorAll("[data-tog]").forEach(
       b =>
         (b.onclick = () => {
-          const id = b.dataset.tog;
-          const st = F.stageById(id);
-          const isOpen = !!v.querySelector(`[data-st="${id}"] .can`);
-          OPENST[id] = !isOpen;
+          const st = F.stageById(b.dataset.tog);
+          if (!F.stageUnlocked(st)) return bossSheet(st);
+          OPENST[st.id] = !open[st.id];
+          CENTER = false;
           F.render();
-          setTimeout(() => {
-            const el = $(`[data-st="${id}"]`);
-            el && el.scrollIntoView({ block: "start", behavior: "smooth" });
-          }, 30);
+          const el = $(`.isle[data-st="${st.id}"]`);
+          el && el.scrollIntoView({ block: OPENST[st.id] ? "end" : "center" });
         })
     );
     v.querySelectorAll("[data-u]").forEach(b => (b.onclick = () => unitSheet(F.C.units[b.dataset.u])));
     v.querySelectorAll("[data-boss]").forEach(b => (b.onclick = () => bossSheet(F.stageById(b.dataset.boss))));
+  }
+  /* Zur aktuellen Stelle scrollen: nächster Knoten, sonst Boss, sonst Schiff */
+  function centerMap() {
+    if (!CENTER) return (CENTER = true);
+    const el = $(".mnode.next") || $(".mboss.ready") || $(".shipat");
+    if (el) el.scrollIntoView({ block: "center" });
+  }
+  function daySheet() {
+    const S = F.S;
+    F.sheet(
+      `<div class="spread"><h2>Heute</h2>${closeBtn}</div><p><b>${F.minToday()} von ${S.goal.minutes} Minuten</b> gelernt, ${F.xpToday()} XP.</p>
+      <p>Gesehen: ${F.seenCount()} Wörter. Davon sitzen <b>${F.learnedCount()}</b> sicher.</p><p class="small mute">„Sicher“ heißt: an mehreren Tagen mit wachsendem Abstand richtig. Mehr Minuten am Stück bringen weniger als jeden Tag ein bisschen.</p>
+      <button class="btn wide" data-close>OK</button>`
+    );
   }
   function unitSheet(u) {
     if (!u) return;
@@ -690,7 +687,7 @@
       el => {
         el.querySelector("#shStart").onclick = () => {
           F.closeSheet();
-          F.startUnit(u);
+          F.beforeStep(st, () => F.startUnit(u));
         };
         const pr = el.querySelector("#shPrac");
         if (pr)
@@ -708,7 +705,7 @@
     const unl = F.stageUnlocked(st);
     const missing = st.units.filter(u => F.uState(u.key).st < 1);
     F.sheet(
-      `<div class="spread"><span class="lbl">Stufe ${esc(st.id)} · Boss-Kampf</span>${closeBtn}</div><div class="center">${F.bossFace(st.id, st.lv, won ? "sad" : "grim", 96)}</div><h2 class="center">${esc(F.bossName(st))}</h2>
+      `<div class="spread"><span class="lbl">Stufe ${esc(st.id)} · Boss-Kampf</span>${closeBtn}</div><div class="center">${F.bossFace(st.id, st.lv, won ? "sad" : "grim", 96)}</div><h2 class="center">${esc(F.bossName(st))}</h2><p class="center small mute">${esc(F.bossRole(st.id))}</p>
       <p class="center small mute">${esc(st.can)}</p>
       <p>Der Boss prüft alle Einheiten der Stufe: Grammatik, Wörter, Lesen und Dialoge, vor allem mit Aufgaben, bei denen du selbst schreibst. Mit 80 % ist er besiegt und die nächste Stufe öffnet sich.</p>
       ${
@@ -724,7 +721,7 @@
         if (g)
           g.onclick = () => {
             F.closeSheet();
-            F.startBoss(st.id);
+            F.beforeStep(st, () => F.startBoss(st.id));
           };
         const d = el.querySelector("#bDirect");
         if (d)
@@ -1237,7 +1234,7 @@
         ${weak.length ? `<div><span class="lbl">Schwachstellen</span><div class="list">${weak.map(w => `<button class="li" data-t="${w.t.id}"><b>${esc(w.t.title)}</b><span class="num small bad">${Math.round(w.q * 100)} % falsch</span><span class="sub">Tippen für gezieltes Training</span></button>`).join("")}</div></div>` : ""}</section>
       <section class="card"><h3>Ziele & Rubriken</h3>${caliper(S.level, S.goal.level)}
         <span class="lbl">Ziel-Niveau</span><div class="seg" id="prLv">${F.LV.map((l, i) => `<button class="chip ${S.goal.level === i ? "on" : ""}" data-i="${i}">${l}</button>`).join("")}</div>
-        <span class="lbl">Minuten pro Tag</span><div class="seg" id="prMin">${[5, 10, 15, 20, 30].map(m => `<button class="chip ${S.goal.minutes === m ? "on" : ""}" data-m="${m}">${m}</button>`).join("")}</div>
+        <span class="lbl">Minuten pro Tag</span><div class="seg" id="prMin">${[5, 10, 15, 20].map(m => `<button class="chip ${S.goal.minutes === m ? "on" : ""}" data-m="${m}">${m}</button>`).join("")}</div>
         <span class="lbl">Wofür</span><div class="seg" id="prRub">${Object.entries(F.RUB)
           .map(([k, r]) => `<button class="chip ${F.hasRub(k) ? "on" : ""}" data-k="${k}">${r.n}</button>`)
           .join("")}</div>

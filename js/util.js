@@ -201,6 +201,9 @@ window.F = window.F || {};
       '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'
     ),
     bulb: sv('<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>'),
+    map: sv('<path d="M9 4L3 6.5v14L9 18l6 2.5 6-2.5V4l-6 2.5zM9 4v14M15 6.5v14"/>'),
+    scroll: sv('<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2z"/><path d="M8 8h7M8 12h7M8 16h4"/>'),
+    flag: sv('<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'),
     arrow: sv('<path d="M5 12h14M13 6l6 6-6 6"/>'),
     back: sv('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
     logout: sv('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'),
@@ -360,6 +363,15 @@ window.F = window.F || {};
     const crown = extra.crown
       ? `<path d="M35 21 L38 9 L44 16 L50 7 L56 16 L62 9 L65 21Z" fill="#ffc531" stroke="#c98a00" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="15" r="2" fill="#ff6b4a"/>`
       : "";
+    const hats = [
+      "",
+      `<path d="M26 31C26 17 74 17 74 31Z" fill="#24507a"/><path d="M24 31h52v5H24Z" fill="#16365a"/><path d="M50 36c14 0 22 1 27 5-9 1-18 0-27-1Z" fill="#16365a"/>`,
+      `<path d="M27 30C27 10 73 10 73 30Z" fill="#ffc531"/><path d="M17 36C22 28 78 28 83 36 70 32 30 32 17 36Z" fill="#e5a800"/>`,
+      `<path d="M22 24C26 10 74 10 78 24L72 32H28Z" fill="#fff"/><path d="M27 29h46v6H27Z" fill="#1c2340"/><path d="M30 35h40c-4 5-36 5-40 0Z" fill="#0f142a"/><circle cx="50" cy="26" r="4.5" fill="#ffc531"/>`,
+      `<path d="M31 30C31 10 42 13 50 16 58 13 69 10 69 30Z" fill="#a67c3d"/><path d="M14 33C30 27 70 27 86 33 70 39 30 39 14 33Z" fill="#8a6a3a"/><path d="M31 27h38v4H31Z" fill="#5a4326"/>`,
+      `<path d="M30 30 33 12l10 9 7-12 7 12 10-9 3 18Z" fill="#ffc531" stroke="#c98a00" stroke-width="1.5"/><circle cx="50" cy="23" r="3" fill="#8f73e6"/>`
+    ];
+    const hat = hats[extra.hat] || "";
     return `<svg class="face" width="${size}" height="${size}" viewBox="7 6 86 86" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="49" r="43"/></clipPath></defs>
       <g clip-path="url(#${id})"><rect width="100" height="100" fill="${bg || "#5b4cf5"}"/>${back}
       <path d="M12 104 C14 84 30 76 50 76 C70 76 86 84 88 104Z" fill="${shirt}"/>
@@ -367,12 +379,30 @@ window.F = window.F || {};
       <circle cx="27" cy="50" r="5.5" fill="${sk2}"/><circle cx="73" cy="50" r="5.5" fill="${sk2}"/>
       <ellipse cx="50" cy="47" rx="23" ry="26" fill="${skin}"/>
       <circle cx="36" cy="56" r="4" fill="#ff8a7a" opacity=".22"/><circle cx="64" cy="56" r="4" fill="#ff8a7a" opacity=".22"/>
-      ${brows}${eyes}<path d="M50 50 Q47.5 55.5 51 56" stroke="${sk2}" stroke-width="2" fill="none" stroke-linecap="round"/>${mouth}${beard}${front}${glass}</g>${crown}</svg>`;
+      ${brows}${eyes}<path d="M50 50 Q47.5 55.5 51 56" stroke="${sk2}" stroke-width="2" fill="none" stroke-linecap="round"/>${mouth}${beard}${front}${glass}</g>${hat}${crown}</svg>`;
   };
   /* Gesicht des aktuellen Profils (ersetzt das alte Maskottchen in Lektionen) */
+  /* Kleidung der Spielfigur: nur Aussehen, freigeschaltet durch besiegte Bosse (F-085) */
+  F.OUTFITS = [
+    { n: "Schlicht", c: "" },
+    { n: "Matrose", c: "#24507a", need: 1 },
+    { n: "Ölzeug", c: "#ffc531", need: 4 },
+    { n: "Offizier", c: "#1c2340", need: 9 },
+    { n: "Entdecker", c: "#8a6a3a", need: 15 },
+    { n: "Nebelmantel", c: "#6a69bd", need: 24 }
+  ];
+  F.HATS = [
+    { n: "Kein Hut" },
+    { n: "Lotsenmütze", need: 2 },
+    { n: "Südwester", need: 6 },
+    { n: "Kapitänsmütze", need: 12 },
+    { n: "Entdeckerhut", need: 18 },
+    { n: "Krone der Worte", need: 30 }
+  ];
+  F.outfitOf = S => ({ shirt: (F.OUTFITS[(S.av && S.av.o) || 0] || {}).c || undefined, hat: (S.av && S.av.ht) || 0 });
   F.mascot = function (mood = "happy", size = 64) {
     const S = F.S;
-    return F.face(S && S.av, S ? S.color : "#5b4cf5", mood === "happy" ? "happy" : mood, size);
+    return F.face(S && S.av, S ? S.color : "#5b4cf5", mood === "happy" ? "happy" : mood, size, S ? F.outfitOf(S) : {});
   };
   /* Logo: Sprechblase der Marke (bleibt als App-Symbol) */
   F.bubble = function (size = 28) {
