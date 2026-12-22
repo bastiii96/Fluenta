@@ -150,6 +150,23 @@ const PATHS = {
       F.grade(id,true);if(S.srs[id].s!==1)return "nach Fehler am selben Tag wieder hochgestuft";
       delete S.srs[id];F.grade(id,true,true);if(S.srs[id].s!==3||!F.isLearned(id))return "sicher gewusst: Stufe "+S.srs[id].s;return "ok";
     }finally{delete S.srs[id];S.err=JSON.parse(err);}})()`),
+  // B-102: Anfänger löst die Grammatik richtig, kennt aber keine Wörter: Stern trotzdem; keine Wörter aus geschlossenen Einheiten
+  "Anfänger": async c =>
+    c.ev(`(()=>{F.closeSheet();F.closeSession();const S=F.S,K=["units","srs","err","boss","endboss","open","level","maxLevel"],keep=JSON.stringify(K.map(k=>S[k]));
+      const run=(key,okFor)=>{const q=F.buildLesson(key),log=q.filter(x=>x.type!=="pairs").map(x=>({q:x,ok:okFor(x)}));
+        const s={mode:"lesson",topic:key,log,notes:[],done:log.length,firstTotal:log.length,firstOk:log.filter(x=>x.ok).length};S.units[key]={st:0};F.unitDone(key,s,true);return [S.units[key].st,q];};
+      try{S.units={};S.srs={};S.err={};S.boss={};S.endboss={};S.open={};S.level=S.maxLevel=0;
+        const us=F.stagesOf("A1")[0].units,gs=us.filter(u=>u.kind==="g");if(!gs.length)return "keine Grammatik in A1.1";
+        const first=us.find(u=>u.kind==="v");F.wordsOfUnit(first).forEach(w=>F.grade(w.id,false));S.units[first.key]={st:1,open:true};
+        const okW=new Set(F.wordsOfUnit(first).map(w=>w.id));
+        for(const g of gs)for(let i=0;i<20;i++){const [st,q]=run(g.key,x=>x.it.topic===g.key);
+          const bad=q.find(x=>x.it.kind==="v"&&!okW.has(x.it.id));if(bad)return g.title+": Wort aus geschlossener Einheit ("+bad.it.en+")";
+          if(st!==1)return g.title+": kein Stern trotz richtiger Grammatik";}
+        if(run(gs[0].key,x=>x.it.topic!==gs[0].key)[0]!==0)return "Stern trotz falscher Grammatik";
+        const w=F.wordsOfUnit(first),log=[...w.slice(0,7).map(it=>({q:{it,type:"vtype",adaptive:true},ok:false})),...w.slice(7,11).map(it=>({q:{it,type:"vtype"},ok:true}))];
+        S.units[first.key]={st:0};F.unitDone(first.key,{log,notes:[],firstTotal:11,firstOk:4},true);if(S.units[first.key].st!==1)return "Wortschatz: Erstbegegnung zählt als Fehler";
+        return "ok";
+      }finally{JSON.parse(keep).forEach((v,i)=>S[K[i]]=v);}})()`),
   // F-086: Hörtext bleibt verdeckt, lässt sich auf Wunsch zeigen
   "Hörtext": async c =>
     c.ev(`(async()=>{F.closeSheet();F.closeSession();const r=F.C.reads[0],was=r.listen,can=F.canSpeak;r.listen=true;F.canSpeak=()=>true;

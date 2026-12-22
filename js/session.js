@@ -43,11 +43,21 @@
   /* Neues Wort: direkt abrufen (Deutsch → Englisch schreiben). Sitzt es, ist es für diese Runde erledigt.
      Sitzt es nicht, folgen eine Auswahl-Aufgabe ein paar Fragen später und am Ende nochmal Schreiben. */
   F.qFirst = v => ({ it: v, type: F.isPhrase(v) ? "vmcr" : "vtype", adaptive: true });
+  /* Wörter für Grammatik-Lektionen: nur schon gesehene oder aus begonnenen Einheiten, damit Anfänger
+     nicht nach Wörtern gefragt werden, die ihre eigene Einheit erst später einführt (B-102) */
   function pickVocab(lv, n, exclude) {
     const li = F.LV.indexOf(lv);
     const lvs = [lv];
     if (li > 0) lvs.push(F.LV[li - 1]);
-    const pool = F.C.v.filter(v => lvs.includes(v.lv) && !exclude.has(v.id));
+    const started = new Set();
+    for (const k in F.C.units) {
+      const u = F.C.units[k];
+      const st = F.stageById(u.stage);
+      const us = F.uState(u.key);
+      if (u.kind === "v" && (us.open || us.st >= 1 || (st && (F.LV.indexOf(st.lv) < F.S.maxLevel || F.stageWon(st)))))
+        F.wordsOfUnit(u).forEach(w => started.add(w.id));
+    }
+    const pool = F.C.v.filter(v => lvs.includes(v.lv) && !exclude.has(v.id) && (F.S.srs[v.id] || started.has(v.id)));
     return pool
       .map(v => {
         const r = F.S.srs[v.id];
@@ -1817,9 +1827,22 @@
     });
   };
   /* Einheit abschließen: Stern ab 70 % beim ersten Versuch (und ggf. Zusatzbedingung) */
+  /* Quote für den Stern (B-102): In Grammatik-Einheiten zählen nur die Aufgaben des Themas. Ein neues Wort,
+     das man beim allerersten Mal nicht kennt, ist kein Fehler. */
+  function starAcc(s) {
+    const l = s.log.filter(
+      x =>
+        !x.q.retry &&
+        x.q.type !== "pairs" &&
+        x.q.type !== "speak" &&
+        !(x.q.adaptive && !x.ok) &&
+        (!s.topic || x.q.it.topic === s.topic)
+    );
+    return l.length ? Math.round((l.filter(x => x.ok).length / l.length) * 100) : 0;
+  }
   function unitDone(key, s, cond, condMsg) {
     const u = F.S.units[key] || { st: 0 };
-    const acc = s.firstTotal ? Math.round((s.firstOk / s.firstTotal) * 100) : 0;
+    const acc = starAcc(s);
     const before = u.st || 0;
     u.best = Math.max(u.best || 0, acc);
     u.open = true;
@@ -1839,8 +1862,8 @@
     else
       s.notes.unshift(
         acc >= 70
-          ? `Stern verdient (${acc} % beim ersten Versuch)`
-          : `${acc} % beim ersten Versuch. Ab 70 % gibt es einen Stern.`
+          ? `Stern verdient (${acc} % ${s.topic ? "der Grammatik-Aufgaben " : ""}beim ersten Versuch)`
+          : `${acc} % ${s.topic ? "der Grammatik-Aufgaben " : ""}beim ersten Versuch. Ab 70 % gibt es einen Stern.`
       );
     if (st && before < 1 && u.st >= 1 && F.bossReady(st) && !F.stageWon(st))
       s.notes.push(`Alle Einheiten von Stufe ${st.id} geschafft. Der Boss wartet!`);
