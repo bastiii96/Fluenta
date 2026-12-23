@@ -1,7 +1,7 @@
 # 08 – Backlog
 
 Stand: 02.12.2026, Aufräum-Schritt 7 erledigt (2.4.9); vorher Schritt 5 (Audit, `10-Audit.md`). Alles, was keinem Aufräum-Schritt zugeordnet ist, bleibt bis Schritt 9 gesperrt (Feature-Sperre, `CLAUDE.md`).
-Neue Einträge über Vorlage H. Nächste freie ID: B-106.
+Neue Einträge über Vorlage H. Nächste freie ID: B-107.
 
 **Spalten:** Typ = Feature / Fix / Inhalt / Umbau („Fix (Doku)“ = nur Dokumentation, „Fix (Test)“ = nur Prüfwerkzeuge). Nutzen und Aufwand: hoch/mittel/niedrig bzw. klein/mittel/groß, grobe **Schätzung**. Priorität: Must / Should / Could / Won't. Wann: Aufräum-Schritt (S4 …) oder „nach S9“. Status: offen, sofern nicht anders angegeben.
 Quelle: A-xx / D-xx = `00-Ausgangslage.md`, K = Erfolgskriterium in `01`, E = Entscheidung in `07`.
@@ -192,4 +192,5 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | B-103 | **Erledigt 2.6.0** (23.12.2026). Andere echte Wörter galten als Tippfehler und damit als richtig (Großmutter = grandfather). | – | – | – | – | – | – |
 | B-104 | **Erledigt 2.6.0** (23.12.2026). Gängige richtige Antworten wurden abgelehnt (hi, thank you, TV, US-Formen). Neu: `content/en/accept.js`. | – | – | – | – | – | – |
 | B-105 | **Erledigt 2.6.0** (23.12.2026). Anfänger mussten neue Wörter schreiben, bevor sie sie gesehen hatten. | – | – | – | – | – | – |
+| B-106 | **Erledigt 2.6.1** (23.12.2026). Skalenleiste der Kopfzeile machte die Seite auf dem Handy breiter als das Gerät. | – | – | – | – | – | – |
 

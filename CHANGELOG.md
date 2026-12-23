@@ -4,6 +4,12 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.6.1] – 23.12.2026
+### Behoben
+- Auf dem Handy war die Seite viel breiter als der Bildschirm, „Starten“ und die unteren Reiter lagen außerhalb (B-106, Fehler aus 2.6.0).
+### Tests
+- Neuer Rauchtest-Pfad „B-106 Seitenbreite“: Handy- und Tablet-Emulation, alle Reiter und Lektion, am Stand 2.6.0 rot.
+
 ## [2.6.0] – 23.12.2026
 ### Neu
 - **Kompletter neuer Look „Seekarte und Logbuch“ (E-055)** auf allen Bildschirmen: Kartenpapier mit Tiefenlinien, Skalenleiste, Signalflaggen als Symbole, neues Logo und App-Symbol. Jeder Akt hat eine eigene Stimmung.

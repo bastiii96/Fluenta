@@ -427,6 +427,35 @@ const PATHS = {
     await c.ev(`F.closeSession();F.render()`);
     return all.size ? "zu klein: " + [...all].join(", ") : "ok";
   },
+  // B-106: Nichts darf die Seite breiter machen als das Gerät. Nur mit Handy-Emulation sichtbar: Dann wächst innerWidth, feste Leisten rutschen aus dem Bild
+  "B-106 Seitenbreite": async c => {
+    const bad = [];
+    const at = async (w, label) => {
+      const r = await c.ev(`(()=>{const vw=innerWidth,off=[...document.querySelectorAll("#tabs button,.dock button,#lsFoot button,#sheet button")]
+        .filter(b=>{const r=b.getBoundingClientRect();return r.width&&!b.closest("[hidden]")&&(r.right>${w}+1||r.left<-1)&&!b.closest(".hscroll")}).map(b=>b.id||b.className||b.textContent.trim().slice(0,15));return {vw,off};})()`);
+      if (r.vw !== w) bad.push(`${label}@${w}: Seite ${r.vw} breit`);
+      if (r.off.length) bad.push(`${label}@${w}: außerhalb ${r.off.slice(0, 3).join(", ")}`);
+    };
+    try {
+      for (const [w, h] of [[360, 640], [390, 844], [820, 1180]]) {
+        await c.size(w, h, true);
+        await c.ev(`F.closeSheet();F.closeSession();0`);
+        for (const tab of ["lernen", "ueben", "liga", "profil"]) {
+          await c.ev(`F.setTab("${tab}");0`);
+          await c.sleep(250);
+          await at(w, tab);
+        }
+        await c.ev(`F.setTab("lernen");F.startUnit(F.nextStep().unit);0`);
+        await c.sleep(400);
+        await at(w, "lektion");
+        await c.ev(`F.closeSession();0`);
+      }
+    } finally {
+      await c.size(390, 844, true);
+      await c.ev(`F.closeSheet();F.closeSession();F.setTab("lernen");0`);
+    }
+    return bad.length ? bad.join("; ") : "ok";
+  },
   // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
   "B-060 Push+Profilwechsel": async c => {
     const r = await c.ev(`(async()=>{const out=[];const of=window.fetch;const cfg0=localStorage.getItem("fluenta.liga");
