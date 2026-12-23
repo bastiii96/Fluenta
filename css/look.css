@@ -197,8 +197,18 @@ select {
   box-shadow: 0 0 0 100vmax var(--surface);
   clip-path: inset(0 -100vmax);
 }
+/* Genau bis zum Bildschirmrand: Übersteht die Leiste, wird die Seite auf dem Handy breiter als das Gerät (B-106) */
 .top::after {
-  inset-inline: -100vmax !important;
+  inset-inline: calc(50% - 50vw);
+}
+@media (min-width: 1024px) {
+  /* Mit Seitenleiste sitzt die Spalte nicht mittig; am PC schneidet html den Überstand ab */
+  html {
+    overflow-x: clip;
+  }
+  .top::after {
+    inset-inline: -100vmax;
+  }
 }
 .tag,
 .tag.soft,
