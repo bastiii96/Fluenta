@@ -42,7 +42,10 @@
   };
   /* Neues Wort: direkt abrufen (Deutsch → Englisch schreiben). Sitzt es, ist es für diese Runde erledigt.
      Sitzt es nicht, folgen eine Auswahl-Aufgabe ein paar Fragen später und am Ende nochmal Schreiben. */
-  F.qFirst = v => ({ it: v, type: F.isPhrase(v) ? "vmcr" : "vtype", adaptive: true });
+  /* Wer bei null anfängt (Niveau A1, nichts freigeschaltet), sieht ein neues Wort zuerst als Auswahl und schreibt es
+     ein paar Fragen später (B-105). Ab A2 bleibt es beim direkten Schreiben. */
+  F.isBeginner = () => F.S.maxLevel === 0;
+  F.qFirst = v => ({ it: v, type: F.isPhrase(v) || F.isBeginner() ? "vmcr" : "vtype", adaptive: true, fresh: true });
   /* Wörter für Grammatik-Lektionen: nur schon gesehene oder aus begonnenen Einheiten, damit Anfänger
      nicht nach Wörtern gefragt werden, die ihre eigene Einheit erst später einführt (B-102) */
   function pickVocab(lv, n, exclude) {
@@ -193,6 +196,7 @@
       ? `<div class="bossbar" id="bossBar">${cfg.boss.face}<div class="hpwrap"><div class="hpname"><b>${esc(cfg.boss.name)}</b><span id="bossHpN"></span></div><div class="hp"><i id="bossHp" style="width:100%"></i></div></div></div>`
       : "";
     L.className = cfg.boss ? "bossmode" : "";
+    if (F.setAct) F.setAct(cfg.act || (cfg.topic && F.C.tb[cfg.topic] ? F.C.tb[cfg.topic].lv : null));
     L.innerHTML = `<div class="ls-top"><button class="x-btn" id="lsX" aria-label="Beenden">${IC.x}</button><div class="ls-bar"><i id="lsBar"></i></div><div class="combo" id="lsCombo"></div></div>${bossBar}
       <div class="ls-body" id="lsBody"></div><div class="ls-foot" id="lsFoot" aria-live="polite"><div></div></div>`;
     if (cfg.boss) F.bossHp();
@@ -384,7 +388,7 @@
   F.confetti = function (n = 70) {
     const box = document.createElement("div");
     box.className = "confetti";
-    const cols = ["#5b4cf5", "#ff6b4a", "#ffc531", "#17b890", "#e84393", "#2d9cdb"];
+    const cols = ["#1c4f8c", "#c8321f", "#f2b705", "#ffffff", "#14283a"];
     for (let i = 0; i < n; i++) {
       const p = document.createElement("i");
       p.style.left = Math.random() * 100 + "%";
@@ -634,6 +638,7 @@
       if (x === v) continue;
       const mx = meta(x);
       if (mx.disp === mv.disp || x.de === v.de || mx.ph !== mv.ph) continue;
+      if (F.vAlts(v).includes(mx.disp) || F.vAlts(x).includes(mv.disp)) continue; // wäre auch richtig (accept.js)
       if (mx.dp.some(t => mv.dp.includes(t))) continue; // Bedeutung überschneidet sich: wäre mehrdeutig
       if (mv.words.length !== mx.words.length && mv.words.some(t => t.length > 2 && mx.words.includes(t))) continue; // „bill“ vs. „bill of materials“
       let s = 0;
@@ -794,7 +799,7 @@
         h += `<p class="lbl">Hör zu und schreib den Satz auf</p><button class="play" data-say="${esc(it.ex)}" aria-label="Abspielen">${IC.sound}</button><button class="link center" id="slow">Langsamer abspielen</button><textarea id="ans" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Was hast du gehört?"></textarea>`;
         break;
       case "speak":
-        h += `<p class="lbl">Sprich den Satz laut nach</p><div class="bubble">${esc(it.ex)} ${say(it.ex, "sm")}</div><p class="de">${esc(it.de)}</p><button class="play mic" id="micBtn" aria-label="Aufnehmen">${IC.mic}</button><p class="small mute center" id="micMsg">Erst anhören, dann aufnehmen. Die Aufnahme bleibt auf deinem Gerät und wird danach gelöscht.</p>
+        h += `<p class="lbl">Sprich den Satz laut nach</p><div class="bubble">${markWord(it)} ${say(it.ex, "sm")}</div><p class="de"><mark>${esc(F.vDisplay(it))}</mark> = ${esc(it.de)}</p><button class="play mic" id="micBtn" aria-label="Aufnehmen">${IC.mic}</button><p class="small mute center" id="micMsg">Erst anhören, dann aufnehmen. Die Aufnahme bleibt auf deinem Gerät und wird danach gelöscht.</p>
           <div class="grid2" id="spCmp" hidden><button class="btn ghost" id="spMine">${IC.user} Meine Aufnahme</button><button class="btn ghost" data-say="${esc(it.ex)}">${IC.sound} Original</button></div>
           <div class="grid2" id="spRate" hidden><button class="btn ghost" data-rate="again">Noch holprig</button><button class="btn good" data-rate="good">Klingt gut</button></div>`;
         break;
@@ -873,6 +878,11 @@
     if (REC.stream) REC.stream.getTracks().forEach(t => t.stop());
     if (REC.url) URL.revokeObjectURL(REC.url);
     REC = null;
+  }
+  /* Beispielsatz mit hervorgehobenem Lernwort */
+  function markWord(v) {
+    const g = F.gapFor(v);
+    return g ? esc(g.sent).replace("___", `<mark>${esc(g.form)}</mark>`) : esc(v.ex);
   }
   function mountSpeak(q, body) {
     const mic = body.querySelector("#micBtn");
@@ -1115,10 +1125,12 @@
     }
     if (mode === "fb") {
       const ok = res.ok;
-      Fo.className = "ls-foot fb " + (ok ? "ok" : "no");
+      const neu = !ok && isNew(q);
+      if (neu) res.title = "Neues Wort";
+      Fo.className = "ls-foot fb " + (ok ? "ok" : neu ? "neu" : "no");
       const t = q.it.topic && F.C.tb[q.it.topic];
-      Fo.innerHTML = `<div><div class="fb-h">${F.mascot(ok ? "happy" : "sad", 40)}<span>${res.title}</span>${res.xp ? `<em class="xpchip">+${res.xp} XP</em>` : ""}</div><div class="fb-scroll">${res.html}</div>
-        <div class="foot-btns"><button class="btn ${ok ? "good" : "bad"} wide" id="fNext">Weiter</button><div class="side">${res.speak && F.canSpeak() ? `<button class="say" id="fSay" aria-label="Anhören">${IC.sound}</button>` : ""}${t ? '<button class="link" id="fRule">Regel</button>' : ""}${res.override ? '<button class="link" id="fOver">Ich hatte recht</button>' : ""}${q.type === "speak" ? "" : '<button class="link mutelink" id="fRep">Fehler melden</button>'}</div></div></div>`;
+      Fo.innerHTML = `<div><div class="fb-h">${F.mascot(ok ? "happy" : neu ? "think" : "sad", 40)}<span>${res.title}</span>${res.xp ? `<em class="xpchip">+${res.xp} XP</em>` : ""}</div><div class="fb-scroll">${res.html}</div>
+        <div class="foot-btns"><button class="btn ${ok ? "good" : neu ? "primary" : "bad"} wide" id="fNext">Weiter</button><div class="side">${res.speak && F.canSpeak() ? `<button class="say" id="fSay" aria-label="Anhören">${IC.sound}</button>` : ""}${t ? '<button class="link" id="fRule">Regel</button>' : ""}${res.override ? '<button class="link" id="fOver">Ich hatte recht</button>' : ""}${q.type === "speak" ? "" : '<button class="link mutelink" id="fRep">Fehler melden</button>'}</div></div></div>`;
       $("#fNext").onclick = advance;
       const fs = $("#fSay");
       if (fs) fs.onclick = () => F.speak(res.speak);
@@ -1512,8 +1524,9 @@
             : null;
         if (m) {
           r.ok = true;
-          r.title = q.hinted ? "Richtig, mit Tipp" : "Richtig!";
-          r.html = W("Lösung", `<span class="sol">${esc(F.vDisplay(it))}</span>`) + vInfo(it);
+          const other = !F.matchAny(a, F.vCores(it.en).flatMap(c => [c, c.replace(/^(to|the|a|an)\s+/i, "")]));
+          r.title = other ? "Auch richtig!" : q.hinted ? "Richtig, mit Tipp" : "Richtig!";
+          r.html = W(other ? "Hier gelernt" : "Lösung", `<span class="sol">${esc(F.vDisplay(it))}</span>`) + vInfo(it);
         } else if (syn) {
           r.ok = true;
           r.title = "Auch richtig!";
@@ -1602,6 +1615,8 @@
   }
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
+  /* Neues Wort bei der allerersten Begegnung */
+  const isNew = q => !!(q.fresh && !q.retry);
   function record(q, r) {
     const first = !q.retry;
     const it = q.it;
@@ -1636,10 +1651,14 @@
       if ((cb === 5 || cb === 10) && !SES.noFeedback)
         setTimeout(() => F.toast(cb === 10 ? "10 in Folge: doppelte XP!" : "5 in Folge: 1,5-fache XP!", "combo"), 300);
     } else {
-      SES.combo = 0;
+      if (!isNew(q)) SES.combo = 0; // ein unbekanntes neues Wort ist kein Fehler
       if (!SES.noRetry && q.type !== "pairs" && q.type !== "speak" && !q.follow) SES.wrong.push(q);
     }
     if (it.kind === "v" && !F.S.srs[it.id] && !SES.noGrade) F.dayRec().newWords++;
+    if (q.adaptive && !q.retry && q.type === "vmcr" && F.isBeginner() && !F.isPhrase(it) && !SES.noRetry && !SES.noGrade) {
+      // Anfänger: nach der Auswahl das Wort ein paar Fragen später selbst schreiben
+      SES.queue.splice(Math.min(SES.i + 4, SES.queue.length), 0, { it, type: "vtype", retry: true, follow: true });
+    }
     if (q.adaptive && !q.retry) {
       if (r.ok && !q.hinted && !SES.noGrade)
         q.known = true; // sitzt sofort: kein weiteres Üben in dieser Runde
@@ -1738,7 +1757,10 @@
     F.save();
     if (F.League && F.League.enabled()) F.League.push(true);
     if (s.mode === "placement") return; // eigener Ergebnisbildschirm
-    const acc = s.firstTotal ? Math.round((s.firstOk / s.firstTotal) * 100) : 0;
+    const neu = s.log.filter(x => isNew(x.q)).length;
+    const unitRun = s.mode === "lesson";
+    const acc = unitRun ? starAcc(s) : s.firstTotal ? Math.round((s.firstOk / s.firstTotal) * 100) : 0;
+    const noAcc = unitRun && !starList(s).length;
     const wrongs = s.log.filter(
       (x, i, l) => !x.ok && x.q.type !== "speak" && l.findIndex(y => !y.ok && y.q.it === x.q.it) === i
     );
@@ -1746,12 +1768,12 @@
     $("#lsBar").style.width = "100%";
     $("#lsCombo").textContent = "";
     $("#lsBody").innerHTML =
-      `<div class="result">${s.resultFace ? s.resultFace : F.mascot(acc >= 80 ? "happy" : acc >= 50 ? "think" : "wow", 96)}${s.resultHead || ""}
+      `<div class="result">${s.resultFace ? s.resultFace : F.mascot(noAcc || acc >= 80 ? "happy" : acc >= 50 ? "think" : "wow", 96)}${s.resultHead || ""}
       <span class="lbl">${esc(s.title || "")}</span>
       ${s.mode === "duel" ? `<div class="bigxp">${s.duelScore} <small>Punkte</small></div>` : `<div class="bigxp">+${gain} <small>XP</small></div>`}
       ${s.levelUp ? `<div class="levelup"><span>Level up!</span><b>Level ${s.levelUp}</b></div>` : ""}
       ${s.gems ? `<div class="gemgain">${IC.gem} +${s.gems} Kristalle</div>` : ""}
-      <div class="res3"><div><b>${acc}%</b><span>beim 1. Versuch</span></div><div><b>${s.maxCombo}</b><span>beste Serie</span></div><div><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</b><span>Zeit</span></div></div>
+      <div class="res3">${noAcc ? "" : `<div><b>${acc}%</b><span>${s.topic ? "Grammatik, 1. Versuch" : neu ? "ohne neue Wörter" : "beim 1. Versuch"}</span></div>`}${neu && unitRun ? `<div><b>${neu}</b><span>${neu === 1 ? "neues Wort" : "neue Wörter"}</span></div>` : ""}<div><b>${s.maxCombo}</b><span>beste Serie</span></div><div><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</b><span>Zeit</span></div></div>
       ${s.notes.map(n => `<div class="note">${esc(n)}</div>`).join("")}
       ${quests.map(q => `<div class="note good">Tagesaufgabe erledigt: ${esc(q.t())} (+15 XP)</div>`).join("")}
       ${badges.map(b => `<div class="note gold">Neues Abzeichen: ${esc(b)}</div>`).join("")}
@@ -1830,7 +1852,11 @@
   /* Quote für den Stern (B-102): In Grammatik-Einheiten zählen nur die Aufgaben des Themas. Ein neues Wort,
      das man beim allerersten Mal nicht kennt, ist kein Fehler. */
   function starAcc(s) {
-    const l = s.log.filter(
+    const l = starList(s);
+    return l.length ? Math.round((l.filter(x => x.ok).length / l.length) * 100) : 0;
+  }
+  function starList(s) {
+    return s.log.filter(
       x =>
         !x.q.retry &&
         x.q.type !== "pairs" &&
@@ -1838,11 +1864,11 @@
         !(x.q.adaptive && !x.ok) &&
         (!s.topic || x.q.it.topic === s.topic)
     );
-    return l.length ? Math.round((l.filter(x => x.ok).length / l.length) * 100) : 0;
   }
   function unitDone(key, s, cond, condMsg) {
     const u = F.S.units[key] || { st: 0 };
     const acc = starAcc(s);
+    const onlyNew = !starList(s).length;
     const before = u.st || 0;
     u.best = Math.max(u.best || 0, acc);
     u.open = true;
@@ -1855,6 +1881,7 @@
     F.S.units[key] = u;
     const st = F.C.units[key] && F.stageById(F.C.units[key].stage);
     if (!cond && condMsg) s.notes.unshift(condMsg);
+    else if (onlyNew) s.notes.unshift("Alles neu in dieser Runde. In der nächsten kannst du dir den Stern holen.");
     else if (acc >= 70 && cond && !spaced && before < 3)
       s.notes.unshift(
         `${acc} %, stark! Den nächsten Stern gibt es ab morgen: Mit Abstand wiederholt bleibt es deutlich besser hängen.`
@@ -1956,7 +1983,7 @@
   };
 
   /* ================= Bosse ================= */
-  const BOSSBG = { A1: "#17b890", A2: "#2d9cdb", B1: "#5b4cf5", B2: "#e84393", C1: "#24183d" };
+  const BOSSBG = { A1: "#3f8fb5", A2: "#4a9a86", B1: "#4c6b80", B2: "#d6a13c", C1: "#6b5b95" };
   /* Name, Rolle und Satz der Bosse kommen aus der Story (content/<sprache>/story.js). Ohne Story: neutrale Namen. */
   const bossDef = key => {
     const s = F.C.story;
@@ -1977,7 +2004,7 @@
       if (d[3] === "f") av.b = 0;
       else if (!av.b && F.hash("b:" + key) % 2) av.b = 2;
     }
-    return F.face(av, BOSSBG[lv] || "#5b4cf5", mood, size, { crown, shirt: "#24183d" });
+    return F.face(av, BOSSBG[lv] || "#1c4f8c", mood, size, { crown, shirt: "#14283a" });
   };
 
   /* Aufgaben für Bosse: je Einheit gezielt, Schwerpunkt auf Selbst-Formulieren (tippen, übersetzen, Fehler finden) */

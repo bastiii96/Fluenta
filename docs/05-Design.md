@@ -1,12 +1,23 @@
 # 05 – Design
 
-Stand: aus der Arbeitsanweisung (29.11.2026) übernommen. Schrift, Komponenten und Screen-Übersicht fehlen noch (→ D-12).
+Stand: 23.12.2026 (2.6.0), Entscheidung E-055. Umsetzung: `css/look.css` (Look), `js/chart.js` (Zeichnungen), Farben in `css/app.css` (`:root`).
 
-## Erscheinungsbild
-- Design: hell und verspielt, Farben Lila #5b4cf5, Koralle #ff6b4a, Gelb #ffc531, Mint #17b890.
-- Mobil zuerst, am PC (ab 1024 px) Seitenleiste links und breiterer Inhalt.
-- Logo = Sprechblase.
-- In Lektionen erscheint das **menschliche Gesicht des Profils** (eigene SVG-Avatare, im Profil anpassbar). Bots und Bosse haben eigene Gesichter.
+## Leitidee: gedruckte Seekarte und Logbuch
+Jeder Bildschirm sieht aus, als gehöre er an Bord. Vorbild sind Admiralitätskarten: sandgelbes Land, blaue Tiefenstufen, Tiefenzahlen, Kurs und Notizen in Magenta, schwarz-weiße Skalenleiste am Rand.
+- **Skalenleiste** statt Verlauf oder Schatten: unter der Kopfleiste, über Fenstern und unterer Leiste, als Fortschritt in der Lektion (mit Boot).
+- **Signalflaggen** statt Symbolkacheln (`F.flag`): Der Buchstabe stimmt, wo es geht: W Wortschatz, G Grammatik, L Lesen, H Hören, D Dialoge, S Sprechen, R Wiederholung, F Fehlerheft und Fluenta (Logo, App-Symbol).
+- **Tinte zeigt Fortschritt:** Unerkundetes ist nur skizziert, mit dem ersten Stern bekommt die Stelle Farbe. Gesperrte Inseln: gestrichelt, „nicht vermessen“. Flaggen steigen mit jedem Stern.
+- **Jede Insel eine eigene Form** (`SHAPE`) und ein eigenes Bauwerk (`LM`) passend zum Namen.
+- Akte haben eigene Stimmung: `body[data-act]` (`F.setAct`), auch in Lektionen.
+
+## Regeln
+- Farben: Tinte #14283a, Magenta #a3195b (Kurs, Notizen, Links), Signalgelb #f2b705 (nächster Schritt), Signalrot, Kartengrün, Land #f3dc9c. Kein Lila, keine Verläufe, keine weichen Schatten.
+- Ecken 2–3 px, Linien 1,5 px in Tinte. Rund sind nur Bullaugen (Gesichter) und Stempel.
+- Schrift: Systemschriften, schmal und kräftig für Beschriftungen (`--fh`), kursive Antiqua für Inselnamen und Story (`--fs`). Keine externen Schriften.
+- Aufgabenflächen bleiben ruhig; Zierde nur am Rand.
+- Texte: konkret und kurz, keine Werbesprache.
+- Mobil zuerst, am PC Seitenleiste links.
+- In Lektionen erscheint das Gesicht des Profils.
 
 ## Bedienung & Barrierefreiheit (seit 2.4, 29.11.2026)
 - Tastatur: Enter = prüfen/weiter, 1–4 = Auswahl, **Esc** schließt Sheet bzw. Lektion (Boss/Duell mit Sicherheitsabfrage über das X).

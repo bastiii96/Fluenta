@@ -41,6 +41,7 @@
   F.render = function () {
     if (!F.S) return renderPicker();
     if (!F.S.onb) return F.renderOnb();
+    F.setAct(TAB === "lernen" ? F.LV[F.clamp(F.S.viewLevel ?? F.S.maxLevel, 0, 4)] : null);
     $("#top").hidden = false;
     $("#tabs").hidden = false;
     renderTop();
@@ -486,8 +487,10 @@
     const lo2 = Math.max(20, lo),
       wk = h => Math.round((h * 60) / (S.goal.minutes * 7));
     const dateTxt = "";
-    return `<div class="card flat"><span class="lbl">Plan ${from || "Start"} → ${to}</span><p>Richtwert: ca. <b>${lo2}–${hi} Lernstunden</b>. Bei ${S.goal.minutes} Minuten pro Tag grob <b>${wk(lo2)}–${wk(hi)} Wochen</b>.</p>${dateTxt}
-      <p class="small mute">Grundlage: Richtwerte von Cambridge English für angeleitetes Lernen. Die App trainiert Wortschatz, Grammatik, Lesen und Hören. Freies Sprechen und Schreiben solltest du zusätzlich üben (Serien im Original, Gespräche, Tandem).</p></div>`;
+    const st1 = F.stagesOf(F.LV[S.maxLevel])[0];
+    return `<div class="card flat"><span class="lbl">Dein erstes Ziel</span><p>${st1 ? `Insel <b>${esc(((F.C.story || { stages: {} }).stages[st1.id] || {}).island || st1.title)}</b>: ${st1.units.length} kurze Einheiten, dann der erste Zwischenboss. Mit ${S.goal.minutes} Minuten am Tag schaffst du meist eine Einheit pro Tag.` : ""}</p>
+      <details><summary>Wie lange dauert es bis ${to}?</summary><p class="small">Richtwert von ${from || "null"} bis ${to}: ca. <b>${lo2}–${hi} Lernstunden</b>. Bei ${S.goal.minutes} Minuten pro Tag grob <b>${wk(lo2)}–${wk(hi)} Wochen</b>. Mehr Zeit pro Tag verkürzt das entsprechend.</p>${dateTxt}
+      <p class="small mute">Grundlage: Richtwerte von Cambridge English für angeleitetes Lernen. Die App trainiert Wortschatz, Grammatik, Lesen und Hören. Freies Sprechen und Schreiben solltest du zusätzlich üben (Serien im Original, Gespräche, Tandem).</p></details></div>`;
   };
 
   /* ================= Lernen ================= */
@@ -564,7 +567,7 @@
       }).join("")}</div>
       <div class="mapbtns"><button class="btn ghost" id="goMap">${IC.map} Seekarte</button><button class="btn ghost" id="goLog">${IC.scroll} Logbuch${pages ? `<em class="newdot">${pages}</em>` : ""}</button><button class="btn ghost" id="pathHelp" aria-label="So funktioniert's">${IC.bulb}</button></div></div>
       ${S.level > 0 && F.checkPool().length >= 12 ? `<section class="card flat checkcard"><div class="spread"><div><b>Wortschatz-Lücken prüfen</b><p class="small mute">${F.checkPool().length} Wörter unter ${F.LV[S.level]} hattest du in Fluenta noch nicht. 12 pro Runde, was sitzt, ist sofort erledigt.</p></div><button class="btn ghost" id="goCheck">Prüfen</button></div></section>` : ""}
-      ${locked ? `<div class="card flat"><b>${lv} liegt noch im Nebel</b><p class="small mute">Besiege erst alle Bosse von ${F.LV[S.maxLevel]}, dann segelst du weiter.</p>${vl === S.maxLevel + 1 ? `<button class="btn ghost wide" id="lvSkip">Ich kann ${F.LV[S.maxLevel]} schon: Endboss direkt herausfordern</button>` : ""}</div>` : ""}
+      ${locked ? `<div class="card flat"><b>${lv} ist noch nicht vermessen</b><p class="small mute">Besiege erst alle Bosse von ${F.LV[S.maxLevel]}, dann segelst du weiter.</p>${vl === S.maxLevel + 1 ? `<button class="btn ghost wide" id="lvSkip">Ich kann ${F.LV[S.maxLevel]} schon: Endboss direkt herausfordern</button>` : ""}</div>` : ""}
       ${F.worldMap(lv, open, ns && ns.kind === "unit" ? ns.unit.key : null)}
       ${dockHtml(ns)}`;
     const goNew = () =>
@@ -816,16 +819,16 @@
     const due = F.dueList().length;
     const ne = Object.keys(S.err).filter(F.find).length;
     v.innerHTML = `<h1>Üben</h1><div class="grid2">
-      <button class="tile hot" id="pRev"><span class="ic">${IC.rep}</span><b>Wiederholung</b><span>${due ? due + " Karten fällig" : "Schwache Karten auffrischen"}</span>${due ? `<span class="badge-n">${due}</span>` : ""}</button>
-      <button class="tile coral" id="pErr"><span class="ic">${IC.err}</span><b>Fehlerheft</b><span>${ne ? `${ne} offen · je 2× richtig = erledigt` : "Leer. Sehr gut."}</span></button>
-      ${S.level > 0 ? `<button class="tile" id="pCheck"><span class="ic">${IC.bulb}</span><b>Wortschatz-Check</b><span>${F.checkPool().length ? F.checkPool().length + " Wörter unter deinem Niveau ungeprüft · 12 pro Runde" : "Alles geprüft"}</span></button>` : ""}
-      <button class="tile sun" id="pBlitz"><span class="ic">${IC.bolt}</span><b>Blitzrunde</b><span>60 Sekunden, so viele Treffer wie möglich · Rekord ${S.records.blitz}</span></button>
-      <button class="tile mint" id="pListen" ${F.canSpeak() ? "" : "disabled"}><span class="ic">${IC.ear}</span><b>Hörtraining</b><span>${F.canSpeak() ? "Sätze hören und aufschreiben" : "Keine Sprachausgabe auf diesem Gerät"}</span></button>
-      <button class="tile" id="pDlg"><span class="ic">${IC.chat}</span><b>Dialoge</b><span>Die passende Antwort in echten Situationen</span></button>
-      <button class="tile" id="pRead"><span class="ic">${IC.book}</span><b>Lesen</b><span>Kurze Texte mit Verständnisfragen</span></button>
-      <button class="tile mint" id="pHear" ${F.canSpeak() ? "" : "disabled"} ${F.C.reads.some(r => r.listen) ? "" : "hidden"}><span class="ic">${IC.sound}</span><b>Hörtexte</b><span>Gespräche und Durchsagen verstehen</span></button>
-      <button class="tile pink" id="pSpeak"><span class="ic">${IC.mic}</span><b>Sprechen</b><span>${F.canRecord() ? "Nachsprechen, aufnehmen, vergleichen" : "Laut nachsprechen"}</span></button>
-      <button class="tile sun" id="pGames"><span class="ic">${IC.star}</span><b>Hafentaverne</b><span>Minispiele mit deinen Wörtern</span></button>
+      <button class="tile hot" id="pRev"><span class="ic">${F.flag("R")}</span><b>Wiederholung</b><span>${due ? due + " Karten fällig" : "Schwache Karten auffrischen"}</span>${due ? `<span class="badge-n">${due}</span>` : ""}</button>
+      <button class="tile coral" id="pErr"><span class="ic">${F.flag("F")}</span><b>Fehlerheft</b><span>${ne ? `${ne} offen · je 2× richtig = erledigt` : "Leer. Sehr gut."}</span></button>
+      ${S.level > 0 ? `<button class="tile" id="pCheck"><span class="ic">${F.flag("W")}</span><b>Wortschatz-Check</b><span>${F.checkPool().length ? F.checkPool().length + " Wörter unter deinem Niveau ungeprüft · 12 pro Runde" : "Alles geprüft"}</span></button>` : ""}
+      <button class="tile sun" id="pBlitz"><span class="ic">${F.flag("Z")}</span><b>Blitzrunde</b><span>60 Sekunden, so viele Treffer wie möglich · Rekord ${S.records.blitz}</span></button>
+      <button class="tile mint" id="pListen" ${F.canSpeak() ? "" : "disabled"}><span class="ic">${F.flag("H")}</span><b>Hörtraining</b><span>${F.canSpeak() ? "Sätze hören und aufschreiben" : "Keine Sprachausgabe auf diesem Gerät"}</span></button>
+      <button class="tile" id="pDlg"><span class="ic">${F.flag("D")}</span><b>Dialoge</b><span>Die passende Antwort in echten Situationen</span></button>
+      <button class="tile" id="pRead"><span class="ic">${F.flag("L")}</span><b>Lesen</b><span>Kurze Texte mit Verständnisfragen</span></button>
+      <button class="tile mint" id="pHear" ${F.canSpeak() ? "" : "disabled"} ${F.C.reads.some(r => r.listen) ? "" : "hidden"}><span class="ic">${F.flag("K")}</span><b>Hörtexte</b><span>Gespräche und Durchsagen verstehen</span></button>
+      <button class="tile pink" id="pSpeak"><span class="ic">${F.flag("S")}</span><b>Sprechen</b><span>${F.canRecord() ? "Nachsprechen, aufnehmen, vergleichen" : "Laut nachsprechen"}</span></button>
+      <button class="tile sun" id="pGames"><span class="ic">${F.flag("T")}</span><b>Hafentaverne</b><span>Minispiele mit deinen Wörtern</span></button>
       </div>
       <section class="card"><h3>Themen-Training</h3><div class="rubgrid" id="pTheme">${Object.entries(F.RUB)
         .map(
@@ -931,7 +934,7 @@
       pin: "PIN fehlt – im Profil festlegen",
       anmelden: "Gerät nicht angemeldet – im Profil mit PIN anmelden"
     }[L.status] || "";
-    v.innerHTML = `<section class="card league"><div class="league-head"><div class="shield" style="--c:${tc}">${IC.gem}</div><div><span class="lbl">Wochenliga · noch ${left} Tag${left > 1 ? "e" : ""}</span><h2>Liga ${esc(tn)}</h2>
+    v.innerHTML = `<section class="card league"><div class="league-head"><svg class="burgee" viewBox="0 0 70 74" aria-hidden="true"><path d="M6 72V3" stroke="#14283a" stroke-width="4" stroke-linecap="round"/><path d="M8 8 66 27 8 46Z" fill="${tc}" stroke="#14283a" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 20 41 27 8 34Z" fill="#fff" stroke="#14283a" stroke-width="1.5"/></svg><div><span class="lbl">Regatta der Woche · noch ${left} Tag${left > 1 ? "e" : ""}</span><h2>Liga ${esc(tn)}</h2>
         <p class="small mute">${me < L.ZONES.UP ? "Du bist in der Aufstiegszone. Halte den Platz bis Sonntag." : `Bis Platz ${L.ZONES.UP} fehlen dir ca. <b>${gap} XP</b>.`} Top ${L.ZONES.UP} steigen auf, die letzten ${L.ZONES.DOWN} steigen ab.</p></div></div>
       <div class="ranks">${rows
         .map(
@@ -939,7 +942,7 @@
             r,
             i
           ) => `${i === L.ZONES.UP ? '<div class="zone up">Aufstiegszone ↑</div>' : ""}${i === rows.length - L.ZONES.DOWN && S.league.tier > 0 ? '<div class="zone down">Abstiegszone ↓</div>' : ""}
-        <div class="rank ${r.me ? "me" : ""} ${r.bot ? "bot" : ""}"><span class="p">${i + 1}</span>${F.avatar(r.name, r.color, "sm", r.av)}<span class="rn">${esc(r.name)}${r.me ? " (du)" : ""}${r.bot ? ` <em class="bottag">${IC.bot}Bot</em>` : ""}${r.real && r.lvl ? ` <em class="lvtag">${esc(r.lvl)}</em>` : ""}</span><span class="x num">${r.xp} XP</span></div>`
+        <div class="rank ${r.me ? "me" : ""} ${r.bot ? "bot" : ""}"><span class="p">${i + 1}</span>${F.avatar(r.name, r.color, "sm", r.av)}<span class="rn">${esc(r.name)}${r.me ? " (du)" : ""}${r.bot ? ` <em class="bottag">${IC.bot}Bot</em>` : ""}${r.real && r.lvl ? ` <em class="lvtag">${esc(r.lvl)}</em>` : ""}</span><span class="x num">${r.xp} XP</span><i class="lane" style="--x:${(r.xp / Math.max(1, ...rows.map(z => z.xp))).toFixed(3)}"><svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="M11 13V1" stroke="#14283a" stroke-width="1.5"/><path d="M12.5 2c5 3 6 7 5 10h-5Z" fill="#fff" stroke="#14283a"/><path d="M10 3 4 12h6Z" fill="${esc(r.color || "#1c4f8c")}" stroke="#14283a"/><path d="M2 13h20l-3 6H5Z" fill="${r.me ? "#c8321f" : "#8fa1ab"}" stroke="#14283a"/></svg></i></div>`
         )
         .join("")}</div>
       <div class="spread small"><span class="mute">${realN ? `${realN} echte Mitspieler · ` : ""}${esc(st)}</span>${L.enabled() ? `<button class="link" id="lgRef">${IC.sync} Aktualisieren</button>` : `<button class="link" id="lgSet">Liga einrichten</button>`}</div>
@@ -1254,8 +1257,8 @@
   function viewProfile(v) {
     const S = F.S;
     const wk = F.weekOf(new Date());
-    const vals = wk.days.map(d => S.xp.days[d] || 0);
-    const g = F.goalXP();
+    const vals = wk.days.map(d => Math.round((S.time[d] || 0) / 60)); // Minuten, wie auf der Karte (N2)
+    const g = S.goal.minutes;
     const mx = Math.max(g, ...vals);
     const vl = F.learnedCount(),
       vm = F.C.v.filter(x => (S.srs[x.id] || {}).s >= 4).length;
@@ -1284,9 +1287,12 @@
       .slice(0, 4);
     const mins = Math.round(Object.values(S.time).reduce((a, b) => a + b, 0) / 60);
     const lp = F.levelProgress();
-    v.innerHTML = `<button class="profhead" id="prHead" aria-label="Name und Gesicht ändern"><span class="pav">${F.face(S.av, S.color, "happy", 76, F.outfitOf(S))}<em>${IC.edit}</em></span><div><h1>${esc(S.name)} <span class="editic">${IC.edit}</span></h1><span class="small mute">${esc(F.L.name)} ${F.LV[S.level]} · Liga ${esc(F.TIERS[S.league.tier][0])} · seit ${esc(S.created.split("-").reverse().join("."))}</span></div></button>
+    const isles = F.C.stages.filter(F.stageWon).length;
+    v.innerHTML = `<section class="card passbook"><div class="spread"><span class="lbl">Seefahrtsbuch</span><span class="lbl">Fluenta</span></div><button class="profhead" id="prHead" aria-label="Name und Gesicht ändern"><span class="pav">${F.face(S.av, S.color, "happy", 76, F.outfitOf(S))}<em>${IC.edit}</em></span><div><h1>${esc(S.name)} <span class="editic">${IC.edit}</span></h1><span class="small mute">${esc(F.L.name)} ${F.LV[S.level]} · Liga ${esc(F.TIERS[S.league.tier][0])} · seit ${esc(S.created.split("-").reverse().join("."))}</span></div></button>
+      <dl class="passrows"><div><dt>Rang</dt><dd>${esc(F.RANKS[S.maxLevel])}</dd></div><div><dt>Schiff</dt><dd>${esc(F.SHIPS[S.maxLevel])}</dd></div><div><dt>Inseln</dt><dd>${isles} von ${F.C.stages.length} befahren</dd></div></dl>
+      <div class="stamps">${F.LV.map((l, i) => `<span class="stamp ${F.levelDone(l) ? "got" : ""}" style="--r:${[-8, 5, -3, 9, -6][i]}deg"><b>${l}</b><small>${F.levelDone(l) ? "geschafft" : "offen"}</small></span>`).join("")}</div></section>
       <section class="card lvcard"><div class="spread"><b class="plvbig">Level ${lp.L}</b><span class="small mute num">${lp.cur} / ${lp.need} XP bis Level ${lp.L + 1}</span></div><div class="bar lv"><i style="width:${lp.p}%"></i></div></section>
-      <section class="card"><div class="spread"><h3>Diese Woche</h3><span class="lbl">Tagesziel ${g} XP</span></div><div class="bars">${vals.map((x, i) => `<div><i class="${x >= g ? "hit" : ""}" style="height:${Math.max(4, Math.round((x / mx) * 96))}px" title="${x} XP"></i><span>${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i]}</span></div>`).join("")}</div></section>
+      <section class="card"><div class="spread"><h3>Diese Woche</h3><span class="lbl">Tagesziel ${g} Minuten</span></div><div class="bars">${vals.map((x, i) => `<div><i class="${x >= g ? "hit" : ""}" style="height:${Math.max(4, Math.round((x / mx) * 96))}px" title="${x} Minuten"></i><span>${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i]}</span></div>`).join("")}</div></section>
       <section class="card"><h3>Fortschritt</h3><div class="stat3"><div class="stat"><b>${vl}</b><span>Wörter sicher</span></div><div class="stat"><b>${vm}</b><span>gemeistert</span></div><div class="stat"><b>${acc}%</b><span>Trefferquote</span></div>
         <div class="stat"><b>${S.xp.total}</b><span>XP gesamt</span></div><div class="stat"><b>${mins}</b><span>Minuten</span></div><div class="stat"><b>${S.errFixed}</b><span>Fehler behoben</span></div></div>
         ${weak.length ? `<div><span class="lbl">Schwachstellen</span><div class="list">${weak.map(w => `<button class="li" data-t="${w.t.id}"><b>${esc(w.t.title)}</b><span class="num small bad">${Math.round(w.q * 100)} % falsch</span><span class="sub">Tippen für gezieltes Training</span></button>`).join("")}</div></div>` : ""}</section>

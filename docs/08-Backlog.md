@@ -1,7 +1,7 @@
 # 08 – Backlog
 
 Stand: 02.12.2026, Aufräum-Schritt 7 erledigt (2.4.9); vorher Schritt 5 (Audit, `10-Audit.md`). Alles, was keinem Aufräum-Schritt zugeordnet ist, bleibt bis Schritt 9 gesperrt (Feature-Sperre, `CLAUDE.md`).
-Neue Einträge über Vorlage H. Nächste freie ID: B-102.
+Neue Einträge über Vorlage H. Nächste freie ID: B-106.
 
 **Spalten:** Typ = Feature / Fix / Inhalt / Umbau („Fix (Doku)“ = nur Dokumentation, „Fix (Test)“ = nur Prüfwerkzeuge). Nutzen und Aufwand: hoch/mittel/niedrig bzw. klein/mittel/groß, grobe **Schätzung**. Priorität: Must / Should / Could / Won't. Wann: Aufräum-Schritt (S4 …) oder „nach S9“. Status: offen, sofern nicht anders angegeben.
 Quelle: A-xx / D-xx = `00-Ausgangslage.md`, K = Erfolgskriterium in `01`, E = Entscheidung in `07`.
@@ -189,4 +189,7 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | B-100 | Akzeptanzkriterium für P1: Story-Anteil ≤ 10 % der Sessionzeit, alles überspringbar (K-04) | Regel | E-044, Marktanalyse §5 | hoch | – | Must | mit P1 (B-076) |
 | B-101 | **Erledigt 2.5.0** (22.12.2026). **Gelernt erst nach mehreren Tagen abhaken (T-01):** Nach Fehler oder „Weiß ich nicht“ zählen richtige Antworten in derselben Session nicht als gelernt; erneute Abfrage frühestens am nächsten Tag; abgehakt erst nach mehreren getrennten Kalendertagen (Vorschlag ≥ 2). Beim ersten Mal sofort richtig → abhaken, bei Auswahlaufgaben (Zufallstreffer ca. 33 %) trotzdem eine späte Kontrollwiederholung (mit Nutzer klären). Braucht im Spielstand je Element Datum des letzten Fehlers und Zahl der Tage mit richtiger Antwort. Gestützt durch Kim & Webb 2022 (Abstand ≥ 1 Tag wirkt im Langzeittest besser). Zusammenhang SE8, K2 | Feature (Didaktik) | Testbefund T-01 (Nutzer, 29.11.2026), Marktanalyse §1 | hoch (Kern der Lernwirkung) | mittel | Must | nach S9, **vor Pilot 1** |
 | B-102 | **Erledigt 2.5.1** (22.12.2026). Anfänger ohne Wortkenntnisse bekamen in Grammatik-Einheiten nie einen Stern, der Pfad blieb zu. Gefunden vom Prüf-Thread. | – | – | – | – | – | – |
+| B-103 | **Erledigt 2.6.0** (23.12.2026). Andere echte Wörter galten als Tippfehler und damit als richtig (Großmutter = grandfather). | – | – | – | – | – | – |
+| B-104 | **Erledigt 2.6.0** (23.12.2026). Gängige richtige Antworten wurden abgelehnt (hi, thank you, TV, US-Formen). Neu: `content/en/accept.js`. | – | – | – | – | – | – |
+| B-105 | **Erledigt 2.6.0** (23.12.2026). Anfänger mussten neue Wörter schreiben, bevor sie sie gesehen hatten. | – | – | – | – | – | – |
 

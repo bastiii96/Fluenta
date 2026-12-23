@@ -74,12 +74,19 @@ const CASES = [
     name: "umbenannte Vokabel, als ausgemustert eingetragen, ist grün",
     mut: d => {
       edit(d, "content/en/vocab-alltag.js", '["house","Haus"', '["houses","Haus"');
+      edit(d, "content/en/accept.js", '"house":"home"', '"houses":"home"'); // Alternativen hängen am englischen Wort
       const p = join(d, "tools/ids-frozen.json");
       const j = JSON.parse(readFileSync(p, "utf8"));
       j.en.retired["v:house"] = "Selbsttest";
       writeFileSync(p, JSON.stringify(j));
     },
     exit: 0
+  },
+  {
+    name: "Alternative zu unbekanntem Wort (accept.js)",
+    mut: d => edit(d, "content/en/accept.js", '"house":"home"', '"housse":"home"'),
+    exit: 1,
+    msg: "steht nicht im Wortschatz"
   }
 ];
 

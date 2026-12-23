@@ -506,7 +506,7 @@
 
   /* ---------- Tagesaufgaben ---------- */
   const QUESTS = [
-    { id: "xp", t: () => `Tagesziel erreichen (${F.goalXP()} XP)`, goal: () => F.goalXP(), v: () => F.xpToday() },
+    { id: "xp", t: () => `${F.goalXP()} XP sammeln`, goal: () => F.goalXP(), v: () => F.xpToday() },
     { id: "lessons", t: () => "2 Lektionen abschließen", goal: () => 2, v: d => d.lessons },
     { id: "combo", t: () => "8 richtige in Folge", goal: () => 8, v: d => d.comboMax },
     { id: "review", t: () => "10 Wiederholungen richtig", goal: () => 10, v: d => d.reviewOk },

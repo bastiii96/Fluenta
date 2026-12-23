@@ -26,5 +26,6 @@ Fluenta.manifest([
   "dialogs-2.js",
   "reading.js",
   "curriculum.js",
-  "story.js"
+  "story.js",
+  "accept.js"
 ]);

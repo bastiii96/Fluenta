@@ -143,3 +143,8 @@ Inhaltliche Lücken: `08-Backlog.md`.
 - Hörtext = Eintrag in `reads` mit `listen: 1`. Kurze Sätze; bei Gesprächen beginnt jede Zeile mit `Name: `, höchstens drei Personen.
 - Lernpfad: 6 Stufen je Niveau, jede braucht einen Eintrag in `story.js` (`island`, `boss`, `item`, `log`, `arrive`, `win`). `check-content` prüft das.
 - Neue Wörter immer in Gruppen mit eigenem `set` und `title`, rund 20 je Gruppe.
+
+## Weitere richtige Antworten (`accept.js`, seit 2.6.0)
+- `alt`: englisches Wort wie im Wortschatz → weitere richtige Antworten, mit `|` getrennt. Bei jedem neuen Wort prüfen, ob es gängige Alternativen oder US-Wörter gibt. `check-content` meldet unbekannte Schlüssel.
+- `us`: amerikanische → britische Schreibweise, gilt überall. `words`: häufige Wörter, die nie als Tippfehler gelten.
+- Neue Insel: Form in `SHAPE` und Bauwerk in `LM` (`js/chart.js`).
