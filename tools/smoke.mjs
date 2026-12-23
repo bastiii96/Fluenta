@@ -167,6 +167,26 @@ const PATHS = {
         S.units[first.key]={st:0};F.unitDone(first.key,{log,notes:[],firstTotal:11,firstOk:4},true);if(S.units[first.key].st!==1)return "Wortschatz: Erstbegegnung zählt als Fehler";
         return "ok";
       }finally{JSON.parse(keep).forEach((v,i)=>S[K[i]]=v);}})()`),
+  // B-103: ein anderes echtes Wort ist kein Tippfehler; B-104: gängige Alternativen und US-Schreibweise sind richtig
+  "Antworten": async c =>
+    c.ev(`(()=>{const V=en=>{const v=F.C.v.find(v=>v.en===en);if(!v)throw new Error("fehlt: "+en);return F.vAccept(v)};
+      for(const [en,a] of [["grandmother","grandfather"],["here","there"],["eight","night"],["to love","live"],["sheep","sleep"],["week","weak"]])
+        if(F.matchAny(a,V(en))||F.typoOf(a,V(en),false))return a+" gilt als "+en;
+      for(const [en,a] of [["grandmother","grandmothr"],["kitchen","kichen"],["to believe","beleive"],["book","books"]])
+        if(!F.matchAny(a,V(en))&&!F.typoOf(a,V(en),false)&&F.lev(a,en)<2)return "Tippfehler abgelehnt: "+a;
+      for(const [en,a] of [["hello","hi"],["thanks","thank you"],["goodbye","bye"],["television","TV"],["bike","bicycle"],["surname","last name"],["jumper","sweater"],["hall","hallway"],["lift","elevator"],["colour","color"],["to have a shower","take a shower"],["everybody","everyone"]])
+        if(!F.matchAny(a,V(en)))return a+" wird für "+en+" abgelehnt";
+      return "ok";})()`),
+  // B-105: Anfänger sehen neue Wörter zuerst als Auswahl, Rückmeldung neutral, danach Schreiben; ab A2 direkt schreiben
+  "Erstbegegnung": async c =>
+    c.ev(`(async()=>{F.closeSheet();F.closeSession();const S=F.S,K=["maxLevel","level","srs","err","day"],keep=JSON.stringify(K.map(k=>S[k])),w=x=>new Promise(r=>setTimeout(r,x));
+      try{S.srs={};S.maxLevel=S.level=2;const v=F.C.v.find(x=>x.en==="kitchen");if(F.qFirst(v).type!=="vtype")return "ab A2 nicht direkt schreiben";
+        S.maxLevel=S.level=0;const vs=F.C.v.filter(x=>x.lv==="A1"&&!F.isPhrase(x)).slice(0,3);
+        F.runSession({mode:"practice",title:"Regress",queue:vs.map(F.qFirst)});await w(150);document.querySelector("#fGo")?.click();
+        if(!document.querySelector("#opts"))return "keine Auswahl";document.querySelector("#fDunno").click();await w(150);
+        if(!document.querySelector("#lsFoot.neu"))return "Rückmeldung nicht neutral";
+        const f=F.session().queue.find(q=>q.follow&&q.it===vs[0]);if(!f||f.type!=="vtype")return "Schreiben folgt nicht";return "ok";
+      }finally{F.closeSession();JSON.parse(keep).forEach((v,i)=>S[K[i]]=v);}})()`),
   // F-086: Hörtext bleibt verdeckt, lässt sich auf Wunsch zeigen
   "Hörtext": async c =>
     c.ev(`(async()=>{F.closeSheet();F.closeSession();const r=F.C.reads[0],was=r.listen,can=F.canSpeak;r.listen=true;F.canSpeak=()=>true;
@@ -725,7 +745,7 @@ function expectedPrecache(version) {
   const q = "?v=" + version;
   const list = readShell(".").filter(x => x !== "./");
   let langs = [], files = [];
-  const ctx = { Fluenta: { languages: l => (langs = l || []), manifest: f => (files = f || []), pack() {}, curriculum() {}, story() {} } };
+  const ctx = { Fluenta: { languages: l => (langs = l || []), manifest: f => (files = f || []), pack() {}, curriculum() {}, story() {}, accept() {} } };
   ctx.self = ctx;
   vm.createContext(ctx);
   vm.runInContext(readFileSync("content/languages.js", "utf8"), ctx);

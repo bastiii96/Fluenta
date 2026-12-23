@@ -27,10 +27,13 @@
       .replace(/'m\b/g, " am")
       .replace(/'ve\b/g, " have")
       .replace(/\bo'clock\b/g, "oclock")
+      .replace(/[a-z]+/g, w => (US && Object.hasOwn(US, w) ? US[w] : w))
       .replace(/\s+/g, " ")
       .trim();
   }
+  let US = null; // amerikanische Schreibweise zählt überall als richtig (accept.js)
   function variants(s) {
+    US = (F.C && F.C.accept && F.C.accept.us) || null;
     const b = expand(baseNorm(s));
     const out = new Set();
     const dv = b.includes("'d") ? [b.replace(/'d\b/g, " would"), b.replace(/'d\b/g, " had")] : [b];
@@ -98,6 +101,9 @@
           GRAM.test(x) ||
           GRAM.test(y));
       if (gram) continue;
+      // Ein anderes echtes Wort ist kein Tippfehler (B-103), nur die Mehrzahl darf ohne „strict“ abweichen
+      const plural = !strict && ([x + "s", x + "es"].includes(y) || [y + "s", y + "es"].includes(x));
+      if (!plural && F.isKnownWord && F.isKnownWord(x)) continue;
       if (d === 1 && minL >= 4) return a;
       if (!strict && d <= (minL >= 9 ? 2 : 1) && minL >= 4) return a;
     }

@@ -25,8 +25,9 @@ const H = (where, msg) => hints.push(`${where}: ${msg}`);
 let files = [];
 let curr = [];
 let story = null;
+let accept = null;
 const packs = [];
-const ctx = { Fluenta: { manifest: f => (files = f), curriculum: c => (curr = c), languages() {}, story: s => (story = s), pack: p => packs.push(p) } };
+const ctx = { Fluenta: { manifest: f => (files = f), curriculum: c => (curr = c), languages() {}, story: s => (story = s), accept: a => (accept = a), pack: p => packs.push(p) } };
 vm.createContext(ctx);
 const run = (file, tag) => {
   try {
@@ -232,6 +233,15 @@ if (app) {
   for (const v of app.v) if (!(v.id in knownV)) fresh.vocab[v.id] = v.set;
   const nNew = fresh.items.length + Object.keys(fresh.vocab).length;
   if (fr && nNew) H(FROZEN, `${nNew} neue ID(s) noch nicht eingefroren (--update-ids): ` + [...fresh.items, ...Object.keys(fresh.vocab)].slice(0, 10).join(", "));
+}
+
+// Weitere richtige Antworten: Schlüssel muss ein Wort aus dem Wortschatz sein, sonst wirkt der Eintrag nie
+if (accept && app) {
+  const ens = new Set(app.v.map(v => v.en));
+  for (const [k, a] of Object.entries(accept.alt || {})) {
+    if (!ens.has(k)) E("accept.js", `„${k}“ steht nicht im Wortschatz`);
+    if (!String(a).trim() || String(a).split("|").some(x => !x.trim())) E("accept.js", `„${k}“: leere Alternative`);
+  }
 }
 
 console.log(

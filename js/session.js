@@ -42,7 +42,10 @@
   };
   /* Neues Wort: direkt abrufen (Deutsch → Englisch schreiben). Sitzt es, ist es für diese Runde erledigt.
      Sitzt es nicht, folgen eine Auswahl-Aufgabe ein paar Fragen später und am Ende nochmal Schreiben. */
-  F.qFirst = v => ({ it: v, type: F.isPhrase(v) ? "vmcr" : "vtype", adaptive: true });
+  /* Wer bei null anfängt (Niveau A1, nichts freigeschaltet), sieht ein neues Wort zuerst als Auswahl und schreibt es
+     ein paar Fragen später (B-105). Ab A2 bleibt es beim direkten Schreiben. */
+  F.isBeginner = () => F.S.maxLevel === 0;
+  F.qFirst = v => ({ it: v, type: F.isPhrase(v) || F.isBeginner() ? "vmcr" : "vtype", adaptive: true, fresh: true });
   /* Wörter für Grammatik-Lektionen: nur schon gesehene oder aus begonnenen Einheiten, damit Anfänger
      nicht nach Wörtern gefragt werden, die ihre eigene Einheit erst später einführt (B-102) */
   function pickVocab(lv, n, exclude) {
@@ -634,6 +637,7 @@
       if (x === v) continue;
       const mx = meta(x);
       if (mx.disp === mv.disp || x.de === v.de || mx.ph !== mv.ph) continue;
+      if (F.vAlts(v).includes(mx.disp) || F.vAlts(x).includes(mv.disp)) continue; // wäre auch richtig (accept.js)
       if (mx.dp.some(t => mv.dp.includes(t))) continue; // Bedeutung überschneidet sich: wäre mehrdeutig
       if (mv.words.length !== mx.words.length && mv.words.some(t => t.length > 2 && mx.words.includes(t))) continue; // „bill“ vs. „bill of materials“
       let s = 0;
@@ -1115,10 +1119,12 @@
     }
     if (mode === "fb") {
       const ok = res.ok;
-      Fo.className = "ls-foot fb " + (ok ? "ok" : "no");
+      const neu = !ok && isNew(q);
+      if (neu) res.title = "Neues Wort";
+      Fo.className = "ls-foot fb " + (ok ? "ok" : neu ? "neu" : "no");
       const t = q.it.topic && F.C.tb[q.it.topic];
-      Fo.innerHTML = `<div><div class="fb-h">${F.mascot(ok ? "happy" : "sad", 40)}<span>${res.title}</span>${res.xp ? `<em class="xpchip">+${res.xp} XP</em>` : ""}</div><div class="fb-scroll">${res.html}</div>
-        <div class="foot-btns"><button class="btn ${ok ? "good" : "bad"} wide" id="fNext">Weiter</button><div class="side">${res.speak && F.canSpeak() ? `<button class="say" id="fSay" aria-label="Anhören">${IC.sound}</button>` : ""}${t ? '<button class="link" id="fRule">Regel</button>' : ""}${res.override ? '<button class="link" id="fOver">Ich hatte recht</button>' : ""}${q.type === "speak" ? "" : '<button class="link mutelink" id="fRep">Fehler melden</button>'}</div></div></div>`;
+      Fo.innerHTML = `<div><div class="fb-h">${F.mascot(ok ? "happy" : neu ? "think" : "sad", 40)}<span>${res.title}</span>${res.xp ? `<em class="xpchip">+${res.xp} XP</em>` : ""}</div><div class="fb-scroll">${res.html}</div>
+        <div class="foot-btns"><button class="btn ${ok ? "good" : neu ? "primary" : "bad"} wide" id="fNext">Weiter</button><div class="side">${res.speak && F.canSpeak() ? `<button class="say" id="fSay" aria-label="Anhören">${IC.sound}</button>` : ""}${t ? '<button class="link" id="fRule">Regel</button>' : ""}${res.override ? '<button class="link" id="fOver">Ich hatte recht</button>' : ""}${q.type === "speak" ? "" : '<button class="link mutelink" id="fRep">Fehler melden</button>'}</div></div></div>`;
       $("#fNext").onclick = advance;
       const fs = $("#fSay");
       if (fs) fs.onclick = () => F.speak(res.speak);
@@ -1512,8 +1518,9 @@
             : null;
         if (m) {
           r.ok = true;
-          r.title = q.hinted ? "Richtig, mit Tipp" : "Richtig!";
-          r.html = W("Lösung", `<span class="sol">${esc(F.vDisplay(it))}</span>`) + vInfo(it);
+          const other = !F.matchAny(a, F.vCores(it.en).flatMap(c => [c, c.replace(/^(to|the|a|an)\s+/i, "")]));
+          r.title = other ? "Auch richtig!" : q.hinted ? "Richtig, mit Tipp" : "Richtig!";
+          r.html = W(other ? "Hier gelernt" : "Lösung", `<span class="sol">${esc(F.vDisplay(it))}</span>`) + vInfo(it);
         } else if (syn) {
           r.ok = true;
           r.title = "Auch richtig!";
@@ -1602,6 +1609,8 @@
   }
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
+  /* Neues Wort bei der allerersten Begegnung */
+  const isNew = q => !!(q.fresh && !q.retry);
   function record(q, r) {
     const first = !q.retry;
     const it = q.it;
@@ -1636,10 +1645,14 @@
       if ((cb === 5 || cb === 10) && !SES.noFeedback)
         setTimeout(() => F.toast(cb === 10 ? "10 in Folge: doppelte XP!" : "5 in Folge: 1,5-fache XP!", "combo"), 300);
     } else {
-      SES.combo = 0;
+      if (!isNew(q)) SES.combo = 0; // ein unbekanntes neues Wort ist kein Fehler
       if (!SES.noRetry && q.type !== "pairs" && q.type !== "speak" && !q.follow) SES.wrong.push(q);
     }
     if (it.kind === "v" && !F.S.srs[it.id] && !SES.noGrade) F.dayRec().newWords++;
+    if (q.adaptive && !q.retry && q.type === "vmcr" && F.isBeginner() && !F.isPhrase(it) && !SES.noRetry && !SES.noGrade) {
+      // Anfänger: nach der Auswahl das Wort ein paar Fragen später selbst schreiben
+      SES.queue.splice(Math.min(SES.i + 4, SES.queue.length), 0, { it, type: "vtype", retry: true, follow: true });
+    }
     if (q.adaptive && !q.retry) {
       if (r.ok && !q.hinted && !SES.noGrade)
         q.known = true; // sitzt sofort: kein weiteres Üben in dieser Runde
@@ -1738,7 +1751,10 @@
     F.save();
     if (F.League && F.League.enabled()) F.League.push(true);
     if (s.mode === "placement") return; // eigener Ergebnisbildschirm
-    const acc = s.firstTotal ? Math.round((s.firstOk / s.firstTotal) * 100) : 0;
+    const neu = s.log.filter(x => isNew(x.q)).length;
+    const unitRun = s.mode === "lesson";
+    const acc = unitRun ? starAcc(s) : s.firstTotal ? Math.round((s.firstOk / s.firstTotal) * 100) : 0;
+    const noAcc = unitRun && !starList(s).length;
     const wrongs = s.log.filter(
       (x, i, l) => !x.ok && x.q.type !== "speak" && l.findIndex(y => !y.ok && y.q.it === x.q.it) === i
     );
@@ -1746,12 +1762,12 @@
     $("#lsBar").style.width = "100%";
     $("#lsCombo").textContent = "";
     $("#lsBody").innerHTML =
-      `<div class="result">${s.resultFace ? s.resultFace : F.mascot(acc >= 80 ? "happy" : acc >= 50 ? "think" : "wow", 96)}${s.resultHead || ""}
+      `<div class="result">${s.resultFace ? s.resultFace : F.mascot(noAcc || acc >= 80 ? "happy" : acc >= 50 ? "think" : "wow", 96)}${s.resultHead || ""}
       <span class="lbl">${esc(s.title || "")}</span>
       ${s.mode === "duel" ? `<div class="bigxp">${s.duelScore} <small>Punkte</small></div>` : `<div class="bigxp">+${gain} <small>XP</small></div>`}
       ${s.levelUp ? `<div class="levelup"><span>Level up!</span><b>Level ${s.levelUp}</b></div>` : ""}
       ${s.gems ? `<div class="gemgain">${IC.gem} +${s.gems} Kristalle</div>` : ""}
-      <div class="res3"><div><b>${acc}%</b><span>beim 1. Versuch</span></div><div><b>${s.maxCombo}</b><span>beste Serie</span></div><div><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</b><span>Zeit</span></div></div>
+      <div class="res3">${noAcc ? "" : `<div><b>${acc}%</b><span>${s.topic ? "Grammatik, 1. Versuch" : neu ? "ohne neue Wörter" : "beim 1. Versuch"}</span></div>`}${neu && unitRun ? `<div><b>${neu}</b><span>${neu === 1 ? "neues Wort" : "neue Wörter"}</span></div>` : ""}<div><b>${s.maxCombo}</b><span>beste Serie</span></div><div><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</b><span>Zeit</span></div></div>
       ${s.notes.map(n => `<div class="note">${esc(n)}</div>`).join("")}
       ${quests.map(q => `<div class="note good">Tagesaufgabe erledigt: ${esc(q.t())} (+15 XP)</div>`).join("")}
       ${badges.map(b => `<div class="note gold">Neues Abzeichen: ${esc(b)}</div>`).join("")}
@@ -1830,7 +1846,11 @@
   /* Quote für den Stern (B-102): In Grammatik-Einheiten zählen nur die Aufgaben des Themas. Ein neues Wort,
      das man beim allerersten Mal nicht kennt, ist kein Fehler. */
   function starAcc(s) {
-    const l = s.log.filter(
+    const l = starList(s);
+    return l.length ? Math.round((l.filter(x => x.ok).length / l.length) * 100) : 0;
+  }
+  function starList(s) {
+    return s.log.filter(
       x =>
         !x.q.retry &&
         x.q.type !== "pairs" &&
@@ -1838,11 +1858,11 @@
         !(x.q.adaptive && !x.ok) &&
         (!s.topic || x.q.it.topic === s.topic)
     );
-    return l.length ? Math.round((l.filter(x => x.ok).length / l.length) * 100) : 0;
   }
   function unitDone(key, s, cond, condMsg) {
     const u = F.S.units[key] || { st: 0 };
     const acc = starAcc(s);
+    const onlyNew = !starList(s).length;
     const before = u.st || 0;
     u.best = Math.max(u.best || 0, acc);
     u.open = true;
@@ -1855,6 +1875,7 @@
     F.S.units[key] = u;
     const st = F.C.units[key] && F.stageById(F.C.units[key].stage);
     if (!cond && condMsg) s.notes.unshift(condMsg);
+    else if (onlyNew) s.notes.unshift("Alles neu in dieser Runde. In der nächsten kannst du dir den Stern holen.");
     else if (acc >= 70 && cond && !spaced && before < 3)
       s.notes.unshift(
         `${acc} %, stark! Den nächsten Stern gibt es ab morgen: Mit Abstand wiederholt bleibt es deutlich besser hängen.`

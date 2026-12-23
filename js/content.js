@@ -20,7 +20,8 @@
     curr: null,
     stages: [],
     units: {},
-    story: null
+    story: null,
+    accept: null
   });
   let currDef = null;
   let manifestFiles = null;
@@ -39,6 +40,10 @@
     },
     story(def) {
       C.story = def;
+    },
+    /* weitere richtige Antworten, amerikanische Schreibweisen, bekannte Wörter (content/<sprache>/accept.js) */
+    accept(def) {
+      C.accept = def;
     },
     pack(p) {
       C.packs.push(p);
@@ -105,7 +110,7 @@
   /* Import läuft isoliert in einem Sandbox-iframe (eigener, leerer Ursprung): Eine fremde Paketdatei kann dort
      Code enthalten, kommt aber weder an den Spielstand (localStorage) noch an die Liga-Adresse.
      Zurück kommen nur reine Daten (JSON). */
-  const SANDBOX = `<script>onmessage=e=>{const got=[];const stub={pack:p=>got.push(p),manifest(){},languages(){},curriculum(){},story(){}};
+  const SANDBOX = `<script>onmessage=e=>{const got=[];const stub={pack:p=>got.push(p),manifest(){},languages(){},curriculum(){},story(){},accept(){}};
     try{const t=String(e.data).trim();if(t.startsWith("{"))got.push(JSON.parse(t));else new Function("Fluenta",t)(stub);
     parent.postMessage({ok:1,packs:JSON.parse(JSON.stringify(got))},"*")}catch(x){parent.postMessage({ok:0,err:String(x&&x.message||x)},"*")}}<\/script>`;
   function evalIsolated(text) {
@@ -484,7 +489,40 @@
       out.add(c);
       out.add(c.replace(/^(to|the|a|an)\s+/i, ""));
     }
+    F.vAlts(v).forEach(c => {
+      out.add(c);
+      out.add(c.replace(/^(to|the|a|an)\s+/i, ""));
+    });
     return [...out];
+  };
+  /* Weitere richtige Antworten laut accept.js (z. B. hello: hi, hey) */
+  F.vAlts = v => {
+    const a = C.accept && C.accept.alt && C.accept.alt[v.en];
+    return a ? a.split("|") : [];
+  };
+  /* Echte englische Wörter aus allen Inhalten: Wer eines davon tippt, hat sich nicht vertippt, sondern ein anderes
+     Wort gemeint (B-103). Fehler-Aufgaben (e) und falsche Optionen bleiben draußen. */
+  let known = null;
+  F.isKnownWord = function (w) {
+    if (!known || known.n !== C.v.length + C.items.length) {
+      const set = new Set();
+      const add = t => (String(t || "").toLowerCase().match(/[a-z']{4,}/g) || []).forEach(x => set.add(x));
+      for (const v of C.v) add(v.en + " " + v.ex);
+      for (const i of C.items) {
+        if (i.kind === "s") add(i.s);
+        if (i.kind === "g" || i.kind === "t") i.a.forEach(add);
+        if (i.kind === "g") add(i.g);
+        if (i.kind === "m") add(i.m + " " + i.o[0]);
+        if (i.kind === "dlg") add(i.c + " " + i.o[0]);
+      }
+      for (const r of C.reads) add(r.text);
+      const A = C.accept || {};
+      add(A.words);
+      for (const k in A.alt || {}) add(A.alt[k]);
+      for (const k in A.us || {}) set.delete(k);
+      known = { n: C.v.length + C.items.length, set };
+    }
+    return known.set.has(w);
   };
   F.gapFor = function (v) {
     const core = F.vCores(v.en)[0] || "";
