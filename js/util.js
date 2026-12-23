@@ -137,7 +137,7 @@ window.F = window.F || {};
   });
 
   /* Farben & Avatare */
-  F.COLORS = ["#5b4cf5", "#ff6b4a", "#17b890", "#f5a623", "#e84393", "#2d9cdb", "#8e5cf7", "#ef5350"];
+  F.COLORS = ["#1c4f8c", "#c8321f", "#2a7350", "#d69a00", "#a3195b", "#3f8fb5", "#6b5b95", "#8d6239"];
   F.initials = n =>
     (
       String(n || "?")
@@ -285,7 +285,7 @@ window.F = window.F || {};
   F.face = function (a, bg, mood = "calm", size = 64, extra = {}) {
     a = F.avValid(a) ? a : F.AV_DEFAULT;
     // Farbe kommt auch aus Liga-Tabelle und Import: nur #rrggbb zulassen (B-054)
-    bg = /^#[0-9a-f]{6}$/i.test(bg) ? bg : "#5b4cf5";
+    bg = /^#[0-9a-f]{6}$/i.test(bg) ? bg : "#1c4f8c";
     const id = "fc" + ++FACEID;
     const skin = F.AV.skin[a.s % 6],
       sk2 = shade(skin, -0.12),
@@ -294,7 +294,7 @@ window.F = window.F || {};
     const ink = "#2a1f2d",
       eye = F.AV.eyes[(a.e || 0) % 4];
     const h = a.h % F.AV.styles.length;
-    const shirt = extra.shirt || shade(bg || "#5b4cf5", -0.35);
+    const shirt = extra.shirt || shade(bg || "#1c4f8c", -0.35);
     // Haare hinten (lange Frisuren)
     const back =
       {
@@ -373,7 +373,7 @@ window.F = window.F || {};
     ];
     const hat = hats[extra.hat] || "";
     return `<svg class="face" width="${size}" height="${size}" viewBox="7 6 86 86" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="49" r="43"/></clipPath></defs>
-      <g clip-path="url(#${id})"><rect width="100" height="100" fill="${bg || "#5b4cf5"}"/>${back}
+      <g clip-path="url(#${id})"><rect width="100" height="100" fill="${bg || "#1c4f8c"}"/>${back}
       <path d="M12 104 C14 84 30 76 50 76 C70 76 86 84 88 104Z" fill="${shirt}"/>
       <path d="M42 62 L42 78 Q50 84 58 78 L58 62Z" fill="${sk2}"/>
       <circle cx="27" cy="50" r="5.5" fill="${sk2}"/><circle cx="73" cy="50" r="5.5" fill="${sk2}"/>
@@ -402,16 +402,7 @@ window.F = window.F || {};
   F.outfitOf = S => ({ shirt: (F.OUTFITS[(S.av && S.av.o) || 0] || {}).c || undefined, hat: (S.av && S.av.ht) || 0 });
   F.mascot = function (mood = "happy", size = 64) {
     const S = F.S;
-    return F.face(S && S.av, S ? S.color : "#5b4cf5", mood === "happy" ? "happy" : mood, size, S ? F.outfitOf(S) : {});
-  };
-  /* Logo: Sprechblase der Marke (bleibt als App-Symbol) */
-  F.bubble = function (size = 28) {
-    return `<svg class="mascot" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M8 14a10 10 0 0 1 10-10h28a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H26l-12 10v-10.5A10 10 0 0 1 8 38z" fill="#5b4cf5"/>
-      <path d="M12 15a7 7 0 0 1 7-7h26a7 7 0 0 1 7 7v22a7 7 0 0 1-7 7H19a7 7 0 0 1-7-7z" fill="#fff"/>
-      <path d="M21 27q3-4 6 0M37 27q3-4 6 0" stroke="#24183d" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M24 37c3 4 13 4 16 0" stroke="#24183d" stroke-width="3" fill="none" stroke-linecap="round"/>
-    </svg>`;
+    return F.face(S && S.av, S ? S.color : "#1c4f8c", mood === "happy" ? "happy" : mood, size, S ? F.outfitOf(S) : {});
   };
   /* Avatar-Kreis für Listen: av = Konfiguration oder Startwert (z. B. Name/ID) */
   F.avatar = function (name, color, cls, av) {
@@ -419,5 +410,6 @@ window.F = window.F || {};
     const px = cls === "lg" ? 72 : cls === "sm" ? 34 : 44;
     return `<span class="av ${cls || ""}">${F.face(cfg, color || F.COLORS[0], "calm", px, F.outfitOf({ av: cfg }))}</span>`;
   };
-  F.logo = (size = 28) => `<span class="logo">${F.bubble(size)}<b>Fluenta</b></span>`;
+  /* Logo: Signalflagge F („Foxtrott“), siehe js/chart.js */
+  F.logo = (size = 34) => `<span class="logo">${F.flag("F", size)}<b>Fluenta</b></span>`;
 })(window.F);

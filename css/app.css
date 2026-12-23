@@ -1,37 +1,44 @@
 /* Fluenta – hell & verspielt */
 :root {
-  --bg: #fff8f1;
-  --surface: #ffffff;
-  --sunk: #f4efe9;
-  --ink: #24183d;
-  --mute: #76708a;
-  --line: #ece4da;
-  --primary: #5b4cf5;
-  --primary-d: #4234d6;
-  --primary-soft: #ece9ff;
-  --coral: #ff6b4a;
-  --coral-d: #e2502f;
-  --coral-soft: #ffe6df;
-  --sun: #ffc531;
-  --sun-d: #e5a800;
-  --sun-soft: #fff3cc;
-  --mint: #17b890;
-  --mint-d: #0f9572;
-  --mint-soft: #dbf6ee;
-  --pink: #e84393;
-  --pink-soft: #fde3f0;
-  --good: #17b890;
-  --good-d: #0f9572;
-  --good-soft: #dbf6ee;
-  --bad: #f0445a;
-  --bad-d: #cc2f43;
-  --bad-soft: #ffe3e6;
-  --gold: #f5a623;
-  --r: 20px;
-  --shadow: 0 2px 0 rgba(36, 24, 61, 0.05), 0 10px 24px -14px rgba(36, 24, 61, 0.28);
-  --f:
-    ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto,
-    sans-serif;
+  /* Seekarte: Kartenpapier, Tinte, Notizen in Magenta, Farben der Signalflaggen (docs/05) */
+  --bg: #dfeaed;
+  --contour: #b9d3dd;
+  --surface: #fdfdf9;
+  --sunk: #e9eff0;
+  --ink: #14283a;
+  --mute: #51636f;
+  --line: #a9b8bf;
+  --primary: #a3195b;
+  --primary-d: #7d1045;
+  --primary-soft: #f8e6ee;
+  --coral: #c8321f;
+  --coral-d: #9e2414;
+  --coral-soft: #fae4df;
+  --sun: #f2b705;
+  --sun-d: #bd8d00;
+  --sun-soft: #fbedbd;
+  --mint: #2a7350;
+  --mint-d: #1c573a;
+  --mint-soft: #dcecdf;
+  --pink: #1c4f8c;
+  --pink-soft: #dfe9f3;
+  --good: #2a7350;
+  --good-d: #1c573a;
+  --good-soft: #dcecdf;
+  --bad: #c0291a;
+  --bad-d: #941c10;
+  --bad-soft: #fae4df;
+  --gold: #d69a00;
+  --land: #f3dc9c;
+  --r: 3px;
+  --shadow: none;
+  --f: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  /* Beschriftung wie auf Schildern und Karten: schmal und kräftig */
+  --fh:
+    "Avenir Next Condensed", "Roboto Condensed", "sans-serif-condensed", "Bahnschrift Condensed", "Arial Narrow",
+    "Avenir Next", system-ui, sans-serif;
+  /* Marlens Handschrift-Ersatz und Wasserflächen: kursive Antiqua */
+  --fs: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", Georgia, serif;
   color-scheme: light;
 }
 * {
@@ -142,7 +149,7 @@ select {
   color: var(--ink);
   background: var(--surface);
   border: 2px solid var(--line);
-  border-radius: 14px;
+  border-radius: 3px;
   padding: 12px 14px;
   width: 100%;
 }
@@ -178,11 +185,11 @@ details summary {
   gap: 8px;
   min-height: 52px;
   padding: 12px 20px;
-  border-radius: 16px;
+  border-radius: 3px;
   background: var(--b);
   color: #fff;
   font-weight: 800;
-  box-shadow: 0 4px 0 var(--bd);
+  box-shadow: none;
   transition:
     transform 0.08s,
     box-shadow 0.08s,
@@ -195,7 +202,7 @@ details summary {
 }
 .btn:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--bd);
+  box-shadow: none;
 }
 .btn.primary {
   --b: var(--primary);
@@ -221,7 +228,7 @@ details summary {
 .btn.ghost {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 3px 0 var(--line);
+  box-shadow: none;
   border: 2px solid var(--line);
 }
 .btn.ghost.bad {
@@ -234,7 +241,7 @@ details summary {
   opacity: 0.45;
   cursor: default;
   transform: none;
-  box-shadow: 0 4px 0 var(--bd);
+  box-shadow: none;
 }
 .link {
   color: var(--primary);
@@ -302,7 +309,7 @@ details summary {
   gap: 4px;
   height: 36px;
   padding: 0 10px;
-  border-radius: 99px;
+  border-radius: 3px;
   background: var(--surface);
   border: 2px solid var(--line);
   font-weight: 800;
@@ -355,7 +362,7 @@ details summary {
   justify-items: center;
   gap: 2px;
   padding: 6px 4px;
-  border-radius: 14px;
+  border-radius: 3px;
   font-weight: 800;
   font-size: 12px;
   color: var(--mute);
@@ -403,7 +410,7 @@ main {
   font-weight: 900;
   font-size: 15px;
   flex: none;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+  box-shadow: none;
 }
 .av.sm {
   width: 32px;
@@ -467,7 +474,7 @@ main {
   grid-template-columns: 1fr auto;
   gap: 2px 10px;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 3px;
   border: 2px solid var(--line);
   background: var(--surface);
   text-align: left;
@@ -492,14 +499,14 @@ main {
 .hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--primary) 0%, #7b5cff 60%, #9b6bff 100%);
+  background: var(--ink);
   color: #fff;
-  border-radius: 24px;
+  border-radius: 3px;
   padding: 22px;
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 10px;
-  box-shadow: 0 6px 0 var(--primary-d);
+  box-shadow: none;
 }
 .hero::before {
   content: "";
@@ -649,7 +656,7 @@ main {
 }
 .bar {
   height: 10px;
-  border-radius: 99px;
+  border-radius: 3px;
   background: var(--sunk);
   overflow: hidden;
 }
@@ -657,7 +664,7 @@ main {
   display: block;
   height: 100%;
   background: var(--sun);
-  border-radius: 99px;
+  border-radius: 3px;
   transition: width 0.4s ease;
 }
 .bar.good i {
@@ -679,7 +686,7 @@ main {
   align-items: center;
   gap: 14px;
   border-color: var(--coral);
-  background: linear-gradient(90deg, var(--coral-soft), var(--surface));
+  background: var(--coral-soft);
 }
 .duelcard > svg {
   width: 22px;
@@ -697,7 +704,7 @@ main {
 .ic {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: 3px;
   display: grid;
   place-items: center;
   background: var(--primary-soft);
@@ -711,7 +718,7 @@ main {
 .ic.coral {
   background: var(--coral);
   color: #fff;
-  box-shadow: 0 3px 0 var(--coral-d);
+  box-shadow: none;
 }
 
 /* Niveau-Skala */
@@ -725,7 +732,7 @@ main {
   justify-items: center;
   gap: 2px;
   padding: 10px 0 8px;
-  border-radius: 14px;
+  border-radius: 3px;
   background: var(--sunk);
   color: var(--mute);
 }
@@ -747,7 +754,7 @@ main {
 .lvs.cur {
   background: var(--primary);
   color: #fff;
-  box-shadow: 0 3px 0 var(--primary-d);
+  box-shadow: none;
 }
 .lvs.tgt:not(.cur) {
   background: var(--sun-soft);
@@ -774,7 +781,7 @@ main {
   gap: 6px;
   min-height: 42px;
   padding: 8px 14px;
-  border-radius: 99px;
+  border-radius: 3px;
   border: 2px solid var(--line);
   background: var(--surface);
   font-weight: 800;
@@ -789,7 +796,7 @@ main {
   background: var(--primary);
   color: #fff;
   border-color: var(--primary);
-  box-shadow: 0 3px 0 var(--primary-d);
+  box-shadow: none;
 }
 .chip.on small {
   color: rgba(255, 255, 255, 0.8);
@@ -818,7 +825,7 @@ main {
   text-align: left;
   margin-left: calc(var(--off) * 22px);
   padding: 6px;
-  border-radius: 20px;
+  border-radius: 3px;
   transition: transform 0.1s;
 }
 .node:active {
@@ -836,7 +843,7 @@ main {
   border: 3px solid var(--line);
   color: var(--mute);
   flex: none;
-  box-shadow: 0 5px 0 var(--line);
+  box-shadow: none;
 }
 .node .dot svg {
   width: 24px;
@@ -860,19 +867,19 @@ main {
   background: var(--primary-soft);
   border-color: var(--primary);
   color: var(--primary);
-  box-shadow: 0 5px 0 var(--primary);
+  box-shadow: none;
 }
 .node.part .dot {
   background: var(--sun-soft);
   border-color: var(--sun);
   color: var(--sun-d);
-  box-shadow: 0 5px 0 var(--sun-d);
+  box-shadow: none;
 }
 .node.done .dot {
   background: var(--gold);
   border-color: var(--gold);
   color: #fff;
-  box-shadow: 0 5px 0 #c8810a;
+  box-shadow: none;
 }
 .node.locked {
   opacity: 0.55;
@@ -881,7 +888,7 @@ main {
   background: var(--primary);
   color: #fff;
   border-color: var(--primary);
-  box-shadow: 0 5px 0 var(--primary-d);
+  box-shadow: none;
   animation: pulse 1.8s ease-in-out infinite;
 }
 @keyframes pulse {
@@ -903,14 +910,14 @@ main {
   background: var(--surface);
   border: 2px solid var(--line);
   min-height: 128px;
-  box-shadow: 0 4px 0 var(--line);
+  box-shadow: none;
   width: 100%;
   position: relative;
   transition: transform 0.08s;
 }
 .tile:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--line);
+  box-shadow: none;
 }
 .tile b {
   font-size: 17px;
@@ -953,7 +960,7 @@ main {
   background: var(--coral);
   color: #fff;
   padding: 3px 9px;
-  border-radius: 99px;
+  border-radius: 3px;
 }
 .rubgrid {
   display: grid;
@@ -965,7 +972,7 @@ main {
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 3px;
   border: 2px solid var(--line);
   background: var(--surface);
   text-align: left;
@@ -975,7 +982,7 @@ main {
 .rub .pic {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: 3px;
   display: grid;
   place-items: center;
   background: var(--sunk);
@@ -1002,20 +1009,6 @@ main {
   gap: 14px;
   align-items: center;
 }
-.shield {
-  --c: var(--gold);
-  width: 64px;
-  height: 70px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: var(--c);
-  clip-path: polygon(50% 0, 100% 18%, 100% 62%, 50% 100%, 0 62%, 0 18%);
-}
-.shield svg {
-  width: 30px;
-  height: 30px;
-}
 .ranks {
   display: grid;
   gap: 4px;
@@ -1026,7 +1019,7 @@ main {
   gap: 10px;
   align-items: center;
   padding: 8px 10px;
-  border-radius: 14px;
+  border-radius: 3px;
 }
 .rank:nth-child(odd) {
   background: var(--sunk);
@@ -1070,7 +1063,7 @@ main {
   align-items: center;
   gap: 3px;
   padding: 2px 7px;
-  border-radius: 99px;
+  border-radius: 3px;
   background: var(--surface);
   color: var(--mute);
   border: 1.5px solid var(--line);
@@ -1105,7 +1098,7 @@ main {
   gap: 4px;
   text-align: center;
   padding: 12px 6px;
-  border-radius: 16px;
+  border-radius: 3px;
   border: 2px solid var(--line);
   font-size: 12px;
   line-height: 1.25;
@@ -1132,7 +1125,7 @@ main {
 .bdg.got i {
   background: var(--gold);
   color: #fff;
-  box-shadow: 0 3px 0 #c8810a;
+  box-shadow: none;
 }
 .bdg:not(.got) {
   opacity: 0.6;
@@ -1144,7 +1137,7 @@ main {
 }
 .stat {
   padding: 12px;
-  border-radius: 16px;
+  border-radius: 3px;
   background: var(--sunk);
 }
 .stat b {
@@ -1224,7 +1217,7 @@ main {
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: 3px;
   border: 2px solid var(--line);
   background: var(--surface);
   text-align: left;
@@ -1249,7 +1242,7 @@ main {
 .steps i {
   flex: 1;
   height: 8px;
-  border-radius: 99px;
+  border-radius: 3px;
   background: var(--line);
 }
 .steps i.on {
@@ -1266,11 +1259,11 @@ main {
   align-items: center;
   text-align: left;
   padding: 14px;
-  border-radius: 18px;
+  border-radius: 3px;
   border: 2px solid var(--line);
   background: var(--surface);
   width: 100%;
-  box-shadow: 0 3px 0 var(--line);
+  box-shadow: none;
 }
 .pick.round {
   grid-template-columns: 1fr auto;
@@ -1278,7 +1271,7 @@ main {
 .pick .pic {
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: 3px;
   display: grid;
   place-items: center;
   background: var(--sunk);
@@ -1300,7 +1293,7 @@ main {
 .pick .box {
   width: 28px;
   height: 28px;
-  border-radius: 9px;
+  border-radius: 3px;
   border: 2.5px solid var(--line);
   display: grid;
   place-items: center;
@@ -1316,7 +1309,7 @@ main {
 .pick.on {
   border-color: var(--primary);
   background: var(--primary-soft);
-  box-shadow: 0 3px 0 var(--primary);
+  box-shadow: none;
 }
 .pick.on .pic {
   background: var(--primary);
@@ -1337,7 +1330,7 @@ main {
   height: 36px;
   border-radius: 50%;
   background: var(--c);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+  box-shadow: none;
 }
 .colbtn.on {
   outline: 3px solid var(--ink);
@@ -1367,7 +1360,7 @@ main {
 .x-btn {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: 3px;
   display: grid;
   place-items: center;
   color: var(--mute);
@@ -1378,7 +1371,7 @@ main {
 }
 .ls-bar {
   height: 16px;
-  border-radius: 99px;
+  border-radius: 3px;
   background: var(--sunk);
   overflow: hidden;
   border: 2px solid var(--line);
@@ -1387,10 +1380,10 @@ main {
   display: block;
   height: 100%;
   width: 0;
-  background: linear-gradient(90deg, var(--primary), #8b6cff);
-  border-radius: 99px;
+  background: var(--primary);
+  border-radius: 3px;
   transition: width 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: none;
 }
 .combo {
   font-weight: 900;
@@ -1454,7 +1447,7 @@ main {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 5px 9px;
-  border-radius: 8px;
+  border-radius: 3px;
   background: var(--primary-soft);
   color: var(--primary);
 }
@@ -1500,10 +1493,10 @@ main {
   text-align: left;
   padding: 14px 16px;
   min-height: 58px;
-  border-radius: 16px;
+  border-radius: 3px;
   background: var(--surface);
   border: 2px solid var(--line);
-  box-shadow: 0 4px 0 var(--line);
+  box-shadow: none;
   font-weight: 700;
   width: 100%;
   transition: transform 0.06s;
@@ -1514,7 +1507,7 @@ main {
 .opt kbd {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 3px;
   border: 2px solid var(--line);
   display: grid;
   place-items: center;
@@ -1524,17 +1517,17 @@ main {
 .opt.sel {
   border-color: var(--primary);
   background: var(--primary-soft);
-  box-shadow: 0 4px 0 var(--primary);
+  box-shadow: none;
 }
 .opt.ok {
   border-color: var(--good);
   background: var(--good-soft);
-  box-shadow: 0 4px 0 var(--good);
+  box-shadow: none;
 }
 .opt.no {
   border-color: var(--bad);
   background: var(--bad-soft);
-  box-shadow: 0 4px 0 var(--bad);
+  box-shadow: none;
 }
 .opt:disabled {
   cursor: default;
@@ -1546,10 +1539,10 @@ main {
 }
 .w {
   padding: 10px 14px;
-  border-radius: 14px;
+  border-radius: 3px;
   background: var(--surface);
   border: 2px solid var(--line);
-  box-shadow: 0 3px 0 var(--line);
+  box-shadow: none;
   font-weight: 700;
   font-size: 17px;
   min-height: 48px;
@@ -1560,17 +1553,17 @@ main {
 .w.sel {
   border-color: var(--primary);
   background: var(--primary-soft);
-  box-shadow: 0 3px 0 var(--primary);
+  box-shadow: none;
 }
 .w.ok {
   border-color: var(--good);
   background: var(--good-soft);
-  box-shadow: 0 3px 0 var(--good);
+  box-shadow: none;
 }
 .w.no {
   border-color: var(--bad);
   background: var(--bad-soft);
-  box-shadow: 0 3px 0 var(--bad);
+  box-shadow: none;
 }
 .slot {
   min-height: 112px;
@@ -1604,7 +1597,7 @@ main {
 .bubble {
   max-width: 90%;
   padding: 14px 16px;
-  border-radius: 20px 20px 20px 6px;
+  border-radius: 3px;
   background: var(--surface);
   border: 2px solid var(--line);
   font-size: 18px;
@@ -1624,17 +1617,17 @@ main {
 .play {
   width: 100px;
   height: 100px;
-  border-radius: 28px;
+  border-radius: 3px;
   background: var(--primary);
   color: #fff;
   display: grid;
   place-items: center;
   justify-self: center;
-  box-shadow: 0 6px 0 var(--primary-d);
+  box-shadow: none;
 }
 .play:active {
   transform: translateY(4px);
-  box-shadow: 0 2px 0 var(--primary-d);
+  box-shadow: none;
 }
 .play svg {
   width: 44px;
@@ -1642,7 +1635,7 @@ main {
 }
 .play.mic {
   background: var(--coral);
-  box-shadow: 0 6px 0 var(--coral-d);
+  box-shadow: none;
 }
 .play.rec {
   animation: pulse2 1s infinite;
@@ -1655,7 +1648,7 @@ main {
 .say {
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: 3px;
   display: inline-grid;
   place-items: center;
   color: var(--primary);
@@ -1675,10 +1668,10 @@ main {
   display: grid;
   gap: 12px;
   padding: 20px;
-  border-radius: 24px;
+  border-radius: 3px;
   background: var(--surface);
   border: 2px solid var(--line);
-  box-shadow: 0 5px 0 var(--line);
+  box-shadow: none;
 }
 .wc-de {
   font-size: 20px;
@@ -1692,12 +1685,12 @@ main {
   justify-content: space-between;
   padding: 10px 12px;
   background: var(--sunk);
-  border-radius: 14px;
+  border-radius: 3px;
   font-weight: 600;
 }
 .aha {
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: 3px;
   background: var(--sun-soft);
   border: 2px solid var(--sun);
   font-weight: 600;
@@ -1766,8 +1759,8 @@ main {
   background: var(--sun);
   color: var(--ink);
   padding: 4px 10px;
-  border-radius: 99px;
-  box-shadow: 0 2px 0 var(--sun-d);
+  border-radius: 3px;
+  box-shadow: none;
 }
 .fb-scroll {
   max-height: 42vh;
@@ -1788,13 +1781,13 @@ main {
 }
 .why.warum {
   background: rgba(255, 255, 255, 0.7);
-  border-radius: 12px;
+  border-radius: 3px;
   padding: 8px 10px;
   border-left: 4px solid var(--bad);
 }
 .why.merke {
   background: rgba(255, 255, 255, 0.7);
-  border-radius: 12px;
+  border-radius: 3px;
   padding: 8px 10px;
   border-left: 4px solid var(--sun);
 }
@@ -1866,7 +1859,7 @@ mark {
 }
 .res3 div {
   border: 2px solid var(--line);
-  border-radius: 16px;
+  border-radius: 3px;
   padding: 12px 6px;
   background: var(--surface);
 }
@@ -1884,7 +1877,7 @@ mark {
 .note {
   width: 100%;
   padding: 10px 14px;
-  border-radius: 14px;
+  border-radius: 3px;
   background: var(--primary-soft);
   font-weight: 700;
 }
@@ -1910,11 +1903,11 @@ mark {
   z-index: 30;
   display: grid;
   align-items: end;
-  background: rgba(36, 24, 61, 0.45);
+  background: rgba(20, 40, 58, 0.45);
 }
 #sheet > div {
   background: var(--surface);
-  border-radius: 26px 26px 0 0;
+  border-radius: 0;
   max-height: 88vh;
   overflow-y: auto;
   width: 100%;
@@ -1931,7 +1924,7 @@ mark {
     align-items: center;
   }
   #sheet > div {
-    border-radius: 26px;
+    border-radius: 3px;
     max-width: 600px;
   }
 }
@@ -1944,7 +1937,7 @@ mark {
   background: var(--ink);
   color: #fff;
   padding: 12px 18px;
-  border-radius: 14px;
+  border-radius: 3px;
   font-weight: 700;
   max-width: calc(100% - 32px);
   box-shadow: var(--shadow);
@@ -1974,7 +1967,7 @@ mark {
 
 /* Spiel-Elemente */
 .pill.gem {
-  color: #2d9cdb;
+  color: #1c4f8c;
 }
 .avbtn {
   position: relative;
@@ -1988,7 +1981,7 @@ mark {
   font-weight: 900;
   background: var(--sun);
   color: var(--ink);
-  border-radius: 99px;
+  border-radius: 3px;
   padding: 1px 5px;
   border: 2px solid var(--bg);
   line-height: 1.2;
@@ -1999,7 +1992,7 @@ mark {
   font-weight: 900;
   background: var(--coral);
   color: #fff;
-  border-radius: 8px;
+  border-radius: 3px;
   padding: 2px 6px;
   margin-left: 4px;
 }
@@ -2031,9 +2024,9 @@ mark {
   display: grid;
   justify-items: center;
   padding: 12px 26px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, var(--sun), #ffdb6e);
-  box-shadow: 0 5px 0 var(--sun-d);
+  border-radius: 3px;
+  background: var(--sun);
+  box-shadow: none;
   animation: pop 0.5s ease;
 }
 .levelup span {
@@ -2052,7 +2045,7 @@ mark {
   align-items: center;
   gap: 6px;
   font-weight: 900;
-  color: #2d9cdb;
+  color: #1c4f8c;
   font-size: 18px;
 }
 .gemgain svg {
@@ -2064,13 +2057,13 @@ mark {
   justify-items: center;
   gap: 2px;
   padding: 14px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #e5f3fc, #f3ecff);
+  border-radius: 3px;
+  background: var(--pink-soft);
 }
 .gembig svg {
   width: 40px;
   height: 40px;
-  color: #2d9cdb;
+  color: #1c4f8c;
 }
 .gembig b {
   font-size: 34px;
@@ -2097,9 +2090,9 @@ mark {
   text-align: left;
   padding: 14px 16px;
   border-radius: var(--r);
-  background: linear-gradient(135deg, #2b1f52, #4a2f8f);
+  background: var(--ink);
   color: #fff;
-  box-shadow: 0 5px 0 #1a1236;
+  box-shadow: none;
   width: 100%;
 }
 .bosscard b {
@@ -2120,7 +2113,7 @@ mark {
   place-items: center;
   width: 58px;
   height: 58px;
-  border-radius: 18px;
+  border-radius: 3px;
   background: rgba(255, 255, 255, 0.12);
 }
 .shopcard {
@@ -2138,8 +2131,8 @@ mark {
   display: block;
 }
 .ic.gemic {
-  background: #e5f3fc;
-  color: #2d9cdb;
+  background: #dfe9f3;
+  color: #1c4f8c;
 }
 .lvcard {
   gap: 8px;
@@ -2153,7 +2146,7 @@ mark {
   height: 14px;
 }
 .bar.lv i {
-  background: linear-gradient(90deg, var(--primary), #9b6bff);
+  background: var(--primary);
 }
 .toast.combo {
   background: var(--coral);
@@ -2183,10 +2176,10 @@ mark {
   display: grid;
   gap: 12px;
   padding: 16px;
-  border-radius: 20px;
+  border-radius: 3px;
   background: var(--surface);
   border: 2px solid var(--line);
-  box-shadow: 0 4px 0 var(--line);
+  box-shadow: none;
 }
 .rule.paged .rblock {
   animation: fade 0.25s ease-out;
@@ -2229,7 +2222,7 @@ mark {
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 3px;
   font-size: 18px;
   font-weight: 700;
 }
@@ -2269,7 +2262,7 @@ mark {
   gap: 10px;
   align-items: start;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 3px;
   background: var(--sun-soft);
   font-weight: 700;
   font-size: 16px;
@@ -2293,7 +2286,7 @@ mark {
 .dots i.on {
   background: var(--primary);
   width: 24px;
-  border-radius: 99px;
+  border-radius: 3px;
 }
 .dots i.done {
   background: var(--primary-soft);
@@ -2330,7 +2323,7 @@ mark {
 .tierchip {
   --c: #999;
   padding: 5px 11px;
-  border-radius: 99px;
+  border-radius: 3px;
   background: var(--c);
   color: #fff;
   font-weight: 800;
@@ -2385,19 +2378,19 @@ mark {
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35);
 }
 .hero.boss {
-  background: linear-gradient(135deg, #2b1f52 0%, #4a2f8f 70%, #6b3fb0 100%);
-  box-shadow: 0 6px 0 #1a1236;
+  background: var(--ink);
+  box-shadow: none;
 }
 .hero.boss.end {
-  background: linear-gradient(135deg, #3a1630 0%, #8a2a5c 60%, #d6455f 100%);
-  box-shadow: 0 6px 0 #2a0f22;
+  background: var(--ink);
+  box-shadow: none;
 }
 .kchip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   background: rgba(255, 255, 255, 0.18);
-  border-radius: 99px;
+  border-radius: 3px;
   padding: 3px 10px 3px 7px;
   font-size: 13px;
 }
@@ -2442,7 +2435,7 @@ mark {
   gap: 5px;
   height: 40px;
   padding: 0 12px;
-  border-radius: 99px;
+  border-radius: 3px;
   border: 2px solid var(--line);
   font-weight: 800;
   font-size: 15px;
@@ -2476,7 +2469,7 @@ mark {
   justify-items: center;
   gap: 1px;
   padding: 9px 2px 8px;
-  border-radius: 14px;
+  border-radius: 3px;
   border: 2px solid var(--line);
   background: var(--surface);
   overflow: hidden;
@@ -2512,7 +2505,7 @@ mark {
   background: var(--primary);
   border-color: var(--primary);
   color: #fff;
-  box-shadow: 0 3px 0 var(--primary-d);
+  box-shadow: none;
 }
 .lvt.on small {
   color: rgba(255, 255, 255, 0.85);
@@ -2558,7 +2551,7 @@ mark {
 .stnum {
   width: 36px;
   height: 36px;
-  border-radius: 12px;
+  border-radius: 3px;
   display: grid;
   place-items: center;
   background: var(--primary-soft);
@@ -2605,7 +2598,7 @@ mark {
   font-size: 14px;
   color: var(--mute);
   background: var(--sunk);
-  border-radius: 12px;
+  border-radius: 3px;
   padding: 8px 12px;
 }
 .can::before {
@@ -2654,12 +2647,12 @@ mark {
 }
 .node.bossnode.ready .dot {
   border-color: var(--coral);
-  box-shadow: 0 5px 0 var(--coral-d);
+  box-shadow: none;
   animation: pulse 1.8s ease-in-out infinite;
 }
 .node.bossnode.won .dot {
   border-color: var(--good);
-  box-shadow: 0 5px 0 var(--good-d);
+  box-shadow: none;
 }
 .endcard {
   display: grid;
@@ -2669,9 +2662,9 @@ mark {
   text-align: left;
   padding: 12px 16px;
   border-radius: var(--r);
-  background: linear-gradient(135deg, #3a1630, #8a2a5c);
+  background: var(--ink);
   color: #fff;
-  box-shadow: 0 5px 0 #2a0f22;
+  box-shadow: none;
   width: 100%;
   opacity: 0.8;
 }
@@ -2704,13 +2697,13 @@ mark {
 }
 .endcard.won {
   opacity: 1;
-  background: linear-gradient(135deg, #0f6b55, #17b890);
-  box-shadow: 0 5px 0 #0b4f3f;
+  background: var(--ink);
+  box-shadow: none;
 }
 
 /* Bosskampf */
 #lesson.bossmode {
-  background: linear-gradient(180deg, #f3efff 0, var(--bg) 220px);
+  background: var(--bg);
 }
 .bossbar {
   display: flex;
@@ -2742,7 +2735,7 @@ mark {
 }
 .hp {
   height: 14px;
-  border-radius: 99px;
+  border-radius: 3px;
   background: var(--sunk);
   overflow: hidden;
   border: 2px solid var(--line);
@@ -2750,8 +2743,8 @@ mark {
 .hp i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #f0445a, #ff8a5a);
-  border-radius: 99px;
+  background: var(--coral);
+  border-radius: 3px;
   transition: width 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 .bossbar.hit .face {
@@ -2788,7 +2781,7 @@ mark {
   border-radius: 50%;
   box-shadow:
     0 0 0 6px var(--surface),
-    0 10px 30px -10px rgba(36, 24, 61, 0.5);
+    0 10px 30px -10px rgba(20, 40, 58, 0.5);
   animation: bob 3s ease-in-out infinite;
 }
 .bossrules {
@@ -2800,7 +2793,7 @@ mark {
 .bossrules div {
   background: var(--surface);
   border: 2px solid var(--line);
-  border-radius: 16px;
+  border-radius: 3px;
   padding: 10px;
   display: grid;
 }
@@ -2834,7 +2827,7 @@ mark {
 .passage {
   background: var(--surface);
   border: 2px solid var(--line);
-  border-radius: 16px;
+  border-radius: 3px;
   padding: 4px 14px 12px;
 }
 .passage summary {
@@ -2922,8 +2915,8 @@ mark {
 }
 .fe-sw {
   --c: #ccc;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--c);
   border: 3px solid var(--surface);
@@ -3002,7 +2995,7 @@ button.profhead {
 }
 .why-sci {
   background: var(--sunk);
-  border-radius: 14px;
+  border-radius: 3px;
   padding: 4px 14px 10px;
 }
 .why-sci .small {
@@ -3145,7 +3138,7 @@ button.profhead {
   width: max-content;
   max-width: calc(100% - 24px);
   padding: 10px 10px 10px 16px;
-  border-radius: 16px;
+  border-radius: 3px;
   background: var(--ink);
   color: #fff;
   font-weight: 700;
@@ -3169,7 +3162,7 @@ table.cmp td {
 }
 p.warn {
   background: #fff1ec;
-  border-radius: 10px;
+  border-radius: 3px;
   padding: 8px 10px;
   font-size: 15px;
 }

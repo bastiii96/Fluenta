@@ -95,4 +95,6 @@ Nummern sind nicht chronologisch, sondern in der Reihenfolge der Erfassung verge
 | E-052 | 22.12.2026 | **6 Stufen je Niveau (30 Inseln) statt 3.** (V) | Bei rund 4.000 Wörtern wären 15 Stufen zu lang; ein Boss etwa alle 1–2 Wochen motiviert mehr. |
 | E-053 | 22.12.2026 | **Alle Grafiken selbst gezeichnet** (SVG im Code), 3D nur aus eigenem Code, keine Bezahldienste. (N) | Kosten, offline, einheitlicher Stil. |
 | E-054 | 22.12.2026 | **Eingangstest bestimmt das Niveau**, das Ziel wählt jede Person selbst. Zielgruppe ab 16 Jahren. (N) | Antworten aus Interview 1. |
+| E-055 | 23.12.2026 | **Kompletter neuer Look „Seekarte und Logbuch“** für alle Bildschirme, ersetzt „hell und verspielt“ mit Lila und runden Karten. (N) | Muss zur Story passen und darf nicht nach KI-Massenware aussehen. |
+| E-056 | 23.12.2026 | **Erste Begegnung:** Auf A1 sieht man ein neues Wort zuerst als Auswahl und schreibt es wenige Fragen später; ab A2 direkt schreiben. Ein unbekanntes neues Wort ist nie ein Fehler (neutrale Rückmeldung). Keine vorab gezeigten Wortkarten. (V) | Echte Anfänger erlebten in der ersten Runde nur Rot. |
 

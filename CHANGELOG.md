@@ -4,6 +4,20 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.6.0] – 23.12.2026
+### Neu
+- **Kompletter neuer Look „Seekarte und Logbuch“ (E-055)** auf allen Bildschirmen: Kartenpapier mit Tiefenlinien, Skalenleiste, Signalflaggen als Symbole, neues Logo und App-Symbol. Jeder Akt hat eine eigene Stimmung.
+- 30 Inseln mit eigener Form und eigenem Bauwerk; unerkundetes Land ist nur skizziert und bekommt mit den Sternen Farbe.
+- Profil als Seefahrtsbuch mit Stempeln, Liga als Regatta mit Booten.
+- Weitere richtige Antworten für mehrere hundert Wörter und amerikanische Schreibweisen (`accept.js`, B-104).
+### Behoben
+- Andere echte englische Wörter gelten nicht mehr als Tippfehler (B-103).
+- Anfänger sehen neue Wörter zuerst als Auswahl; Unbekanntes wird neutral statt rot gezeigt (B-105, E-056).
+- Ergebnis nennt neue Wörter getrennt, die Prozentzahl passt zur Sternregel.
+- Sprechen: Lernwort im Satz markiert und übersetzt. Tagesziel überall in Minuten. Einstufung zeigt zuerst das nächste Ziel statt der Gesamtdauer. Texte laufen nicht mehr aus Kacheln.
+### Tests
+- Neue Rauchtest-Pfade Antworten und Erstbegegnung, beide am Stand 2.5.1 rot. Fingerabdruck bewusst neu gesetzt (Aufgabenfolge, Farben).
+
 ## [2.5.1] – 22.12.2026
 ### Behoben
 - **Anfänger blieben in der zweiten Einheit hängen (B-102, kritisch):** Grammatik-Lektionen mischten unbekannte Wörter aus noch geschlossenen Einheiten ein, und jedes davon zählte gegen den Stern. Jetzt kommen nur Wörter aus begonnenen Einheiten, für den Stern zählen in Grammatik-Einheiten allein die Aufgaben des Themas, und ein neues Wort, das man beim ersten Mal nicht kennt, ist kein Fehler.

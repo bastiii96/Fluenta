@@ -23,6 +23,7 @@ Alle Skripte sind klassische Skripte (kein `defer`, kein `async`, keine Module) 
 | 6 | `js/league.js` | `F.ls`, `F.ligaCfg` | `F.League`, `online`-Listener |
 | 7 | `js/check.js` | `F.esc` | Antwortvergleich |
 | 8 | `js/session.js` | `F.$`, `F.esc`, `F.IC` (beim Laden kopiert) | Runden, Aufgabentypen, Bosse, Modi; `keydown`-Listener |
+| 8 z | `js/chart.js` | – | Zeichnungen: Signalflaggen, Inselformen, Bauwerke (E-055) |
 | 8a | `js/world.js` | `F.esc`, `F.IC` (beim Laden kopiert) | Inselkarte, Schiff, Szenen, Logbuch; liest Lernstand, schreibt nur `S.story` |
 | 8b | `js/games.js` | `F.esc`, `F.IC` | Minispiele (F-084) |
 | 9 | `js/views.js` | `F.$`, `F.esc`, `F.IC` (beim Laden kopiert) | Oberflächen, Sheets, Einrichtung |

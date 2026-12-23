@@ -354,7 +354,7 @@ Verhalten: Sprachen in `content/languages.js`; bei mehr als einer Sprache Auswah
 Seit 2.5.0. Code: `js/world.js`, `js/games.js`, `css/world.css`; Inhalt: `content/en/story.js`; Hintergrund: `docs/11-Story.md`.
 
 ### F-083 Inselkarte und Story
-Verhalten: Der Reiter „Lernen“ ist eine Seekarte je Niveau, die man von unten nach oben befährt: 6 Inseln (Stufen), oben der Endboss. Die aktuelle Insel ist aufgeklappt, Einheiten sind Knoten auf dem Weg, gesperrte liegen unter Wolken. Landschaft gewinnt mit Sternen Farbe, das Schiff wächst mit dem Niveau. „Seekarte“ zeigt alle 5 Akte, „Logbuch“ Marlens gefundene Seiten und Fundstücke. Die Leiste unten zeigt immer den nächsten Schritt (bei ≥ 8 fälligen Karten zuerst die Wiederholung), Minuten, Tagesaufgaben. Szenen kommen vor einem Lernschritt und nach Boss-Siegen, je einmal.
+Verhalten: Der Reiter „Lernen“ ist eine Seekarte je Niveau, die man von unten nach oben befährt: 6 Inseln (Stufen), oben der Endboss. Die aktuelle Insel ist aufgeklappt, Einheiten sind Knoten auf dem Weg, gesperrte Inseln sind nur gestrichelt eingezeichnet. Einheiten sind Signalflaggen am Mast; die Landschaft gewinnt mit Sternen Farbe, das Schiff wächst mit dem Niveau. „Seekarte“ zeigt alle 5 Akte, „Logbuch“ Marlens gefundene Seiten und Fundstücke. Die Leiste unten zeigt immer den nächsten Schritt (bei ≥ 8 fälligen Karten zuerst die Wiederholung), Minuten, Tagesaufgaben. Szenen kommen vor einem Lernschritt und nach Boss-Siegen, je einmal.
 - AK1: Jede Stufe hat eine Insel, genau ein nächster Schritt ist markiert.
 - AK2: Jede Szene lässt sich mit einem Tipp überspringen, danach startet der Lernschritt.
 - AK3: Fundstücke und Seiten hängen nur an Lernfortschritt, nie an Kristallen.

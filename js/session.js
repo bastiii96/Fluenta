@@ -196,6 +196,7 @@
       ? `<div class="bossbar" id="bossBar">${cfg.boss.face}<div class="hpwrap"><div class="hpname"><b>${esc(cfg.boss.name)}</b><span id="bossHpN"></span></div><div class="hp"><i id="bossHp" style="width:100%"></i></div></div></div>`
       : "";
     L.className = cfg.boss ? "bossmode" : "";
+    if (F.setAct) F.setAct(cfg.act || (cfg.topic && F.C.tb[cfg.topic] ? F.C.tb[cfg.topic].lv : null));
     L.innerHTML = `<div class="ls-top"><button class="x-btn" id="lsX" aria-label="Beenden">${IC.x}</button><div class="ls-bar"><i id="lsBar"></i></div><div class="combo" id="lsCombo"></div></div>${bossBar}
       <div class="ls-body" id="lsBody"></div><div class="ls-foot" id="lsFoot" aria-live="polite"><div></div></div>`;
     if (cfg.boss) F.bossHp();
@@ -387,7 +388,7 @@
   F.confetti = function (n = 70) {
     const box = document.createElement("div");
     box.className = "confetti";
-    const cols = ["#5b4cf5", "#ff6b4a", "#ffc531", "#17b890", "#e84393", "#2d9cdb"];
+    const cols = ["#1c4f8c", "#c8321f", "#f2b705", "#ffffff", "#14283a"];
     for (let i = 0; i < n; i++) {
       const p = document.createElement("i");
       p.style.left = Math.random() * 100 + "%";
@@ -798,7 +799,7 @@
         h += `<p class="lbl">Hör zu und schreib den Satz auf</p><button class="play" data-say="${esc(it.ex)}" aria-label="Abspielen">${IC.sound}</button><button class="link center" id="slow">Langsamer abspielen</button><textarea id="ans" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Was hast du gehört?"></textarea>`;
         break;
       case "speak":
-        h += `<p class="lbl">Sprich den Satz laut nach</p><div class="bubble">${esc(it.ex)} ${say(it.ex, "sm")}</div><p class="de">${esc(it.de)}</p><button class="play mic" id="micBtn" aria-label="Aufnehmen">${IC.mic}</button><p class="small mute center" id="micMsg">Erst anhören, dann aufnehmen. Die Aufnahme bleibt auf deinem Gerät und wird danach gelöscht.</p>
+        h += `<p class="lbl">Sprich den Satz laut nach</p><div class="bubble">${markWord(it)} ${say(it.ex, "sm")}</div><p class="de"><mark>${esc(F.vDisplay(it))}</mark> = ${esc(it.de)}</p><button class="play mic" id="micBtn" aria-label="Aufnehmen">${IC.mic}</button><p class="small mute center" id="micMsg">Erst anhören, dann aufnehmen. Die Aufnahme bleibt auf deinem Gerät und wird danach gelöscht.</p>
           <div class="grid2" id="spCmp" hidden><button class="btn ghost" id="spMine">${IC.user} Meine Aufnahme</button><button class="btn ghost" data-say="${esc(it.ex)}">${IC.sound} Original</button></div>
           <div class="grid2" id="spRate" hidden><button class="btn ghost" data-rate="again">Noch holprig</button><button class="btn good" data-rate="good">Klingt gut</button></div>`;
         break;
@@ -877,6 +878,11 @@
     if (REC.stream) REC.stream.getTracks().forEach(t => t.stop());
     if (REC.url) URL.revokeObjectURL(REC.url);
     REC = null;
+  }
+  /* Beispielsatz mit hervorgehobenem Lernwort */
+  function markWord(v) {
+    const g = F.gapFor(v);
+    return g ? esc(g.sent).replace("___", `<mark>${esc(g.form)}</mark>`) : esc(v.ex);
   }
   function mountSpeak(q, body) {
     const mic = body.querySelector("#micBtn");
@@ -1977,7 +1983,7 @@
   };
 
   /* ================= Bosse ================= */
-  const BOSSBG = { A1: "#17b890", A2: "#2d9cdb", B1: "#5b4cf5", B2: "#e84393", C1: "#24183d" };
+  const BOSSBG = { A1: "#3f8fb5", A2: "#4a9a86", B1: "#4c6b80", B2: "#d6a13c", C1: "#6b5b95" };
   /* Name, Rolle und Satz der Bosse kommen aus der Story (content/<sprache>/story.js). Ohne Story: neutrale Namen. */
   const bossDef = key => {
     const s = F.C.story;
@@ -1998,7 +2004,7 @@
       if (d[3] === "f") av.b = 0;
       else if (!av.b && F.hash("b:" + key) % 2) av.b = 2;
     }
-    return F.face(av, BOSSBG[lv] || "#5b4cf5", mood, size, { crown, shirt: "#24183d" });
+    return F.face(av, BOSSBG[lv] || "#1c4f8c", mood, size, { crown, shirt: "#14283a" });
   };
 
   /* Aufgaben für Bosse: je Einheit gezielt, Schwerpunkt auf Selbst-Formulieren (tippen, übersetzen, Fehler finden) */
