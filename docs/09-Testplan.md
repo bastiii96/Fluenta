@@ -1,6 +1,6 @@
 # 09 – Testplan
 
-Stand: 24.12.2026 (2.7.0). Ein Befehl prüft alles; Testfälle je Modus, Pfade, Release-Checkliste und bekannte Grenzen stehen hier (B-020, D-14 erledigt).
+Stand: 24.12.2026 (2.7.1). Ein Befehl prüft alles; Testfälle je Modus, Pfade, Release-Checkliste und bekannte Grenzen stehen hier (B-020, D-14 erledigt).
 Regel „Regressionstest je Fehler“ und Kurzfassung der Befehle: `CLAUDE.md`.
 
 ## Testbefehle
@@ -60,7 +60,7 @@ Start im Handy-Durchlauf, Lerner bis die Runde schließt (höchstens 400 Schritt
 Die Schrittzahlen sind mit Seed fest; ändert sich eine, ändert sich auch der Fingerabdruck.
 
 ### Gezielte Pfade (Ende des Handy-Durchlaufs, `PATHS`)
-- Seit 2.5.0: Karte, Story, Wiederholung, Hörtext, Sprechen, Minispiele (F-083 bis F-088, E-049). Seit 2.5.1: Anfänger (B-102: Stern trotz unbekannter Wörter, keine Wörter aus geschlossenen Einheiten). Seit 2.6.0: Antworten (B-103, B-104), Erstbegegnung (B-105). Seit 2.6.1: Seitenbreite (B-106), nur mit Handy-Emulation sichtbar; Sichtprüfungen deshalb immer mit `isMobile` machen. Seit 2.7.0: B-107 Update (alte und neue Version mischen sich nicht, Übernahme ohne laufende Runde), Antworten auch mit Einzahl/Mehrzahl und Nudeln (B-110, B-111).
+- Seit 2.5.0: Karte, Story, Wiederholung, Hörtext, Sprechen, Minispiele (F-083 bis F-088, E-049). Seit 2.5.1: Anfänger (B-102: Stern trotz unbekannter Wörter, keine Wörter aus geschlossenen Einheiten). Seit 2.6.0: Antworten (B-103, B-104), Erstbegegnung (B-105). Seit 2.6.1: Seitenbreite (B-106), nur mit Handy-Emulation sichtbar; Sichtprüfungen deshalb immer mit `isMobile` machen. Seit 2.7.0: B-107 Update (alte und neue Version mischen sich nicht, Übernahme ohne laufende Runde), Antworten auch mit Einzahl/Mehrzahl und Nudeln (B-110, B-111). Seit 2.7.1: B-113 Wenig Höhe (Antworten über der Fußleiste bei drei Handy-Größen, Eingabefeld, Inselname), B-114 Auch richtig.
 Je Pfad ein Ablauf mit festem Ergebnis; jeder Pfad ≠ „ok“ ist rot.
   - B-051: „Satz bauen“, ein Wort legen, „Weiß ich nicht“ → Feedback „falsch“ mit Lösung und „Weiter“, danach läuft die Runde weiter.
   - B-054: Farbe mit Markup in `F.avatar`/`F.face` und `g`-Aufgabe mit `<img onerror>` im Lückentext → kein Element, kein Skript, Text sichtbar.

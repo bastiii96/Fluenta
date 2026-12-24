@@ -1403,15 +1403,9 @@
                 (trap ? W("Warum falsch", esc(trap), "warum") : "") +
                 W("Richtig", `<span class="diff sol">${q.type === "g" ? fullSol : d.right}</span>`);
             } else r.html += W("Richtig", `<span class="sol">${q.type === "g" ? fullSol : esc(target)}</span>`);
-            if (q.type === "t" && acc.length > 1)
-              r.html += W(
-                "Auch richtig",
-                acc
-                  .filter(x => x !== near)
-                  .slice(0, 2)
-                  .map(esc)
-                  .join("<br>")
-              );
+            const shown = !dunno && a ? near : target; // steht schon unter „Richtig“
+            const more = acc.filter(x => x !== shown).slice(0, 2);
+            if (q.type === "t" && more.length) r.html += W("Auch richtig", more.map(esc).join("<br>"));
             r.html += tipOf(it);
             if (!dunno && a) r.override = true;
           }

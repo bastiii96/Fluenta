@@ -4,6 +4,19 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.7.1] – 24.12.2026
+### Geändert
+- Jede Figur der Story hat eigene Statur, Haltung und Miene, am deutlichsten die fünf Endbosse und Tomás.
+- Im Bosskampf steht der Lebensbalken oben anstelle des Fortschritts, die Figuren sind frei zu sehen.
+### Behoben
+- Im Handy-Browser lag die letzte Antwort unter der Fußleiste; bei wenig Höhe sind Bühne und Antworten jetzt kompakter (B-113).
+- Beim Schreiben weicht die Bühne, das Eingabefeld bleibt über der Tastatur (B-113, auf echten Geräten noch zu prüfen).
+- Name der aktuellen Insel liegt nicht mehr hinter der Startleiste (B-109, Rest).
+- „Auch richtig“ wiederholt nicht mehr die gezeigte Lösung (B-114).
+- Kleinste Schrift im Logbuch, Kontrast der roten Marken, „nochmal“ an gesperrten Einheiten (B-108, Rest).
+### Tests
+- Neue Rauchtest-Pfade „B-113 Wenig Höhe“ (390×664, 360×640, 375×553) und „B-114 Auch richtig“, beide am Stand 2.7.0 rot.
+
 ## [2.7.0] – 24.12.2026
 ### Neu
 - **Comic-Spiel-Look auf allen Bildschirmen (E-057)**, für Erwachsene gestaltet: plastische Inseln, Holz und Pergament, dicke Knöpfe, eigene Stimmung je Akt.

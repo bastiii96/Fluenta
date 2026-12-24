@@ -456,6 +456,47 @@ const PATHS = {
     }
     return bad.length ? bad.join("; ") : "ok";
   },
+  // B-113: Bei wenig Höhe (Handy-Browser mit Adressleiste) liegt keine Antwort unter der Fußleiste, beim Schreiben bleibt
+  // das Feld über der Tastatur, und der Name der aktuellen Insel liegt nicht hinter der Startleiste
+  "B-113 Wenig Höhe": async c => {
+    const bad = [];
+    try {
+      for (const [w, h] of [[390, 664], [360, 640], [375, 553]]) {
+        await c.size(w, h, true);
+        for (const type of ["vmc", "vmcr", "vlisten"]) {
+          await c.ev(`F.runSession({mode:"practice",title:"Wortschatz",queue:F.C.v.slice(0,40).filter((v,i)=>i%5===0).map(v=>({it:v,type:"${type}"}))});0`);
+          await c.sleep(350);
+          const n = await c.ev(`(()=>{const o=[...document.querySelectorAll("#opts .opt")].pop(),f=document.querySelector("#lsFoot");return o?Math.round(o.getBoundingClientRect().bottom-f.getBoundingClientRect().top):-999})()`);
+          if (n === -999) bad.push(`${type}@${w}x${h}: keine Antworten`);
+          else if (n > 0) bad.push(`${type}@${w}x${h}: letzte Antwort ${n} px verdeckt`);
+          await c.ev(`F.closeSession();0`);
+        }
+      }
+      await c.size(390, 374, true); // 390x664 mit rund 290 px Tastatur
+      await c.ev(`F.runSession({mode:"practice",title:"Wortschatz",queue:F.C.v.slice(0,3).map(v=>({it:v,type:"vtype"}))});F.kbd&&F.kbd(true);0`);
+      await c.sleep(400);
+      const n = await c.ev(`(()=>{const o=document.querySelector("#ans"),f=document.querySelector("#lsFoot");return Math.round(o.getBoundingClientRect().bottom-f.getBoundingClientRect().top)})()`);
+      if (n > 0) bad.push(`Eingabefeld ${n} px hinter der Fußleiste`);
+      await c.ev(`F.closeSession();0`);
+      await c.size(390, 664, true);
+      await c.ev(`F.closeSheet();F.setTab("lernen");0`);
+      await c.sleep(400);
+      const s = await c.ev(`(()=>{const m=document.querySelector(".mnode.next"),i=m&&m.closest(".isle"),p=i&&i.querySelector(".signpost"),d=document.querySelector("#dock");return p&&d?Math.round(p.getBoundingClientRect().bottom-d.getBoundingClientRect().top):0})()`);
+      if (s > 0) bad.push(`Inselname ${s} px hinter der Startleiste`);
+    } finally {
+      await c.size(390, 844, true);
+      await c.ev(`F.closeSheet();F.closeSession();F.setTab("lernen");0`);
+    }
+    return bad.length ? bad.join("; ") : "ok";
+  },
+  // B-114: „Auch richtig“ wiederholt nicht die Lösung, die schon darüber steht
+  "B-114 Auch richtig": async c => {
+    await c.ev(`F.runSession({mode:"practice",title:"Übersetzen",queue:F.C.items.filter(i=>i.kind==="t"&&i.a.length>2).slice(0,1).map(i=>({it:i,type:"t"}))});0`);
+    await c.sleep(300);
+    const r = await c.ev(`(()=>{const it=F.C.items.filter(i=>i.kind==="t"&&i.a.length>2)[0];if(!it)return "keine Aufgabe";document.querySelector("#fDunno").click();const t=document.querySelector("#lsFoot").innerText.split(/auch richtig/i);if(t.length<2)return "Abschnitt fehlt";return t[1].split("\\n").map(x=>x.trim()).includes(it.a[0])?"Lösung doppelt: "+it.a[0]:"ok"})()`);
+    await c.ev(`F.closeSession();0`);
+    return r;
+  },
   // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
   "B-060 Push+Profilwechsel": async c => {
     const r = await c.ev(`(async()=>{const out=[];const of=window.fetch;const cfg0=localStorage.getItem("fluenta.liga");

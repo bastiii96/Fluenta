@@ -29,7 +29,7 @@
   padding: 0 6px;
   border-radius: 12px;
   border: 2.5px solid var(--k);
-  background: var(--coral);
+  background: #cf3222;
   color: #fff;
   font: 900 13px/1 var(--f);
 }
@@ -680,14 +680,14 @@
   height: 88px;
 }
 .bossmode .ls-scene {
-  height: 240px;
+  height: 206px;
   margin-top: -66px;
 }
 .bossmode .ls-scene .actor.you .fig {
   height: 138px;
 }
 .bossmode.typing .ls-scene {
-  height: 206px;
+  height: 172px;
 }
 .bossmode.typing .ls-scene .actor.you .fig {
   height: 102px;
@@ -700,26 +700,6 @@
 }
 #lesson.big .ls-scene .actor.you .fig {
   height: min(270px, 33vh);
-}
-@media (max-height: 620px) {
-  .ls-scene {
-    height: 120px;
-  }
-  .ls-scene .actor .fig {
-    height: 78px;
-  }
-}
-@media (max-height: 700px) {
-  .bossmode .ls-scene {
-    height: 192px;
-  }
-  .bossmode .ls-scene .actor .fig,
-  .bossmode .ls-scene .actor.you .fig {
-    height: 100px;
-  }
-  .dock .docktxt small {
-    display: none;
-  }
 }
 .actor.me.jump {
   animation: leap 0.6s ease;
@@ -813,10 +793,18 @@
 /* Bosskampf */
 .bossbar {
   position: absolute;
-  left: 50%;
-  top: 66px;
-  transform: translateX(-50%);
-  width: min(94%, 560px);
+  left: 72px;
+  right: 12px;
+  top: 7px;
+  transform: none;
+  width: auto;
+  padding: 0;
+  max-width: 560px;
+}
+/* Der Lebensbalken ersetzt im Kampf den Fortschritt, damit die Figuren frei stehen */
+.bossmode .ls-bar,
+.bossmode .ls-top .combo {
+  visibility: hidden;
 }
 .hpname {
   display: flex;
@@ -830,10 +818,16 @@
   paint-order: stroke fill;
 }
 .hpname span {
+  flex: none;
   color: #fff;
   font-weight: 900;
+  font-size: 13px;
 }
 .hpname b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 3px;
   font-size: 19px;
   font-weight: 900;
 }
@@ -1090,4 +1084,8 @@
   * {
     animation: none !important;
   }
+}
+/* Hüte und große Figuren dürfen über den Rahmen der Zeichnung ragen */
+.fig {
+  overflow: visible;
 }

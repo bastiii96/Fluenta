@@ -199,4 +199,6 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | B-110 | **Erledigt 2.7.0** (24.12.2026). Einzahl und Mehrzahl galten als Tippfehler (parent/parents, minute/minutes). | – | – | – | – | – | – |
 | B-111 | **Erledigt 2.7.0** (24.12.2026). Nudeln = noodles wurde abgelehnt. | – | – | – | – | – | – |
 | B-112 | **Erledigt 2.7.0** (24.12.2026). Zu wenig Kontrast beim Ziel-Niveau, abgeschnittener Pfeil am Knopf „Neues“. | – | – | – | – | – | – |
+| B-113 | **Erledigt 2.7.1** (24.12.2026). Letzte Antwort im Handy-Browser unter der Fußleiste, Eingabefeld hinter der Tastatur. Tastatur auf echten Geräten noch prüfen. | – | – | – | – | – | – |
+| B-114 | **Erledigt 2.7.1** (24.12.2026). „Auch richtig“ wiederholte bei „Weiß ich nicht“ die gezeigte Lösung. | – | – | – | – | – | – |
 

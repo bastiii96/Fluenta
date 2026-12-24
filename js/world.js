@@ -109,7 +109,7 @@
         const wn = u.kind === "v" ? F.wordsOfUnit(u) : null;
         const seen = wn ? wn.filter(w => S.srs[w.id]).length : 0;
         const next = u.key === nextKey;
-        return `<button class="mnode ${cls} ${next ? "next" : ""} ${u.optional ? "extra" : ""} ${x < W / 2 ? "lr" : "ll"}" data-u="${esc(u.key)}" style="${pct(x, y, H)};--room:${(((x < W / 2 ? W - x : x) / W) * 100).toFixed(1)}cqw"><span class="mdot">${F.mapNode(F.unitFlag(u), cls, us.st)}</span>${next ? `<span class="pin">${F.hero("happy", 88)}</span>` : ""}<span class="mlab"><small>${u.optional ? "Extra · " : ""}${esc(u.kn)}${fail.includes(u.key) ? " · nochmal" : ""}</small><b>${esc(u.title)}</b>${!us.st && wn && seen ? `<em>${seen}/${wn.length} Wörter</em>` : ""}${us.st ? `<span class="sr">${us.st} von 3 Sternen</span>` : ""}</span></button>`;
+        return `<button class="mnode ${cls} ${next ? "next" : ""} ${u.optional ? "extra" : ""} ${x < W / 2 ? "lr" : "ll"}" data-u="${esc(u.key)}" style="${pct(x, y, H)};--room:${(((x < W / 2 ? W - x : x) / W) * 100).toFixed(1)}cqw"><span class="mdot">${F.mapNode(F.unitFlag(u), cls, us.st)}</span>${next ? `<span class="pin">${F.hero("happy", 88)}</span>` : ""}<span class="mlab"><small>${u.optional ? "Extra · " : ""}${esc(u.kn)}${cls !== "locked" && fail.includes(u.key) ? " · nochmal" : ""}</small><b>${esc(u.title)}</b>${!us.st && wn && seen ? `<em>${seen}/${wn.length} Wörter</em>` : ""}${us.st ? `<span class="sr">${us.st} von 3 Sternen</span>` : ""}</span></button>`;
       })
       .join("");
     const pr = F.stageProgress(st);
@@ -277,6 +277,7 @@
       you = F.$("#scYou");
     if (!me) return;
     F.$("#lesson").classList.toggle("typing", !!F.$("#ans"));
+    F.kbd(false);
     me.className = "actor me";
     me.innerHTML = F.hero("calm", 150);
     F.$("#scFx").innerHTML = "";
@@ -286,12 +287,34 @@
     you.className = "actor you";
     you.innerHTML = q.type === "dlg" ? F.castFigure("npc:" + (m ? m[1] : q.it.id), "happy", 150) : "";
   };
+  /* Bildschirmtastatur: Solange geschrieben wird, weicht die Bühne, und die Lektion füllt nur die sichtbare Fläche.
+     Zurück erst nach dem Prüfen, damit beim Antippen eines Knopfs nichts verrutscht. */
+  F.kbd = function (on) {
+    const L = F.$("#lesson");
+    L.classList.toggle("kbd", on);
+    if (!on) L.style.height = L.style.top = L.style.bottom = "";
+    else fitKbd();
+  };
+  function fitKbd() {
+    const L = F.$("#lesson"),
+      vv = window.visualViewport;
+    if (!vv || !L.classList.contains("kbd")) return;
+    const open = window.innerHeight - vv.height > 120 && vv.scale < 1.05;
+    L.style.height = open ? vv.height + "px" : "";
+    L.style.top = open ? vv.offsetTop + "px" : "";
+    L.style.bottom = open ? "auto" : "";
+    const a = F.$("#ans");
+    if (a) a.scrollIntoView({ block: "nearest" });
+  }
+  F.$("#lesson").addEventListener("focusin", e => e.target.id === "ans" && matchMedia("(pointer: coarse)").matches && F.kbd(true));
+  if (window.visualViewport) ["resize", "scroll"].forEach(ev => window.visualViewport.addEventListener(ev, fitKbd));
   const BURST = "M50 2L60 14L76 5L77 21L97 20L87 32L99 42L84 47L92 62L74 60L70 74L56 64L44 76L38 63L20 70L22 55L3 54L15 42L2 30L20 27L16 11L33 17Z";
   F.sceneReact = function (kind, xp) {
     const me = F.$("#scMe"),
       you = F.$("#scYou"),
       fx = F.$("#scFx");
     if (!me) return;
+    F.kbd(false);
     const txt = kind === "ok" ? (FOE ? "Treffer!" : xp ? `+${xp} XP` : "Sitzt.") : kind === "neu" ? "Neu" : FOE ? "Pariert!" : "Daneben";
     me.innerHTML = F.hero(kind === "ok" ? "happy" : kind === "neu" ? "wow" : "think", 150);
     me.className = "actor me " + (kind === "ok" ? "jump" : kind === "no" ? "duck" : "");
