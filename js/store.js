@@ -384,7 +384,9 @@
   F.dayDone = () => F.minToday() >= F.S.goal.minutes;
   /* Ab so vielen fälligen Karten kommt die Wiederholung vor neuem Stoff (E-049) */
   F.REV_FIRST = 8;
-  F.reviewFirst = () => F.dueList().length >= F.REV_FIRST;
+  /* Wiederholung hat Vorrang, aber höchstens zwei Runden am Stück, dann kommt Neues (B-116) */
+  F.REV_ROW = 2;
+  F.reviewFirst = () => F.dueList().length >= F.REV_FIRST && (F.dayRec().revRow || 0) < F.REV_ROW;
   F.xpToday = () => F.S.xp.days[F.today()] || 0;
   F.weekXP = (wk = F.weekOf(new Date())) => wk.days.reduce((s, d) => s + (F.S.xp.days[d] || 0), 0);
   F.dayRec = function () {
@@ -626,6 +628,8 @@
     return tot ? got / tot : 0;
   };
   /* Nächster sinnvoller Schritt im aktuellen Niveau */
+  /* Nach verlorenem Boss: höchstens drei schwächste Einheiten, die vor der Revanche dran sind (B-115) */
+  F.bossWeak = key => (F.S.bossFail[key] || []).map(k => F.C.units[k]).filter(Boolean).slice(0, 3);
   F.nextStep = function () {
     const lv = F.LV[F.S.maxLevel];
     for (const st of F.stagesOf(lv)) {
@@ -633,9 +637,14 @@
       if (F.stageWon(st)) continue;
       const u = st.units.find(x => F.unitOpen(x) && F.uState(x.key).st < 1);
       if (u) return { kind: "unit", unit: u, stage: st };
+      const weak = F.bossWeak(st.id);
+      if (weak.length && F.bossReady(st)) return { kind: "unit", unit: weak[0], stage: st, rematch: { kind: "boss", stage: st }, left: weak.length };
       if (F.bossReady(st)) return { kind: "boss", stage: st };
     }
-    if (F.endbossReady(lv) && !F.S.endboss[lv]) return { kind: "endboss", lv };
+    if (F.endbossReady(lv) && !F.S.endboss[lv]) {
+      const weak = F.bossWeak("end:" + lv);
+      return weak.length ? { kind: "unit", unit: weak[0], stage: F.stageById(weak[0].stage), rematch: { kind: "endboss", lv }, left: weak.length } : { kind: "endboss", lv };
+    }
     // Alles geschafft: schwächste Einheit vertiefen
     const all = F.stagesOf(lv)
       .flatMap(st => st.units)

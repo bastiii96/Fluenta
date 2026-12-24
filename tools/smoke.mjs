@@ -463,6 +463,13 @@ const PATHS = {
     try {
       for (const [w, h] of [[390, 664], [360, 640], [375, 553]]) {
         await c.size(w, h, true);
+        // lange Grammatik-Lücken, Dialoge und Hörtexte (R1), in der Lektion und im Bosskampf
+        for (const boss of [false, true]) {
+          const n = await c.ev(`(async()=>{let max=-999,w="";const len=i=>(i.m||i.c||i.q)+(i.de||"")+(i.q?i.o.join():""),top=(f,n)=>F.C.items.filter(f).sort((a,b)=>len(b).length-len(a).length).slice(0,n);const its=[...top(i=>i.kind==="m"&&i.lv<"B1",60).filter((x,i)=>i%6===0),...top(i=>i.kind==="dlg"&&i.lv<"B1",4),...top(i=>i.read&&F.C.rb[i.read].listen,5)];
+            for(const it of its){F.runSession({mode:"${boss ? "boss" : "practice"}",title:"G",queue:[it.kind==="m"?F.qFor(it,{type:"m"}):F.qFor(it)],${boss ? 'boss:{name:"Hank",key:"A1.1"},':""}});await new Promise(r=>setTimeout(r,300));const o=[...document.querySelectorAll("#opts .opt")].pop(),f=document.querySelector("#lsFoot");if(o){const d=Math.round(o.getBoundingClientRect().bottom-f.getBoundingClientRect().top);if(d>max){max=d;w=it.id}}const pl=document.querySelector(".player");if(pl&&[...pl.querySelectorAll("button")].some(b=>b.scrollWidth>b.clientWidth+1||b.getBoundingClientRect().right>pl.getBoundingClientRect().right)){max=999;w="Player zu breit"}F.closeSession()}return [max,w]})()`);
+          if (n[0] === -999) bad.push(`Aufgabe@${w}x${h}: keine Antworten`);
+          else if (n[0] > 0) bad.push(`Aufgabe${boss ? " im Boss" : ""}@${w}x${h}: ${n[1]} ${n[0]} px verdeckt`);
+        }
         for (const type of ["vmc", "vmcr", "vlisten"]) {
           await c.ev(`F.runSession({mode:"practice",title:"Wortschatz",queue:F.C.v.slice(0,40).filter((v,i)=>i%5===0).map(v=>({it:v,type:"${type}"}))});0`);
           await c.sleep(350);
@@ -496,6 +503,34 @@ const PATHS = {
     const r = await c.ev(`(()=>{const it=F.C.items.filter(i=>i.kind==="t"&&i.a.length>2)[0];if(!it)return "keine Aufgabe";document.querySelector("#fDunno").click();const t=document.querySelector("#lsFoot").innerText.split(/auch richtig/i);if(t.length<2)return "Abschnitt fehlt";return t[1].split("\\n").map(x=>x.trim()).includes(it.a[0])?"Lösung doppelt: "+it.a[0]:"ok"})()`);
     await c.ev(`F.closeSession();0`);
     return r;
+  },
+  // B-115: Startleiste in jedem Zustand lesbar, nach verlorenem Boss zuerst üben, dann Revanche
+  // B-116: höchstens zwei Wiederholungsrunden am Stück
+  "B-115 Startleiste": async c => {
+    const r = [];
+    try {
+      for (const [w, h] of [[360, 640], [390, 797], [412, 839]]) {
+        await c.size(w, h, true);
+        r.push(...(await c.ev(`(()=>{const out=[],ns0=F.nextStep,rf0=F.reviewFirst;try{F.closeSheet();F.reviewFirst=()=>false;
+          const st=[...F.C.stages.map(s=>({kind:"boss",stage:s})),...F.LV.map(lv=>({kind:"endboss",lv})),...Object.values(F.C.units).filter((u,i)=>i%4===0).map(u=>({kind:"unit",unit:u,stage:F.stageById(u.stage),rematch:{kind:"boss",stage:F.stageById(u.stage)},left:3})),null];
+          for(const n of st){F.nextStep=()=>n;F.render();const t=document.querySelector(".docktxt");
+            for(const e of t.children){if(!e.offsetWidth)continue;if(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2)out.push("${w}: abgeschnitten: "+e.textContent.slice(0,40))}
+            if(t.clientWidth<120)out.push("${w}: Text nur "+t.clientWidth+" px breit, Knopf "+document.querySelector("#goNext").offsetWidth)}
+          }finally{F.nextStep=ns0;F.reviewFirst=rf0;F.render()}return [...new Set(out)].slice(0,4)})()`)));
+      }
+      r.push(...(await c.ev(`(()=>{const out=[],S=F.S,snap=JSON.stringify({b:S.boss,f:S.bossFail,u:S.units,d:S.day}),rf=F.dueList;try{
+        const st=F.stagesOf(F.LV[S.maxLevel])[0];delete S.boss[st.id];S.bossFail[st.id]=[];st.units.forEach(u=>S.units[u.key]={st:1,open:true});
+        if(F.nextStep().kind!=="boss")out.push("Boss nicht dran: "+JSON.stringify([F.nextStep().kind,st.id,(F.nextStep().stage||{}).id]));
+        S.bossFail[st.id]=[st.units[1].key];const n=F.nextStep();
+        if(n.kind!=="unit"||n.unit!==st.units[1]||!n.rematch)out.push("nach Niederlage nicht zuerst üben");
+        F.dueList=()=>Array(20).fill({});F.dayRec().revRow=0;if(!F.reviewFirst())out.push("fällige Karten ohne Vorrang");
+        F.dayRec().revRow=2;if(F.reviewFirst())out.push("dritte Wiederholung am Stück");
+      }finally{F.dueList=rf;const o=JSON.parse(snap);S.boss=o.b;S.bossFail=o.f;S.units=o.u;S.day=o.d}return out})()`)));
+    } finally {
+      await c.size(390, 844, true);
+      await c.ev(`F.setTab("lernen");0`);
+    }
+    return r.length ? r.join("; ") : "ok";
   },
   // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
   "B-060 Push+Profilwechsel": async c => {

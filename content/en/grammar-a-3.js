@@ -28,7 +28,7 @@ items:[
 {id:"a1-place:6",g:"There is a car in front ___ our house.",a:["of"],tr:[["^from$","vor = in front of."],["^to$","vor = in front of. Mit to: next to."]]},
 {id:"a1-place:7",s:"The shop is between the bank and the station",de:"Der Laden ist zwischen der Bank und dem Bahnhof."},
 {id:"a1-place:8",e:"The children are at bed.",x:3,f:"in",why:"Im Bett = in bed, ohne the."},
-{id:"a1-place:9",t:"Das Buch ist auf dem Tisch.",a:["The book is on the table","The book's on the table"],tr:[["at the table","at the table = am Tisch. Auf dem Tisch: on the table."],["in the table","Auf einer Fläche: on."]]}
+{id:"a1-place:9",t:"Das Buch ist auf dem Tisch.",a:["The book is on the table","The book's on the table","The book is lying on the table","The book's lying on the table","The book lies on the table"],tr:[["at the table","at the table = am Tisch. Auf dem Tisch: on the table."],["in the table","Auf einer Fläche: on."]]}
 ]},
 {id:"a1-like", lv:"A1", title:"I like und I'd like",
 tip:"I like coffee = ich mag Kaffee (immer). I'd like a coffee = ich hätte gern einen Kaffee (jetzt).",
@@ -79,7 +79,7 @@ items:[
 {id:"a2-irr:2",m:"Did you ___ your keys?",o:["find","found","finded","to find"],w:["","did zeigt schon die Vergangenheit. Danach Grundform.","finded gibt es nicht, und nach did steht find.","Nach did kein to."],de:"Hast du deine Schlüssel gefunden?"},
 {id:"a2-irr:3",m:"I ___ too much coffee this morning.",o:["drank","drunk","drinked","drink"],w:["","drunk ist die 3. Form (oder: betrunken).","drink ist unregelmäßig: drank.","this morning ist vorbei: drank."],de:"Ich habe heute Morgen zu viel Kaffee getrunken."},
 {id:"a2-irr:4",m:"He ___ the bag on the chair and went out.",o:["put","putted","puts","has put"],w:["","put bleibt gleich: put – put.","went zeigt Vergangenheit, also put ohne s.","In einer Erzählung mit went steht Past Simple."],de:"Er stellte die Tasche auf den Stuhl und ging hinaus."},
-{id:"a2-irr:5",g:"I ___ (think) about you last night.",a:["thought"],tr:[["^thinked$","think ist unregelmäßig: thought."],["^though$","Es fehlt das t: thought."]]},
+{id:"a2-irr:5",g:"I ___ (think) about you last night.",a:["thought","was thinking"],tr:[["^thinked$","think ist unregelmäßig: thought."],["^though$","Es fehlt das t: thought."]]},
 {id:"a2-irr:6",g:"They ___ (not/know) the answer.",a:["didn't know","did not know"],tr:[["^didn't knew$","Nach didn't steht die Grundform: know."],["^don't know$","Erzählt wird Vergangenes: didn't know."],["^knew not$","Verneinung mit didn't."]]},
 {id:"a2-irr:7",s:"We met them at the station last Friday",de:"Wir haben sie letzten Freitag am Bahnhof getroffen.",alt:["Last Friday we met them at the station"]},
 {id:"a2-irr:8",e:"She didn't told me the truth.",x:2,f:"tell",why:"Nach didn't steht die Grundform: tell."},
@@ -110,7 +110,7 @@ items:[
 {id:"a2-adv:6",g:"Please drive ___ (careful). The road is wet.",a:["carefully"],tr:[["^careful$","Wie sollst du fahren? Adverb: carefully."],["^carefuly$","Mit zwei l: carefully."]]},
 {id:"a2-adv:7",s:"She answered all the questions quickly",de:"Sie hat alle Fragen schnell beantwortet.",alt:["She quickly answered all the questions"]},
 {id:"a2-adv:8",e:"My brother speaks English very good.",x:5,f:"well",why:"Wie spricht er? Adverb zu good: well."},
-{id:"a2-adv:9",t:"Er fährt zu schnell.",a:["He drives too fast","He is driving too fast","He's driving too fast"],tr:[["fastly","fast bleibt gleich: He drives fast."],["to fast","zu (viel) = too, mit zwei o."]]}
+{id:"a2-adv:9",t:"Er fährt zu schnell.",a:["He drives too fast","He is driving too fast","He's driving too fast","He drives too quickly","He is driving too quickly","He's driving too quickly"],tr:[["fastly","fast bleibt gleich: He drives fast."],["to fast","zu (viel) = too, mit zwei o."]]}
 ]},
 {id:"a2-toing", lv:"A2", title:"to do oder doing nach Verben",
 tip:"Pläne und Wünsche mit to: want to, decide to, hope to. Gefallen und Aufhören mit -ing: enjoy doing, finish doing, stop doing.",
@@ -136,7 +136,7 @@ items:[
 {id:"a2-toing:6",g:"Don't forget ___ (lock) the door!",a:["to lock"],tr:[["^locking$","Noch zu erledigen: forget to do."],["^lock$","Es fehlt to: to lock."]]},
 {id:"a2-toing:7",s:"She is learning to play the piano",de:"Sie lernt gerade Klavier spielen."},
 {id:"a2-toing:8",e:"He is good at cook.",x:4,f:"cooking",why:"Nach at steht -ing: good at cooking."},
-{id:"a2-toing:9",t:"Ich hoffe, dich bald zu sehen.",a:["I hope to see you soon","I'm hoping to see you soon"],tr:[["hope see","Nach hope steht to: hope to see."],["hope seeing","Nach hope steht to: hope to see."]]}
+{id:"a2-toing:9",t:"Ich hoffe, dich bald zu sehen.",a:["I hope to see you soon","I'm hoping to see you soon","I hope I see you soon","I hope I'll see you soon","I hope I will see you soon"],tr:[["hope see","Nach hope steht to: hope to see."],["hope seeing","Nach hope steht to: hope to see."]]}
 ]},
 {id:"a2-move", lv:"A2", title:"Richtung: to, into, through, past",
 tip:"Wohin? to the station. Hinein: into. Hindurch: through. Vorbei: past. Entlang: along. Und immer go home ohne to.",
@@ -186,7 +186,7 @@ items:[
 {id:"a2-noart:2",m:"My cousin lives in ___.",o:["the Netherlands","Netherlands","a Netherlands","The Holland"],w:["","Dieses Land hat immer the.","Ländernamen haben nie a.","Holland steht ohne the."],de:"Meine Cousine wohnt in den Niederlanden."},
 {id:"a2-noart:3",m:"She is ___.",o:["a teacher","teacher","the teacher by job","teachers"],w:["","Berufe brauchen a oder an.","by job sagt man nicht. Einfach: a teacher.","Eine Person, also Einzahl mit a."],de:"Sie ist Lehrerin."},
 {id:"a2-noart:4",m:"Can you turn down ___, please? It's too loud.",o:["the music","music","a music","musics"],w:["","Ihr hört beide genau diese Musik: the music.","music ist nicht zählbar.","music hat keine Mehrzahl."],de:"Kannst du bitte die Musik leiser machen?"},
-{id:"a2-noart:5",g:"He plays ___ guitar in a band. (Artikel)",a:["the"],tr:[["^a$","Instrument spielen: play the guitar."]]},
+{id:"a2-noart:5",g:"She plays ___ piano very well. (Artikel)",a:["the"],tr:[["^a$","Instrument spielen: play the guitar."]]},
 {id:"a2-noart:6",g:"I'm ___ engineer. (Artikel)",a:["an"],tr:[["^a$","Vor einem Vokal: an engineer."],["^the$","Berufe mit a oder an."]]},
 {id:"a2-noart:7",s:"We have lunch at half past twelve",de:"Wir essen um halb eins zu Mittag.",alt:["At half past twelve we have lunch"]},
 {id:"a2-noart:8",e:"The life in a big city is expensive.",x:0,f:"–",why:"Allgemein gemeint, also ohne the: Life in a big city is expensive."},

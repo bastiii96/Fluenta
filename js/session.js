@@ -733,7 +733,7 @@
         const hear = r.listen && F.canSpeak() && !q.showText;
         h += `${
           hear
-            ? `<div class="player"><b>${esc(r.title)}</b><div class="prow2"><button class="btn ghost" id="lpBack" aria-label="Einen Satz zurück">${IC.back}</button><button class="play" id="lpPlay" aria-label="Abspielen">${IC.sound}</button><button class="btn ghost" id="lpSlow" aria-pressed="false">langsam</button></div><div class="bar thin"><i id="lpBar" style="width:0"></i></div><button class="link center" id="lpShow">Kann gerade nicht hören: Text zeigen</button></div>`
+            ? `<div class="player" role="group" aria-label="Hörtext: ${esc(r.title)}"><div class="prow2"><button class="btn ghost" id="lpBack" aria-label="Einen Satz zurück">${IC.back}</button><button class="play" id="lpPlay" aria-label="Abspielen">${IC.sound}</button><button class="btn ghost" id="lpSlow" aria-pressed="false">langsam</button><button class="btn ghost" id="lpShow" aria-label="Kann gerade nicht hören: Text zeigen">Text</button></div><div class="bar thin"><i id="lpBar" style="width:0"></i></div></div>`
             : `<details class="passage" open><summary><b>${esc(r.title)}</b>${say(r.text.replace(/\n/g, " "), "sm")}</summary><div class="ptext">${esc(r.text)}</div></details>`
         }<p class="prompt q">${esc(it.q)}</p>${optsHtml(q.order.map(i => it.o[i]))}`;
         break;
@@ -1737,6 +1737,7 @@
       d.comboMax = Math.max(d.comboMax, s.maxCombo);
       F.S.records.combo = Math.max(F.S.records.combo, s.maxCombo);
     }
+    if (s.done >= 5) d.revRow = s.mode === "review" ? (d.revRow || 0) + 1 : 0;
     if (s.onFinish) s.onFinish(s);
     const lvBefore = F.playerLevel();
     const gain = s.xp + bonus;
@@ -1884,6 +1885,7 @@
       if (u.st > before) u.ls = F.today();
     }
     F.S.units[key] = u;
+    for (const b in F.S.bossFail) F.S.bossFail[b] = F.S.bossFail[b].filter(k => k !== key); // geübt: zählt für die Revanche
     const st = F.C.units[key] && F.stageById(F.C.units[key].stage);
     if (!cond && condMsg) s.notes.unshift(condMsg);
     else if (onlyNew) s.notes.unshift("Alles neu in dieser Runde. In der nächsten kannst du dir den Stern holen.");
@@ -2067,10 +2069,10 @@
             const k = cfg.unitOf(x.q.it);
             if (k) weak[k] = (weak[k] || 0) + 1;
           });
+        // Die meisten Fehler zuerst: Das übt man vor der Revanche (B-115)
+        F.S.bossFail[cfg.key] = win ? [] : Object.keys(weak).sort((a, b) => weak[b] - weak[a]).slice(0, 3);
         cfg.done(win, hits, weak, s);
-        const wk = Object.keys(weak)
-          .map(k => F.C.units[k])
-          .filter(Boolean);
+        const wk = win ? [] : F.bossWeak(cfg.key);
         if (!win && wk.length) s.notes.push("Übe vor dem nächsten Versuch: " + wk.map(u => u.title).join(", "));
         s.log.filter(x => !x.ok).forEach(x => F.noteError(x.q.it.id, x.ans));
       }
@@ -2106,7 +2108,6 @@
       key: st.id,
       unitOf: it => unitOfItem(it, units),
       done: (win, hits, weak, s) => {
-        F.S.bossFail[st.id] = win ? [] : Object.keys(weak);
         if (win) {
           s.after = { stage: st.id };
           const first = !F.stageWon(st);
