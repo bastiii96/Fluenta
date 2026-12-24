@@ -18,7 +18,7 @@ alt: {
 "to speak":"to talk", "every day":"each day|daily", "midnight":"12 at night", "living room":"lounge|sitting room|front room", "hall":"hallway|corridor|entrance hall",
 "floor":"ground|storey|story|level", "stairs":"staircase|steps|stairway", "lift":"elevator", "sofa":"couch|settee", "lamp":"light", "cupboard":"cabinet|closet",
 "wardrobe":"closet", "shelf":"shelves|bookshelf|rack", "picture":"image|painting|photo", "toilet":"bathroom|restroom|loo|WC|lavatory", "pillow":"cushion", "blanket":"cover|duvet",
-"cup":"mug", "pan":"frying pan", "pot":"saucepan", "bowl":"dish", "sandwich":"open sandwich", "ham":"gammon", "biscuit":"cookie", "ice cream":"ice-cream|icecream", "crisps":"potato chips|chips",
+"cup":"mug", "pasta":"noodles", "pan":"frying pan", "pot":"saucepan", "bowl":"dish", "sandwich":"open sandwich", "ham":"gammon", "biscuit":"cookie", "ice cream":"ice-cream|icecream", "crisps":"potato chips|chips",
 "chips":"french fries|fries", "clothes":"clothing", "shirt":"dress shirt", "T-shirt":"tee|t shirt|tshirt", "trousers":"pants|a pair of trousers|slacks", "jumper":"sweater|pullover|jersey", "jacket":"coat",
 "coat":"overcoat", "boots":"boot", "hat":"cap|beanie", "umbrella":"brolly", "glasses":"spectacles|eyeglasses|specs|a pair of glasses", "body":"physique", "neck":"throat",
 "cool":"chilly", "autumn":"fall", "rabbit":"bunny", "horse":"pony", "mountain":"hill", "forest":"wood|woods", "sea":"ocean", "town":"small town", "city":"town", "centre":"middle|town centre|city centre",

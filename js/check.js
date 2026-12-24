@@ -101,9 +101,9 @@
           GRAM.test(x) ||
           GRAM.test(y));
       if (gram) continue;
-      // Ein anderes echtes Wort ist kein Tippfehler (B-103), nur die Mehrzahl darf ohne „strict“ abweichen
-      const plural = !strict && ([x + "s", x + "es"].includes(y) || [y + "s", y + "es"].includes(x));
-      if (!plural && F.isKnownWord && F.isKnownWord(x)) continue;
+      // Ein anderes echtes Wort ist kein Tippfehler (B-103), auch nicht Einzahl statt Mehrzahl: minute/minutes, parent/parents (B-110)
+      if ([x + "s", x + "es"].includes(y) || [y + "s", y + "es"].includes(x)) continue;
+      if (F.isKnownWord && F.isKnownWord(x)) continue;
       if (d === 1 && minL >= 4) return a;
       if (!strict && d <= (minL >= 9 ? 2 : 1) && minL >= 4) return a;
     }

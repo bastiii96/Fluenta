@@ -20,6 +20,7 @@ const TYPES = {
 export function startStatic(root = ".", port = 0) {
   const base = resolve(root);
   const sockets = new Set();
+  const edit = { fn: null }; // Tests können Dateien beim Ausliefern verändern, z. B. eine neue Version vortäuschen (B-107)
   const srv = createServer(async (req, res) => {
     try {
       let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -28,7 +29,7 @@ export function startStatic(root = ".", port = 0) {
       if (!file.startsWith(base)) throw Object.assign(new Error("außerhalb"), { code: "ENOENT" });
       const data = await readFile(file);
       res.writeHead(200, { "Content-Type": TYPES[extname(file)] || "application/octet-stream", "Cache-Control": "no-cache" });
-      res.end(data);
+      res.end(edit.fn ? edit.fn(p, data) : data);
     } catch {
       res.writeHead(404, { "Content-Type": "text/plain" });
       res.end("404");
@@ -44,6 +45,7 @@ export function startStatic(root = ".", port = 0) {
       const p = srv.address().port;
       ok({
         port: p,
+        edit,
         url: `http://127.0.0.1:${p}/index.html`,
         // Verbindungen hart schließen: sonst hält Chrome sie offen und „offline“ wäre nicht offline
         close: () =>

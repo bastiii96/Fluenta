@@ -23,7 +23,8 @@ Alle Skripte sind klassische Skripte (kein `defer`, kein `async`, keine Module) 
 | 6 | `js/league.js` | `F.ls`, `F.ligaCfg` | `F.League`, `online`-Listener |
 | 7 | `js/check.js` | `F.esc` | Antwortvergleich |
 | 8 | `js/session.js` | `F.$`, `F.esc`, `F.IC` (beim Laden kopiert) | Runden, Aufgabentypen, Bosse, Modi; `keydown`-Listener |
-| 8 z | `js/chart.js` | – | Zeichnungen: Signalflaggen, Inselformen, Bauwerke (E-055) |
+| 8 y | `js/art.js` | – | Zeichenkasten, Figuren, Besetzung der Story (`F.CAST`), Logo (E-057); braucht `util.js` |
+| 8 z | `js/chart.js` | – | Zeichnungen: Inselformen, Bauwerke, Schiffe, Meer, Symbole (E-057); braucht `art.js` |
 | 8a | `js/world.js` | `F.esc`, `F.IC` (beim Laden kopiert) | Inselkarte, Schiff, Szenen, Logbuch; liest Lernstand, schreibt nur `S.story` |
 | 8b | `js/games.js` | `F.esc`, `F.IC` | Minispiele (F-084) |
 | 9 | `js/views.js` | `F.$`, `F.esc`, `F.IC` (beim Laden kopiert) | Oberflächen, Sheets, Einrichtung |
@@ -149,8 +150,8 @@ Zusätzlich wirkt `F.mergeState` als stille Migration (fehlende Felder mit Stand
 ## 7. Service Worker `sw.js`
 - Cache-Name `fluenta-<Version>` aus `js/version.js` (`importScripts`). Andere `fluenta-*`-Caches werden beim Aktivieren gelöscht, danach `clients.claim()`.
 - Vorab-Cache beim Installieren: App-Dateien (Liste `SHELL` in `sw.js`, muss bei neuen App-Dateien von Hand ergänzt werden) plus `content/languages.js`, alle Manifeste und alle Inhaltsdateien daraus, jeweils mit `?v=<Version>`. Jede Datei einzeln, eine fehlende verhindert die Installation nicht. Ohne lesbares Manifest werden Inhalte erst beim ersten Laden gespeichert.
-- Abruf: nur GET derselben Herkunft. Navigation: Netz mit 3-s-Zeitlimit, Antwort wird als `index.html` gespeichert; sonst Cache. Übrige Dateien: Cache zuerst, sonst Netz und speichern. Liga (Google) läuft am Service Worker vorbei.
-- Update: Neue Version wartet (`waiting`), bis die App `skipWaiting` sendet (Knopf im Update-Hinweis, F-071). `controllerchange` → speichern und einmal neu laden. Registrierung mit `updateViaCache: "none"`, Update-Prüfung stündlich.
+- Abruf: nur GET derselben Herkunft. Alles, auch die Startseite: Cache der eigenen Version zuerst, sonst Netz. So mischen sich nie zwei Versionen (B-107). Liga (Google) läuft am Service Worker vorbei.
+- Update: Neue Version wartet (`waiting`), bis die App `skipWaiting` sendet: von selbst, wenn keine Runde läuft und noch nichts angetippt wurde oder die App in den Hintergrund geht, sonst über den Knopf im Update-Hinweis (F-071). `controllerchange` → speichern und einmal neu laden. Registrierung mit `updateViaCache: "none"`, Update-Prüfung stündlich.
 - Unter `file://` wird kein Service Worker registriert.
 
 ## 8. Liga-Schnittstelle

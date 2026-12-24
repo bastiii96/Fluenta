@@ -137,7 +137,7 @@ window.F = window.F || {};
   });
 
   /* Farben & Avatare */
-  F.COLORS = ["#1c4f8c", "#c8321f", "#2a7350", "#d69a00", "#a3195b", "#3f8fb5", "#6b5b95", "#8d6239"];
+  F.COLORS = ["#25a5e8", "#ff6b4d", "#35b86b", "#ffb52e", "#e8559a", "#17b3b3", "#8f6be0", "#c98a52"];
   F.initials = n =>
     (
       String(n || "?")
@@ -280,108 +280,6 @@ window.F = window.F || {};
     return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
   F.shade = shade;
-  let FACEID = 0;
-  /* Gesicht als SVG. a = Konfiguration, bg = Hintergrundfarbe, mood = Stimmung, extra = { crown, boss } */
-  F.face = function (a, bg, mood = "calm", size = 64, extra = {}) {
-    a = F.avValid(a) ? a : F.AV_DEFAULT;
-    // Farbe kommt auch aus Liga-Tabelle und Import: nur #rrggbb zulassen (B-054)
-    bg = /^#[0-9a-f]{6}$/i.test(bg) ? bg : "#1c4f8c";
-    const id = "fc" + ++FACEID;
-    const skin = F.AV.skin[a.s % 6],
-      sk2 = shade(skin, -0.12),
-      hair = F.AV.hair[a.hc % F.AV.hair.length],
-      hair2 = shade(hair, -0.25);
-    const ink = "#2a1f2d",
-      eye = F.AV.eyes[(a.e || 0) % 4];
-    const h = a.h % F.AV.styles.length;
-    const shirt = extra.shirt || shade(bg || "#1c4f8c", -0.35);
-    // Haare hinten (lange Frisuren)
-    const back =
-      {
-        3: `<path d="M23 44 C21 22 35 13 50 13 C65 13 79 22 77 44 L80 84 C66 90 34 90 20 84Z" fill="${hair}"/>`,
-        5: `<path d="M24 44 C22 23 36 14 50 14 C64 14 78 23 76 44 L77 66 C70 70 30 70 23 66Z" fill="${hair}"/>`,
-        6: `<path d="M70 40 C82 46 84 66 76 80 C74 70 72 60 66 52Z" fill="${hair}"/>`,
-        2: `<path d="M22 50 C14 30 30 10 50 11 C70 10 86 30 78 50 C80 60 74 64 70 60 L30 60 C26 64 20 60 22 50Z" fill="${hair}"/>`
-      }[h] || "";
-    // Haare vorne
-    const front = {
-      0: `<path d="M27 40 C27 22 38 16 50 16 C63 16 74 22 73 40 C70 32 64 28 56 29 C48 30 38 28 31 33 C29 35 28 38 27 40Z" fill="${hair}"/>`,
-      1: `<path d="M27 42 C25 22 38 15 51 15 C64 15 75 23 73 42 C72 34 68 30 62 27 C52 33 40 34 30 33 C28 36 27 39 27 42Z" fill="${hair}"/><path d="M62 27 C56 31 48 33 41 33" stroke="${hair2}" stroke-width="1.4" fill="none" opacity=".5"/>`,
-      2: `<path d="M26 42 C22 26 34 16 50 16 C66 16 78 26 74 42 C72 34 66 34 64 30 C60 34 54 32 50 29 C46 32 40 34 36 30 C34 34 28 34 26 42Z" fill="${hair}"/><g fill="${hair}"><circle cx="30" cy="30" r="7"/><circle cx="40" cy="22" r="8"/><circle cx="52" cy="19" r="8"/><circle cx="63" cy="23" r="8"/><circle cx="71" cy="31" r="7"/></g>`,
-      3: `<path d="M27 46 C24 24 37 16 50 16 C63 16 76 24 73 46 C70 34 64 28 55 27 C50 32 40 34 31 36 C29 39 28 42 27 46Z" fill="${hair}"/>`,
-      4: `<circle cx="50" cy="16" r="8" fill="${hair}"/><path d="M27 41 C26 23 38 17 50 17 C62 17 74 23 73 41 C70 31 62 26 50 26 C38 26 30 31 27 41Z" fill="${hair}"/>`,
-      5: `<path d="M26 46 C23 24 37 16 50 16 C63 16 77 24 74 46 C72 36 68 32 64 30 C58 34 42 34 36 30 C32 32 28 36 26 46Z" fill="${hair}"/>`,
-      6: `<path d="M27 42 C26 23 38 17 50 17 C62 17 74 23 73 42 C70 31 62 27 50 27 C38 27 30 31 27 42Z" fill="${hair}"/><circle cx="72" cy="38" r="3" fill="${hair2}"/>`,
-      7: `<path d="M27 46 C26 42 27 38 29 36 C30 40 30 44 29 48Z M73 46 C74 42 73 38 71 36 C70 40 70 44 71 48Z" fill="${hair}"/>`,
-      8: `<path d="M28 38 C28 22 39 18 50 18 C61 18 72 22 72 38 C64 30 36 30 28 38Z" fill="${hair}" opacity=".85"/>`,
-      9: `<path d="M27 44 C25 22 38 15 50 15 C62 15 75 22 73 44 C72 38 70 36 68 36 L32 36 C30 36 28 38 27 44Z" fill="${hair}"/><path d="M32 36 L68 36" stroke="${hair2}" stroke-width="1" opacity=".4"/>`
-    }[h];
-    // Augen, Brauen, Mund je Stimmung
-    const E = { l: 41, r: 59, y: 47 };
-    let eyes, brows, mouth;
-    const pupil = (x, y, r) =>
-      `<circle cx="${x}" cy="${y}" r="${r}" fill="${ink}"/><circle cx="${x}" cy="${y}" r="${r * 0.55}" fill="${eye}"/><circle cx="${x + r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.28}" fill="#fff"/>`;
-    const browC = hair === "#e9e4dc" || hair === "#a7a7ad" ? shade(hair, -0.35) : hair2;
-    if (mood === "happy") {
-      eyes = `<path d="M${E.l - 4} ${E.y + 1} Q${E.l} ${E.y - 4} ${E.l + 4} ${E.y + 1}M${E.r - 4} ${E.y + 1} Q${E.r} ${E.y - 4} ${E.r + 4} ${E.y + 1}" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-      brows = `<path d="M${E.l - 5} ${E.y - 7} Q${E.l} ${E.y - 10} ${E.l + 5} ${E.y - 8}M${E.r - 5} ${E.y - 8} Q${E.r} ${E.y - 10} ${E.r + 5} ${E.y - 7}" stroke="${browC}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-      mouth = `<path d="M42 59 Q50 67 58 59 Q50 62 42 59Z" fill="#7a2e3a" stroke="#7a2e3a" stroke-width="1.6" stroke-linejoin="round"/><path d="M45 60.5 Q50 62.2 55 60.5" stroke="#fff" stroke-width="1.6" fill="none"/>`;
-    } else if (mood === "sad") {
-      eyes = pupil(E.l, E.y + 1, 2.6) + pupil(E.r, E.y + 1, 2.6);
-      brows = `<path d="M${E.l - 5} ${E.y - 6} L${E.l + 4} ${E.y - 9}M${E.r - 4} ${E.y - 9} L${E.r + 5} ${E.y - 6}" stroke="${browC}" stroke-width="2.2" stroke-linecap="round"/>`;
-      mouth = `<path d="M44 63 Q50 58 56 63" stroke="#7a2e3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-    } else if (mood === "wow") {
-      eyes = pupil(E.l, E.y, 3.2) + pupil(E.r, E.y, 3.2);
-      brows = `<path d="M${E.l - 5} ${E.y - 10} Q${E.l} ${E.y - 13} ${E.l + 5} ${E.y - 10}M${E.r - 5} ${E.y - 10} Q${E.r} ${E.y - 13} ${E.r + 5} ${E.y - 10}" stroke="${browC}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-      mouth = `<ellipse cx="50" cy="61" rx="3.6" ry="4.4" fill="#7a2e3a"/>`;
-    } else if (mood === "think") {
-      eyes = pupil(E.l + 1, E.y - 1, 2.5) + pupil(E.r + 1, E.y - 1, 2.5);
-      brows = `<path d="M${E.l - 5} ${E.y - 8} L${E.l + 5} ${E.y - 8}M${E.r - 5} ${E.y - 10} Q${E.r} ${E.y - 12} ${E.r + 5} ${E.y - 9}" stroke="${browC}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-      mouth = `<path d="M45 61 Q51 59 56 61.5" stroke="#7a2e3a" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
-    } else if (mood === "grim") {
-      // Boss
-      eyes = pupil(E.l, E.y, 2.6) + pupil(E.r, E.y, 2.6);
-      brows = `<path d="M${E.l - 6} ${E.y - 9} L${E.l + 5} ${E.y - 5}M${E.r - 5} ${E.y - 5} L${E.r + 6} ${E.y - 9}" stroke="${browC}" stroke-width="2.8" stroke-linecap="round"/>`;
-      mouth = `<path d="M43 61 Q50 65 57 60" stroke="#7a2e3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-    } else {
-      eyes = pupil(E.l, E.y, 2.6) + pupil(E.r, E.y, 2.6);
-      brows = `<path d="M${E.l - 5} ${E.y - 8} Q${E.l} ${E.y - 10} ${E.l + 5} ${E.y - 8}M${E.r - 5} ${E.y - 8} Q${E.r} ${E.y - 10} ${E.r + 5} ${E.y - 8}" stroke="${browC}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-      mouth = `<path d="M43 59.5 Q50 65 57 59.5" stroke="#7a2e3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-    }
-    const beard =
-      {
-        1: `<path d="M29 54 C30 66 40 74 50 74 C60 74 70 66 71 54 C68 62 60 67 50 67 C40 67 32 62 29 54Z" fill="${hair}" opacity=".35"/>`,
-        2: `<path d="M28 50 C28 68 38 78 50 78 C62 78 72 68 72 50 C70 56 66 58 62 57 C58 63 42 63 38 57 C34 58 30 56 28 50Z" fill="${hair}"/><path d="M43 59 Q50 64 57 59" stroke="#7a2e3a" stroke-width="2" fill="none" stroke-linecap="round"/>`,
-        3: `<path d="M40 57 C44 53 48 55 50 56 C52 55 56 53 60 57 C56 58 52 58 50 57.5 C48 58 44 58 40 57Z" fill="${hair}"/>`
-      }[a.b] || "";
-    const glass =
-      a.g === 1
-        ? `<g fill="none" stroke="${ink}" stroke-width="1.8"><circle cx="${E.l}" cy="${E.y}" r="6.5"/><circle cx="${E.r}" cy="${E.y}" r="6.5"/><path d="M${E.l + 6.5} ${E.y} Q50 ${E.y - 2} ${E.r - 6.5} ${E.y}M${E.l - 6.5} ${E.y - 1} L28 ${E.y - 3}M${E.r + 6.5} ${E.y - 1} L72 ${E.y - 3}"/></g>`
-        : a.g === 2
-          ? `<g fill="none" stroke="${ink}" stroke-width="2"><rect x="${E.l - 7.5}" y="${E.y - 5.5}" width="15" height="11" rx="3"/><rect x="${E.r - 7.5}" y="${E.y - 5.5}" width="15" height="11" rx="3"/><path d="M${E.l + 7.5} ${E.y - 1} L${E.r - 7.5} ${E.y - 1}M${E.l - 7.5} ${E.y - 2} L28 ${E.y - 3}M${E.r + 7.5} ${E.y - 2} L72 ${E.y - 3}"/></g>`
-          : "";
-    const crown = extra.crown
-      ? `<path d="M35 21 L38 9 L44 16 L50 7 L56 16 L62 9 L65 21Z" fill="#ffc531" stroke="#c98a00" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="15" r="2" fill="#ff6b4a"/>`
-      : "";
-    const hats = [
-      "",
-      `<path d="M26 31C26 17 74 17 74 31Z" fill="#24507a"/><path d="M24 31h52v5H24Z" fill="#16365a"/><path d="M50 36c14 0 22 1 27 5-9 1-18 0-27-1Z" fill="#16365a"/>`,
-      `<path d="M27 30C27 10 73 10 73 30Z" fill="#ffc531"/><path d="M17 36C22 28 78 28 83 36 70 32 30 32 17 36Z" fill="#e5a800"/>`,
-      `<path d="M22 24C26 10 74 10 78 24L72 32H28Z" fill="#fff"/><path d="M27 29h46v6H27Z" fill="#1c2340"/><path d="M30 35h40c-4 5-36 5-40 0Z" fill="#0f142a"/><circle cx="50" cy="26" r="4.5" fill="#ffc531"/>`,
-      `<path d="M31 30C31 10 42 13 50 16 58 13 69 10 69 30Z" fill="#a67c3d"/><path d="M14 33C30 27 70 27 86 33 70 39 30 39 14 33Z" fill="#8a6a3a"/><path d="M31 27h38v4H31Z" fill="#5a4326"/>`,
-      `<path d="M30 30 33 12l10 9 7-12 7 12 10-9 3 18Z" fill="#ffc531" stroke="#c98a00" stroke-width="1.5"/><circle cx="50" cy="23" r="3" fill="#8f73e6"/>`
-    ];
-    const hat = hats[extra.hat] || "";
-    return `<svg class="face" width="${size}" height="${size}" viewBox="7 6 86 86" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="49" r="43"/></clipPath></defs>
-      <g clip-path="url(#${id})"><rect width="100" height="100" fill="${bg || "#1c4f8c"}"/>${back}
-      <path d="M12 104 C14 84 30 76 50 76 C70 76 86 84 88 104Z" fill="${shirt}"/>
-      <path d="M42 62 L42 78 Q50 84 58 78 L58 62Z" fill="${sk2}"/>
-      <circle cx="27" cy="50" r="5.5" fill="${sk2}"/><circle cx="73" cy="50" r="5.5" fill="${sk2}"/>
-      <ellipse cx="50" cy="47" rx="23" ry="26" fill="${skin}"/>
-      <circle cx="36" cy="56" r="4" fill="#ff8a7a" opacity=".22"/><circle cx="64" cy="56" r="4" fill="#ff8a7a" opacity=".22"/>
-      ${brows}${eyes}<path d="M50 50 Q47.5 55.5 51 56" stroke="${sk2}" stroke-width="2" fill="none" stroke-linecap="round"/>${mouth}${beard}${front}${glass}</g>${hat}${crown}</svg>`;
-  };
-  /* Gesicht des aktuellen Profils (ersetzt das alte Maskottchen in Lektionen) */
   /* Kleidung der Spielfigur: nur Aussehen, freigeschaltet durch besiegte Bosse (F-085) */
   F.OUTFITS = [
     { n: "Schlicht", c: "" },
@@ -399,17 +297,13 @@ window.F = window.F || {};
     { n: "Entdeckerhut", need: 12 },
     { n: "Krone der Worte", need: 16 }
   ];
-  F.outfitOf = S => ({ shirt: (F.OUTFITS[(S.av && S.av.o) || 0] || {}).c || undefined, hat: (S.av && S.av.ht) || 0 });
-  F.mascot = function (mood = "happy", size = 64) {
-    const S = F.S;
-    return F.face(S && S.av, S ? S.color : "#1c4f8c", mood === "happy" ? "happy" : mood, size, S ? F.outfitOf(S) : {});
-  };
+  F.outfitOf = S => F.heroX(S); // js/art.js
+  /* Eigene Spielfigur als Porträt */
+  F.mascot = (mood = "happy", size = 64) => F.face(F.S && F.S.av, F.S ? F.S.color : F.COLORS[0], mood, size, F.heroX(F.S));
   /* Avatar-Kreis für Listen: av = Konfiguration oder Startwert (z. B. Name/ID) */
   F.avatar = function (name, color, cls, av) {
     const cfg = F.avValid(av) ? av : F.avFromSeed(av || name || "?");
     const px = cls === "lg" ? 72 : cls === "sm" ? 34 : 44;
     return `<span class="av ${cls || ""}">${F.face(cfg, color || F.COLORS[0], "calm", px, F.outfitOf({ av: cfg }))}</span>`;
   };
-  /* Logo: Signalflagge F („Foxtrott“), siehe js/chart.js */
-  F.logo = (size = 34) => `<span class="logo">${F.flag("F", size)}<b>Fluenta</b></span>`;
 })(window.F);

@@ -3,9 +3,10 @@
 
    Strategie:
    - Beim Installieren werden App und alle Inhalte der Version vorab gespeichert (Vorab-Cache).
-   - Startseite: erst Netz (max. 3 s), sonst Cache. So wird eine neue Version erkannt.
+   - Auch die Startseite kommt aus dem Cache derselben Version, sonst mischen sich nach einem Update alte Skripte mit neuer
+     Seite (B-107). Neue Versionen erkennt der Browser daran, dass sich js/version.js geändert hat (bei jedem Start geprüft).
    - Alles andere: aus dem Cache der aktuellen Version (schnell, offline), sonst Netz.
-   - Neue Version wartet, bis die App „Jetzt aktualisieren“ sendet. Kein Neuladen mitten in der Lektion. */
+   - Neue Version wartet, bis die App sie übernimmt (js/main.js). Kein Neuladen mitten in der Lektion. */
 importScripts("js/version.js");
 const VERSION = self.FLUENTA_VERSION || "dev";
 const CACHE = "fluenta-" + VERSION;
@@ -29,6 +30,7 @@ const SHELL = [
   "js/league.js",
   "js/check.js",
   "js/session.js",
+  "js/art.js",
   "js/chart.js",
   "js/world.js",
   "js/games.js",
@@ -76,8 +78,6 @@ self.addEventListener("message", e => {
   if (e.data === "skipWaiting") self.skipWaiting();
 });
 
-const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
-
 self.addEventListener("fetch", e => {
   const req = e.request;
   const url = new URL(req.url);
@@ -85,12 +85,10 @@ self.addEventListener("fetch", e => {
 
   if (req.mode === "navigate") {
     e.respondWith(
-      timeout(fetch(req), 3000)
-        .then(res => {
-          if (res.ok) caches.open(CACHE).then(c => c.put("index.html", res.clone()));
-          return res;
-        })
-        .catch(() => caches.match("index.html").then(r => r || caches.match("./")))
+      caches
+        .open(CACHE)
+        .then(c => c.match("index.html").then(r => r || c.match("./")))
+        .then(r => r || fetch(req))
     );
     return;
   }

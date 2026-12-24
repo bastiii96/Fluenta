@@ -193,4 +193,10 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | B-104 | **Erledigt 2.6.0** (23.12.2026). Gängige richtige Antworten wurden abgelehnt (hi, thank you, TV, US-Formen). Neu: `content/en/accept.js`. | – | – | – | – | – | – |
 | B-105 | **Erledigt 2.6.0** (23.12.2026). Anfänger mussten neue Wörter schreiben, bevor sie sie gesehen hatten. | – | – | – | – | – | – |
 | B-106 | **Erledigt 2.6.1** (23.12.2026). Skalenleiste der Kopfzeile machte die Seite auf dem Handy breiter als das Gerät. | – | – | – | – | – | – |
+| B-107 | **Erledigt 2.7.0** (24.12.2026). Nach einem Update mischten sich alte Skripte mit neuer Startseite. Jetzt kommt alles aus dem Cache einer Version; ohne laufende Runde übernimmt die App ein Update selbst. | – | – | – | – | – | – |
+| B-108 | **Erledigt 2.7.0** (24.12.2026). Schrift unter 12 px auf Karte, Startleiste und Abschnittstiteln. | – | – | – | – | – | – |
+| B-109 | **Erledigt 2.7.0** (24.12.2026). Startleiste verdeckte den Namen der aktuellen Insel. | – | – | – | – | – | – |
+| B-110 | **Erledigt 2.7.0** (24.12.2026). Einzahl und Mehrzahl galten als Tippfehler (parent/parents, minute/minutes). | – | – | – | – | – | – |
+| B-111 | **Erledigt 2.7.0** (24.12.2026). Nudeln = noodles wurde abgelehnt. | – | – | – | – | – | – |
+| B-112 | **Erledigt 2.7.0** (24.12.2026). Zu wenig Kontrast beim Ziel-Niveau, abgeschnittener Pfeil am Knopf „Neues“. | – | – | – | – | – | – |
 

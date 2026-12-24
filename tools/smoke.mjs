@@ -170,11 +170,11 @@ const PATHS = {
   // B-103: ein anderes echtes Wort ist kein Tippfehler; B-104: gängige Alternativen und US-Schreibweise sind richtig
   "Antworten": async c =>
     c.ev(`(()=>{const V=en=>{const v=F.C.v.find(v=>v.en===en);if(!v)throw new Error("fehlt: "+en);return F.vAccept(v)};
-      for(const [en,a] of [["grandmother","grandfather"],["here","there"],["eight","night"],["to love","live"],["sheep","sleep"],["week","weak"]])
+      for(const [en,a] of [["grandmother","grandfather"],["here","there"],["eight","night"],["to love","live"],["sheep","sleep"],["week","weak"],["parents","parent"],["minute","minutes"],["people","person"],["book","books"]])
         if(F.matchAny(a,V(en))||F.typoOf(a,V(en),false))return a+" gilt als "+en;
-      for(const [en,a] of [["grandmother","grandmothr"],["kitchen","kichen"],["to believe","beleive"],["book","books"]])
+      for(const [en,a] of [["grandmother","grandmothr"],["kitchen","kichen"],["to believe","beleive"]])
         if(!F.matchAny(a,V(en))&&!F.typoOf(a,V(en),false)&&F.lev(a,en)<2)return "Tippfehler abgelehnt: "+a;
-      for(const [en,a] of [["hello","hi"],["thanks","thank you"],["goodbye","bye"],["television","TV"],["bike","bicycle"],["surname","last name"],["jumper","sweater"],["hall","hallway"],["lift","elevator"],["colour","color"],["to have a shower","take a shower"],["everybody","everyone"]])
+      for(const [en,a] of [["hello","hi"],["thanks","thank you"],["goodbye","bye"],["television","TV"],["bike","bicycle"],["surname","last name"],["jumper","sweater"],["hall","hallway"],["lift","elevator"],["colour","color"],["to have a shower","take a shower"],["everybody","everyone"],["pasta","noodles"]])
         if(!F.matchAny(a,V(en)))return a+" wird für "+en+" abgelehnt";
       return "ok";})()`),
   // B-105: Anfänger sehen neue Wörter zuerst als Auswahl, Rückmeldung neutral, danach Schreiben; ab A2 direkt schreiben
@@ -698,6 +698,56 @@ const PATHS = {
       await c.ev(`F.closeSession();F.render()`);
     }
     return out.join("; ") || "ok";
+  },
+  // B-107: Update ohne Versionsmischung. Der Server liefert plötzlich eine neue Version; die Seite muss immer ganz alt oder ganz neu
+  // sein. Ohne laufende Runde übernimmt die App die neue Version selbst, in einer Lektion wartet sie.
+  "B-107 Update": async (c, ctx) => {
+    if (ctx.IS_FILE) return "übersprungen (file://: kein Service Worker)";
+    const srv = await startStatic(".", 0);
+    const tab = await openTab(ctx.port);
+    const o = await connect(tab.ws);
+    const publish = v =>
+      (srv.edit.fn = (path, body) =>
+        path.endsWith("index.html") ? body.toString().replace("<body>", `<body data-neu="${v}">`) : path.endsWith("js/version.js") ? body.toString().replace(/"[\d.]+"/, `"${v}"`) : body);
+    const state = `JSON.stringify({ver:window.FLUENTA_VERSION,neu:document.body.dataset.neu||"",ctl:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),S:!!(window.F&&F.S),les:!!document.querySelector("#lesson:not([hidden])"),upd:!!document.querySelector("#upd")})`;
+    const until = async (ok, n = 60) => {
+      let s = {};
+      for (let i = 0; i < n; i++) {
+        await o.sleep(200);
+        try {
+          s = JSON.parse(await o.ev(state));
+          if (s.ver && s.neu && s.neu !== s.ver) return Object.assign(s, { mix: 1 });
+          if (s.ver && !s.neu && s.ver.startsWith("9.")) return Object.assign(s, { mix: 1 });
+          if (ok(s)) return Object.assign(s, { ok: 1 });
+        } catch (e) {}
+      }
+      return s;
+    };
+    try {
+      await o.size(390, 844, true);
+      await o.onNewDocument(`if(location.protocol.startsWith("http")&&!localStorage.getItem("fluenta.current"))${ctx.SEED}`);
+      await o.goto(srv.url, 200);
+      let s = await until(s => s.ctl && s.S);
+      if (!s.ok) return "Service Worker nicht aktiv: " + JSON.stringify(s);
+      await o.sleep(800);
+      publish("9.0.1");
+      await o.goto(srv.url, 100);
+      s = await until(s => s.ver === "9.0.1" && s.neu === "9.0.1");
+      if (s.mix) return "Alte und neue Version gemischt: " + JSON.stringify(s);
+      if (!s.ok) return "Neue Version nicht von selbst übernommen: " + JSON.stringify(s);
+      // In einer Lektion: nichts neu laden, nur anbieten
+      await o.sleep(800);
+      await o.ev(`F.startUnit(F.nextStep().unit)`);
+      publish("9.0.2");
+      await o.ev(`navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>1)`);
+      s = await until(s => s.upd);
+      if (!s.ok || s.ver !== "9.0.1" || !s.les) return "In der Lektion nicht gewartet: " + JSON.stringify(s);
+      return "ok";
+    } finally {
+      o.close();
+      await tab.close();
+      await srv.close();
+    }
   },
   // B-005: nach der Installation (erster Besuch) offline starten und eine Lektion lernen. Eigene Herkunft (neuer Port),
   // damit der Service Worker wie bei einer Erstinstallation startet. Offline = Webserver beendet (CDP-Netzemulation
