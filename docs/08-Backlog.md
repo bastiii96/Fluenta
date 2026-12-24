@@ -201,4 +201,6 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | B-112 | **Erledigt 2.7.0** (24.12.2026). Zu wenig Kontrast beim Ziel-Niveau, abgeschnittener Pfeil am Knopf „Neues“. | – | – | – | – | – | – |
 | B-113 | **Erledigt 2.7.1** (24.12.2026). Letzte Antwort im Handy-Browser unter der Fußleiste, Eingabefeld hinter der Tastatur. Tastatur auf echten Geräten noch prüfen. | – | – | – | – | – | – |
 | B-114 | **Erledigt 2.7.1** (24.12.2026). „Auch richtig“ wiederholte bei „Weiß ich nicht“ die gezeigte Lösung. | – | – | – | – | – | – |
+| B-115 | **Erledigt 2.8.1** (24.12.2026). Startleiste bei Boss und Endboss unlesbar; nach verlorenem Boss führte der Hauptknopf direkt wieder in den Kampf. | – | – | – | – | – | – |
+| B-116 | **Erledigt 2.8.1** (24.12.2026). Zu viele Wiederholungsrunden am Stück, jetzt höchstens zwei. | – | – | – | – | – | – |
 

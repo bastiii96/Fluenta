@@ -4,6 +4,20 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.8.1] – 24.12.2026
+### Geändert
+- Nach einem verlorenen Bosskampf schlägt „Lernen“ zuerst die bis zu drei schwächsten Einheiten vor, danach die Revanche. „Revanche“ bleibt als eigener Knopf direkt erreichbar, auch beim Endboss (B-115).
+- Wiederholungen haben weiter Vorrang, aber höchstens zwei Runden am Stück, dann kommt Neues (B-116). Die Abstände der Karten sind unverändert.
+- Hörtext-Player in einer Zeile. „to study“ heißt jetzt „lernen (für Schule, Uni) / studieren“.
+### Behoben
+- Startleiste: Name und Zeile waren unlesbar, wenn ein Boss dran war (B-115).
+- Letzte Antwort lag bei Grammatiklücken, Dialogen und Hörtexten auf kleinen Handys unter der Fußleiste, auch im Bosskampf (B-113, Rest).
+- Lebensbalken bleibt beim Schreiben im Bosskampf sichtbar.
+- Weitere richtige Antworten: to practice, to lift up, to run away, „too quickly“, „is lying on the table“, „I hope I'll see you soon“, „was thinking“.
+### Tests
+- B-113 prüft jetzt auch Lücken, Dialoge, Hörtexte und Bosskampf; neu „B-115 Startleiste“ (mit B-116). Beide am Stand 2.8.0 rot.
+- Fingerabdruck bewusst neu gesetzt: Der Tagesstand zählt jetzt die Wiederholungsrunden am Stück (`day.revRow`), und je Boss werden höchstens drei schwache Einheiten gemerkt (`bossFail`).
+
 ## [2.8.0] – 24.12.2026
 ### Neu
 - **A2 ist gefüllt:** 473 neue Wörter in 25 Themensets (`vocab-a2.js`), jede A2-Insel hat jetzt 10 bis 12 Einheiten.

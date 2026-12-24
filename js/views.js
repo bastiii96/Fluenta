@@ -525,35 +525,35 @@
       lbl = "Alles geschafft";
       title = "Du hast die ganze Karte befahren";
       sub = "Wiederhole oder übe frei.";
-      btn = `${IC.rep} Wiederholen`;
+      btn = `${IC.rep} Üben`;
       face = "";
     } else if (ns.kind === "boss") {
-      lbl = `Stufe ${ns.stage.id} · Zwischenboss`;
-      title = F.bossName(ns.stage) + " wartet auf dich";
+      lbl = `Zwischenboss ${ns.stage.id}`;
+      title = F.bossName(ns.stage);
       sub = F.bossRole(ns.stage.id);
-      btn = `${IC.swords} Kampf starten`;
+      btn = `${IC.swords} Kampf`;
       face = F.bossFace(ns.stage.id, ns.stage.lv, "grim", 58);
     } else if (ns.kind === "endboss") {
       lbl = `Endboss ${ns.lv}`;
       title = F.endName(ns.lv);
       sub = F.bossRole("end:" + ns.lv);
-      btn = `${IC.swords} Herausfordern`;
+      btn = `${IC.swords} Kampf`;
       face = F.bossFace("end:" + ns.lv, ns.lv, "grim", 58);
     } else {
       const u = ns.unit,
         us = F.uState(u.key);
       const w = u.kind === "v" ? F.wordsOfUnit(u) : null;
       const n = w ? w.filter(x => S.srs[x.id]).length : 0;
-      lbl = `${ns.deepen ? "Vertiefen · " : ""}Stufe ${ns.stage.id} · ${u.kn}`;
+      lbl = ns.rematch ? `Vor der Revanche: noch ${ns.left}` : `${ns.deepen ? "Vertiefen · " : ""}Stufe ${ns.stage.id} · ${u.kn}`;
       title = u.title;
       sub = w ? (n && n < w.length ? `${n} von ${w.length} Wörtern` : `${w.length} Wörter`) : u.kind === "g" ? "ca. 5 Minuten" : u.sub;
-      btn = `${us.st || n ? "Weiter" : "Starten"} ${IC.arrow}`;
+      btn = `${ns.rematch ? "Üben" : us.st || n ? "Weiter" : "Starten"} ${IC.arrow}`;
       face = "";
     }
     if (F.dayDone() && !revFirst) sub = "Genug für heute, Tagesziel geschafft. Weiterlernen geht trotzdem.";
     return `<section class="dock" id="dock"><div class="dockrow">${face ? `<span class="dockface">${face}</span>` : ""}<div class="docktxt"><span class="lbl">${esc(lbl)}</span><b>${esc(title)}</b><small>${esc(sub)}</small></div>
       <button class="btn sun" id="goNext">${btn}</button></div>
-      <div class="dockbar"><button class="dchip day ${p >= 100 ? "done" : ""}" id="goDay" style="--p:${p}" aria-label="Tagesziel: ${min} von ${goal} Minuten"><i></i><span class="num">${min}/${goal} Min</span></button><button class="dchip" id="goQuests" aria-label="Tagesaufgaben">${IC.trophy}<span>${qd}/${qs.length}</span></button><button class="dchip ${due ? "hot" : ""}" id="goRev" aria-label="Wiederholen" ${due ? "" : "disabled"}>${IC.rep}<span>${due}</span></button>${revFirst && ns ? `<button class="dchip skip" id="goNew">Neues</button>` : ""}</div></section>`;
+      <div class="dockbar"><button class="dchip day ${p >= 100 ? "done" : ""}" id="goDay" style="--p:${p}" aria-label="Tagesziel: ${min} von ${goal} Minuten"><i></i><span class="num">${min}/${goal} Min</span></button><button class="dchip" id="goQuests" aria-label="Tagesaufgaben">${IC.trophy}<span>${qd}/${qs.length}</span></button><button class="dchip ${due ? "hot" : ""}" id="goRev" aria-label="Wiederholen" ${due ? "" : "disabled"}>${IC.rep}<span>${due}</span></button>${revFirst && ns ? `<button class="dchip skip" id="goNew">Neues</button>` : ns && ns.rematch ? `<button class="dchip skip" id="goRe">Revanche</button>` : ""}</div></section>`;
   }
   function viewLearn(v) {
     const S = F.S;
@@ -577,15 +577,18 @@
       ${locked ? `<div class="card flat"><b>${lv} ist noch nicht vermessen</b><p class="small mute">Besiege erst alle Bosse von ${F.LV[S.maxLevel]}, dann segelst du weiter.</p>${vl === S.maxLevel + 1 ? `<button class="btn ghost wide" id="lvSkip">Ich kann ${F.LV[S.maxLevel]} schon: Endboss direkt herausfordern</button>` : ""}</div>` : ""}
       ${F.worldMap(lv, open, ns && ns.kind === "unit" ? ns.unit.key : null)}
       ${dockHtml(ns)}`;
-    const goNew = () =>
-      ns.kind === "boss"
-        ? F.beforeStep(ns.stage, () => F.startBoss(ns.stage.id))
-        : ns.kind === "endboss"
-          ? F.startEndboss(ns.lv)
-          : F.beforeStep(ns.stage, () => F.startUnit(ns.unit));
+    const go = n =>
+      n.kind === "boss"
+        ? F.beforeStep(n.stage, () => F.startBoss(n.stage.id))
+        : n.kind === "endboss"
+          ? F.startEndboss(n.lv)
+          : F.beforeStep(n.stage, () => F.startUnit(n.unit));
+    const goNew = () => go(ns);
     $("#goNext").onclick = F.reviewFirst() || !ns ? F.startReview : goNew;
     const gw = $("#goNew");
     if (gw) gw.onclick = goNew;
+    const gr = $("#goRe");
+    if (gr) gr.onclick = () => go(ns.rematch);
     $("#goRev").onclick = F.startReview;
     $("#goQuests").onclick = questSheet;
     $("#goDay").onclick = daySheet;
