@@ -20,3 +20,7 @@ Auflösung: Marlen lebt. Sie hat ihren Tod vorgetäuscht, um ein Archiv der Stim
 - Wer höher einsteigt, bekommt Prolog und Akt-Einstieg; frühere Inseln gelten als befahren.
 - Keine Gewalt, keine Altersgrenze unter 16 nötig, neutrale Anrede der Spielfigur (kein Geschlecht).
 - Beim Sieg über den Endboss des Zielniveaus kommt eine eigene Zielszene.
+
+## Ton und Figuren (seit 2.7.0, E-057)
+- Für Erwachsene: trockener Humor, knappe Sätze, keine Babysprache, kein übertriebenes Lob.
+- Aussehen aller Figuren in `F.CAST` (`js/art.js`). Tomás (Seemannsmütze, weißer Bart, Stock) führt durch die Einrichtung. Jeder Boss hat eigene Kleidung und einen Gegenstand, der zu seiner Insel passt.

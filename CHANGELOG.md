@@ -4,6 +4,21 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.7.0] – 24.12.2026
+### Neu
+- **Comic-Spiel-Look auf allen Bildschirmen (E-057)**, für Erwachsene gestaltet: plastische Inseln, Holz und Pergament, dicke Knöpfe, eigene Stimmung je Akt.
+- Eigene Figuren: Spielfigur in ganzer Größe mit Kleidung und Hüten, Crew und 35 verschiedene Bosse.
+- Jede Lektion hat eine Bühne am Ort der Einheit. Im Bosskampf stehen sich beide gegenüber, Treffer und Fehler sind sichtbar.
+- Tomás führt schon durch die Einrichtung. Eigenes Logo und App-Symbol.
+### Geändert
+- Rückmeldungen kürzer und trockener. Profilfarben kräftiger.
+### Behoben
+- Updates mischen nicht mehr alte und neue Version und werden ohne laufende Runde selbst übernommen (B-107).
+- Kleinste Schrift, verdeckter Inselname, Kontrast und abgeschnittener Pfeil (B-108, B-109, B-112).
+- Einzahl statt Mehrzahl gilt nicht mehr als Tippfehler (B-110). „noodles“ für Nudeln ist richtig (B-111).
+### Tests
+- Neuer Rauchtest-Pfad „B-107 Update“, Pfad „Antworten“ erweitert; beide am Stand 2.6.1 rot. Fingerabdruck bewusst neu gesetzt (nur Profilfarbe).
+
 ## [2.6.1] – 23.12.2026
 ### Behoben
 - Auf dem Handy war die Seite viel breiter als der Bildschirm, „Starten“ und die unteren Reiter lagen außerhalb (B-106, Fehler aus 2.6.0).

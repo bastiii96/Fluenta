@@ -147,4 +147,4 @@ Inhaltliche Lücken: `08-Backlog.md`.
 ## Weitere richtige Antworten (`accept.js`, seit 2.6.0)
 - `alt`: englisches Wort wie im Wortschatz → weitere richtige Antworten, mit `|` getrennt. Bei jedem neuen Wort prüfen, ob es gängige Alternativen oder US-Wörter gibt. `check-content` meldet unbekannte Schlüssel.
 - `us`: amerikanische → britische Schreibweise, gilt überall. `words`: häufige Wörter, die nie als Tippfehler gelten.
-- Neue Insel: Form in `SHAPE` und Bauwerk in `LM` (`js/chart.js`).
+- Neue Insel: Form in `SHAPE` und Bauwerk in `LM` (`js/chart.js`). Neuer Boss oder neue Figur: Aussehen in `F.CAST` (`js/art.js`).

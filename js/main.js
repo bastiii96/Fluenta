@@ -62,17 +62,25 @@
     });
   }
   /* Offline-Fähigkeit (nur über http/https, nicht beim Öffnen als Datei).
-     Liegt eine neue Version bereit, erscheint ein Hinweis. Aktualisiert wird erst nach Tippen,
-     damit keine laufende Lektion verloren geht. */
+     Eine neue Version übernimmt die App selbst, solange man noch nichts angetippt hat oder sie im Hintergrund liegt.
+     Sonst erscheint ein Hinweis, damit keine laufende Lektion verloren geht (B-107). */
   function registerOffline() {
     if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) return;
     navigator.serviceWorker
       .register("sw.js", { updateViaCache: "none" })
       .then(reg => {
+        let touched = false,
+          waiting = null;
+        addEventListener("pointerdown", () => (touched = true), { once: true, capture: true });
+        const idle = () => F.$("#lesson").hidden && F.$("#sheet").hidden && (!F.S || F.S.onb);
+        const take = () => waiting && waiting.postMessage("skipWaiting");
         const offer = w => {
           if (!w || !navigator.serviceWorker.controller) return; // Erstinstallation: nichts anzeigen
-          F.updateBanner(() => w.postMessage("skipWaiting"));
+          waiting = w;
+          if (!touched && idle()) take();
+          else F.updateBanner(take);
         };
+        document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && idle() && take());
         if (reg.waiting) offer(reg.waiting);
         reg.addEventListener("updatefound", () => {
           const w = reg.installing;

@@ -23,7 +23,7 @@
   function done(title, text, again) {
     const r = reward();
     F.sheet(
-      `${head(title)}<div class="center">${F.storyPortrait("tomas", 110)}</div><p class="center">${esc(text)}</p><p class="center small mute">${r}</p>
+      `${head(title)}<div class="scene-top">${F.sceneBg("A1.2")}<span class="actor me">${F.hero("happy", 150)}</span><span class="actor you">${F.castFigure("A1.2", "happy", 168)}</span></div><p class="center">${esc(text)}</p><p class="center small mute">${r}</p>
       <button class="btn primary wide" id="gmAgain">Nochmal</button><button class="btn ghost wide" id="gmBack">Zurück zur Taverne</button>`,
       el => {
         el.querySelector("#gmAgain").onclick = again;
@@ -36,9 +36,9 @@
   F.tavern = function () {
     const n = known().length;
     F.sheet(
-      `${head("Hafentaverne")}<div class="row"><span>${F.storyPortrait("tomas", 72)}</span><p>${n < NEED ? `Komm wieder, wenn du ${NEED} Wörter kennst. Gerade sind es ${n}.` : "Setz dich! Eine kurze Runde, dann geht es zurück aufs Meer."}</p></div>
-      <div class="grid2"><button class="tile" id="gmMem" ${n < NEED ? "disabled" : ""}><span class="ic">${IC.cards}</span><b>Kartenpaare</b><span>Finde Wort und Bedeutung</span></button>
-      <button class="tile" id="gmScr" ${n < NEED ? "disabled" : ""}><span class="ic">${IC.rep}</span><b>Buchstabensalat</b><span>Bring das Wort in Ordnung</span></button></div>
+      `${head("Hafentaverne")}<div class="scene-top">${F.sceneBg("A1.2")}<span class="actor me">${F.hero("calm", 150)}</span><span class="actor you">${F.castFigure("A1.2", "happy", 168)}</span></div><div class="talk"><span class="who">Molly</span><p class="scene-t">${n < NEED ? `Komm wieder, wenn du ${NEED} Wörter kennst. Gerade sind es ${n}.` : "Setz dich! Eine kurze Runde, dann geht es zurück aufs Meer."}</p></div>
+      <div class="grid2"><button class="tile" id="gmMem" ${n < NEED ? "disabled" : ""}><span class="ic">${F.sym("K")}</span><b>Kartenpaare</b><span>Finde Wort und Bedeutung</span></button>
+      <button class="tile" id="gmScr" ${n < NEED ? "disabled" : ""}><span class="ic">${F.sym("R")}</span><b>Buchstabensalat</b><span>Bring das Wort in Ordnung</span></button></div>
       <p class="small mute">Die ersten ${PER_DAY} Runden am Tag bringen je ${REWARD} Kristalle. Zum Lernen zählen die Lektionen auf der Karte.</p>`,
       el => {
         el.querySelector("#gmMem").onclick = F.gameMemory;

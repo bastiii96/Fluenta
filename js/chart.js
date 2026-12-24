@@ -1,48 +1,9 @@
-/* Fluenta – Zeichenwerkstatt: Signalflaggen, Inselformen und Bauwerke im Stil einer Seekarte.
-   Alles eigener SVG-Code. Farben wie auf Admiralitätskarten: Land sandgelb, Flachwasser blau, Notizen magenta. */
+/* Fluenta – Spielwelt zeichnen: Inseln, Bauwerke, Natur, Meer, Schiffe, Spielfelder und Symbole im Comicstil (E-057).
+   Baut auf js/art.js auf. Alles eigener SVG-Code, offline und ohne fremde Dateien. */
 "use strict";
 (function (F) {
-  const INK = "#14283a";
-  F.INK = INK;
-
-  /* ---------- Signalflaggen (Internationales Flaggenalphabet, 40 × 30) ----------
-     Sie ersetzen Symbole: W = Wortschatz, G = Grammatik, L = Lesen, H = Hören … und F = Fluenta. */
-  const R = "#c8321f",
-    B = "#1c4f8c",
-    Y = "#f2b705",
-    N = "#fff",
-    K = "#14283a";
-  const r = (x, y, w, h, c) => `<path d="M${x} ${y}h${w}v${h}h-${w}Z" fill="${c}"/>`;
-  const full = c => r(0, 0, 40, 30, c);
-  const FLAGS = {
-    A: () => `<path d="M0 0h18v30H0Z" fill="${N}"/><path d="M18 0h22l-9 15 9 15H18Z" fill="${B}"/>`,
-    B: () => `<path d="M0 0h40l-9 15 9 15H0Z" fill="${R}"/>`,
-    C: () => full(B) + r(0, 6, 40, 18, N) + r(0, 12, 40, 6, R),
-    D: () => full(Y) + r(0, 7.5, 40, 15, B),
-    E: () => full(R) + r(0, 0, 40, 15, B),
-    F: () => full(N) + `<path d="M20 1 39 15 20 29 1 15Z" fill="${R}"/>`,
-    G: () => full(Y) + r(6.7, 0, 6.7, 30, B) + r(20, 0, 6.7, 30, B) + r(33.4, 0, 6.6, 30, B),
-    H: () => full(R) + r(0, 0, 20, 30, N),
-    K: () => full(B) + r(0, 0, 20, 30, Y),
-    L: () => full(Y) + r(20, 0, 20, 15, K) + r(0, 15, 20, 15, K),
-    P: () => full(B) + r(12, 9, 16, 12, N),
-    R: () => full(R) + r(0, 11, 40, 8, Y) + r(16, 0, 8, 30, Y),
-    S: () => full(N) + r(11, 8, 18, 14, B),
-    T: () => full(N) + r(0, 0, 13.3, 30, R) + r(26.7, 0, 13.3, 30, B),
-    U: () => full(N) + r(0, 0, 20, 15, R) + r(20, 15, 20, 15, R),
-    V: () => full(N) + `<path d="M0 0h7l13 10L33 0h7v5L27 15l13 10v5h-7L20 20 7 30H0v-5l13-10L0 5Z" fill="${R}"/>`,
-    W: () => full(B) + r(7, 5.5, 26, 19, N) + r(14, 11, 12, 8, R),
-    X: () => full(N) + r(0, 11, 40, 8, B) + r(16, 0, 8, 30, B),
-    Z: () => `<path d="M0 0 20 15 0 30Z" fill="${K}"/><path d="M0 0h40L20 15Z" fill="${Y}"/><path d="M40 0v30L20 15Z" fill="${B}"/><path d="M0 30h40L20 15Z" fill="${R}"/>`
-  };
-  F.flag = (k, w = 40, cls = "") =>
-    `<svg class="flag ${cls}" width="${w}" height="${w * 0.75}" viewBox="-1 -1 42 32" aria-hidden="true">${(FLAGS[k] || FLAGS.F)()}<path d="${k === "A" || k === "B" ? "M0 0h40l-9 15 9 15H0Z" : "M0 0h40v30H0Z"}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-  /* Flagge am Mast für Einheiten: gehisst, sobald sie offen ist; Sterne ziehen sie höher */
-  F.unitFlag = u => (u.kind === "g" ? "G" : u.kind === "v" ? "W" : u.listen ? "H" : "L");
-  F.mastFlag = (k, st, open) => {
-    const y = open ? 4 + (3 - Math.min(3, st)) * 5 : 0;
-    return `<svg class="mast" viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="15" cy="55" rx="11" ry="3.6" fill="${INK}" opacity=".22"/><path d="M15 55V3" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="3" r="2.6" fill="${Y}" stroke="${INK}" stroke-width="1.2"/><ellipse cx="15" cy="54" rx="7" ry="3" fill="${open ? "#fff" : "#d5dbdc"}" stroke="${INK}" stroke-width="1.6"/>${open ? `<g class="cloth" transform="translate(16 ${y})">${(FLAGS[k] || FLAGS.F)()}<path d="M0 0h40v30H0Z" fill="none" stroke="${INK}" stroke-width="1.6"/></g>` : `<path d="M15 45c5 1 6 3 5 7" stroke="${INK}" stroke-width="2" fill="none"/>`}</svg>`;
-  };
+  const { K, p, ln, sh, hi, el, at, vol, ground, blobs, uid } = F.art;
+  F.INK = K;
 
   /* ---------- Kurven ---------- */
   function smooth(p, closed) {
@@ -136,7 +97,7 @@
     };
     return { d, ys, mid: y => (at(s.l, y) + W - at(s.r, y)) / 2, half: y => (W - at(s.r, y) - at(s.l, y)) / 2, x: s.x };
   };
-  /* Umriss in der Übersicht: dieselbe Insel, von oben gesehen und klein */
+  /* Umriss für kleine Inseln: dieselbe Insel, von oben gesehen und klein */
   F.isleBlob = function (id, cx, cy, rx, ry, inset = 0) {
     const s = SHAPE[id] || SHAPE["A1.1"],
       p = [];
@@ -148,62 +109,201 @@
     }
     return smooth(p, true);
   };
-  F.islet = (x, y, s, land) =>
-    `<path d="${smooth([[x - 13 * s, y], [x - 6 * s, y - 9 * s], [x + 5 * s, y - 7 * s], [x + 13 * s, y + 2 * s], [x + 4 * s, y + 9 * s], [x - 8 * s, y + 7 * s]], true)}" fill="${land}" stroke="${INK}" stroke-width="1.4"/>`;
-  F.reef = (x, y) =>
-    `<g stroke="${INK}" stroke-width="1.5" stroke-linecap="round">${[[0, 0], [12, 7], [-10, 9], [3, 18], [14, 22], [-7, 24]].map(([a, b]) => `<path d="M${x + a - 3} ${y + b}h6M${x + a} ${y + b - 3}v6"/>`).join("")}</g><path d="${smooth([[x - 20, y + 8], [x - 4, y - 11], [x + 20, y - 2], [x + 25, y + 22], [x + 4, y + 34], [x - 17, y + 28]], true)}" fill="none" stroke="${INK}" stroke-width="1.2" stroke-dasharray="1.5 4" stroke-linecap="round"/>`;
-
-  /* ---------- Bauwerke: auf jeder Insel eins, das zu ihrem Namen passt (Fußpunkt in der Mitte, ca. 110 × 80) ---------- */
-  const W1 = "#fbfaf4",
-    W2 = "#dfe3dc",
-    RD = "#c8321f",
-    RD2 = "#9e2414",
-    BR = "#8d6239",
-    BR2 = "#66431f",
-    ST = "#a9b3b8",
-    ST2 = "#7f8c94",
-    GR = "#3f7d5a",
-    BL = "#2c669f";
-  const p = (d, f, o = "") => `<path d="${d}" fill="${f}" ${o}/>`;
-  const win = (...a) => a.map(([x, y, w = 6, h = 8]) => p(`M${x} ${y}h${w}v${h}h-${w}Z`, "#f2c94c")).join("");
-  const line = (d, w = 2, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const tower = (h, w, w2) => p(`M${-w} 0 ${-w2} ${-h}H${w2}L${w} 0Z`, W1);
-  const LM = {
-    "A1.1": () => p("M-52 0v-26h40V0Z", W1) + p("M-57-25-32-44-7-25Z", RD) + p("M-12 0v-40h30V0Z", W2) + p("M-16-39 3-56 22-39Z", BL) + win([-44, -18], [-28, -18], [0, -30]) + line("M36 0v-60M36-56l26 18M36-40h20", 3) + p("M50-38h12v10H50Z", BR),
-    "A1.2": () => p("M-40 0v-34h72V0Z", W1) + p("M-46-33h84l-8-14h-68Z", BL) + p("M-46-33h12l2-14h-6ZM-22-33h12v-14h-11ZM2-33h12l-2-14H2ZM26-33h12l-8-14h-6Z", W1) + p("M-6 0v-20H8V0Z", BR) + win([-32, -24, 18, 14], [16, -24, 10, 14]) + line("M46 0v-34M40-34h12M44-44c4-4-2-6 2-10", 2),
-    "A1.3": () => p("M-56 0v-8h112v8Z", ST) + p("M-44-8v-8h88v8Z", W2) + p("M-32-16v-8h64v8Z", ST) + p("M-24-24v-18h48v18Z", BR) + p("M-30-42h60l-7-13h-46Z", RD) + p("M-14-42h9v-13h-8ZM6-42h9l-2-13H6Z", W1) + `<circle cx="-12" cy="-29" r="4" fill="#f2b705"/><circle cx="0" cy="-29" r="4" fill="${RD}"/><circle cx="12" cy="-29" r="4" fill="${GR}"/>`,
-    "A1.4": () => p("M-46 0-30-14h56L46 0Z", ST) + `<g transform="translate(0 -13)">${tower(50, 13, 8)}${p("M-12-12-10.5-24h21L12-12Z", RD)}${p("M-9-36-8.2-46H8.2L9-36Z", RD)}${p("M-9-50h18v-12H-9Z", "#f2c94c")}${p("M-12-62 0-74 12-62Z", INK)}${line("M-13-50h26", 3)}</g>`,
-    "A1.5": () => p("M-44 0v-22h34V0Z", W1) + p("M-48-21-27-40-6-21Z", GR) + p("M-32 0v-14h9V0Z", BR) + p("M6-6h48l-9 12H16Z", RD) + line("M28-6v-34", 2.5) + p("M30-38c14 8 16 18 14 28H30Z", W1) + line("M-56 4c6-4 10 0 16-2", 1.5),
-    "A1.6": () => p("M-50 0v-46h24V0ZM26 0v-46h24V0Z", ST) + p("M-54-46h32v-9h-7v5h-6v-5h-6v5h-6v-5h-7ZM22-46h32v-9h-7v5h-6v-5h-6v5h-6v-5h-7Z", ST2) + p("M-26-34h52v-9h-52Z", W2) + line("M-20-34v16M-10-34v16M0-34v16M10-34v16M20-34v16M-26-24h52", 2) + win([-41, -34], [35, -34]),
-    "A2.1": () => p("M-50 0-34-30-14-44 2-34 18-48 40-22 50 0Z", ST) + p("M-34-30-14-44-20 0h-30Z", W2) + line("M-22-52q5-6 9 0q5-6 9 0M12-58q5-6 9 0q5-6 9 0M-46-44q4-5 7 0q4-5 7 0", 2) + p("M-8 0v-14H8V0Z", BR) + p("M-12-13 0-23 12-13Z", RD),
-    "A2.2": () => [-40, 0, 40].map(x => line(`M${x} 0v-14`, 4, BR2) + `<circle cx="${x}" cy="-28" r="17" fill="${GR}"/><circle cx="${x - 7}" cy="-32" r="3.4" fill="${RD}"/><circle cx="${x + 6}" cy="-24" r="3.4" fill="${RD}"/><circle cx="${x + 3}" cy="-38" r="3.4" fill="${RD}"/>`).join("") + p("M-24 0v-9h12v9ZM14 0v-9h12v9Z", BR),
-    "A2.3": () => p("M-54 0-34-30-14 0Z", W1) + p("M-20 0 6-42 32 0Z", W1) + p("M6-42 32 0H12Z", W2) + p("M-34-30-14 0h-14Z", W2) + p("M28 0v-24h26V0Z", BR) + p("M24-23 41-38 58-23Z", BR2),
-    "A2.4": () => p("M-16 0-11-46h22L16 0Z", W1) + p("M-14-45 0-62 14-45Z", RD) + p("M-5 0v-15H5V0Z", BR) + `<g class="mill" style="transform-origin:0 -44px">${line("M0-44 30-60M0-44 16-14M0-44-30-28M0-44-16-74", 2.5, BR2)}${p("M6-51 30-64v9L9-43ZM5-37 20-15l-8 4L0-34ZM-6-37-30-24v-9l21-12ZM-5-51-20-73l8-4L0-54Z", W1)}</g>`,
-    "A2.5": () => [-36, 0, 36].map((x, i) => p(`M${x - 13} 0c-4-10 0-${28 + i * 3} 13-${30 + i * 3}s17 20 13 ${30 + i * 3}Z`, "#e2a72e") + line(`M${x - 13}-9h26M${x - 11}-18h22`, 1.6) + `<ellipse cx="${x}" cy="-5" rx="4" ry="3.4" fill="${INK}"/>`).join("") + line("M-18-40q4-5 7 0M20-46q4-5 7 0M4-50q4-5 7 0", 1.8),
-    "A2.6": () => line("M-50 0v-46M50 0v-46M-50-44Q0-20 50-44", 2.5) + [[-32, -36], [-11, -31], [11, -31], [32, -36]].map(([x, y], i) => p(`M${x - 6} ${y + 4}h12l-2 14h-8Z`, ["#f2c94c", RD, BL, "#f2c94c"][i]) + line(`M${x} ${y - 1}v5`, 2)).join("") + p("M-16 0v-10h32V0Z", BR),
-    "B1.1": () => p("M-26 0v-28h40V0Z", W1) + p("M-31-27h50l-8-10h-34Z", ST2) + win([-18, -20], [-2, -20]) + line("M32 0v-66M22-54h20M32-66l14 7-14 7", 3) + `<circle cx="22" cy="-54" r="4" fill="${RD}"/><circle cx="42" cy="-54" r="4" fill="${INK}"/>` + line("M-52-44l9 10h-8l8 11", 3, "#f2b705"),
-    "B1.2": () => p("M-54 0v-24h36V0Z", W1) + p("M-58-23h44l-8-14h-28Z", BL) + win([-46, -17], [-32, -17]) + p("M-8-4h66l-8 14H4Z", RD) + p("M4-4v-14h40v14Z", W1) + win([9, -14, 6, 6], [20, -14, 6, 6], [31, -14, 6, 6]) + p("M26-18v-14h9v14Z", INK),
-    "B1.3": () => p("M-54 0v-44h18V0ZM36 0v-44h18V0Z", ST) + p("M-36 0v-32L0-26 36-32V0Z", BR) + line("M0-26V0M-36-16 0-10 36-16M-54-44h18M36-44h18", 2.5) + p("M-58-44h26v-8h-26ZM32-44h26v-8H32Z", ST2) + line("M-45-52v-14h12", 3),
-    "B1.4": () => p("M-54-4c10 8 90 8 104-8l-8-14-90 6Z", BR) + line("M-36-20-22-64M4-24 18-58M-30-40l26 6M-46-14l84-6", 3.2, BR2) + p("M-22-62c10 2 16 12 14 24l-20-4Z", W2) + p("M22 2l10-16 12 6 8 12Z", ST),
-    "B1.5": () => line("M0 0-12 0 0-70 12 0H0M-9-18H9M-7-32H7M-4-46H4M-9-18 7-32-4-46M9-18-7-32 4-46", 2.4) + line("M-12-76a17 17 0 0 0 0 20M12-76a17 17 0 0 1 0 20M-20-82a28 28 0 0 0 0 32M20-82a28 28 0 0 1 0 32", 2.4, "#a3195b") + p("M20 0v-20h32V0Z", W1) + p("M16-19 36-32 56-19Z", RD) + win([30, -14]),
-    "B1.6": () => p("M-54 0-40-30-8-42 30-34 52 0Z", ST) + p("M-54 0-40-30-8-42-18 0Z", W2) + line("M8-38v-34M-3-61h22", 5) + line("M34-52q5-6 9 0q5-6 9 0", 2),
-    "B2.1": () => line("M-44 0v-58h64M-44-58 20-46M-44-40h-10v14M10-56v20", 4, "#d68a1c") + p("M2-36h16v11H2Z", BL) + p("M-24 0v-14h22V0Z", RD) + p("M0 0v-14h22V0Z", GR) + p("M-14-14v-13H8v13Z", BL) + p("M28 0v-34h26V0Z", W1) + win([33, -28], [43, -28], [33, -14], [43, -14]),
-    "B2.2": () => p("M-54 0v-6h108v6Z", ST) + p("M-46-6v-26h92v26Z", W2) + [-40, -24, -8, 8, 24].map(x => p(`M${x} -6v-26h8v26Z`, W1)).join("") + p("M-52-32 0-54 52-32Z", W1) + `<circle cx="0" cy="-41" r="5" fill="#f2b705"/>` + line("M0-54v-16", 2.5) + p("M0-70h16l-5 5 5 5H0Z", RD),
-    "B2.3": () => line("M-56-14H56M-56-14Q0-74 56-14M-36-14v-16M-18-14v-27M0-14v-31M18-14v-27M36-14v-16", 3.4, ST2) + p("M-58 0v-20h12V0ZM46 0v-20h12V0Z", ST) + line("M-56-14H56", 5) + p("M-12-14v-10H6v10Z", RD) + `<circle cx="-7" cy="-13" r="3" fill="${INK}"/><circle cx="2" cy="-13" r="3" fill="${INK}"/>`,
-    "B2.4": () => p("M-48 0v-36h62V0Z", "#b5513a") + p("M-48-36l15-12v12l16-12v12l16-12v12l15-12v12Z", ST2) + win([-40, -27, 9, 9], [-24, -27, 9, 9], [-8, -27, 9, 9]) + p("M22 0v-62h11V0Z", "#b5513a") + p("M-34 0v-12h24V0Z", W1) + line("M-31-8h18M-31-4h12", 1.4) + line("M28-68c6-5-2-8 6-13", 3, ST2),
-    "B2.5": () => p("M-32 0v-24h64V0Z", W1) + p("M-28-24a28 28 0 0 1 56 0Z", ST) + p("M-2-52 6-51 14-24H4Z", INK) + line("M5-44 26-64", 6) + line("M-34-24h68", 3) + p("M-7 0v-14H7V0Z", BR) + line("M-46-58h6M-43-61v6M44-46h6M47-49v6M-24-70h5M-21.500-72.500v5", 1.8),
-    "B2.6": () => p("M-52 0v-42h18V0ZM34 0v-42h18V0Z", W1) + p("M-56-42h26l-13-12ZM30-42h26l-13-12Z", INK) + line("M-34-30Q0-46 34-30M-34-2h68M-26 0v-32M-17 0v-34M-8 0v-37M8 0v-37M17 0v-34M26 0v-32", 2.6) + `<circle cx="0" cy="-20" r="8" fill="#f2b705"/>`,
-    "C1.1": () => [[-40, 30, 13], [-14, 52, 16], [16, 40, 14], [40, 24, 11]].map(([x, h, w]) => p(`M${x - w} 0 ${x - w + 5}-${h}l${w - 2}-6 ${w - 3} 9 3 ${h - 3}Z`, ST)).join("") + line("M-56-10q14-7 28 0t28 0 28 0 26 0M-50-22q12-6 24 0t24 0 24 0", 3, "#fff"),
-    "C1.2": () => p("M-54 0c0-36 22-56 54-56S54-36 54 0Z", ST2) + p("M-54 0c0-36 22-56 40-55-10 14-16 34-16 55Z", ST) + p("M-20 0c0-22 8-32 20-32S20-22 20 0Z", INK) + line("M-8-8a10 10 0 0 1 16 0M-13-14a17 17 0 0 1 26 0", 2.2, "#f2c94c"),
-    "C1.3": () => p("M-54 0v-7h108v7Z", ST) + p("M-48-7v-38h96v38Z", W2) + p("M-42-7v-38h7v38ZM35-7v-38h7v38Z", W1) + [0, 1].map(j => [-30, -23, -16, -9, -2, 5, 12, 19].map((x, i) => p(`M${x} ${-10 - j * 17}v-${11 + ((i + j) % 3)}h6v${11 + ((i + j) % 3)}Z`, [RD, BL, GR, "#d68a1c"][(i + j * 2) % 4])).join("")).join("") + p("M-54-45h108l-10-10h-88Z", ST2),
-    "C1.4": () => p("M-50 0v-28Q-50-62 0-62T50-28V0Z", "#cfe9e2") + line("M-50 0v-28Q-50-62 0-62T50-28V0M-25 0v-54M0 0v-62M25 0v-54M-50-22H50", 2.2) + line("M-12 0c0-14-6-18-12-22M12 0c0-18 6-20 12-28", 2.6, GR) + `<circle cx="-25" cy="-25" r="6" fill="#a3195b"/><circle cx="25" cy="-31" r="6" fill="#f2b705"/>`,
-    "C1.5": () => p("M-50 0-34-18h62L50 0Z", ST2) + `<g transform="translate(0 -16)">${tower(48, 13, 9)}${p("M-11-14-9.500-30H9.500L11-14Z", INK)}${line("M-7-6 0-14-3-22", 1.6)}${p("M-9-48H9v-11H-9Z", "#e8732a")}${line("M-13-48h26", 3)}${p("M-11-59 0-70 11-59Z", INK)}</g>`,
-    "C1.6": () => p("M-54 0v-8H54v8Z", ST) + p("M-44-8v-10h88v10Z", W2) + p("M-34-18v-10h68v10Z", ST) + p("M-24-28v-22h48v22Z", W1) + p("M-30-50 0-68 30-50Z", ST2) + p("M-8-8v-28a8 8 0 0 1 16 0v28Z", INK) + `<circle cx="0" cy="-57" r="4" fill="#a3195b"/>`,
-    "end:A1": () => p("M-52 0v-34h104V0Z", W1) + p("M-58-33h116l-12-17h-92Z", BL) + p("M-15-50v-22h30v22Z", W1) + p("M-19-72 0-86 19-72Z", RD) + `<circle cx="0" cy="-61" r="7" fill="${W2}" stroke="${INK}" stroke-width="2"/>` + line("M0-65v4h3", 1.8) + win([-42, -25], [-26, -25], [20, -25], [36, -25]) + p("M-8 0v-20H8V0Z", BR),
-    "end:A2": () => p("M-52 0v-52h46V0Z", ST2) + p("M-6 0v-38h58V0Z", ST) + win([-45, -44], [-33, -44], [-21, -44], [-45, -30], [-33, -30], [-21, -30], [4, -28], [20, -28], [36, -28]) + p("M-4-38v-9h54v9Z", INK) + line("M4-42.500h38", 2.4, "#fff") + p("M-34 0v-14h12V0Z", INK),
-    "end:B1": () => p("M-58-10h112l-14 18h-80Z", INK) + p("M-30-10v-14h50v14Z", ST) + p("M-14-24v-16h22v16Z", W2) + p("M14-24v-26h12v26Z", ST2) + line("M-40-10v-44M-40-50l-14 38", 2.4) + win([-10, -36, 5, 6], [0, -36, 5, 6]) + line("M21-56c7-5-2-9 7-14", 3.4, ST2),
-    "end:B2": () => p("M-56 0v-6H56v6Z", ST) + p("M-48-6v-30h96v30Z", W1) + p("M-54-36h108l-12-12h-84Z", GR) + p("M-20-48a20 18 0 0 1 40 0Z", GR) + [-42, -26, 18, 34].map(x => p(`M${x} -6v-30h8v30Z`, W2)).join("") + p("M-10-6v-22H10v22Z", BR),
-    "end:C1": () => p("M-60-6H60L44 12h-88Z", W1) + p("M-36-6v-16h70v16Z", W2) + p("M-20-22v-12h42v12Z", W1) + win([-29, -17, 8, 6], [-15, -17, 8, 6], [-1, -17, 8, 6], [13, -17, 8, 6]) + line("M4-34v-24M4-54h20", 2.6) + p("M-60-6H60l-3 5H-57Z", ST2)
+  /* ---------- Landmasse: Brandung, Sockel, Oberfläche, Lichtkante ---------- */
+  F.land = (d, o) => {
+    const id = "la" + uid();
+    const surf = o.water
+      ? `<g transform="translate(0 7)"><path d="${d}" fill="${o.water[0]}" stroke="${o.water[0]}" stroke-width="58" stroke-linejoin="round" opacity=".35"/><path d="${d}" fill="${o.water[1]}" stroke="${o.water[1]}" stroke-width="36" stroke-linejoin="round" opacity=".5"/><path d="${d}" stroke="#fff" fill="none" stroke-width="25" stroke-linejoin="round" opacity=".95"/><path d="${d}" stroke="${o.water[1]}" fill="none" stroke-width="18" stroke-linejoin="round"/></g>`
+      : "";
+    const [top, light, side, line] = o.c,
+      h = o.h || 14;
+    return `${surf}<path d="${d}" fill="${side}" stroke="${line}" stroke-width="3" transform="translate(0 ${h})"/><path d="${d}" fill="${F.shade(side, 0.22)}" transform="translate(0 ${(h * 0.45).toFixed(1)})"/><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${top}"/><g clip-path="url(#${id})">${o.inner || ""}<path d="${d}" fill="none" stroke="${light}" stroke-width="9" transform="translate(2 3)" opacity=".8"/></g><path d="${d}" fill="none" stroke="${line}" stroke-width="2.6"/>`;
   };
-  F.landmark = id => `<g class="lm" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round">${(LM[id] || LM["A1.1"])()}</g>`;
+
+  /* ---------- Natur (Ursprung = Fußpunkt) ---------- */
+  const LEAF = "M0 0C10-17 34-20 52 2C48 4 47 3 43 1C43 6 41 8 38 9C37 5 35 3 32 2C31 7 29 9 26 10C25 5 23 3 19 2C17 6 15 7 12 8C11 5 8 2 0 0Z";
+  const crown = (r, w = 2.6) => vol(r.d, r.c, sh(r.s, 0.25), hi(r.h, 0.35), w);
+  const N = {
+    palm: k => {
+      const leaf = (r, s, c, f = 1) => `<g transform="translate(17 -78) scale(${f} 1) rotate(${r}) scale(${s})">${p(LEAF, c, K, 2.6)}${ln("M4-2C16-9 32-10 44-2", F.shade(c, 0.35), 2)}</g>`;
+      return `<g transform="scale(${k % 2 ? -1 : 1} 1)">${ground(24)}${vol("M-8 0C-7-30-1-56 11-79L21-76C11-52 8-28 9 0Z", "#c67a3a", sh("M2 0C2-30 8-56 18-79H30V0Z", 0.28))}${[14, 28, 42, 56].map(y => ln(`M${-7 + y * 0.12} ${-y}q8 4 ${15 - y * 0.05}-1`, "#7a3f18", 2)).join("")}${leaf(20, 0.95, "#1f8f4a", -1)}${leaf(-28, 0.85, "#1f8f4a")}${leaf(-14, 1, "#2fae4e", -1)}${leaf(12, 1, "#2fae4e")}${leaf(52, 0.8, "#46c655")}${leaf(56, 0.8, "#46c655", -1)}<circle cx="12" cy="-73" r="6" fill="#8a4a20" stroke="${K}" stroke-width="2.200"/><circle cx="23" cy="-72" r="6" fill="#a55d2a" stroke="${K}" stroke-width="2.200"/></g>`;
+    },
+    tree: k => `${ground(22)}${vol("M-6 0Q-4-14-6-26H6Q4-14 7 0Z", "#8a4a20", sh("M1-28H9V2H1Z", 0.25))}${blobs([[-15, -34, 14], [14, -34, 14], [0, -50, 17], [0, -32, 13]], ["#3fae3f", "#5cbf3a"][k % 2])}`,
+    apple: () => N.tree(1) + [[-14, -36], [10, -30], [3, -54], [18, -44], [-6, -46]].map(([x, y]) => p(el(x, y, 4.6), "#ff4f3c", K, 1.8)).join(""),
+    pine: () => `${ground(18)}${p("M-5 0V-12H5V0Z", "#7a3f18")}${crown({ d: "M-24-8L0-44L24-8Q0 0-24-8Z", c: "#1f7a5a", s: "M4-46V0H30Z", h: "M-16-14L-2-38L-6-14Z" })}${crown({ d: "M-19-30L0-64L19-30Q0-22-19-30Z", c: "#2a9468", s: "M3-66V-20H26Z", h: "M-12-34L-1-58L-4-34Z" })}${crown({ d: "M-13-50L0-80L13-50Q0-44-13-50Z", c: "#38ad7a", s: "M2-82V-42H20Z", h: "M-8-54L-1-72L-2-54Z" })}`,
+    bush: () => `${ground(24)}${blobs([[-15, -9, 11], [14, -9, 11], [0, -17, 13]], "#3fae3f", 2.4)}${p("M-27 0H27Q27-6 18-6H-18Q-27-6-27 0Z", "#2f8f34", "none")}${ln("M-27-1H27", K, 2.6)}`,
+    rock: () => `${ground(26)}${vol("M-26 0L-20-20L-6-34L8-26L22-14L28 0Z", "url(#gRock)", sh("M-6-34L2-16L-2 0H30V-34Z", 0.28), hi("M-6-34L-20-19L-22-6L-12-20Z", 0.5))}`,
+    stump: () => `${ground(16)}${vol("M-12 0Q-9-6-10-14H10Q9-6 13 0Z", "#9a5a2c", sh("M2-16H14V2H2Z"))}${p(el(0, -14, 10, 4.5), "#e3b078", K, 2.2)}${ln("M-4-14a4 1.700 0 1 0 8 0", "#a8702f", 1.4)}`,
+    fern: () => `${ground(18)}${[-62, -30, 0, 30, 62].map((r, i) => `<g transform="rotate(${r})">${p("M0 0Q-9-18 0-38Q9-18 0 0Z", i % 2 ? "#2fb59a" : "#1f8f86", K, 2.4)}</g>`).join("")}${p(el(0, -40, 6), "#ff7ae0", K, 2.2)}`,
+    crystal: () => `${ground(20)}${vol("M-10 0L-16-24L-6-44L4-24L0 0Z", "#6ff0ea", sh("M-6-44L-4 0H8V-44Z", 0.2), hi("M-6-44L-14-24L-10-10Z", 0.6))}${vol("M4 0L2-16L12-32L20-16L16 0Z", "#b38bff", sh("M12-32V0H24V-32Z", 0.2), hi("M12-32L4-16L7-6Z", 0.55))}`,
+    ruin: k => `${ground(24)}${vol(`M-20 0V-${34 + (k % 2) * 12}L-12-${40 + (k % 2) * 12}L-6-${32 + (k % 2) * 12}V0Z`, "#cbbfe6", sh("M-12-60V0H-4V-60Z"))}${vol("M6 0V-22L14-28L22-20V0Z", "#cbbfe6", sh("M15-30V0H24V-30Z"))}${ln("M-20-14H-6M-20-26H-10M6-11H22", "#7c6fa8", 2)}${p("M-24 0Q-20-10-14 0Z", "#2fb59a", K, 2)}`,
+    barrel: () => `${ground(15)}${vol("M-12-30Q-18-15-12 0Q0 5 12 0Q18-15 12-30Z", "#c4743a", sh("M3-32V6H20V-32Z", 0.25), hi("M-10-28Q-14-15-10-2L-6-1Q-10-15-6-28Z", 0.35))}${ln("M-14-22Q0-17 14-22M-14-8Q0-3 14-8", "#5a5570", 3.4)}${p(el(0, -30, 12, 4.5), "#e39a58", K, 2.2)}`,
+    house: k => at(0, 0, 0.62, hut(0, 56, 38, ["#ffe2ac", "#ffd0a0", "#fff0d0"][k % 3], ["#e8472e", "#2f8fd0", "#f2a01e"][k % 3])),
+    crate: () => `${ground(18)}${vol("M-16-26H16V0H-16Z", "#d08a4a", sh("M4-28V2H18V-28Z"))}${ln("M-16-26L16 0M16-26L-16 0M-16-19H16M-16-7H16", "#7a3f18", 2.4)}`,
+    chest: () => `${ground(26)}${vol("M-23-20Q-26-40 0-42Q26-40 23-20Z", "#9a5324", sh("M8-44V-18H28V-44Z", 0.25), hi("M-18-22Q-18-36-4-38Q-14-32-13-22Z", 0.3))}${p("M-20-20Q0-30 20-20Z", "#ffd12e")}<g fill="#fff3a0" stroke="${K}" stroke-width="1.400"><circle cx="-8" cy="-22" r="3.500"/><circle cx="3" cy="-24" r="3.500"/><circle cx="11" cy="-21" r="3"/></g>${vol("M-24-20H24L21 0H-21Z", "#b8662e", sh("M-24-6H24V2H-24Z", 0.2))}${p("M-16-20h6v20h-6ZM10-20h6v20h-6Z", "#ffc524", K, 2)}${p("M-5-23H5V-11Q0-6-5-11Z", "#ffe45c", K, 2.2)}`,
+    cloud: (o = 1) => `<g opacity="${o}"><path d="M-46 8C-62 6-60-14-44-14C-44-34-14-40-6-24C6-36 32-28 28-12C46-14 52 6 36 8Z" fill="#fff"/><path d="M-46 8C-58 6-58-4-50-8C-44 2-20 2-8-4C4 4 30 2 42-6C48 0 44 8 36 8Z" fill="#b9d6ec"/></g>`,
+    gull: () => `${p("M-20-6Q-10-16 0-4Q10-16 22-8Q12-8 6 3Q0 9-6 3Q-10-6-20-6Z", "#fff", K, 2.2)}${p("M-1 5l1 6 4-5Z", "#ffb02e", K, 1.6)}`,
+    mountain: () =>
+      `${ground(74, 14)}${vol("M8 0L22-62L36-88L50-70L62-40L76 0Z", "url(#gRock)", sh("M36-88L44-50L38-26L50 0H80V-90Z", 0.3), hi("M36-88L24-58L18-30L28-52Z", 0.5))}${vol("M-78 0L-66-44L-50-58L-38-100L-20-122L-4-96L8-60L24-40L34 0Z", "url(#gRock)", sh("M-20-122L-12-84L-22-58L-8-30L-14 0H40V-122Z", 0.27), hi("M-20-122L-38-96L-48-58L-34-78Z", 0.55))}${p("M-20-122L-38-100L-31-94L-25-102L-18-92L-11-100L-4-94Z", "#fff", K, 2.4)}`,
+    volcano: () =>
+      `${ground(78, 15)}<g opacity=".8"><path d="M-14-112C-34-118-30-142-10-138C-6-160 26-156 22-136C38-132 34-114 16-112Z" fill="#5a4a66"/></g>${vol("M-80 0C-56-28-40-70-26-104Q0-112 26-104C40-70 56-28 80 0Z", "#8a4236", sh("M8-108L18-60L6-30L20 0H84V-108Z", 0.3), hi("M-26-102C-38-70-50-40-66-14C-46-36-34-70-20-100Z", 0.25))}${p("M-26-104Q0-114 26-104L20-80Q14-60 8-78Q2-40-8-74Q-14-62-19-86Z", "#ff8a1e", K, 2.4)}${p("M-18-102Q0-108 18-102L10-88Q2-70-6-90Z", "#ffe45c", "none")}`
+  };
+  F.nature = N;
+
+  /* ---------- Bausteine für Gebäude ---------- */
+  const win = (x, y, w = 9, h = 11, c = "#ffe45c") => p(`M${x} ${y}h${w}v${h}h-${w}Z`, c, K, 2) + ln(`M${x + w / 2} ${y}v${h}`, K, 1.5);
+  const door = (x, w = 13, h = 20, c = "#2f8f8a") => p(`M${x - w / 2} 0V-${h - 5}Q${x}-${h + 5} ${x + w / 2}-${h - 5}V0Z`, c) + `<circle cx="${x + w / 4}" cy="-${h * 0.42}" r="1.500" fill="#ffd12e"/>`;
+  function hut(x, w, h, wall, roof, o = {}) {
+    const a = x - w / 2,
+      b = x + w / 2,
+      rh = o.rh || w * 0.5;
+    return `${o.g === 0 ? "" : at(x, 0, 1, ground(w * 0.62, 7))}${vol(`M${a}-${h}H${b}V0H${a}Z`, wall, sh(`M${x + w * 0.12}-${h}H${b + 2}V2H${x + w * 0.12}Z`, 0.14) + `<path d="M${a} ${-h * 0.35}H${b}M${a} ${-h * 0.68}H${b}" stroke="${F.shade(wall, -0.18)}" stroke-width="1.600"/>`)}${o.in || door(x) + win(x - w * 0.36, -h * 0.72) + win(x + w * 0.2, -h * 0.72)}${vol(`M${a - 7}-${h - 4}L${x - w * 0.12}-${h + rh}H${x + w * 0.12}L${b + 7}-${h - 4}Q${x}-${h - 9} ${a - 7}-${h - 4}Z`, roof, sh(`M${x + w * 0.12}-${h + rh}L${x + 4}-${h - 10}H${b + 10}Z`, 0.22) + `<path d="M${a} ${-(h + rh * 0.25)}H${b}M${a} ${-(h + rh * 0.58)}H${b}" stroke="${F.shade(roof, -0.25)}" stroke-width="2"/>`, hi(`M${a}-${h}L${x - w * 0.12}-${h + rh}h5L${a + 12}-${h}Z`, 0.35))}`;
+  }
+  const tower = (x, w, h, c, roof, o = {}) =>
+    `${vol(`M${x - w / 2} 0L${x - w * 0.42}-${h}H${x + w * 0.42}L${x + w / 2} 0Z`, c, (o.band || "") + sh(`M${x + w * 0.08}-${h}H${x + w}V2H${x + w * 0.08}Z`), hi(`M${x - w * 0.4} -2L${x - w * 0.34}-${h}h${w * 0.12}L${x - w * 0.22} -2Z`, 0.35))}${o.in || ""}${roof ? vol(`M${x - w * 0.58}-${h}L${x}-${h + w * 0.95}L${x + w * 0.58}-${h}Q${x}-${h - 6} ${x - w * 0.58}-${h}Z`, roof, sh(`M${x}-${h + w}V-${h - 8}H${x + w}Z`), hi(`M${x - w * 0.4}-${h + 2}L${x - 2}-${h + w * 0.8}L${x - w * 0.14}-${h + 2}Z`, 0.35)) : ""}`;
+  const battle = (x, w, h, c = "#b9b4d6") => {
+    const a = x - w / 2,
+      q = w / 5;
+    return `${vol(`M${a} 0V-${h}h${q}v5h${q}v-5h${q}v5h${q}v-5h${q}V0Z`, c, sh(`M${x + w * 0.1}-${h + 2}H${x + w}V2H${x + w * 0.1}Z`) + ln(`M${a} ${-h * 0.3}h${w}M${a} ${-h * 0.6}h${w}`, F.shade(c, -0.2), 1.6), hi(`M${a + 2} -2V-${h - 3}h4V-2Z`, 0.5))}`;
+  };
+  const flag = (x, y, c = "#ff4f3c", s = 1) => ln(`M${x} ${y}v-${24 * s}`, K, 3) + p(`M${x} ${y - 24 * s}q${9 * s}-4 ${17 * s} 1q-3 6 0 ${11 * s}q-${9 * s} -4-${17 * s} 0Z`, c, K, 2.2);
+  const awning = (x, y, w, h, c) => {
+    const n = 5,
+      q = w / n;
+    return Array.from({ length: n }, (_, i) => p(`M${x + i * q} ${y}h${q}l0 ${h}q${-q / 2} 6 ${-q} 0Z`, i % 2 ? "#fff" : c, K, 2)).join("");
+  };
+  const pillar = (x, h) => vol(`M${x - 4}-6V-${h}h8V-6Z`, "#fff6e2", sh(`M${x + 1}-${h}h4V-4h-4Z`, 0.2), "", 2.2);
+
+  /* ---------- Bauwerke: auf jeder Insel eins, das zu ihrem Namen passt (Fußpunkt Mitte, ca. 120 × 90) ---------- */
+  const LM = {
+    "A1.1": () => hut(-34, 44, 34, "#ffe2ac", "#e8472e") + hut(12, 40, 46, "#ffd0a0", "#2f8fd0") + ln("M48 0V-66M46-62L74-46M48-44H64M70-48v16", K, 7) + ln("M48 0V-66M46-62L74-46M48-44H64", "#c97b3c", 3) + p("M62-32h16v13H62Z", "#ffc524"),
+    "A1.2": () =>
+      `${ground(62, 13)}${vol("M-46-56H46V2H-46Z", "#ffcf87", sh("M14-60V6H50V-60Z", 0.16) + `<path d="M-50-38H50M-50-18H50" stroke="#c98540" stroke-width="2"/>`)}${p("M8 2V-32Q19-42 30-32V2Z", "#2f8f8a")}${p("M-36-36H-4V-14H-36Z", "#7fe3f2")}${ln("M-20-36V-14", K, 2.2)}${awning(-46, -54, 52, 16, "#ff4f3c")}${vol("M-60-50Q-48-84-22-96H24Q50-84 60-50Q48-44 40-52Q28-44 20-52Q8-44 0-52Q-10-44-20-52Q-32-44-40-52Q-50-44-60-50Z", "#ffb52e", sh("M10-98Q30-74 26-40H70V-98Z", 0.2) + ln("M-34-84L-42-56M-14-92L-18-58M6-92L6-58M24-90L32-58", "#b8701a", 2.2), hi("M-50-58Q-40-80-20-90Q-30-76-36-58Z", 0.45))}${p("M-24-96Q0-108 26-96Q0-88-24-96Z", "#d98a1e")}<g transform="translate(0 -112)">${ln("M0 0V14", K, 5)}${vol("M-17-6Q-17-22 0-22Q17-22 17-6Q17 6 0 6Q-17 6-17-6Z", "#ff5a7a", sh("M4-24V8H20V-24Z", 0.2), hi("M-12-6Q-12-17-2-18Q-8-12-8-4Z", 0.6))}${p("M16-10L28-19L27-13L18 0Z", "#ff5a7a", K, 2.3)}${ln("M-16-14Q-30-14-27-4Q-24 2-15-1", K, 6)}${ln("M-16-14Q-30-14-27-4Q-24 2-15-1", "#ff5a7a", 2.5)}${p("M-9-21Q0-29 9-21Z", "#ffd12e", K, 2.2)}</g>`,
+    "A1.3": () => ground(66, 10) + vol("M-62 0V-10H62V0Z", "#b9b4d6", sh("M10-12H64V2H10Z")) + vol("M-48-10V-20H48V-10Z", "#cbc6e4", sh("M8-22H50V-8H8Z")) + at(-24, -20, 0.8, vol("M-22-26H22V0H-22Z", "#c4743a", sh("M4-28H24V2H4Z")) + awning(-28, -48, 56, 16, "#ff4f3c") + [-12, 0, 12].map((x, i) => p(el(x, -28, 6), ["#ffc524", "#ff5a3c", "#5fce2e"][i], K, 2)).join("")) + at(26, -20, 0.8, vol("M-22-26H22V0H-22Z", "#c4743a", sh("M4-28H24V2H4Z")) + awning(-28, -48, 56, 16, "#2f8fd0") + [-12, 0, 12].map((x, i) => p(el(x, -28, 6), ["#ff7ab0", "#ffc524", "#8f4fc9"][i], K, 2)).join("")) + flag(0, -56, "#ffc524"),
+    "A1.4": () => lighthouse("#e8372c"),
+    "A1.5": () => hut(-26, 42, 30, "#fff0d0", "#2fae8e") + at(34, 0, 1, ln("M0 0L6-52", K, 5) + vol("M-24-46Q-8-74 10-70Q32-66 34-38Q4-54-24-46Z", "#ff5a3c", `<path d="M-6-52Q-2-68 10-70Q12-60 12-49ZM24-44Q22-60 10-70Q32-66 36-36Z" fill="#fff"/>`)) + at(18, 6, 0.9, vol("M-26-10Q0-18 26-10Q20 4 0 4Q-20 4-26-10Z", "#2f8fd0", sh("M-26-2H26V6H-26Z"))),
+    "A1.6": () => ground(66, 10) + p("M-28-44H28V0H-28Z", "#7a3f18") + ln("M-16-44V0M-4-44V0M8-44V0M20-44V0M-28-22H28", K, 3) + vol("M-30-56H30V-40Q0-54-30-40Z", "#cbc6e4", sh("M4-58H32V-38H4Z")) + battle(-42, 32, 66) + battle(42, 32, 66) + win(-46, -46, 8, 13) + win(38, -46, 8, 13) + flag(-42, -64, "#ff4f3c") + flag(42, -64, "#ff4f3c"),
+    "A2.1": () => at(-14, 0, 1.5, N.rock()) + at(36, 0, 1, N.rock()) + hut(8, 28, 20, "#ffe2ac", "#e8472e", { in: door(8, 10, 15) }) + at(-24, -58, 0.8, N.gull()) + at(26, -66, 0.8, N.gull()) + at(-56, -40, 0.6, N.gull()),
+    "A2.2": () => [-42, 0, 42].map((x, i) => at(x, i === 1 ? -6 : 0, 0.95, N.apple())).join("") + at(22, 4, 0.7, N.crate()) + p(el(18, -17, 4) + el(26, -18, 4), "#ff4f3c", K, 1.8),
+    "A2.3": () => [[-40, 26, 32], [-2, 34, 48]].map(([x, w, h]) => vol(`M${x - w} 0Q${x - w * 0.4}-${h * 0.6} ${x}-${h}Q${x + w * 0.4}-${h * 0.6} ${x + w} 0Z`, "#fff", sh(`M${x}-${h}L${x + 6} 0H${x + w + 4}V-${h}Z`, 0.16))).join("") + hut(44, 34, 26, "#c98a50", "#6b4a8f", { in: door(44, 12, 18, "#7a3f18") }) + ln("M-8-44L10-66", K, 5) + p("M4-60L14-52L22-68L12-74Z", "#b9c4d6"),
+    "A2.4": () => ground(40, 9) + tower(0, 50, 62, "#fff0d0", "#e8472e", { in: door(0, 14, 22) + win(-5, -44) }) + `<g class="mill" style="transform-origin:0 -66px">${[0, 90, 180, 270].map(r => `<g transform="rotate(${r + 20} 0 -66)">${ln("M0-66V-112", K, 5)}${vol("M2-74H18V-112H2Z", "#fff6e2", ln("M2-84H18M2-94H18M2-104H18M10-74V-112", "#c98540", 1.6), "", 2.4)}</g>`).join("")}</g>${p(el(0, -66, 6), "#ffc524")}`,
+    "A2.5": () => [-40, 0, 40].map((x, i) => at(x, i === 1 ? 6 : -4, 1, ground(20) + vol("M-18 0Q-26-30 0-44Q26-30 18 0Z", "#ffb52e", sh("M4-46V2H28V-46Z") + ln("M-24-10Q0-4 24-10M-24-22Q0-16 24-22M-20-33Q0-28 20-33", "#b8701a", 2.4), hi("M-14-6Q-18-26-4-36Q-10-22-8-6Z")) + p(el(0, -7, 5), K, "none"))).join("") + [[-20, -52], [22, -58], [4, -66]].map(([x, y]) => at(x, y, 1, p(el(-3, -5, 4) + el(4, -5, 4), "#dff6ff", K, 1.4) + p(el(0, 0, 6, 4), "#ffd12e", K, 1.8) + ln("M-2-4V4M2-4V4", K, 1.6))).join(""),
+    "A2.6": () => hut(-30, 40, 32, "#ffd0a0", "#7a3fb0") + hut(28, 36, 26, "#ffe2ac", "#2f8fd0") + ln("M-58-34Q-28-76 0-70Q30-64 58-30", K, 2.6) + [[-44, -54, "#ff4f3c"], [-20, -70, "#ffc524"], [4, -70, "#5fce2e"], [28, -60, "#ff7ab0"], [48, -42, "#25b7ff"]].map(([x, y, c]) => p(`M${x - 6} ${y + 3}h12q4 8 0 15h-12q-4-7 0-15Z`, c, K, 2.2) + hi(`M${x - 4} ${y + 6}h3v9h-3Z`, 0.6)).join(""),
+    "B1.1": () => hut(-22, 48, 32, "#d9dcec", "#4a6a9a") + ln("M32 0V-84", K, 8) + ln("M32 0V-84", "#b9c4d6", 3.6) + ln("M16-62H48", K, 3) + p(el(16, -62, 6), "#ff4f3c") + p(el(48, -62, 6), "#ffc524") + p("M32-84q12-6 24 2l-3 9q-11-7-21-2Z", "#ff8a1e") + p("M-52-78L-38-78L-44-64H-34L-54-42L-48-60H-58Z", "#ffe45c"),
+    "B1.2": () => hut(-36, 42, 34, "#fff0d0", "#16827a") + at(30, 4, 1, vol("M-34-16H36L28 6H-26Z", "#e8372c", sh("M4-18H38V8H4Z"), hi("M-32-15H34V-11H-30Z", 0.4)) + vol("M-24-34H24V-16H-24Z", "#fff", sh("M4-36H26V-14H4Z")) + [-18, -5, 8].map(x => win(x, -30, 8, 8, "#7fe3f2")).join("") + vol("M2-54H16V-34H2Z", "#33415f", `<path d="M0-48H18V-42H0Z" fill="#ff5a3c"/>`)),
+    "B1.3": () => ground(66, 10) + vol("M-36-40L0-32L36-40V0H-36Z", "#8a4a20", sh("M0-42H38V2H0Z")) + ln("M0-32V0M-36-24L0-16L36-24M-24-38V0M-12-35V0M12-35V0M24-38V0", K, 2.4) + battle(-48, 28, 54) + battle(48, 28, 54) + at(-48, -60, 0.7, p(el(0, 0, 14), "none", "#ffc524", 5) + ln("M0-14V14M-14 0H14", "#ffc524", 4)),
+    "B1.4": () => wreck(),
+    "B1.5": () => hut(34, 36, 26, "#fff0d0", "#2fa84f", { in: door(34, 12, 18) }) + ln("M-32 0L-14-84L4 0M-28-20H0M-24-40H-4M-20-60H-8M-28-20L-4-40L-20-60M0-20L-24-40L-8-60", K, 6) + ln("M-32 0L-14-84L4 0M-28-20H0M-24-40H-4M-20-60H-8M-28-20L-4-40L-20-60M0-20L-24-40L-8-60", "#ff5a3c", 2.6) + p(el(-14, -88, 6), "#ffe45c") + ln("M-28-100a19 19 0 0 0 0 22M0-100a19 19 0 0 1 0 22M-38-107a32 32 0 0 0 0 36M10-107a32 32 0 0 1 0 36", "#fff", 3.4),
+    "B1.6": () => ground(66, 11) + vol("M-64 0L-52-34L-26-52L6-46L36-58L56-26L64 0Z", "url(#gRock)", sh("M6-60L16-30L8 0H70V-60Z", 0.28), hi("M-26-52L-50-33L-56-10L-38-36Z", 0.45)) + ln("M4-46V-88", K, 7) + ln("M4-46V-88", "#c97b3c", 3) + p("M-20-86H24L34-78L24-70H-20Z", "#ffe2ac") + p("M-18-66H22V-54H-18L-26-60Z", "#ffe2ac") + at(-30, -66, 0.8, N.gull()),
+    "B2.1": () => crane(-26) + [[-6, 0, "#e8372c"], [22, 0, "#2f8fd0"], [8, -17, "#ffb01e"], [50, 0, "#2fa84f"]].map(([x, y, c]) => vol(`M${x} ${y - 17}h27v17h-27Z`, c, sh(`M${x + 15} ${y - 18}h14v19h-14Z`) + ln([5, 10, 15, 20].map(q => `M${x + q} ${y - 14}v11`).join(""), F.shade(c, -0.25), 1.8))).join(""),
+    "B2.2": () => ground(68, 10) + vol("M-60 0V-7H60V0Z", "#cbc6e4", sh("M6-8H62V2H6Z")) + p("M-50-7V-42H50V-7Z", "#b98a70") + door(0, 18, 30, "#7a3f18") + [-44, -26, 26, 44].map(x => pillar(x, 42)).join("") + vol("M-60-42L0-74L60-42Z", "#fff6e2", sh("M0-76L10-40H66Z"), "") + p(el(0, -54, 7), "#ffc524") + flag(0, -72, "#e8372c"),
+    "B2.3": () => ln("M-64-16H64M-64-16Q0-86 64-16M-42-16V-36M-21-16V-49M0-16V-52M21-16V-49M42-16V-36", K, 8) + ln("M-64-16H64M-64-16Q0-86 64-16M-42-16V-36M-21-16V-49M0-16V-52M21-16V-49M42-16V-36", "#ff5a3c", 3.6) + battle(-56, 20, 26) + battle(56, 20, 26) + at(-4, -20, 1, vol("M-18-14H16V0H-18Z", "#ffc524", sh("M4-15H18V1H4Z")) + win(-13, -11, 9, 6, "#7fe3f2") + win(2, -11, 9, 6, "#7fe3f2") + p(el(-10, 1, 4) + el(9, 1, 4), K, "none")),
+    "B2.4": () => ground(62, 10) + vol("M34 0V-78H50V0Z", "#c2563c", `<path d="M30-78H54V-68H30Z" fill="#fff"/>` + sh("M43-80H52V2H43Z")) + `<g opacity=".8" fill="#fff"><circle cx="46" cy="-90" r="8"/><circle cx="56" cy="-100" r="10"/></g>` + vol("M-52 0V-40L-36-54V-40L-20-54V-40L-4-54V-40L12-54V-40H26V0Z", "#c2563c", sh("M2-56H28V2H2Z") + ln("M-52-13H28M-52-27H28", "#8a2f20", 1.6)) + [-44, -26, 6].map(x => win(x, -34, 11, 12)).join("") + door(-6, 14, 22, "#33415f") + p("M-52 4h26v-8h-26Z", "#fff", K, 2),
+    "B2.5": () => ground(48, 10) + vol("M-36 0V-30H36V0Z", "#fff0d0", sh("M6-32H38V2H6Z")) + door(0, 14, 22, "#2b3a8f") + win(-28, -23) + win(19, -23) + vol("M-34-28Q-34-72 0-72Q34-72 34-28Z", "#6a8fd8", sh("M8-74H38V-26H8Z"), hi("M-26-34Q-24-60-6-64Q-16-50-16-34Z")) + p("M-2-72Q8-72 14-68L20-30H6Z", "#16264a") + `<g transform="translate(10 -56) rotate(-34)">${vol("M-6-7H32V7H-6Z", "#ffc524", sh("M-6 1H34V9H-6Z"))}${p("M30-9H38V9H30Z", "#ff8a1e")}</g>` + p("M-36-30H36V-24H-36Z", "#33415f") + at(-48, -76, 0.7, star(1)) + at(48, -88, 0.5, star(1)),
+    "B2.6": () => ground(64, 10) + vol("M-34-46Q0-68 34-46V0H-34Z", "#33415f") + ln("M-24-50V0M-12-55V0M0-57V0M12-55V0M24-50V0M-34-26H34", "#b9c4d6", 3) + p(el(0, -30, 9), "#ffc524") + tower(-46, 28, 56, "#fff0d0", "#4a4458", { in: win(-50, -40) }) + tower(46, 28, 56, "#fff0d0", "#4a4458", { in: win(42, -40) }),
+    "C1.1": () => [[-44, 40, 15], [-14, 70, 18], [20, 54, 16], [48, 32, 13]].map(([x, h, w]) => vol(`M${x - w} 0L${x - w + 5}-${h - 8}Q${x}-${h + 8} ${x + w - 4}-${h - 6}L${x + w} 0Z`, "#a7a0d0", sh(`M${x + 2}-${h + 8}H${x + w + 4}V2H${x}Z`), hi(`M${x - w + 4} -4L${x - w + 8}-${h - 10}h4L${x - w + 9} -4Z`, 0.45))).join("") + ln("M-20-44q6-8 12 0t-6 14M16-34h10M21-34v12", "#6ff0ea", 3) + at(-34, 2, 0.6, N.cloud(0.9)) + at(34, 4, 0.7, N.cloud(0.85)),
+    "C1.2": () => ground(66, 11) + vol("M-64 0Q-62-60-10-68Q58-66 64 0Z", "#8a80c0", sh("M8-70H70V2H20Z", 0.28), hi("M-54-10Q-46-50-14-58Q-36-40-40-10Z", 0.35)) + p("M-28 0Q-28-40 2-42Q30-40 30 0Z", "#1c1238") + ln("M-12-6a15 15 0 0 1 28 0M-18-14a22 22 0 0 1 40 0", "#6ff0ea", 3.4) + at(-46, 2, 0.6, N.crystal()) + at(48, 2, 0.6, N.crystal()),
+    "C1.3": () => ground(66, 10) + vol("M-60 0V-8H60V0Z", "#cbc6e4") + vol("M-52-8V-56H52V-8Z", "#8a4a20", sh("M8-58H54V-6H8Z")) + [0, 1].map(j => p(`M-44 ${-12 - j * 22}H44V${-10 - j * 22}H-44Z`, "#5a2b12", K, 1.4) + [-42, -34, -26, -18, -10, 8, 16, 24, 32].map((x, i) => p(`M${x} ${-12 - j * 22}v-${14 + ((i * 3 + j) % 4)}h7v${14 + ((i * 3 + j) % 4)}Z`, ["#ff4f3c", "#2f8fd0", "#5fce2e", "#ffc524", "#d6348a"][(i + j * 2) % 5], K, 1.6)).join("")).join("") + vol("M-62-56L0-86L62-56Z", "#7a5fc0", sh("M0-88L12-54H68Z"), hi("M-46-58L-6-80L-24-58Z", 0.3)) + p(el(0, -66, 6), "#ffe45c"),
+    "C1.4": () => ground(60, 10) + vol("M-52 0V-34Q-50-76 0-76Q50-76 52-34V0Z", "#bff5ea", sh("M10-78H56V2H10Z", 0.1)) + at(-24, 0, 0.6, N.fern()) + at(22, 0, 0.6, N.tree(1)) + at(0, 0, 0.5, N.fern()) + ln("M-52-30H52M-26-70V0M0-76V0M26-70V0M-52 0H52", K, 2.6) + hi("M-44-8V-34Q-42-54-28-62V-8Z", 0.35),
+    "C1.5": () => lighthouse("#4a3f8a", "#ff8a1e"),
+    "C1.6": () => ground(68, 11) + vol("M-64 0V-9H64V0Z", "#a7a0d0") + vol("M-54-9V-19H54V-9Z", "#bdb6e0") + vol("M-44-19V-29H44V-19Z", "#a7a0d0") + vol("M-32-29V-60H32V-29Z", "#cbbfe6", sh("M4-62H34V-27H4Z")) + p("M-10-29V-48Q0-60 10-48V-29Z", "#1c1238") + hi("M-6-29V-46Q0-54 6-46V-29Z", 0.3) + vol("M-42-60L0-88L42-60Z", "#7a5fc0", sh("M0-90L10-58H48Z")) + p("M-9-70Q0-80 9-70Q0-62-9-70Z", "#6ff0ea", K, 2.2) + p(el(0, -70, 3), K, "none"),
+    "end:A1": () => ground(74, 12) + battle(-46, 40, 44, "#ffd9a0") + battle(46, 40, 44, "#ffd9a0") + tower(0, 46, 78, "#fff0d0", "#e8472e", { in: door(0, 18, 28, "#7a3f18") }) + p(el(0, -58, 12), "#fff") + ln("M0-66V-58L6-54", K, 3) + win(-54, -30) + win(44, -30) + flag(-46, -42, "#2f8fd0") + flag(46, -42, "#2f8fd0"),
+    "end:A2": () => ground(70, 11) + vol("M-58 0V-76H-10V0Z", "#5b6478", sh("M-30-78H-8V2H-30Z")) + vol("M-10 0V-54H58V0Z", "#737d94", sh("M26-56H60V2H26Z")) + [-50, -36, -22].flatMap(x => [-66, -48, -30].map(y => win(x, y, 9, 10))).join("") + [2, 20, 38].map(x => win(x, -30, 11, 12)).join("") + vol("M-6-54H54V-72H-6Z", "#1c2333") + `<text x="24" y="-59" text-anchor="middle" font-size="10" font-weight="900" fill="#ffc524">GREYWATER</text>` + door(24, 14, 15, "#1c2333"),
+    "end:B1": () => at(0, 6, 1.35, ship(3, "#2a2440", "#5a1f2c")),
+    "end:B2": () => ground(74, 12) + vol("M-66 0V-8H66V0Z", "#cbc6e4") + p("M-56-8V-42H56V-8Z", "#c9a07a") + [-50, -32, 32, 50].map(x => pillar(x, 42)).join("") + door(0, 20, 32, "#1f5a4a") + vol("M-64-42H64L52-54H-52Z", "#fff6e2", sh("M6-56H66V-40H6Z")) + vol("M-32-54Q-30-94 0-96Q30-94 32-54Z", "#2fa88a", sh("M6-98H36V-52H6Z"), hi("M-24-58Q-22-82-6-88Q-14-74-14-58Z")) + flag(0, -94, "#ffc524"),
+    "end:C1": () => at(0, 0, 0.95, N.volcano()) + vol("M-34 0V-34H34V0Z", "#2a2440", sh("M4-36H36V2H4Z")) + battle(-30, 20, 50, "#4a4070") + battle(30, 20, 50, "#4a4070") + p("M-9 0V-18Q0-28 9-18V0Z", "#ff8a1e") + win(-34, -34, 8, 10, "#ff8a1e") + win(26, -34, 8, 10, "#ff8a1e")
+  };
+  function lighthouse(c, light = "#ffe45c") {
+    return `${ground(44, 10)}${vol("M-38 2L-32-14L-16-24L14-22L30-12L38 2Q0 10-38 2Z", "url(#gRock)", sh("M4-26L12-8L6 12H40V-26Z", 0.28), hi("M-32-12L-18-24L-24-4Z", 0.5))}<path class="beam" d="M10-112L84-134V-92Z" fill="${light}" opacity=".5"/><path class="beam" d="M-10-112L-84-134V-92Z" fill="${light}" opacity=".5"/>${vol("M-17-16L-11-100H11L17-16Q0-8-17-16Z", "#fff6e2", `<path d="M-20-40Q0-32 20-40V-62Q0-54-20-62Z" fill="${c}"/><path d="M-20-78Q0-71 20-78V-98Q0-92-20-98Z" fill="${c}"/>` + sh("M5-114V0H22V-114Z", 0.24), hi("M-12-16L-8-100H-4L-6-14Z", 0.6))}${p("M-10-104V-122H10V-104Z", light)}${vol("M-16-104H16V-97H-16Z", "#8a4a20")}${vol("M-14-122Q0-144 14-122Z", c, sh("M4-150V-118H16V-150Z"))}${p("M-6-13V-25Q0-33 6-25V-13Z", "#8a4a20", K, 2.2)}`;
+  }
+  function wreck() {
+    return `${ground(60, 10)}<g transform="rotate(-14)">${ln("M-14-20V-84M22-18V-62", K, 8)}${ln("M-14-20V-84M22-18V-62", "#9a6a40", 3.6)}${vol("M-14-80Q14-70 24-76L18-56L8-60L2-46L-14-50Z", "#e9dcc0", sh("M4-82H30V-44H4Z", 0.18))}${vol("M-58-30L-36-24Q0-18 36-26L58-38L50 4Q0 18-44 4Z", "#8a5a34", ln("M-58-14Q0-2 56-18M-52-2Q0 10 52-6", "#5a3418", 2.4) + sh("M-60 0H60V20H-60Z", 0.2))}${p("M4-14L22-18L26-2L10 2Z", "#2a1638")}</g>${at(48, 6, 0.6, N.rock())}`;
+  }
+  function crane(x) {
+    const d = `M${x - 16} 0L${x - 6}-80M${x + 14} 0L${x + 4}-80M${x - 22}-76H${x + 58}M${x - 1}-96L${x + 54}-76M${x - 1}-96L${x - 20}-76M${x - 13}-26H${x + 11}M${x - 10}-52H${x + 7}M${x - 13}-26L${x + 7}-52`;
+    return ln(d, K, 7) + ln(d, "#ffb01e", 3) + ln(`M${x + 44}-76V-52`, K, 2.4) + p(`M${x + 32}-52h25v14h-25Z`, "#d6348a");
+  }
+  F.landmark = id => `<g class="lm">${(LM[id] || LM["A1.1"])()}</g>`;
+
+  /* ---------- Schiffe: wachsen mit dem Niveau ---------- */
+  function ship(lvl, c, hullC) {
+    const mast = (x, t) => ln(`M${x}-20V${t}`, K, 8) + ln(`M${x}-20V${t}`, "#b0652f", 3.6);
+    const sail = (x, t, w, b, col = "#fff3d6") =>
+      vol(`M${x - w} ${t}Q${x} ${t + 7} ${x + w} ${t}Q${x + w + 9} ${(t + b) / 2} ${x + w - 1} ${b}Q${x} ${b + 9} ${x - w + 1} ${b}Q${x - w + 8} ${(t + b) / 2} ${x - w} ${t}Z`, col, `<path d="M${x - w - 6} ${t + (b - t) * 0.36}Q${x} ${t + (b - t) * 0.36 + 9} ${x + w + 12} ${t + (b - t) * 0.36}V${t + (b - t) * 0.68}Q${x} ${t + (b - t) * 0.68 + 9} ${x - w - 6} ${t + (b - t) * 0.68}Z" fill="${c}"/>` + sh(`M${x + w * 0.4} ${t - 4}H${x + w + 14}V${b + 12}H${x + w * 0.4}Z`, 0.15));
+    const pen = (x, y) => p(`M${x} ${y}L${x + 22} ${y + 6}L${x} ${y + 13}Z`, "#ffd12e", K, 2.2);
+    const hull = (w, col, ports = 0) =>
+      vol(`M${-w}-34L${-w * 0.66}-30Q0-22 ${w * 0.62}-32L${w}-46L${w * 0.88}-8Q${w * 0.78} 8 ${w * 0.53} 8H${-w * 0.56}Q${-w * 0.84} 6 ${-w}-34Z`, col, ln(`M${-w}-14Q0-2 ${w}-18M${-w}-2Q0 8 ${w}-6`, F.shade(col, -0.3), 2.4) + sh(`M${-w} 0Q0 14 ${w}-4V12H${-w}Z`, 0.28), `<path d="M${-w}-34L${-w * 0.66}-30Q0-22 ${w * 0.62}-32L${w}-46V-39L${w * 0.62}-25Q0-15 ${-w * 0.66}-23L${-w}-27Z" fill="#ffd12e"/>`) +
+      Array.from({ length: ports }, (_, i) => `<circle cx="${((i - (ports - 1) / 2) * w * 0.42).toFixed(1)}" cy="-8" r="4.800" fill="#ffe45c" stroke="${K}" stroke-width="2.200"/>`).join("");
+    const foam = w => `<ellipse cx="0" cy="6" rx="${w + 4}" ry="12" fill="#fff" opacity=".85"/><ellipse cx="0" cy="6" rx="${w - 4}" ry="8" fill="#3fc4dc"/>`;
+    const H = hullC || ["#c97b3c", "#e8e0d0", "#d2452c", "#8a4a20", "#1f5a8a"][lvl];
+    return [
+      () => foam(44) + mast(-2, -78) + sail(0, -72, 18, -34) + hull(42, H) + ln("M-20-22L-46 6M20-22L46 6", K, 6) + ln("M-20-22L-46 6M20-22L46 6", "#e3b078", 2.6),
+      () => foam(48) + mast(-4, -98) + vol("M0-94Q34-66 38-34Q16-28 0-34Z", "#fff3d6", sh("M20-96H42V-28H20Z", 0.14) + `<path d="M0-66Q24-60 36-52V-40Q18-46 0-50Z" fill="${c}"/>`) + vol("M-10-86L-40-34Q-24-30-10-34Z", c, sh("M-18-88V-28H-8V-88Z")) + pen(-4, -112) + hull(46, H),
+      () => foam(54) + mast(-6, -104) + sail(-6, -96, 26, -48) + pen(-6, -118) + vol("M18-52H42V-30H18Z", "#fff", sh("M30-54H44V-28H30Z")) + p("M22-46H34V-37H22Z", "#7fe3f2", K, 2.2) + hull(52, H, 3),
+      () => foam(64) + mast(-22, -118) + mast(20, -100) + sail(-22, -104, 28, -58) + sail(22, -90, 20, -52) + pen(-22, -132) + pen(20, -112) + hull(62, H, 3),
+      () => foam(74) + mast(-38, -104) + mast(0, -128) + mast(38, -100) + sail(-38, -94, 17, -54, "#e9fffb") + sail(0, -118, 23, -82) + sail(0, -76, 26, -46) + sail(40, -90, 17, -52, "#e9fffb") + pen(-38, -117) + pen(0, -142) + pen(38, -113) + hull(72, H, 4)
+    ][F.clamp(lvl, 0, 4)]();
+  }
+  F.shipG = ship;
+  F.shipSvg = function (lvl, size = 90, color) {
+    const c = /^#[0-9a-f]{6}$/i.test(color || "") ? color : F.S ? F.S.color : "#ff5a3c";
+    return `<svg class="ship" width="${size}" height="${size}" viewBox="-80 -146 160 168" aria-hidden="true">${ship(lvl, c)}</svg>`;
+  };
+
+  /* ---------- Meer: Tiere und Treibgut ---------- */
+  const tentacle = (x, s, f) =>
+    `<g transform="translate(${x} 0) scale(${s * f} ${s})">${vol("M-9 2C-12-20-16-36-4-48C8-60 24-50 20-38C17-29 6-31 8-38C1-34 4-14 10 2Z", "#e8406a", sh("M2 2C-2-20 0-34 8-40C20-30 30-50 10-56H40V2Z", 0.25), hi("M-7-6C-10-24-10-36 0-44C-6-34-6-22-3-6Z", 0.4))}<g fill="#ffd0c8" stroke="${K}" stroke-width="1.300"><circle cx="3" cy="-6" r="2.800"/><circle cx="0" cy="-15" r="2.600"/><circle cx="0" cy="-24" r="2.400"/></g><ellipse cx="0" cy="3" rx="15" ry="4" fill="#fff" opacity=".9"/></g>`;
+  const foamAt = r => `<ellipse cx="0" cy="3" rx="${r}" ry="${r * 0.2}" fill="#fff" opacity=".85"/>`;
+  F.sea = {
+    kraken: () => tentacle(-24, 0.8, -1) + tentacle(26, 0.72, 1) + tentacle(0, 1.08, 1),
+    whale: () => vol("M-40 2Q-42-28-8-30Q26-30 34-8Q44-10 46-26Q38-28 36-38Q48-36 52-30Q58-38 68-38Q66-26 56-24Q56 0 34 4Z", "#3b6fb8", sh("M-42-6H60V6H-42Z", 0.18), hi("M-30-14Q-24-25-8-26Q-20-20-22-10Z", 0.4)) + `<circle cx="-24" cy="-10" r="2.600" fill="${K}"/>` + ln("M-38-3Q-28 1-18-3", K, 2) + ln("M-8-32V-42M-8-42Q-18-54-22-42M-8-42Q2-54 6-42", "#fff", 4) + foamAt(48),
+    fin: () => vol("M-14 2Q-6-28 14-30Q8-12 16 2Z", "#6d7f9a", sh("M4-32V4H20V-32Z")) + foamAt(24),
+    bottle: () => `<g transform="rotate(28)">${vol("M-9 4V-18Q-9-24-4-27V-36H4V-27Q9-24 9-18V4Z", "#8fe07a", `<path d="M-4-2V-16H5V-2Z" fill="#ffe9b0"/>` + sh("M3-38H12V6H3Z", 0.16))}${p("M-5-42H5V-35H-5Z", "#c97b3c", K, 2)}</g>${foamAt(18)}`,
+    wreck: () => at(0, 0, 0.7, wreck()) + foamAt(46),
+    rocks: () => at(-12, 0, 0.7, N.rock().replace(/<ellipse[^>]*>/, "")) + at(14, 2, 0.5, N.rock().replace(/<ellipse[^>]*>/, "")) + foamAt(32),
+    islet: () => F.land("M-30-2Q-26-14 0-14Q28-14 30-2Q26 10 0 10Q-28 10-30-2Z", { c: ["#ffcf5a", "#fff0a0", "#a8591a", "#8a4312"], water: ["#8ff2e4", "#5fdcd8"], h: 7 }) + at(-2, -4, 0.6, N.palm(0))
+  };
+
+  /* ---------- Symbole: Stern, Kristall, Flamme und Spielfelder ---------- */
+  const STAR = "M0-12L3.700-4.200L12-3.300L5.800 2.500L7.500 11L0 6.800L-7.500 11L-5.800 2.500L-12-3.300L-3.700-4.200Z";
+  function star(on) {
+    return on ? vol(STAR, "url(#gGold)", "", hi("M0-12L-3.700-4.200L-10-3L0 0Z", 0.6), 2.4) : p(STAR, "#8f7d86", K, 2.4);
+  }
+  const SYM = {
+    star: () => star(1),
+    gem: () => `${vol("M-11-4L-6-11H6L11-4L0 12Z", "#25b7ff", sh("M3-4L0 12L11-4Z", 0.25), hi("M-11-4L-6-11H-1L-4-4Z", 0.7), 2.4)}${ln("M-11-4H11M-4-4L0 11L4-4", K, 1.4)}`,
+    flame: () => vol("M0-14C2-7 11-4 9 5C8 11 4 13 0 13C-6 13-10 9-9 3C-8-2-4-2-4-7C-2-6-1-9 0-14Z", "#ff6a1f", "", `<path d="M0 0C3 3 5 5 3 9C1 12-3 11-4 8C-4 5 0 4 0 0Z" fill="#ffe45c"/>`, 2.4),
+    ice: () => vol("M0-14C2-7 11-4 9 5C8 11 4 13 0 13C-6 13-10 9-9 3C-8-2-4-2-4-7C-2-6-1-9 0-14Z", "#a99fb4", "", `<path d="M0 0C3 3 5 5 3 9C1 12-3 11-4 8C-4 5 0 4 0 0Z" fill="#dcd6e4"/>`, 2.4),
+    W: () => p("M-13-9Q-6-13 0-8Q6-13 13-9V8Q6 4 0 9Q-6 4-13 8Z", "#fff", K, 2.2) + ln("M0-8V9M-9-4l5 0M-9 1l5 0M4-4h5M4 1h5", K, 1.7),
+    G: () => p("M-13-1H-3V10H-13Z", "#ff8a6a", K, 2.2) + p("M-1-1H9V10H-1Z", "#7fd8ff", K, 2.2) + p("M-7-13H3V-2H-7Z", "#ffe45c", K, 2.2) + p("M7-12l5 5-5 4Z", "#fff", K, 2),
+    L: () => p("M-10-12H8Q12-12 12-8V12H-6Q-10 12-10 8Z", "#fff", K, 2.2) + ln("M-5-6H7M-5-1H7M-5 4H3", K, 1.9),
+    H: () => p("M-5-12C6-14 11-5 7 2C4 7 3 12-3 11C-7 10-7 5-4 3C-8-1-10-10-5-12Z", "#ffc9a0", K, 2.2) + ln("M-3-6Q3-7 2-1", K, 2) + ln("M12-8Q16-1 12 6", "#fff", 2.6),
+    lock: () => `${ln("M-6-2V-7Q-6-13 0-13Q6-13 6-7V-2", K, 6.5)}${ln("M-6-2V-7Q-6-13 0-13Q6-13 6-7V-2", "#e9e4ee", 2.6)}${p("M-10-3H10V11H-10Z", "#e9e4ee", K, 2.2)}<circle cx="0" cy="3" r="2.200" fill="${K}"/>`,
+    R: () => ln("M10-5A11 11 0 1 0 10 5", K, 7) + ln("M10-5A11 11 0 1 0 10 5", "#5fce2e", 3.4) + p("M14-13L13 0L3-6Z", "#5fce2e", K, 2.2),
+    F: () => p("M-10-12H10V12H-10Z", "#ff5a3c", K, 2.2) + p("M-6-8H8V9H-6Z", "#fff", K, 1.8) + ln("M-3-3L4 4M4-3L-3 4", "#e8372c", 2.8),
+    Z: () => p(el(0, 1, 11), "#fff", K, 2.4) + ln("M0-5V1L5 4", K, 2.4) + p("M-4-15H4V-10H-4Z", "#ff5a3c", K, 2),
+    D: () => p("M-13-11H6V3H-4L-9 8V3H-13Z", "#fff", K, 2.2) + p("M-2-3H13V9H10V14L4 9H-2Z", "#ffe45c", K, 2.2),
+    K: () => p("M-12-8H4V11H-12Z", "#7fd8ff", K, 2.2) + p("M-5-12H12V7H-5Z", "#fff", K, 2.2) + ln("M0-3H7M0 1H5", K, 1.9),
+    S: () => vol(el(0, -5, 6, 9), "#ff5a3c", hi(el(-2, -8, 2, 3), 0.6), "", 2.2) + ln("M-10-3Q-10 8 0 8Q10 8 10-3M0 8V13M-6 13H6", K, 2.6),
+    T: () => p("M-9-12H9L6 4Q0 9-6 4Z", "#ffc524", K, 2.2) + ln("M-8-8H-13Q-13 0-6 1M8-8H13Q13 0 6 1", K, 2.4) + p("M-7 13V9H7V13Z", "#8a4a20", K, 2.2) + ln("M0 7V9", K, 3),
+    mug: () => p("M-10-7H6V11Q-2 14-10 11Z", "#ffb01e", K, 2.2) + ln("M6-3H11V6H6", K, 2.6) + blobs([[-7, -9, 4], [-1, -11, 4.5], [4, -8, 3.5]], "#fff", 2),
+    map: () => p("M-13-9L-5-12L5-8L13-11V9L5 12L-5 8L-13 11Z", "#ffe9b0", K, 2.2) + ln("M-9 5Q-3-6 2 1T9-5", "#e8372c", 2.4),
+    book: () => p("M-11-12H8V11H-11Z", "#c8302a", K, 2.2) + p("M8-12H12V11H8Z", "#fff6e2", K, 2) + p(el(-1, -1, 4.500), "#ffd12e", K, 2)
+  };
+  F.sym = (k, s = 28, cls = "") => `<svg class="sym ${cls}" width="${s}" height="${s}" viewBox="-17 -17 34 34" aria-hidden="true">${(SYM[k] || SYM.star)()}</svg>`;
+  F.symG = k => (SYM[k] || SYM.star)();
+  // Kristall, Flamme und Stern überall im selben Comicstil
+  F.IC.gem = F.sym("gem");
+  F.IC.fire = F.sym("flame");
+  F.IC.star = F.sym("star");
+  F.IC.lock = F.sym("lock");
+  F.flag = F.sym; // Kürzel wie bisher: W Wortschatz, G Grammatik, L Lesen, H Hören …
+  F.unitFlag = u => (u.kind === "g" ? "G" : u.kind === "v" ? "W" : u.listen ? "H" : "L");
+  /* Spielfeld auf der Karte: dicker runder Knopf, der auf dem Boden liegt */
+  F.mapNode = (k, state, stars) => {
+    const C = { done: ["#ffc81f", "#b96a08", "#fff3a0"], part: ["#ffc81f", "#b96a08", "#fff3a0"], open: ["#3fc95a", "#1a7434", "#c9ff9a"], locked: ["#9d95b0", "#5c5270", "#cfc9dd"] }[state];
+    return `<svg class="field" viewBox="-36 -26 72 66" aria-hidden="true"><ellipse cx="3" cy="13" rx="31" ry="13" fill="#2a1020" opacity=".3"/>${p("M-27-2V7A27 19 0 0 0 27 7V-2Z", C[1], K, 2.8)}${p(el(0, -2, 27, 19), C[0], K, 2.8)}<ellipse cx="0" cy="-2" rx="20" ry="13" fill="${C[1]}" opacity=".35"/><path d="M-22-6A23 15 0 0 1 8-16A25 17 0 0 0-22-6Z" fill="${C[2]}" opacity=".95"/><g transform="translate(0 -4)">${SYM[state === "locked" ? "lock" : k]()}</g>${stars ? [[-17, 19, 0.8], [0, 24, 0.95], [17, 19, 0.8]].map(([x, y, s], i) => at(x, y, s, star(stars > i))).join("") : ""}</svg>`;
+  };
+  /* Wimpel der Liga */
+  F.pennant = (c, s = 74) => `<svg class="burgee" width="${s}" height="${s}" viewBox="0 0 74 74" aria-hidden="true">${ln("M12 70V6", K, 8)}${ln("M12 70V6", "#c97b3c", 3.6)}${vol("M14 10Q36 4 68 26Q38 34 14 50Z", c, sh("M14 34Q40 28 70 24V54H14Z", 0.2), hi("M16 14Q34 10 52 20Q34 18 16 24Z", 0.45))}${at(31, 29, 0.85, star(1))}${p(el(12, 6, 5), "#ffd12e", K, 2.2)}</svg>`;
 })(window.F);

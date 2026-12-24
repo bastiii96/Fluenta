@@ -193,11 +193,14 @@
     F.syncInert();
     document.body.classList.add("noscroll");
     const bossBar = cfg.boss
-      ? `<div class="bossbar" id="bossBar">${cfg.boss.face}<div class="hpwrap"><div class="hpname"><b>${esc(cfg.boss.name)}</b><span id="bossHpN"></span></div><div class="hp"><i id="bossHp" style="width:100%"></i></div></div></div>`
+      ? `<div class="bossbar" id="bossBar"><div class="hpwrap"><div class="hpname"><b>${esc(cfg.boss.name)}</b><span id="bossHpN"></span></div><div class="hp"><i id="bossHp" style="width:100%"></i></div></div></div>`
       : "";
+    const place = cfg.boss ? cfg.boss.key : cfg.place || F.placeNow();
+    const lv = place.replace("end:", "").slice(0, 2);
     L.className = cfg.boss ? "bossmode" : "";
-    if (F.setAct) F.setAct(cfg.act || (cfg.topic && F.C.tb[cfg.topic] ? F.C.tb[cfg.topic].lv : null));
-    L.innerHTML = `<div class="ls-top"><button class="x-btn" id="lsX" aria-label="Beenden">${IC.x}</button><div class="ls-bar"><i id="lsBar"></i></div><div class="combo" id="lsCombo"></div></div>${bossBar}
+    F.setAct(lv);
+    L.innerHTML = `<div class="ls-top"><button class="x-btn" id="lsX" aria-label="Beenden">${IC.x}</button><div class="ls-bar"><i id="lsBar"></i></div><div class="combo" id="lsCombo"></div></div>
+      ${F.lessonScene(place, cfg.boss ? bossBar : "")}
       <div class="ls-body" id="lsBody"></div><div class="ls-foot" id="lsFoot" aria-live="polite"><div></div></div>`;
     if (cfg.boss) F.bossHp();
     $("#lsX").onclick = () => {
@@ -269,12 +272,16 @@
     Fo.className = "ls-foot";
     $("#lsBar").style.width = "0%";
     $("#lsBody").innerHTML =
-      `<div class="bossintro">${b.bigFace}<span class="lbl">${esc(b.label)}</span><h2>${esc(b.name)}</h2><p class="mute">${esc(b.line)}</p>
+      `<div class="bossintro"><span class="lbl">${esc(b.label)}</span><h2>${esc(b.name)}</h2><p class="mute">${esc(b.line)}</p>
       <div class="bossrules"><div><b>${cfg.queue.length}</b><span>Fragen</span></div><div><b>80 %</b><span>zum Sieg</span></div><div><b>${cfg.queue.length - b.need}</b><span>Fehler erlaubt</span></div></div>
       <div class="card flat left"><span class="lbl">Das wird abgefragt</span><div class="small">${b.topics.map(esc).join(" · ")}</div></div>
       <p class="small mute">Kein zweiter Versuch. Nach jeder Frage siehst du die Erklärung. Verlierst du, zeigt dir die Auswertung, was du nochmal üben solltest. Du kannst jederzeit wieder antreten.</p></div>`;
     Fo.innerHTML = `<div><button class="btn coral wide" id="fGo">${IC.swords} Kampf beginnen</button></div>`;
-    $("#fGo").onclick = () => showQ();
+    $("#lesson").classList.add("big");
+    $("#fGo").onclick = () => {
+      $("#lesson").classList.remove("big");
+      showQ();
+    };
   }
 
   /* Erklärung: Regeltext in Blöcke zerlegen. Eine normale Zeile beginnt einen neuen Gedanken,
@@ -388,7 +395,7 @@
   F.confetti = function (n = 70) {
     const box = document.createElement("div");
     box.className = "confetti";
-    const cols = ["#1c4f8c", "#c8321f", "#f2b705", "#ffffff", "#14283a"];
+    const cols = ["#25b7ff", "#ff4f3c", "#ffd12e", "#ffffff", "#5fce2e", "#ff7ab0"];
     for (let i = 0; i < n; i++) {
       const p = document.createElement("i");
       p.style.left = Math.random() * 100 + "%";
@@ -444,6 +451,7 @@
     const body = $("#lsBody");
     body.scrollTop = 0;
     body.innerHTML = renderQ(q);
+    F.sceneAsk(q);
     body.classList.remove("shake");
     mountQ(q, body);
     setFoot("ask");
@@ -1129,7 +1137,8 @@
       if (neu) res.title = "Neues Wort";
       Fo.className = "ls-foot fb " + (ok ? "ok" : neu ? "neu" : "no");
       const t = q.it.topic && F.C.tb[q.it.topic];
-      Fo.innerHTML = `<div><div class="fb-h">${F.mascot(ok ? "happy" : neu ? "think" : "sad", 40)}<span>${res.title}</span>${res.xp ? `<em class="xpchip">+${res.xp} XP</em>` : ""}</div><div class="fb-scroll">${res.html}</div>
+      F.sceneReact(ok ? "ok" : neu ? "neu" : "no", res.xp);
+      Fo.innerHTML = `<div><div class="fb-h">${F.sym(ok ? "star" : neu ? "book" : "F", 34)}<span>${res.title}</span>${res.xp ? `<em class="xpchip">+${res.xp} XP</em>` : ""}</div><div class="fb-scroll">${res.html}</div>
         <div class="foot-btns"><button class="btn ${ok ? "good" : neu ? "primary" : "bad"} wide" id="fNext">Weiter</button><div class="side">${res.speak && F.canSpeak() ? `<button class="say" id="fSay" aria-label="Anhören">${IC.sound}</button>` : ""}${t ? '<button class="link" id="fRule">Regel</button>' : ""}${res.override ? '<button class="link" id="fOver">Ich hatte recht</button>' : ""}${q.type === "speak" ? "" : '<button class="link mutelink" id="fRep">Fehler melden</button>'}</div></div></div>`;
       $("#fNext").onclick = advance;
       const fs = $("#fSay");
@@ -1243,7 +1252,7 @@
         const sol = q.type === "m" ? F.fillGap(it.m, it.o[0]) : it.o[0];
         r.speak = q.type === "rd" ? "" : sol;
         if (r.ok) {
-          r.title = pick(["Richtig!", "Genau!", "Stark!", "Sitzt!"]);
+          r.title = pick(["Richtig.", "Genau.", "Sitzt.", "Stimmt."]);
           r.html =
             W("Lösung", `<span class="sol">${esc(sol)}</span>`) +
             (it.de && q.type === "m" ? W("Bedeutung", esc(it.de)) : "") +
@@ -1280,7 +1289,7 @@
         r.speak = target;
         const unchanged = q.type === "ew" && a && F.sentEq(a, it.e);
         if (ok) {
-          r.title = pick(["Richtig!", "Sauber formuliert!", "Perfekt!"]);
+          r.title = pick(["Richtig.", "Sauber formuliert.", "So sagt man das."]);
           r.html =
             W("Satz", `<span class="sol">${esc(target)}</span>`) +
             (q.type === "ew"
@@ -1326,7 +1335,7 @@
         r.ok = !!(ok || tp);
         r.typo = !!tp;
         if (ok) {
-          r.title = pick(["Richtig!", "Perfekt!", "Sitzt!"]);
+          r.title = pick(["Richtig.", "Sitzt.", "Stimmt genau."]);
           r.html =
             W("Lösung", `<span class="sol">${F.fillGap(it.m, sol, true)}</span>`) +
             (it.why0 ? W("Warum", esc(it.why0)) : "");
@@ -1366,7 +1375,7 @@
         r.speak = q.type === "g" ? it.g.replace(/___/, it.a[0]).replace(/\s*\([^)]*\)\s*$/, "") : target;
         if (m != null && m !== false) {
           r.ok = true;
-          r.title = pick(["Richtig!", "Perfekt!", "Klasse!"]);
+          r.title = pick(["Richtig.", "Sauber.", "Stimmt genau."]);
           r.html =
             q.type === "g"
               ? W("Lösung", `<span class="sol">${fullSol}</span>`)
@@ -1417,7 +1426,7 @@
         r.ok = !!built && cands.some(c => F.sentEq(built, c));
         r.speak = it.s;
         if (r.ok) {
-          r.title = pick(["Richtig!", "Sauber gebaut!"]);
+          r.title = pick(["Richtig.", "Sauber gebaut."]);
           r.html = W("Satz", `<span class="sol">${esc(it.s)}</span>`);
         } else if (!built) {
           r.title = "So geht's:";
@@ -1453,7 +1462,7 @@
             ? ws.filter((_, i) => i !== it.x).join(" ")
             : ws.map((w, i) => (i === it.x ? `<mark>${esc(it.f)}</mark>` : esc(w))).join(" ");
         r.speak = it.f === "–" ? fixed : ws.map((w, i) => (i === it.x ? it.f : w)).join(" ");
-        r.title = r.ok ? "Gefunden!" : "Nicht ganz.";
+        r.title = r.ok ? "Gefunden." : "Nicht ganz.";
         r.html =
           (!r.ok && chosen >= 0 ? W("Dein Tipp", `„${esc(ws[chosen])}“ ist in diesem Satz korrekt.`) : "") +
           W(r.ok ? "Fehler" : "Der Fehler", `„${esc(ws[it.x])}“ → ${it.f === "–" ? "streichen" : `„${esc(it.f)}“`}`) +
@@ -1475,7 +1484,7 @@
             else if (x === chosen) o.classList.add("no");
           });
         r.speak = F.vDisplay(it);
-        r.title = r.ok ? pick(["Richtig!", "Genau!", "Weiter so!"]) : "Nicht ganz.";
+        r.title = r.ok ? pick(["Richtig.", "Genau.", "Passt."]) : "Nicht ganz.";
         r.html =
           W(
             q.type === "vmcr" ? "Richtig" : "Bedeutung",
@@ -1502,7 +1511,7 @@
           else if (x === chosen) o.classList.add("no");
         });
         r.speak = it.ex;
-        r.title = r.ok ? "Richtig!" : "Nicht ganz.";
+        r.title = r.ok ? "Richtig." : "Nicht ganz.";
         r.html =
           W(
             "Satz",
@@ -1525,11 +1534,11 @@
         if (m) {
           r.ok = true;
           const other = !F.matchAny(a, F.vCores(it.en).flatMap(c => [c, c.replace(/^(to|the|a|an)\s+/i, "")]));
-          r.title = other ? "Auch richtig!" : q.hinted ? "Richtig, mit Tipp" : "Richtig!";
+          r.title = other ? "Auch richtig." : q.hinted ? "Richtig, mit Tipp" : "Richtig.";
           r.html = W(other ? "Hier gelernt" : "Lösung", `<span class="sol">${esc(F.vDisplay(it))}</span>`) + vInfo(it);
         } else if (syn) {
           r.ok = true;
-          r.title = "Auch richtig!";
+          r.title = "Auch richtig.";
           r.html =
             W("Deine Antwort", `<span class="sol">${esc(F.vDisplay(syn))}</span> = ${esc(syn.de)}`) +
             W("Gesucht war hier", `<span class="sol">${esc(F.vDisplay(it))}</span>`) +
@@ -1563,7 +1572,7 @@
         const tp = !ok && !dunno && F.typoOf(a, [it.ex], false);
         r.ok = !!(ok || tp);
         r.speak = it.ex;
-        r.title = ok ? "Richtig gehört!" : tp ? "Fast perfekt" : "Nicht ganz.";
+        r.title = ok ? "Richtig gehört." : tp ? "Fast perfekt" : "Nicht ganz.";
         const d = F.wordDiff(a || "", it.ex);
         r.html =
           (a ? W("Du", `<span class="diff">${d.you}</span>`) : "") +
@@ -1576,7 +1585,7 @@
       case "speak": {
         r.ok = q.ans === "good";
         r.speak = it.ex;
-        r.title = r.ok ? "Gut gemacht!" : "Ehrlich eingeschätzt.";
+        r.title = r.ok ? "Das zählt." : "Ehrlich eingeschätzt.";
         r.html =
           W("Satz", `<span class="sol">${esc(it.ex)}</span>`) +
           `<p class="small mute">${r.ok ? "Lautes Nachsprechen hilft dir, den Satz später schneller abzurufen." : "Hör auf die Betonung und sprich ihn noch zweimal langsam mit."}</p>`;
@@ -1767,8 +1776,10 @@
     const L = $("#lesson");
     $("#lsBar").style.width = "100%";
     $("#lsCombo").textContent = "";
+    L.classList.remove("typing", "big");
+    L.classList.add("finished");
     $("#lsBody").innerHTML =
-      `<div class="result">${s.resultFace ? s.resultFace : F.mascot(noAcc || acc >= 80 ? "happy" : acc >= 50 ? "think" : "wow", 96)}${s.resultHead || ""}
+      `<div class="result">${s.resultFace ? s.resultFace : F.hero(noAcc || acc >= 80 ? "happy" : acc >= 50 ? "calm" : "think", 170)}${s.resultHead || ""}
       <span class="lbl">${esc(s.title || "")}</span>
       ${s.mode === "duel" ? `<div class="bigxp">${s.duelScore} <small>Punkte</small></div>` : `<div class="bigxp">+${gain} <small>XP</small></div>`}
       ${s.levelUp ? `<div class="levelup"><span>Level up!</span><b>Level ${s.levelUp}</b></div>` : ""}
@@ -1899,6 +1910,7 @@
 
   /* ================= Lernpfad-Einheiten ================= */
   F.startUnit = function (u) {
+    F.lessonPlace = u.stage; // Kulisse der Lektion (js/world.js)
     if (u.kind === "g") return F.startLesson(u.key);
     if (u.kind === "v") return F.startVocabUnit(u);
     if (u.kind === "r") return F.startReadUnit(u);
@@ -1983,7 +1995,7 @@
   };
 
   /* ================= Bosse ================= */
-  const BOSSBG = { A1: "#3f8fb5", A2: "#4a9a86", B1: "#4c6b80", B2: "#d6a13c", C1: "#6b5b95" };
+  const BOSSBG = { A1: "#25b9e0", A2: "#25b58a", B1: "#5f86a8", B2: "#ffa94d", C1: "#6f5bc4" };
   /* Name, Rolle und Satz der Bosse kommen aus der Story (content/<sprache>/story.js). Ohne Story: neutrale Namen. */
   const bossDef = key => {
     const s = F.C.story;
@@ -1995,17 +2007,7 @@
   F.endName = lv => (bossDef("end:" + lv) || ["Endboss " + lv])[0];
   F.bossRole = key => (bossDef(key) || ["", ""])[1];
   F.bossLine = key => (bossDef(key) || ["", "", ""])[2];
-  F.bossFace = function (key, lv, mood, size, crown) {
-    const av = F.avFromSeed("boss:" + key);
-    const d = bossDef(key);
-    if (d) {
-      const w = d[3] === "f" ? [3, 4, 5, 6] : [0, 1, 7, 8];
-      av.h = w[F.hash("h:" + key) % w.length];
-      if (d[3] === "f") av.b = 0;
-      else if (!av.b && F.hash("b:" + key) % 2) av.b = 2;
-    }
-    return F.face(av, BOSSBG[lv] || "#1c4f8c", mood, size, { crown, shirt: "#14283a" });
-  };
+  F.bossFace = (key, lv, mood, size) => F.castFace(key, BOSSBG[lv] || BOSSBG.A1, mood, size);
 
   /* Aufgaben für Bosse: je Einheit gezielt, Schwerpunkt auf Selbst-Formulieren (tippen, übersetzen, Fehler finden) */
   function unitQs(u, n, used) {
@@ -2041,8 +2043,7 @@
       retryWeak: true,
       boss: {
         name: cfg.name,
-        face: cfg.face(40, "grim"),
-        bigFace: cfg.face(120, "grim"),
+        key: cfg.key,
         label: cfg.label,
         line: cfg.line,
         topics: cfg.topics,
@@ -2062,7 +2063,7 @@
         const hits = s.log.filter(x => x.ok).length;
         const win = hits >= need && s.log.length >= cfg.queue.length;
         s.bossWin = win;
-        s.resultFace = cfg.face(110, win ? "sad" : "grim");
+        s.resultFace = `<div class="duo">${F.hero(win ? "happy" : "think", 150)}${F.castFigure(cfg.key, win ? "sad" : "happy", 150)}</div>`;
         s.resultHead = `<h2 class="bossres ${win ? "win" : "lose"}">${win ? `${esc(cfg.name)} ist besiegt!` : `${esc(cfg.name)} hält noch durch`}</h2>`;
         // Schwache Einheiten merken
         const weak = {};
@@ -2108,7 +2109,7 @@
         : F.bossLine(st.id) || "Zeig mir, dass du alles aus dieser Stufe wirklich kannst.",
       topics: units.map(u => u.title),
       queue: q,
-      face: (size, mood) => F.bossFace(st.id, st.lv, mood, size),
+      key: st.id,
       unitOf: it => unitOfItem(it, units),
       done: (win, hits, weak, s) => {
         F.S.bossFail[st.id] = win ? [] : Object.keys(weak);
@@ -2165,7 +2166,7 @@
         : F.bossLine("end:" + lv) || `Alles aus ${lv} in einem Kampf. Wer mich besiegt, ist bereit für ${next || "die Meisterklasse"}.`,
       topics: sts.map(st => `${st.id} ${st.title}`),
       queue: q,
-      face: (size, mood) => F.bossFace("end:" + lv, lv, mood, size, true),
+      key: "end:" + lv,
       unitOf: it => unitOfItem(it, units),
       done: (win, hits, weak, s) => {
         if (win) {

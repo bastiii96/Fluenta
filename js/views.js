@@ -13,16 +13,17 @@
     } catch (e) {}
     F.render();
   };
+  const tabPic = g => `<svg viewBox="-20 -22 40 40" aria-hidden="true">${g}</svg>`;
   function renderTabs() {
     const tabs = [
-      ["lernen", "Lernen", IC.path],
-      ["ueben", "Üben", IC.dumbbell],
-      ["liga", "Liga", IC.trophy],
-      ["profil", "Profil", IC.user]
+      ["lernen", "Lernen", tabPic(F.art.at(0, 15, 0.4, F.nature.palm(1)))],
+      ["ueben", "Üben", tabPic(F.art.at(0, 15, 0.74, F.nature.barrel()))],
+      ["liga", "Liga", tabPic(F.art.at(0, 14, 0.25, F.shipG(3, "#ff5a3c")))],
+      ["profil", "Profil", F.mascot("calm", 40)]
     ];
     const dot = { liga: !F.S.duel[F.today()] };
     $("#tabs").innerHTML =
-      `<span class="side-logo">${F.logo(30)}</span><div>${tabs.map(([k, n, ic]) => `<button class="tab ${TAB === k ? "on" : ""}" data-tab="${k}"${TAB === k ? ' aria-current="page"' : ""}>${ic}<span>${n}</span>${dot[k] ? '<i class="tdot" title="Tagesduell offen"></i>' : ""}</button>`).join("")}</div>`;
+      `<span class="side-logo">${F.logo(44)}</span><div>${tabs.map(([k, n, ic]) => `<button class="tab ${TAB === k ? "on" : ""}" data-tab="${k}"${TAB === k ? ' aria-current="page"' : ""}>${ic}<span>${n}</span>${dot[k] ? '<i class="tdot" title="Tagesduell offen"></i>' : ""}</button>`).join("")}</div>`;
     $("#tabs").onclick = e => {
       const b = e.target.closest("[data-tab]");
       if (b) F.setTab(b.dataset.tab);
@@ -30,11 +31,10 @@
   }
   function renderTop() {
     const s = F.streakNow();
-    const [tn, tc] = F.TIERS[F.S.league.tier];
-    $("#top").innerHTML = `${F.logo(30)}<div class="pills">
+    const lp = F.levelProgress();
+    $("#top").innerHTML = `<button class="avbtn" id="topAv" title="Profil wechseln" aria-label="Level ${F.playerLevel()}, Profil wechseln">${F.mascot("calm", 46)}<em class="plv" style="--p:${lp.p}%"><i></i><span>Level ${F.playerLevel()}</span></em></button>${F.logo(36)}<div class="pills">
       <span class="pill ${s ? "fire" : "cold"}" title="Tage in Folge">${IC.fire}${s}</span>
-      <button class="pill gem" id="topGem" title="Kristalle">${IC.gem}${F.S.gems || 0}</button>
-      <button class="avbtn" id="topAv" title="Profil wechseln">${F.avatar(F.S.name, F.S.color, "sm", F.S.av)}<em class="plv">${F.playerLevel()}</em></button></div>`;
+      <button class="pill gem" id="topGem" title="Kristalle">${IC.gem}${F.S.gems || 0}</button></div>`;
     $("#topGem").onclick = shopSheet;
     $("#topAv").onclick = profileSwitchSheet;
   }
@@ -163,12 +163,13 @@
 
   /* ================= Profilauswahl ================= */
   function renderPicker() {
+    window.scrollTo(0, 0);
     $("#top").hidden = true;
     $("#tabs").hidden = true;
     const v = $("#view");
     const list = F.profiles();
-    v.innerHTML = `<div class="onb picker">${F.mascot("happy", 88)}<h1>Willkommen bei <span class="brandtxt">Fluenta</span></h1>
-      <p class="mute">Sprachen lernen, verstehen warum, und gegen Familie und Freunde antreten.</p>
+    v.innerHTML = `<div class="onb picker"><div class="scene-top tall">${F.sceneBg("A1.1")}<span class="scship">${F.shipSvg(0, 96, "#ff5a3c")}</span><span class="actor you">${F.castFigure("tomas", "happy", 178)}</span></div><h1 class="biglogo">${F.logo(74)}</h1>
+      <p>Dreißig Inseln, ein verschwundenes Logbuch, und alle sprechen Englisch. Du lernst es unterwegs.</p>
       ${list.length ? `<div class="card"><span class="lbl">Wer lernt?</span><div class="plist">${list.map(p => `<button class="prow" data-id="${esc(p.id)}">${F.avatar(p.name, p.color, "", p.av || p.id)}<b>${esc(p.name || "Ohne Namen")}</b>${IC.arrow}</button>`).join("")}</div></div>` : ""}
       <button class="btn primary wide" id="pkNew">${IC.plus} Neues Profil anlegen</button>
       <button class="btn ghost wide" id="pkLoad">${IC.sync} Profil von anderem Gerät laden</button>
@@ -297,14 +298,19 @@
     const S = F.S;
     const g = S.goal;
     const st = OB.step;
+    if (OB.shown !== st) setTimeout(() => window.scrollTo(0, 0)); // neuer Schritt beginnt oben bei Tomás
+    OB.shown = st;
     const steps = `<div class="steps">${[0, 1, 2, 3, 4].map(i => `<i class="${i <= st ? "on" : ""}"></i>`).join("")}</div>`;
     const liga = F.League.enabled();
+    // Die Geschichte beginnt schon hier: Tomás, der alte Lotse, stellt die Fragen
+    const ask = (step, title, text, mood = "happy") =>
+      `${steps}<div class="onb-top"><div class="scene-top">${F.sceneBg("A1.1")}<span class="scship">${F.shipSvg(0, 88, "#ff5a3c")}</span><span class="actor you">${F.castFigure("tomas", mood, 172)}</span></div><div class="talk"><span class="who">Tomás, alter Lotse</span><p class="scene-t">${text}</p></div></div><div><span class="lbl">Schritt ${step} von 5</span><h1>${title}</h1></div>`;
     if (st === 0) {
       if (!F.avValid(S.av)) S.av = Object.assign({}, F.AV_PRESETS[Math.floor(Math.random() * F.AV_PRESETS.length)]);
-      v.innerHTML = `<div class="onb">${steps}<div class="row">${F.mascot("happy", 64)}<div><span class="lbl">Schritt 1 von 5 · Profil</span><h1>Hallo! Wie heißt du?</h1></div></div>
+      v.innerHTML = `<div class="onb">${ask(1, "Wie heißt du?", "Du übernimmst also das kleine Boot am Steg. Gut. Welcher Name kommt in die Papiere?")}
         <div class="card"><label class="lbl" for="obName">Name (sichtbar in der Liga)</label><input id="obName" maxlength="20" placeholder="z. B. Alex" value="${esc(S.name)}" autocomplete="off">
         ${F.LANGS.length > 1 ? `<span class="lbl">Welche Sprache lernst du?</span><div class="seg" id="obLang">${F.LANGS.map(l => `<button class="chip ${S.lang === l.code ? "on" : ""}" data-l="${F.esc(l.code)}">${F.esc(l.name)}</button>`).join("")}</div>` : ""}
-        <span class="lbl">Dein Gesicht</span><div class="obface"><button class="obav" id="obAv" aria-label="Gesicht anpassen">${F.face(S.av, S.color, "happy", 76, F.outfitOf(S))}<em>${IC.edit}</em></button><span class="small mute">Tippe zum Anpassen: Frisur, Haarfarbe, Hautton, Brille, Bart und Hintergrund. Das Gesicht sehen deine Mitspieler in der Liga.</span></div>
+        <span class="lbl">Dein Gesicht</span><div class="obface"><button class="obav" id="obAv" aria-label="Gesicht anpassen">${F.mascot("happy", 76)}<em>${IC.edit}</em></button><span class="small mute">Tippe zum Anpassen: Frisur, Haarfarbe, Hautton, Brille, Bart und Hintergrund. Das Gesicht sehen deine Mitspieler in der Liga.</span></div>
         ${liga ? `<label class="lbl" for="obPin">PIN (6 Ziffern)</label><input id="obPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Damit öffnest du dein Profil auf anderen Geräten"><p class="small mute">Kein Bankschutz, nur gegen versehentliches Überschreiben. Keine wichtige PIN verwenden.</p>` : ""}
         </div>
         <button class="btn primary wide" id="obNext">Weiter</button>${F.profiles().length ? '<button class="link center" id="obBack">Zurück zur Profilauswahl</button>' : ""}</div>`;
@@ -352,11 +358,12 @@
           F.S = null;
           F.render();
         };
-      setTimeout(() => $("#obName") && $("#obName").focus(), 50);
+      // Am Handy nicht: Die Tastatur würde Tomás verdecken
+      if (matchMedia("(pointer: fine)").matches) setTimeout(() => $("#obName") && $("#obName").focus({ preventScroll: true }), 50);
       return;
     }
     if (st === 1) {
-      v.innerHTML = `<div class="onb">${steps}<span class="lbl">Schritt 2 von 5 · Wofür?</span><h1>Wofür brauchst du ${F.L.name}?</h1>
+      v.innerHTML = `<div class="onb">${ask(2, `Wofür brauchst du ${F.L.name}?`, `Da draußen spricht man ${F.L.name}. Ich verstehe kein Wort davon. Was hast du damit vor?`, "calm")}
         <p class="mute">Mehrfachauswahl. Das bestimmt, welche Wörter, Dialoge und Aufgabentypen öfter kommen. Die Grammatik ist für alle gleich, weil sie überall gebraucht wird.</p>
         <div class="opts" id="obRub">${Object.entries(F.RUB)
           .map(
@@ -383,7 +390,7 @@
       return;
     }
     if (st === 2) {
-      v.innerHTML = `<div class="onb">${steps}<span class="lbl">Schritt 3 von 5 · Ziel</span><h1>Wohin willst du?</h1>
+      v.innerHTML = `<div class="onb">${ask(3, "Wohin willst du?", "Jede Fahrt braucht ein Ziel. Wie weit soll es gehen, und wie viel Zeit hast du am Tag?")}
         <div class="card"><b>Ziel-Niveau</b><div class="seg" id="obLv">${F.LV.map((l, i) => `<button class="chip ${g.level === i ? "on" : ""}" data-i="${i}">${l} <small>${F.LVN[l]}</small></button>`).join("")}</div>
         <p class="small mute">A2: einfache Alltagssituationen. B1: Reisen, Alltag, einfache Gespräche im Job sicher. B2: Meetings, Mails und Diskussionen ohne Hilfe. C1: nahezu mühelos, auch fachlich.</p></div>
         <div class="card"><b>Zeit pro Tag</b><div class="seg" id="obMin">${[5, 10, 15, 20].map(m => `<button class="chip ${g.minutes === m ? "on" : ""}" data-m="${m}">${m} Min</button>`).join("")}</div><p class="small mute">Daraus ergibt sich dein Tagesziel (${F.goalXP()} XP). Jederzeit änderbar.</p></div>
@@ -419,7 +426,7 @@
         ["Ordentlich", "Ich komme im Alltag zurecht, mache aber Fehler."],
         ["Gut", "Gespräche und Mails klappen meist ohne Hilfe."]
       ];
-      v.innerHTML = `<div class="onb">${steps}<span class="lbl">Schritt 4 von 5 · Einstufung</span><h1>Wo stehst du gerade?</h1>
+      v.innerHTML = `<div class="onb">${ask(4, "Wo stehst du gerade?", "Ich schicke niemanden in Wasser, das zu tief ist. Und keinen Könner ins Hafenbecken. Zeig mir kurz, was du kannst.", "think")}
         <p class="mute">Danach kommt ein kurzer Test (4–6 Minuten). Er passt sich an: Richtige Antworten führen zu schwereren Fragen. Lösungen gibt es erst danach. Nicht raten, lieber „Weiß ich nicht“.</p>
         <div class="opts" id="obSelf">${self.map(([a, b], i) => `<button class="pick round ${S.self === i ? "on" : ""}" data-i="${i}"><span><b>${a}</b><span>${b}</span></span><span class="box">${IC.ok}</span></button>`).join("")}</div>
         <button class="btn primary wide" id="obTest">Einstufungstest starten</button><button class="link center" id="obSkip">Überspringen und bei A1 beginnen</button><button class="link center" id="obBack">Zurück</button></div>`;
@@ -442,7 +449,7 @@
       const p = S.place;
       const passed = p.solid;
       const solidTxt = passed < 0 ? "unter A1" : F.LV[passed];
-      v.innerHTML = `<div class="onb">${steps}<div class="row">${F.mascot("wow", 64)}<div><span class="lbl">Schritt 5 von 5 · Ergebnis</span><h1>${passed < 0 ? "Start bei A1" : `Dein Niveau: ${solidTxt}`}</h1></div></div>
+      v.innerHTML = `<div class="onb">${ask(5, passed < 0 ? "Start bei A1" : `Dein Niveau: ${solidTxt}`, passed < 0 ? "Wir fangen im Heimathafen an. Da hat Marlen auch angefangen." : "Damit kommst du ein ganzes Stück weiter als ich. Karte liegt bereit.")}
         <div class="card">${caliper(Math.max(0, p.start), S.goal.level)}<p>${passed < 0 ? "Du startest beim Einstieg. Wenn du schon etwas kannst, gehen die ersten Lektionen schnell." : `Die Aufgaben auf ${solidTxt} hast du sicher gelöst${passed < 4 ? `, auf ${F.LV[passed + 1]} noch nicht` : ""}. Du startest auf <b>${F.LV[p.start]}</b>, Stufe ${F.LV[p.start]}.1. Alles darunter ist freigeschaltet. Den Wortschatz darunter prüfst du nebenbei mit dem <b>Wortschatz-Check</b> (Üben), damit keine Lücken bleiben.`}</p>
         ${p.total ? `<p class="small mute">${p.correct} von ${p.total} richtig. Der Test ist eine Schätzung, kein Zertifikat. Zu leicht? Im Lernpfad kannst du jeden Boss und den Endboss direkt herausfordern.</p>` : ""}</div>
         ${F.planHtml()}<button class="btn primary wide" id="obGo">Los geht's ${IC.arrow}</button></div>`;
@@ -513,40 +520,40 @@
       title = `${due} Karten sind fällig`;
       sub = "Danach kommt Neues.";
       btn = `Los ${IC.arrow}`;
-      face = F.mascot("think", 54);
+      face = "";
     } else if (!ns) {
       lbl = "Alles geschafft";
       title = "Du hast die ganze Karte befahren";
       sub = "Wiederhole oder übe frei.";
       btn = `${IC.rep} Wiederholen`;
-      face = F.mascot("happy", 54);
+      face = "";
     } else if (ns.kind === "boss") {
       lbl = `Stufe ${ns.stage.id} · Zwischenboss`;
       title = F.bossName(ns.stage) + " wartet auf dich";
       sub = F.bossRole(ns.stage.id);
       btn = `${IC.swords} Kampf starten`;
-      face = F.bossFace(ns.stage.id, ns.stage.lv, "grim", 54);
+      face = F.bossFace(ns.stage.id, ns.stage.lv, "grim", 58);
     } else if (ns.kind === "endboss") {
       lbl = `Endboss ${ns.lv}`;
       title = F.endName(ns.lv);
       sub = F.bossRole("end:" + ns.lv);
       btn = `${IC.swords} Herausfordern`;
-      face = F.bossFace("end:" + ns.lv, ns.lv, "grim", 54, true);
+      face = F.bossFace("end:" + ns.lv, ns.lv, "grim", 58);
     } else {
       const u = ns.unit,
         us = F.uState(u.key);
       const w = u.kind === "v" ? F.wordsOfUnit(u) : null;
       const n = w ? w.filter(x => S.srs[x.id]).length : 0;
-      lbl = `${ns.deepen ? "Vertiefen" : "Weiter"} · Stufe ${ns.stage.id} · ${u.kn}`;
+      lbl = `${ns.deepen ? "Vertiefen · " : ""}Stufe ${ns.stage.id} · ${u.kn}`;
       title = u.title;
       sub = w ? (n && n < w.length ? `${n} von ${w.length} Wörtern` : `${w.length} Wörter`) : u.kind === "g" ? "ca. 5 Minuten" : u.sub;
       btn = `${us.st || n ? "Weiter" : "Starten"} ${IC.arrow}`;
-      face = F.mascot("happy", 54);
+      face = "";
     }
     if (F.dayDone() && !revFirst) sub = "Genug für heute, Tagesziel geschafft. Weiterlernen geht trotzdem.";
-    return `<section class="dock" id="dock"><div class="dockrow"><span class="dockface">${face}</span><div class="docktxt"><span class="lbl">${esc(lbl)}</span><b>${esc(title)}</b><small>${esc(sub)}</small></div>
+    return `<section class="dock" id="dock"><div class="dockrow">${face ? `<span class="dockface">${face}</span>` : ""}<div class="docktxt"><span class="lbl">${esc(lbl)}</span><b>${esc(title)}</b><small>${esc(sub)}</small></div>
       <button class="btn sun" id="goNext">${btn}</button></div>
-      <div class="dockbar"><button class="dchip day ${p >= 100 ? "done" : ""}" id="goDay" style="--p:${p}" aria-label="Tagesziel: ${min} von ${goal} Minuten"><i></i><span class="num">${min}/${goal} Min</span></button><button class="dchip" id="goQuests" aria-label="Tagesaufgaben">${IC.trophy}<span>${qd}/${qs.length}</span></button><button class="dchip ${due ? "hot" : ""}" id="goRev" aria-label="Wiederholen" ${due ? "" : "disabled"}>${IC.rep}<span>${due}</span></button>${revFirst && ns ? `<button class="dchip skip" id="goNew">Neues ${IC.arrow}</button>` : ""}</div></section>`;
+      <div class="dockbar"><button class="dchip day ${p >= 100 ? "done" : ""}" id="goDay" style="--p:${p}" aria-label="Tagesziel: ${min} von ${goal} Minuten"><i></i><span class="num">${min}/${goal} Min</span></button><button class="dchip" id="goQuests" aria-label="Tagesaufgaben">${IC.trophy}<span>${qd}/${qs.length}</span></button><button class="dchip ${due ? "hot" : ""}" id="goRev" aria-label="Wiederholen" ${due ? "" : "disabled"}>${IC.rep}<span>${due}</span></button>${revFirst && ns ? `<button class="dchip skip" id="goNew">Neues</button>` : ""}</div></section>`;
   }
   function viewLearn(v) {
     const S = F.S;
@@ -623,7 +630,7 @@
         if (F.endbossReady(lv)) return F.startEndboss(lv);
         const won = !!S.endboss[lv];
         F.sheet(
-          `<div class="spread"><span class="lbl">Endboss ${lv}</span>${closeBtn}</div><div class="center">${F.bossFace("end:" + lv, lv, won ? "sad" : "grim", 96, true)}</div><h2 class="center">${esc(F.endName(lv))}</h2><p class="center small mute">${esc(F.bossRole("end:" + lv))}</p><p>Der Endboss prüft alles aus ${lv}: bis zu 24 Fragen, 80 % zum Sieg.${won ? "" : " Normalerweise trittst du an, wenn alle Zwischenbosse besiegt sind."}</p>${won ? "" : `<p class="small mute">Wenn du ${lv} schon sicher kannst, darfst du direkt antreten. Gewinnst du, ist ${lv} komplett abgeschlossen.</p>`}<button class="btn coral wide" id="eDirect">${IC.swords} ${won ? "Nochmal antreten" : "Direkt herausfordern"}</button><button class="btn ghost wide" data-close>${won ? "Schließen" : "Lieber erst lernen"}</button>`,
+          `<div class="spread"><span class="lbl">Endboss ${lv}</span>${closeBtn}</div><div class="center">${F.castFigure("end:" + lv, won ? "calm" : "grim", 170)}</div><h2 class="center">${esc(F.endName(lv))}</h2><p class="center small mute">${esc(F.bossRole("end:" + lv))}</p><p>Der Endboss prüft alles aus ${lv}: bis zu 24 Fragen, 80 % zum Sieg.${won ? "" : " Normalerweise trittst du an, wenn alle Zwischenbosse besiegt sind."}</p>${won ? "" : `<p class="small mute">Wenn du ${lv} schon sicher kannst, darfst du direkt antreten. Gewinnst du, ist ${lv} komplett abgeschlossen.</p>`}<button class="btn coral wide" id="eDirect">${IC.swords} ${won ? "Nochmal antreten" : "Direkt herausfordern"}</button><button class="btn ghost wide" data-close>${won ? "Schließen" : "Lieber erst lernen"}</button>`,
           el => {
             el.querySelector("#eDirect").onclick = () => {
               F.closeSheet();
@@ -651,7 +658,14 @@
   function centerMap() {
     if (!CENTER) return (CENTER = true);
     const el = $(".mnode.next") || $(".mboss.ready") || $(".shipat");
-    if (el) el.scrollIntoView({ block: "center" });
+    if (!el) return;
+    el.scrollIntoView({ block: "center" });
+    // Liegt das Schild mit dem Inselnamen knapp hinter der Startleiste, etwas weiter scrollen (B-109)
+    const sign = el.closest(".isle") && el.closest(".isle").querySelector(".signpost"),
+      dock = $("#dock");
+    if (!sign || !dock) return;
+    const over = sign.getBoundingClientRect().bottom + 10 - dock.getBoundingClientRect().top;
+    if (over > 0 && el.getBoundingClientRect().top - over > 150) window.scrollBy(0, over);
   }
   /* Fehler in einer Aufgabe melden (B-029): Die Meldung bleibt auf dem Gerät, bis man sie im Profil teilt. */
   F.reportSheet = function (q) {
@@ -754,7 +768,7 @@
     const unl = F.stageUnlocked(st);
     const missing = st.units.filter(u => F.uState(u.key).st < 1);
     F.sheet(
-      `<div class="spread"><span class="lbl">Stufe ${esc(st.id)} · Boss-Kampf</span>${closeBtn}</div><div class="center">${F.bossFace(st.id, st.lv, won ? "sad" : "grim", 96)}</div><h2 class="center">${esc(F.bossName(st))}</h2><p class="center small mute">${esc(F.bossRole(st.id))}</p>
+      `<div class="spread"><span class="lbl">Stufe ${esc(st.id)} · Boss-Kampf</span>${closeBtn}</div><div class="center">${F.castFigure(st.id, won ? "calm" : "grim", 170)}</div><h2 class="center">${esc(F.bossName(st))}</h2><p class="center small mute">${esc(F.bossRole(st.id))}</p>
       <p class="center small mute">${esc(st.can)}</p>
       <p>Der Boss prüft alle Einheiten der Stufe: Grammatik, Wörter, Lesen und Dialoge, vor allem mit Aufgaben, bei denen du selbst schreibst. Mit 80 % ist er besiegt und die nächste Stufe öffnet sich.</p>
       ${
@@ -934,7 +948,7 @@
       pin: "PIN fehlt – im Profil festlegen",
       anmelden: "Gerät nicht angemeldet – im Profil mit PIN anmelden"
     }[L.status] || "";
-    v.innerHTML = `<section class="card league"><div class="league-head"><svg class="burgee" viewBox="0 0 70 74" aria-hidden="true"><path d="M6 72V3" stroke="#14283a" stroke-width="4" stroke-linecap="round"/><path d="M8 8 66 27 8 46Z" fill="${tc}" stroke="#14283a" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 20 41 27 8 34Z" fill="#fff" stroke="#14283a" stroke-width="1.5"/></svg><div><span class="lbl">Regatta der Woche · noch ${left} Tag${left > 1 ? "e" : ""}</span><h2>Liga ${esc(tn)}</h2>
+    v.innerHTML = `<section class="card league"><div class="league-head">${F.pennant(tc, 78)}<div><span class="lbl">Regatta der Woche · noch ${left} Tag${left > 1 ? "e" : ""}</span><h2>Liga ${esc(tn)}</h2>
         <p class="small mute">${me < L.ZONES.UP ? "Du bist in der Aufstiegszone. Halte den Platz bis Sonntag." : `Bis Platz ${L.ZONES.UP} fehlen dir ca. <b>${gap} XP</b>.`} Top ${L.ZONES.UP} steigen auf, die letzten ${L.ZONES.DOWN} steigen ab.</p></div></div>
       <div class="ranks">${rows
         .map(
@@ -942,7 +956,7 @@
             r,
             i
           ) => `${i === L.ZONES.UP ? '<div class="zone up">Aufstiegszone ↑</div>' : ""}${i === rows.length - L.ZONES.DOWN && S.league.tier > 0 ? '<div class="zone down">Abstiegszone ↓</div>' : ""}
-        <div class="rank ${r.me ? "me" : ""} ${r.bot ? "bot" : ""}"><span class="p">${i + 1}</span>${F.avatar(r.name, r.color, "sm", r.av)}<span class="rn">${esc(r.name)}${r.me ? " (du)" : ""}${r.bot ? ` <em class="bottag">${IC.bot}Bot</em>` : ""}${r.real && r.lvl ? ` <em class="lvtag">${esc(r.lvl)}</em>` : ""}</span><span class="x num">${r.xp} XP</span><i class="lane" style="--x:${(r.xp / Math.max(1, ...rows.map(z => z.xp))).toFixed(3)}"><svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="M11 13V1" stroke="#14283a" stroke-width="1.5"/><path d="M12.5 2c5 3 6 7 5 10h-5Z" fill="#fff" stroke="#14283a"/><path d="M10 3 4 12h6Z" fill="${esc(r.color || "#1c4f8c")}" stroke="#14283a"/><path d="M2 13h20l-3 6H5Z" fill="${r.me ? "#c8321f" : "#8fa1ab"}" stroke="#14283a"/></svg></i></div>`
+        <div class="rank ${r.me ? "me" : ""} ${r.bot ? "bot" : ""}"><span class="p">${i + 1}</span>${F.avatar(r.name, r.color, "sm", r.av)}<span class="rn">${esc(r.name)}${r.me ? " (du)" : ""}${r.bot ? ` <em class="bottag">${IC.bot}Bot</em>` : ""}${r.real && r.lvl ? ` <em class="lvtag">${esc(r.lvl)}</em>` : ""}</span><span class="x num">${r.xp} XP</span><i class="lane" style="--x:${(r.xp / Math.max(1, ...rows.map(z => z.xp))).toFixed(3)}">${F.shipSvg(r.me ? 2 : 1, 34, r.color)}</i></div>`
         )
         .join("")}</div>
       <div class="spread small"><span class="mute">${realN ? `${realN} echte Mitspieler · ` : ""}${esc(st)}</span>${L.enabled() ? `<button class="link" id="lgRef">${IC.sync} Aktualisieren</button>` : `<button class="link" id="lgSet">Liga einrichten</button>`}</div>
@@ -1035,7 +1049,7 @@
       return `<button class="fe-opt gear ${(a[k] || 0) === i ? "on" : ""}" ${off ? "disabled" : `data-v="${i}"`} title="${esc(x.n)}">${F.face(a, col, "calm", 46, extra)}<small>${off ? `${IC.lock}${x.need}` : esc(x.n)}</small></button>`;
     };
     const draw = el => {
-      el.querySelector("#fePrev").innerHTML = F.face(a, col, mood, 120, F.outfitOf({ av: a }));
+      el.querySelector("#fePrev").innerHTML = `<span class="fe-stage" style="--c:${col}">${F.figure(a, F.heroX({ av: a }, mood), 176)}</span>`;
       el.querySelector("#feRows").innerHTML =
         row(
           "Vorschläge",
@@ -1090,8 +1104,8 @@
           c => `<button class="fe-sw ${col === c ? "on" : ""}" data-v="${c}" style="--c:${c}"></button>`
         ) +
         `<p class="small mute">Kleidung und Hüte schaltest du frei, indem du Bosse besiegst. Bisher: ${wins}.</p>` +
-        row("Kleidung", "o", F.OUTFITS, (x, i) => gear(x, i, "o", { shirt: x.c || undefined, hat: a.ht || 0 })) +
-        row("Kopfbedeckung", "ht", F.HATS, (x, i) => gear(x, i, "ht", { shirt: F.outfitOf({ av: a }).shirt, hat: i }));
+        row("Kleidung", "o", F.OUTFITS, (x, i) => gear(x, i, "o", F.heroX({ av: Object.assign({}, a, { o: i }) }))) +
+        row("Kopfbedeckung", "ht", F.HATS, (x, i) => gear(x, i, "ht", F.heroX({ av: Object.assign({}, a, { ht: i }) })));
     };
     F.sheet(
       `<div class="spread"><h2>${withName ? "Name und Gesicht" : "Dein Gesicht"}</h2>${closeBtn}</div>
@@ -1288,8 +1302,8 @@
     const mins = Math.round(Object.values(S.time).reduce((a, b) => a + b, 0) / 60);
     const lp = F.levelProgress();
     const isles = F.C.stages.filter(F.stageWon).length;
-    v.innerHTML = `<section class="card passbook"><div class="spread"><span class="lbl">Seefahrtsbuch</span><span class="lbl">Fluenta</span></div><button class="profhead" id="prHead" aria-label="Name und Gesicht ändern"><span class="pav">${F.face(S.av, S.color, "happy", 76, F.outfitOf(S))}<em>${IC.edit}</em></span><div><h1>${esc(S.name)} <span class="editic">${IC.edit}</span></h1><span class="small mute">${esc(F.L.name)} ${F.LV[S.level]} · Liga ${esc(F.TIERS[S.league.tier][0])} · seit ${esc(S.created.split("-").reverse().join("."))}</span></div></button>
-      <dl class="passrows"><div><dt>Rang</dt><dd>${esc(F.RANKS[S.maxLevel])}</dd></div><div><dt>Schiff</dt><dd>${esc(F.SHIPS[S.maxLevel])}</dd></div><div><dt>Inseln</dt><dd>${isles} von ${F.C.stages.length} befahren</dd></div></dl>
+    v.innerHTML = `<section class="card passbook"><div class="spread"><span class="lbl">Seefahrtsbuch</span>${F.logo(30)}</div><button class="profhead" id="prHead" aria-label="Name und Gesicht ändern"><span class="pav">${F.mascot("happy", 76)}<em>${IC.edit}</em></span><div><h1>${esc(S.name)} <span class="editic">${IC.edit}</span></h1><span class="small mute">${esc(F.L.name)} ${F.LV[S.level]} · Liga ${esc(F.TIERS[S.league.tier][0])} · seit ${esc(S.created.split("-").reverse().join("."))}</span></div></button>
+      <div class="crew">${F.sceneBg("end:" + F.LV[S.maxLevel], 0)}<span class="scship">${F.shipSvg(S.maxLevel, 118)}</span><span class="actor me">${F.hero("happy", 150)}</span></div><dl class="passrows"><div><dt>Rang</dt><dd>${esc(F.RANKS[S.maxLevel])}</dd></div><div><dt>Schiff</dt><dd>${esc(F.SHIPS[S.maxLevel])}</dd></div><div><dt>Inseln</dt><dd>${isles} von ${F.C.stages.length} befahren</dd></div></dl>
       <div class="stamps">${F.LV.map((l, i) => `<span class="stamp ${F.levelDone(l) ? "got" : ""}" style="--r:${[-8, 5, -3, 9, -6][i]}deg"><b>${l}</b><small>${F.levelDone(l) ? "geschafft" : "offen"}</small></span>`).join("")}</div></section>
       <section class="card lvcard"><div class="spread"><b class="plvbig">Level ${lp.L}</b><span class="small mute num">${lp.cur} / ${lp.need} XP bis Level ${lp.L + 1}</span></div><div class="bar lv"><i style="width:${lp.p}%"></i></div></section>
       <section class="card"><div class="spread"><h3>Diese Woche</h3><span class="lbl">Tagesziel ${g} Minuten</span></div><div class="bars">${vals.map((x, i) => `<div><i class="${x >= g ? "hit" : ""}" style="height:${Math.max(4, Math.round((x / mx) * 96))}px" title="${x} Minuten"></i><span>${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i]}</span></div>`).join("")}</div></section>
