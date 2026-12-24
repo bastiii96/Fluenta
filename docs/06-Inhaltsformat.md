@@ -3,8 +3,6 @@
 Alle Lerninhalte liegen als einzelne Dateien in `content/<sprache>/` (Englisch: `content/en/`).
 Jede Datei ruft genau einmal `Fluenta.pack({...})` auf. Welche Dateien geladen werden, steht in `content/<sprache>/manifest.js`. Der Lernpfad (Stufen, Einheiten) steht in `content/<sprache>/curriculum.js`.
 
-Neue Inhaltspakete erst nach Aufräum-Schritt 9 (Feature-Sperre, `CLAUDE.md`).
-
 ## Neues Paket hinzufügen
 1. Datei anlegen, z. B. `content/en/vocab-hobbys.js`. Immer eine **neue Datei** pro Paket. Bestehende Dateien nur für Korrekturen ändern.
 2. Vor dem Schreiben prüfen, welche Wörter und Themen es schon gibt.
@@ -107,7 +105,7 @@ Fluenta.curriculum([
     extra: ["v:ing-b1"] }                               // nur bei gewählter Rubrik
 ]);
 ```
-- 3 Stufen pro Niveau, 5–10 Einheiten pro Stufe, gemischt aus Grammatik, Wortschatz und einer Lese-Einheit am Ende.
+- 6 Stufen pro Niveau, 5–12 Einheiten pro Stufe, gemischt aus Grammatik, Wortschatz und einer Lese-Einheit am Ende.
 - Boss nach jeder Stufe und Endboss pro Niveau entstehen automatisch aus den Pflicht-Einheiten. Regeln für Bosse: `02-Didaktik.md`.
 - Boss-Namen stehen in `js/session.js` (`BOSSN`, `ENDN`). Neue Stufen-IDs dort ergänzen, sonst heißt der Boss „Wächter B1.4“.
 
@@ -135,7 +133,10 @@ Fortschritt (Leitner-Stand, Fehlerheft, Sterne) hängt an IDs. Damit Inhaltsarbe
 2. In `content/languages.js` die Zeile für Spanisch aktivieren: `{ code: "es", name: "Spanisch", native: "Español", speech: "es-ES", folder: "es" }`.
 3. Beim Anlegen eines Profils erscheint dann die Sprachauswahl. Ein Profil = eine Sprache.
 
-## Inhaltsstand Englisch (29.11.2026, 2.4.0)
+## Inhaltsstand Englisch (24.12.2026, 2.8.0)
+1.772 Vokabeln (A1 742, A2 630, B1 182, B2 143, C1 75), 67 Grammatikthemen, 25 Lese- und Hörtexte (davon 7 Hörtexte). A1 und A2 sind gefüllt, B1 bis C1 folgen.
+
+### Stand vor dem Ausbau (29.11.2026, 2.4.0)
 59 Grammatikthemen mit 525 Aufgaben (davon 257 Auswahl-Lücken auch tippbar), 746 Vokabeln, 65 Dialoge, 15 Lesetexte mit 50 Fragen, 15 Stufen mit 129 Einheiten. Neu: `vocab-verwechslung.js` (Sets `b1-wortpaare`, `b1-falsefriends`, `b2-falsefriends`).
 Inhaltliche Lücken: `08-Backlog.md`.
 
