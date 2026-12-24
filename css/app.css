@@ -98,6 +98,9 @@ p {
 .num {
   font-variant-numeric: tabular-nums;
 }
+small {
+  font-size: 13px;
+}
 .lbl {
   font: 800 12px/1.2 var(--f);
   letter-spacing: 0.08em;
@@ -560,7 +563,7 @@ main {
   height: 24px;
 }
 .ic.coral {
-  background: var(--coral);
+  background: #cf3222;
   color: #fff;
   box-shadow: none;
 }
@@ -717,7 +720,7 @@ main {
   right: 12px;
   font-weight: 900;
   font-size: 13px;
-  background: var(--coral);
+  background: #cf3222;
   color: #fff;
   padding: 3px 9px;
   border-radius: var(--rs);
@@ -1378,7 +1381,7 @@ main {
   height: 44px;
 }
 .play.mic {
-  background: var(--coral);
+  background: #cf3222;
   box-shadow: none;
 }
 .play.rec {
@@ -1734,7 +1737,7 @@ mark {
   font-style: normal;
   font-size: 12px;
   font-weight: 900;
-  background: var(--coral);
+  background: #cf3222;
   color: #fff;
   border-radius: var(--rs);
   padding: 2px 6px;
@@ -1859,7 +1862,7 @@ mark {
   background: var(--primary);
 }
 .toast.combo {
-  background: var(--coral);
+  background: #cf3222;
 }
 
 /* Erklärung Schritt für Schritt */
@@ -2078,7 +2081,7 @@ mark {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--coral);
+  background: #cf3222;
   box-shadow: 0 0 0 2px var(--surface);
 }
 .dchip {
@@ -2214,7 +2217,7 @@ mark {
 .hp i {
   display: block;
   height: 100%;
-  background: var(--coral);
+  background: #cf3222;
   border-radius: var(--rs);
   transition: width 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
 }

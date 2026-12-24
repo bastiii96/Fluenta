@@ -805,7 +805,7 @@ p.warn {
 }
 .mult {
   border-radius: 8px;
-  background: var(--coral);
+  background: #cf3222;
   font-size: 13px;
 }
 .ls-body {
@@ -1280,4 +1280,124 @@ p.warn {
 .rank.bot .av {
   filter: none;
   opacity: 1;
+}
+
+/* Wenig Höhe (Handy-Browser mit Adressleiste): Aufgabe und alle Antworten müssen ohne Scrollen passen */
+@media (max-height: 820px) {
+  .ls-scene,
+  .typing .ls-scene {
+    height: 112px;
+  }
+  .ls-scene .actor .fig,
+  .typing .ls-scene .actor .fig {
+    height: 84px;
+  }
+  .ls-scene .actor.me {
+    left: 64px;
+  }
+  .bossmode .ls-scene,
+  .bossmode.typing .ls-scene {
+    height: 150px;
+  }
+  .bossmode .ls-scene .actor.you .fig,
+  .bossmode.typing .ls-scene .actor.you .fig {
+    height: 86px;
+  }
+  .bossmode .ls-scene .actor.me {
+    left: 2%;
+  }
+  .burst,
+  .typing .burst {
+    width: 84px;
+    margin-left: -42px;
+    bottom: 4px;
+  }
+  .burst b,
+  .typing .burst b {
+    font-size: 16px;
+  }
+  .ls-body {
+    padding-top: 10px;
+    gap: 9px;
+  }
+  .choices {
+    gap: 6px;
+  }
+  .opt {
+    min-height: 48px;
+    padding: 5px 12px;
+    font-size: 17px;
+    line-height: 1.2;
+  }
+  .opt kbd {
+    width: 30px;
+    height: 30px;
+  }
+  .ls-foot {
+    padding-top: 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .ls-body .prompt.big {
+    padding: 6px 12px 9px;
+    font-size: 27px;
+  }
+  .ls-body .q-kind {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow: hidden;
+    min-height: 34px;
+  }
+  .ls-body .q-kind:empty {
+    min-height: 0;
+  }
+  .ls-body .q-kind .tag {
+    flex: none;
+  }
+  .dock .docktxt small {
+    display: none;
+  }
+}
+@media (max-height: 600px) {
+  .ls-scene,
+  .typing .ls-scene {
+    height: 66px;
+  }
+  .ls-scene .actor.me {
+    display: none;
+  }
+  .bossmode .ls-scene,
+  .bossmode.typing .ls-scene {
+    height: 122px;
+  }
+  .bossmode .ls-scene .actor.me {
+    display: block;
+  }
+  .bossmode .ls-scene .actor .fig,
+  .bossmode .ls-scene .actor.you .fig,
+  .bossmode.typing .ls-scene .actor.you .fig {
+    height: 60px;
+  }
+  .ls-body .play {
+    width: 76px;
+    height: 76px;
+  }
+  .opt {
+    min-height: 45px;
+    padding: 3px 12px;
+  }
+}
+#lesson.kbd {
+  grid-template-rows: auto 0 1fr auto;
+}
+#lesson.kbd .ls-scene {
+  height: 0;
+  margin: 0;
+  border: 0;
+}
+#lesson.kbd .ls-top {
+  background: var(--sea, #25a5dc);
+}
+#lesson.kbd .ls-body {
+  padding-top: 10px;
+  gap: 8px;
 }

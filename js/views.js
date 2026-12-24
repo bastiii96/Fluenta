@@ -664,8 +664,11 @@
     const sign = el.closest(".isle") && el.closest(".isle").querySelector(".signpost"),
       dock = $("#dock");
     if (!sign || !dock) return;
-    const over = sign.getBoundingClientRect().bottom + 10 - dock.getBoundingClientRect().top;
-    if (over > 0 && el.getBoundingClientRect().top - over > 150) window.scrollBy(0, over);
+    // Oberkante rechnen statt messen: während der Einblendung liegt die feste Leiste noch an falscher Stelle
+    const dockTop = window.innerHeight - parseFloat(getComputedStyle(dock).bottom) - dock.offsetHeight;
+    const over = sign.getBoundingClientRect().bottom + 10 - dockTop;
+    // so weit wie möglich, aber der aktuelle Knoten mit der Figur bleibt unter der Kopfleiste sichtbar
+    if (over > 0) window.scrollBy(0, Math.min(over, Math.max(0, el.getBoundingClientRect().top - 130)));
   }
   /* Fehler in einer Aufgabe melden (B-029): Die Meldung bleibt auf dem Gerät, bis man sie im Profil teilt. */
   F.reportSheet = function (q) {

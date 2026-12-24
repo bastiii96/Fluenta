@@ -112,7 +112,9 @@
       happy: "M-26-31Q-16-38-5-32M8-35Q20-43 31-34"
     }[mood] || "M-25-32Q-15-37-5-33M9-33Q19-37 29-32";
     const grin = vol("M-15 11Q2 16 21 8Q18 22 5 23Q-10 23-15 11Z", "#7a1c22", `<path d="M-16 8Q2 15 22 5V13Q4 20-16 14Z" fill="#fff"/>`) + ln("M20 5q4 1 5 4", K, 2.4);
-    const mouth =
+    // Eigener Zug um den Mund: schief, gerade oder nach unten. Gilt nur in ruhigen und strengen Momenten.
+    const look = ["calm", "happy", "grim"].includes(mood) && { smirk: ln("M-9 13Q5 19 19 6", K, 3.4) + ln("M20 2q4 2 4 6", K, 2.2), flat: ln("M-10 13H15", K, 3.4), frown: ln("M-11 17Q3 9 16 16", K, 3.4) }[a.look];
+    const mouth = look ||
       {
         happy: grin,
         sad: ln("M-9 17Q3 6 15 17", K, 3.4),
@@ -135,7 +137,7 @@
         : a.g === 2
           ? `<g fill="#bff0ff" fill-opacity=".25" stroke="${K}" stroke-width="3.4"><path d="M-31-28H0V-4Q-16 2-31-4ZM4-28H35V-4Q20 2 4-4Z"/><path d="M0-20h4M-31-22-40-24M35-22 42-24" fill="none"/></g>`
           : "";
-    return `${cheeks}${eyes}${ln(brows, bc, 5)}${beard}${a.b === 2 && mood !== "happy" ? "" : mouth}${mou}${nose}${glass}`;
+    return `${cheeks}${eyes}${ln(brows, bc, 5)}${beard}${a.b === 2 && (look || mood !== "happy") ? "" : mouth}${mou}${nose}${glass}`;
   }
   function parts(a, x) {
     const skin = F.AV.skin[a.s % 6],
@@ -204,7 +206,7 @@
     a = F.avValid(a) ? a : F.AV_DEFAULT;
     const fit = x.fit || "ringel",
       c = /^#[0-9a-f]{6}$/i.test(x.shirt || "") ? x.shirt : "#ff4f3c";
-    const P = parts(Object.assign({}, a, { lash: x.lash, old: x.old }), x),
+    const P = parts(Object.assign({}, a, { lash: x.lash, old: x.old, look: x.look }), x),
       sleeve = fit === "ringel" || fit === "weste" || fit === "overall" ? "#fff" : fit === "schuerze" ? c : F.shade(c, 0.06);
     const pants = x.pants || "#2b57a6";
     const legs = LONG[fit]
@@ -214,17 +216,22 @@
     const pose = x.pose || (x.prop ? "hold" : "wave");
     const pr = x.prop && PROP[x.prop] ? PROP[x.prop]() : "";
     // Körper strecken: Schultern bleiben bei y = 24, Hände und Gegenstände ohne Verzerrung danach setzen
-    const SX = 1.06,
-      SY = 1.32,
+    // Statur je Figur: x.b = [Breite, Höhe, Kopf, Neigung in Grad]
+    const [bw, bh, bk, lean] = x.b || [1, 1, 1, 0];
+    const SX = 1.06 * bw,
+      SY = 1.32 * bh,
       by = y => 24 + (y - 24) * SY;
-    const armL = arm("M-27 38Q-48 50-42 64Q-38 71-30 70", sleeve);
+    // Linker Arm: Hand an der Hüfte (Standard), hängend oder mit Faust in der Seite
+    const [ld, lx, ly] = { down: ["M-27 38Q-40 54-39 78", -39, 82], hip: ["M-27 38L-56 58L-34 72", -33, 72] }[x.armL] || ["M-27 38Q-48 50-42 64Q-38 71-30 70", -30, 70];
+    const armL = arm(ld, sleeve);
     const R = pose === "hold" ? [54, 56, "M29 38Q42 46 52 56"] : [56, 14, "M29 38Q50 38 56 18"];
     const hx = R[0] * SX,
       hy = by(R[1]);
     const cape = x.cape ? p("M-26 28Q-58 80-50 116Q-20 124 1 116Q30 124 54 116Q58 80 28 28Z", x.cape) : "";
-    const HEAD = g => `<g transform="translate(0.300 7) scale(.77)">${g}</g>`;
+    const HEAD = g => `<g transform="translate(0.300 7) scale(${(0.77 * bk).toFixed(3)})">${g}</g>`;
     const B = g => `<g transform="translate(0 ${(24 - 24 * SY).toFixed(2)}) scale(${SX} ${SY})">${g}</g>`;
-    return `<ellipse cx="3" cy="163" rx="46" ry="9" fill="#2a1a30" opacity=".28"/>${B(cape)}${HEAD(P.back)}${B(legs + boots + armL)}${hand(-31, by(70), P.skin)}${vol("M-10 16H12V36Q1 46-10 36Z", P.skin, sh("M-14 12H16V32Q1 40-14 31Z", 0.28))}${B((OUTFIT[fit] || OUTFIT.ringel)(c))}${x.scarf ? p("M-22 25Q1 41 24 25L22 38Q1 52-20 38Z", x.scarf) + p("M12 40L24 64L12 66L4 44Z", x.scarf) : ""}${x.pet ? parrot() : ""}${HEAD(P.head)}${B(arm(R[2], sleeve))}${pr ? at(hx.toFixed(1), hy.toFixed(1), 1, pr) : ""}${hand(hx, hy, P.skin)}`;
+    const lift = 164 - by(130); // Füße bleiben am Boden, der Kopf wandert
+    return `<ellipse cx="3" cy="163" rx="${(46 * bw).toFixed(1)}" ry="9" fill="#2a1a30" opacity=".28"/><g transform="translate(0 ${lift.toFixed(1)}) rotate(${lean} 0 ${by(130).toFixed(1)})">${B(cape)}${HEAD(P.back)}${B(legs + boots + armL)}${hand(lx * SX, by(ly), P.skin)}${vol("M-10 16H12V36Q1 46-10 36Z", P.skin, sh("M-14 12H16V32Q1 40-14 31Z", 0.28))}${B((OUTFIT[fit] || OUTFIT.ringel)(c))}${x.scarf ? p("M-22 25Q1 41 24 25L22 38Q1 52-20 38Z", x.scarf) + p("M12 40L24 64L12 66L4 44Z", x.scarf) : ""}${x.pet ? at((-26 * (bw - 1)).toFixed(1), 0, 1, parrot()) : ""}${HEAD(P.head)}${B(arm(R[2], sleeve))}${pr ? at(hx.toFixed(1), hy.toFixed(1), bh.toFixed(2), pr) : ""}${hand(hx, hy, P.skin)}</g>`;
   };
   F.figure = (a, x = {}, h = 160) =>
     `<svg class="fig" width="${Math.round(h * 0.62)}" height="${h}" viewBox="-76 -78 172 252" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${F.figureG(a, x)}</svg>`;
@@ -236,61 +243,62 @@
     bg = /^#[0-9a-f]{6}$/i.test(bg) ? bg : "#25a5e8";
     const id = "fc" + ++UID;
     const x = Object.assign({}, extra, { mood });
-    const P = parts(Object.assign({}, a, { lash: x.lash, old: x.old }), x),
+    const P = parts(Object.assign({}, a, { lash: x.lash, old: x.old, look: x.look }), x),
       c = /^#[0-9a-f]{6}$/i.test(extra.shirt || "") ? extra.shirt : "#ff4f3c";
     const body = (OUTFIT[extra.fit] || (extra.shirt ? OUTFIT.hemd : OUTFIT.ringel))(c);
     return `<svg class="face" width="${size}" height="${size}" viewBox="-61 -92 124 124" aria-hidden="true"><clipPath id="${id}"><circle cx="1" cy="-30" r="62"/></clipPath><g clip-path="url(#${id})"><path d="M-70-100H70V40H-70Z" fill="${bg}"/><path d="M1-30L-90-70V-110H-40ZM1-30L0-120H50ZM1-30L90-70V-20ZM1-30L-90-10V30Z" fill="#fff" opacity=".18"/>${P.back}${arm("M-27 40Q-44 50-42 70", extra.fit === "hemd" || extra.shirt ? c : "#fff")}${arm("M29 40Q46 50 44 70", extra.fit === "hemd" || extra.shirt ? c : "#fff")}${body}${P.head}</g></svg>`;
   };
 
   /* ---------- Besetzung der Story ----------
-     Aussehen je Boss und Figur: av = Gesicht, übrige Felder wie F.figureG */
+     Aussehen je Boss und Figur: av = Gesicht, b = Statur, look = Zug um den Mund, armL = linker Arm, übrige Felder wie F.figureG */
   const A = (s, h, hc, g = 0, b = 0, e = 0) => ({ s, h, hc, g, b, e });
   F.CAST = {
-    "A1.1": { av: A(1, 0, 4, 0, 2, 1), hat: 1, fit: "mantel", shirt: "#2f6fc2", prop: "keys" },
-    "A1.2": { av: A(4, 2, 5), old: 1, lash: 1, hat: 6, hatC: "#ff9a1e", fit: "schuerze", shirt: "#18a79b", prop: "tea", earring: 1 },
-    "A1.3": { av: A(2, 1, 0, 0, 3), hat: 9, hatC: "#e8372c", fit: "weste", shirt: "#8f4fc9", prop: "coins" },
-    "A1.4": { av: A(0, 4, 6, 1, 0, 1), old: 1, lash: 1, fit: "kleid", shirt: "#e8372c", prop: "lamp", scarf: "#ffc524" },
-    "A1.5": { av: A(1, 9, 3, 0, 1, 1), hat: 8, hatC: "#2fa84f", fit: "ringel", shirt: "#2f6fc2", prop: "oar", pants: "#8a5a2c" },
-    "A1.6": { av: A(3, 6, 0), lash: 1, hat: 3, fit: "mantel", shirt: "#1d3a72", prop: "map" },
-    "A2.1": { av: A(0, 6, 3, 2, 0, 2), lash: 1, hat: 4, fit: "weste", shirt: "#6a8f3a", prop: "glass", pet: 1 },
-    "A2.2": { av: A(1, 8, 2, 0, 2), hat: 9, hatC: "#2fa84f", fit: "overall", shirt: "#2f6fc2", prop: "apple" },
-    "A2.3": { av: A(3, 5, 0), lash: 1, hat: 6, hatC: "#25b7ff", fit: "kleid", shirt: "#8f4fc9", prop: "coins", earring: 1 },
-    "A2.4": { av: A(0, 7, 6, 0, 3), old: 1, hat: 8, hatC: "#fff6e2", fit: "overall", shirt: "#c98a40", prop: "vane" },
-    "A2.5": { av: A(1, 3, 4), lash: 1, hat: 9, hatC: "#ffb01e", fit: "schuerze", shirt: "#f2a900", prop: "honey" },
-    "A2.6": { av: A(2, 1, 5, 1, 2), old: 1, fit: "weste", shirt: "#7a3fb0", prop: "lamp", scarf: "#ff5a3c" },
-    "B1.1": { av: A(1, 7, 5, 0, 2, 1), old: 1, hat: 2, fit: "mantel", shirt: "#ffb01e", prop: "vane" },
-    "B1.2": { av: A(2, 5, 1), lash: 1, hat: 3, fit: "mantel", shirt: "#16827a", prop: "paper" },
-    "B1.3": { av: A(0, 0, 1, 0, 2), hat: 15, fit: "overall", shirt: "#e8372c", prop: "wrench" },
-    "B1.4": { av: A(3, 3, 4), lash: 1, hat: 11, fit: "hemd", shirt: "#1b6f8f", prop: "lamp", pants: "#13506a" },
-    "B1.5": { av: A(1, 1, 4, 1, 1), hat: 13, fit: "ringel", shirt: "#2fa84f", prop: "radio" },
-    "B1.6": { av: A(0, 6, 6, 0, 0, 1), old: 1, lash: 1, hat: 7, hatC: "#1d3a72", fit: "mantel", shirt: "#1d3a72", prop: "glass" },
-    "B2.1": { av: A(4, 4, 0), lash: 1, fit: "mantel", shirt: "#b3264a", prop: "paper", earring: 1 },
-    "B2.2": { av: A(1, 7, 5, 0, 3), old: 1, fit: "robe", shirt: "#8a1f3c", prop: "gavel" },
-    "B2.3": { av: A(2, 5, 0, 2), lash: 1, hat: 15, fit: "overall", shirt: "#ff8a1e", prop: "wrench" },
-    "B2.4": { av: A(5, 0, 0, 2, 3), fit: "weste", shirt: "#33415f", prop: "quill" },
-    "B2.5": { av: A(0, 3, 0, 1, 0, 1), lash: 1, fit: "robe", shirt: "#2b3a8f", prop: "glass" },
-    "B2.6": { av: A(1, 1, 5, 2), old: 1, hat: 10, hatC: "#33415f", fit: "mantel", shirt: "#33415f", prop: "book" },
-    "C1.1": { av: A(0, 0, 5, 0, 2, 1), old: 1, hat: 14, hatC: "#6a74a8", fit: "robe", shirt: "#6a74a8", prop: "lamp" },
-    "C1.2": { av: A(4, 3, 0), lash: 1, hat: 12, fit: "kleid", shirt: "#d6348a", prop: "mic", earring: 1 },
-    "C1.3": { av: A(1, 7, 6, 1, 2), old: 1, fit: "robe", shirt: "#6b3f1e", prop: "book" },
-    "C1.4": { av: A(3, 2, 4), lash: 1, hat: 12, fit: "schuerze", shirt: "#2fa84f", prop: "flower" },
-    "C1.5": { av: A(5, 8, 5, 0, 2), old: 1, hat: 3, fit: "mantel", shirt: "#4a4470", prop: "lamp" },
-    "C1.6": { av: A(2, 4, 6), old: 1, lash: 1, fit: "robe", shirt: "#16827a", prop: "staff", earring: 1 },
-    "end:A1": { av: A(1, 7, 5, 0, 3, 1), old: 1, hat: 3, fit: "mantel", shirt: "#c8302a", prop: "cane", pet: 1 },
-    "end:A2": { av: A(0, 5, 0, 2), lash: 1, hat: 10, hatC: "#4a4458", fit: "mantel", shirt: "#4a4458", prop: "paper", scarf: "#8f4fc9" },
-    "end:B1": { av: A(2, 3, 0, 0, 2), hat: 7, hatC: "#5a1f2c", fit: "mantel", shirt: "#8a1f2c", prop: "glass", pet: 1 },
-    "end:B2": { av: A(0, 2, 6, 1, 3), old: 1, hat: 10, hatC: "#1f5a4a", fit: "mantel", shirt: "#1f5a4a", prop: "book" },
-    "end:C1": { av: A(0, 5, 5), old: 1, lash: 1, fit: "mantel", shirt: "#2a2440", prop: "cane", cape: "#8f1f5a", scarf: "#ff4f8a", earring: 1 },
-    tomas: { av: A(2, 7, 6, 0, 2, 1), old: 1, hat: 1, fit: "ringel", shirt: "#2f6fc2", prop: "staff", pants: "#6b4a2c" },
-    marlen: { av: A(1, 6, 4, 1, 0, 2), lash: 1, hat: 4, fit: "weste", shirt: "#18a79b", prop: "map" },
-    crane: { av: A(0, 5, 5), old: 1, lash: 1, fit: "mantel", shirt: "#2a2440", prop: "cane", cape: "#8f1f5a", scarf: "#ff4f8a", earring: 1 },
-    bo: { av: A(4, 2, 0, 1), lash: 1, hat: 13, fit: "hemd", shirt: "#ff9a1e", prop: "radio" }
+    "A1.1": { av: A(1, 0, 4, 0, 2, 1), b: [1.12, 0.98, 1, 0], look: "smirk", armL: "down", hat: 1, fit: "mantel", shirt: "#2f6fc2", prop: "keys" },
+    "A1.2": { av: A(4, 2, 5), b: [1.16, 0.9, 1.02, 0], armL: "hip", old: 1, lash: 1, hat: 6, hatC: "#ff9a1e", fit: "schuerze", shirt: "#18a79b", prop: "tea", earring: 1 },
+    "A1.3": { av: A(2, 1, 0, 0, 3), b: [0.92, 1.06, 0.96, 0], look: "smirk", armL: "hip", hat: 9, hatC: "#e8372c", fit: "weste", shirt: "#8f4fc9", prop: "coins" },
+    "A1.4": { av: A(0, 4, 6, 1, 0, 1), b: [0.92, 0.88, 1, 4], look: "flat", old: 1, lash: 1, fit: "kleid", shirt: "#e8372c", prop: "lamp", scarf: "#ffc524" },
+    "A1.5": { av: A(1, 9, 3, 0, 1, 1), b: [1.1, 1.08, 0.94, 0], armL: "down", hat: 8, hatC: "#2fa84f", fit: "ringel", shirt: "#2f6fc2", prop: "oar", pants: "#8a5a2c" },
+    "A1.6": { av: A(3, 6, 0), b: [0.94, 1.06, 0.94, 0], look: "flat", armL: "down", lash: 1, hat: 3, fit: "mantel", shirt: "#1d3a72", prop: "map" },
+    "A2.1": { av: A(0, 6, 3, 2, 0, 2), b: [0.92, 1, 0.96, 0], look: "smirk", armL: "hip", lash: 1, hat: 4, fit: "weste", shirt: "#6a8f3a", prop: "glass", pet: 1 },
+    "A2.2": { av: A(1, 8, 2, 0, 2), b: [1.2, 1, 0.98, 0], armL: "hip", hat: 9, hatC: "#2fa84f", fit: "overall", shirt: "#2f6fc2", prop: "apple" },
+    "A2.3": { av: A(3, 5, 0), b: [1.02, 0.96, 0.98, 0], look: "smirk", armL: "hip", lash: 1, hat: 6, hatC: "#25b7ff", fit: "kleid", shirt: "#8f4fc9", prop: "coins", earring: 1 },
+    "A2.4": { av: A(0, 7, 6, 0, 3), b: [1.06, 0.88, 1.02, 4], look: "flat", armL: "down", old: 1, hat: 8, hatC: "#fff6e2", fit: "overall", shirt: "#c98a40", prop: "vane" },
+    "A2.5": { av: A(1, 3, 4), b: [0.92, 1.04, 0.95, 0], armL: "down", lash: 1, hat: 9, hatC: "#ffb01e", fit: "schuerze", shirt: "#f2a900", prop: "honey" },
+    "A2.6": { av: A(2, 1, 5, 1, 2), b: [0.9, 1.08, 0.96, 3], look: "flat", old: 1, fit: "weste", shirt: "#7a3fb0", prop: "lamp", scarf: "#ff5a3c" },
+    "B1.1": { av: A(1, 7, 5, 0, 2, 1), b: [1.1, 0.96, 1, 3], look: "frown", armL: "down", old: 1, hat: 2, fit: "mantel", shirt: "#ffb01e", prop: "vane" },
+    "B1.2": { av: A(2, 5, 1), b: [0.94, 1.06, 0.94, 0], look: "flat", armL: "hip", lash: 1, hat: 3, fit: "mantel", shirt: "#16827a", prop: "paper" },
+    "B1.3": { av: A(0, 0, 1, 0, 2), b: [1.24, 1.04, 0.94, 0], look: "frown", armL: "hip", hat: 15, fit: "overall", shirt: "#e8372c", prop: "wrench" },
+    "B1.4": { av: A(3, 3, 4), b: [0.96, 1.1, 0.92, 0], look: "smirk", armL: "down", lash: 1, hat: 11, fit: "hemd", shirt: "#1b6f8f", prop: "lamp", pants: "#13506a" },
+    "B1.5": { av: A(1, 1, 4, 1, 1), b: [0.92, 0.96, 1, 0], armL: "down", hat: 13, fit: "ringel", shirt: "#2fa84f", prop: "radio" },
+    "B1.6": { av: A(0, 6, 6, 0, 0, 1), b: [0.98, 1.08, 0.92, 0], look: "frown", armL: "down", old: 1, lash: 1, hat: 7, hatC: "#1d3a72", fit: "mantel", shirt: "#1d3a72", prop: "glass" },
+    "B2.1": { av: A(4, 4, 0), b: [0.88, 1.12, 0.9, 0], look: "flat", armL: "hip", lash: 1, fit: "mantel", shirt: "#b3264a", prop: "paper", earring: 1 },
+    "B2.2": { av: A(1, 7, 5, 0, 3), b: [1.2, 0.98, 0.98, 0], look: "frown", armL: "down", old: 1, fit: "robe", shirt: "#8a1f3c", prop: "gavel" },
+    "B2.3": { av: A(2, 5, 0, 2), b: [1.04, 0.98, 0.96, 0], look: "smirk", armL: "hip", lash: 1, hat: 15, fit: "overall", shirt: "#ff8a1e", prop: "wrench" },
+    "B2.4": { av: A(5, 0, 0, 2, 3), b: [0.94, 1.12, 0.9, 0], look: "smirk", armL: "down", fit: "weste", shirt: "#33415f", prop: "quill" },
+    "B2.5": { av: A(0, 3, 0, 1, 0, 1), b: [0.86, 1.1, 0.92, 0], look: "flat", armL: "down", lash: 1, fit: "robe", shirt: "#2b3a8f", prop: "glass" },
+    "B2.6": { av: A(1, 1, 5, 2), b: [0.88, 1.08, 0.92, 2], look: "frown", armL: "down", old: 1, hat: 10, hatC: "#33415f", fit: "mantel", shirt: "#33415f", prop: "book" },
+    "C1.1": { av: A(0, 0, 5, 0, 2, 1), b: [0.92, 1.08, 0.95, 5], look: "flat", armL: "down", old: 1, hat: 14, hatC: "#6a74a8", fit: "robe", shirt: "#6a74a8", prop: "lamp" },
+    "C1.2": { av: A(4, 3, 0), b: [0.94, 1.1, 0.9, 0], armL: "hip", lash: 1, hat: 12, fit: "kleid", shirt: "#d6348a", prop: "mic", earring: 1 },
+    "C1.3": { av: A(1, 7, 6, 1, 2), b: [1.16, 0.94, 1, 3], look: "flat", armL: "down", old: 1, fit: "robe", shirt: "#6b3f1e", prop: "book" },
+    "C1.4": { av: A(3, 2, 4), b: [1.02, 1, 0.95, 0], look: "smirk", armL: "hip", lash: 1, hat: 12, fit: "schuerze", shirt: "#2fa84f", prop: "flower" },
+    "C1.5": { av: A(5, 8, 5, 0, 2), b: [1.12, 1.12, 0.9, 0], look: "frown", armL: "down", old: 1, hat: 3, fit: "mantel", shirt: "#4a4470", prop: "lamp" },
+    "C1.6": { av: A(2, 4, 6), b: [0.86, 1, 0.96, 4], look: "smirk", armL: "down", old: 1, lash: 1, fit: "robe", shirt: "#16827a", prop: "staff", earring: 1 },
+    "end:A1": { av: A(1, 7, 5, 0, 3, 1), b: [1.32, 0.94, 1.02, -2], look: "smirk", armL: "hip", old: 1, hat: 3, fit: "mantel", shirt: "#c8302a", prop: "cane", pet: 1 },
+    "end:A2": { av: A(0, 5, 0, 2), b: [0.8, 1.2, 0.86, 0], look: "flat", armL: "down", lash: 1, hat: 10, hatC: "#4a4458", fit: "mantel", shirt: "#4a4458", prop: "paper", scarf: "#8f4fc9" },
+    "end:B1": { av: A(2, 3, 0, 0, 2), b: [1.36, 1.16, 0.92, 0], look: "frown", armL: "hip", hat: 7, hatC: "#5a1f2c", fit: "mantel", shirt: "#8a1f2c", prop: "glass", pet: 1 },
+    "end:B2": { av: A(0, 2, 6, 1, 3), b: [0.82, 1.1, 0.94, 6], look: "smirk", armL: "down", old: 1, hat: 10, hatC: "#1f5a4a", fit: "mantel", shirt: "#1f5a4a", prop: "book" },
+    "end:C1": { av: A(0, 5, 5), b: [0.86, 1.2, 0.84, 0], look: "smirk", armL: "down", old: 1, lash: 1, fit: "mantel", shirt: "#2a2440", prop: "cane", cape: "#8f1f5a", scarf: "#ff4f8a", earring: 1 },
+    tomas: { av: A(2, 7, 6, 0, 2, 1), b: [1.12, 0.94, 1.02, 4], look: "smirk", armL: "down", old: 1, hat: 1, fit: "ringel", shirt: "#2f6fc2", prop: "staff", pants: "#6b4a2c" },
+    marlen: { av: A(1, 6, 4, 1, 0, 2), b: [0.9, 1.08, 0.92, 0], look: "smirk", armL: "hip", lash: 1, hat: 4, fit: "weste", shirt: "#18a79b", prop: "map" },
+    crane: { av: A(0, 5, 5), b: [0.86, 1.2, 0.84, 0], look: "smirk", armL: "down", old: 1, lash: 1, fit: "mantel", shirt: "#2a2440", prop: "cane", cape: "#8f1f5a", scarf: "#ff4f8a", earring: 1 },
+    bo: { av: A(4, 2, 0, 1), b: [0.98, 0.98, 0.96, 0], armL: "down", lash: 1, hat: 13, fit: "hemd", shirt: "#ff9a1e", prop: "radio" }
   };
   const NPC = [["weste", "#2f6fc2"], ["hemd", "#2fa84f"], ["ringel", "#8f4fc9"], ["mantel", "#16827a"], ["hemd", "#ff8a1e"], ["overall", "#e8372c"]];
   const castOf = key => {
     if (F.CAST[key]) return F.CAST[key];
     const [fit, shirt] = NPC[F.hash("fit:" + key) % NPC.length];
-    return { av: F.avFromSeed("npc:" + key), fit, shirt };
+    const h = F.hash("statur:" + key);
+    return { av: F.avFromSeed("npc:" + key), fit, shirt, b: [0.9 + (h % 5) * 0.06, 0.94 + (h % 4) * 0.05, 0.95, 0], look: ["smirk", "", "flat"][h % 3], armL: ["down", "hip", ""][h % 3] };
   };
   F.castFace = (key, bg, mood, size) => {
     const c = castOf(key);
