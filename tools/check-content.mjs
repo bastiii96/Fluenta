@@ -158,7 +158,7 @@ for (const s of curr) {
     if (!ok) E(S, `Einheit ${ref} existiert nicht`);
   }
   const n = (s.units || []).length;
-  if (n < 5 || n > 10) H(S, `${n} Pflicht-Einheiten (Ziel 5–10)`);
+  if (n < 5 || n > 12) H(S, `${n} Pflicht-Einheiten (Ziel 5–12)`);
 }
 
 /* Story (docs/11): jede Stufe braucht Insel, Boss, Fundstück und zwei Logbuchseiten; Personen müssen existieren */

@@ -1337,6 +1337,10 @@ p.warn {
     padding-top: 10px;
     padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   }
+  .ls-body .play {
+    width: 80px;
+    height: 80px;
+  }
   .ls-body .prompt.big {
     padding: 6px 12px 9px;
     font-size: 27px;

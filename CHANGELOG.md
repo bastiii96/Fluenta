@@ -4,6 +4,15 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.8.0] – 24.12.2026
+### Neu
+- **A2 ist gefüllt:** 473 neue Wörter in 25 Themensets (`vocab-a2.js`), jede A2-Insel hat jetzt 10 bis 12 Einheiten.
+- Acht Grammatikthemen (`grammar-a-3.js`): Ort, like/would like (A1); unregelmäßige Verben, Adverbien, to do/doing, Richtung, Artikel, if/when (A2). Je 10 Aufgaben.
+- Zehn Texte (`reading-2.js`), davon sieben zum Hören: die ersten Hörtexte der App.
+- Weitere richtige Antworten für rund 200 neue Wörter (`accept.js`).
+### Tests
+- Fingerabdruck bewusst neu gesetzt (neue Inhalte im Lernpfad A1/A2). `check-content`: Ziel je Stufe jetzt 5 bis 12 Einheiten.
+
 ## [2.7.1] – 24.12.2026
 ### Geändert
 - Jede Figur der Story hat eigene Statur, Haltung und Miene, am deutlichsten die fünf Endbosse und Tomás.
