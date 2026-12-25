@@ -58,6 +58,7 @@
           F.League.rollover();
           if (F.$("#lesson").hidden) F.render();
         }
+        F.League.sync(); // anderes Gerät weitergelernt? (B-083)
       }
     });
   }

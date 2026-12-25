@@ -32,7 +32,7 @@ text:`I live in a small town by the sea. There is an old church in the centre, a
 There isn't a cinema, but there is a small theatre behind the library. The train station is near the harbour. You can walk from the station to the beach in ten minutes.
 There are a lot of tourists in summer. In winter, it is very quiet. I like it then!`,
 q:[
-{id:"r:r-a1-10:0",q:"What is there not in the town?",o:["A cinema","A theatre","A library"],w:["","Es gibt ein kleines Theater.","Das Theater ist hinter der Bibliothek."]},
+{id:"r:r-a1-10:0",q:"What isn't there in the town?",o:["A cinema","A theatre","A library"],w:["","Es gibt ein kleines Theater.","Das Theater ist hinter der Bibliothek."]},
 {id:"r:r-a1-10:1",q:"Where are the cafés?",o:["Next to the church","Near the station","On the beach"],w:["","Am Bahnhof ist der Hafen.","Vom Strand steht das nicht da."]},
 {id:"r:r-a1-10:2",q:"When does the writer like the town best?",o:["In winter","In summer","In spring"],w:["","Im Sommer sind viele Touristen da.","Der Frühling kommt nicht vor."]}
 ]},

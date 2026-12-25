@@ -7,7 +7,7 @@ tip:"Nach when, until, before, after und as soon as steht Present Simple, auch w
 rule:`Im Zeitsatz steht kein will, obwohl es um die Zukunft geht. Das will steht nur im Hauptsatz.
 + I'll call you when I get home.
 - I'll call you when I will get home.
-Dasselbe gilt für until (bis), before, after, as soon as (sobald) und while.
+Dasselbe gilt für until (bis), before, after, as soon as (sobald) und while. Muss etwas erst fertig sein, passt auch Present Perfect: after I have finished.
 + We'll wait until the rain stops.
 + As soon as she arrives, we'll start.
 until oder by? until = die ganze Zeit bis dahin, by = spätestens bis.
@@ -24,7 +24,7 @@ items:[
 {id:"b1-time:6",g:"Wait here until I ___ (be) ready.",a:["am","'m"],tr:[["^will be$","Nach until kein will: until I am ready."],["^be$","Hier braucht be eine Form: I am."]]},
 {id:"b1-time:7",s:"I will help you after I have finished this",de:"Ich helfe dir, wenn ich das hier fertig habe.",alt:["After I have finished this I will help you"]},
 {id:"b1-time:8",e:"I'll finish the work until Friday, not later.",x:4,f:"by",why:"Eine Frist (spätestens) steht mit by: by Friday."},
-{id:"b1-time:9",t:"Ich rufe dich an, wenn ich zu Hause bin.",a:["I'll call you when I'm at home","I'll call you when I'm home","I'll phone you when I'm at home","I'll phone you when I'm home","I'll ring you when I'm at home","I'll call you when I get home","I will call you when I am at home","I will call you when I am home"],tr:[["when I will","Nach when kein will: when I'm at home."],["\\bif\\b","if = falls. Du kommst sicher nach Hause: when."]]}
+{id:"b1-time:9",t:"Ich rufe dich an, wenn ich zu Hause bin.",a:["I'll call you when I'm at home","I'll call you when I'm home","I'll phone you when I'm at home","I'll phone you when I'm home","I'll ring you when I'm at home","I'll call you when I get home","I will call you when I am at home","I will call you when I am home","I'll phone you when I get home","I'll ring you when I get home","I'll ring you when I'm home","When I'm home, I'll call you","When I'm at home, I'll call you","When I get home, I'll call you"],tr:[["when I will","Nach when kein will: when I'm at home."],["\\bif\\b","if = falls. Du kommst sicher nach Hause: when."]]}
 ]},
 {id:"b1-indq", lv:"B1", title:"Höflich fragen: Could you tell me where ...?",
 tip:"Nach Could you tell me ... und Do you know ... steht die normale Satzstellung: ... where the station is.",
@@ -85,7 +85,7 @@ Gleichzeitig oder als Grund: -ing.
 + Not knowing what to say, he kept quiet.
 Vorher abgeschlossen: having + Partizip.
 + Having missed the last boat, we stayed the night.
-Passiv: das dritte Partizip allein.
+Passiv: die dritte Form (Partizip) allein.
 + Built in 1887, the lighthouse is still in use.
 Das Subjekt muss in beiden Teilen dasselbe sein.
 - Walking along the beach, the sun went down.
@@ -93,14 +93,14 @@ Das Subjekt muss in beiden Teilen dasselbe sein.
 ! Nach while, when, before, after und since geht es genauso: While waiting, I read the paper.`,
 items:[
 {id:"c1-part:0",m:"___ the report, she put it back in the drawer.",o:["Having read","Having been read","Have read","To have read"],w:["","Passiv: So wäre sie selbst gelesen worden.","Ohne Subjekt braucht es die -ing-Form: Having.","to have read drückt keine Reihenfolge aus."],de:"Nachdem sie den Bericht gelesen hatte, legte sie ihn in die Schublade zurück."},
-{id:"c1-part:1",m:"Not ___ to wake the baby, he took off his shoes.",o:["wanting","wanted","having want","to want"],w:["","Grund, aktiv: -ing-Form.","having braucht das dritte Partizip, und es passiert gleichzeitig.","Der Grund steht mit -ing."],de:"Da er das Baby nicht wecken wollte, zog er die Schuhe aus."},
+{id:"c1-part:1",m:"Not ___ to wake the baby, he took off his shoes.",o:["wanting","wanted","having want","to want"],w:["","Grund, aktiv: -ing-Form.","having braucht die dritte Form, und es passiert gleichzeitig.","Der Grund steht mit -ing."],de:"Da er das Baby nicht wecken wollte, zog er die Schuhe aus."},
 {id:"c1-part:2",m:"___ in a hurry, the letter was full of mistakes.",o:["Written","Writing","Having written","Wrote"],w:["","Der Brief schreibt nicht selbst: Passiv.","Der Brief hat nichts geschrieben.","Nur das dritte Partizip verkürzt den Satz."],de:"In Eile geschrieben, war der Brief voller Fehler."},
-{id:"c1-part:3",m:"Which sentence is correct? ___",o:["Opening the door, I heard a noise.","Opening the door, a noise was heard.","Opening the door, there was a noise.","Opening the door, the phone rang."],w:["","Das Geräusch öffnet keine Tür.","there kann keine Tür öffnen.","Das Telefon öffnet keine Tür."]},
+{id:"c1-part:3",m:"Which sentence is correct? ___",o:["Opening the door, I saw her.","Opening the door, it was cold.","Opening the door, the phone rang."],w:["","it kann keine Tür öffnen.","Das Telefon öffnet keine Tür."]},
 {id:"c1-part:4",m:"While ___ for the bus, I met an old friend.",o:["waiting","waited","having waited","I waiting"],w:["","Nach while in der Kurzform: -ing.","having waited wäre schon vorbei.","Entweder while waiting oder while I was waiting."],de:"Während ich auf den Bus wartete, traf ich eine alte Freundin."},
 {id:"c1-part:5",g:"___ (live) abroad for years, he found it hard to settle down again.",a:["Having lived"],tr:[["^living$","Es war vorher und dauerte an: Having lived."],["^lived$","Aktiv und vorher: Having lived."]]},
 {id:"c1-part:6",g:"___ (see) from above, the island looks like a whale.",a:["Seen"],tr:[["^seeing$","Die Insel sieht nicht, sie wird gesehen: Seen."],["^saw$","Partizip von see: seen."]]},
 {id:"c1-part:7",s:"Having lost our map we had to ask for directions",de:"Da wir unsere Karte verloren hatten, mussten wir nach dem Weg fragen."},
-{id:"c1-part:8",e:"Having spoke to both sides, she suggested a compromise.",x:1,f:"spoken",why:"having + drittes Partizip: Having spoken."},
+{id:"c1-part:8",e:"Having spoke to both sides, she suggested a compromise.",x:1,f:"spoken",why:"having + dritte Form (Partizip): Having spoken."},
 {id:"c1-part:9",t:"Da ich den Weg nicht kannte, nahm ich ein Taxi.",a:["Not knowing the way, I took a taxi","As I didn't know the way, I took a taxi","Since I didn't know the way, I took a taxi","Because I didn't know the way, I took a taxi","As I did not know the way, I took a taxi","Not knowing the way, I took a cab","Not knowing the way, I got a taxi"],tr:[["not known","Aktiv und gleichzeitig: Not knowing."],["knowing not","not steht vor dem Partizip: Not knowing."]]}
 ]},
 {id:"c1-ellip", lv:"C1", title:"Weglassen wie ein Muttersprachler: so do I, I hope so",
@@ -119,14 +119,14 @@ Beim Infinitiv bleibt nur to stehen.
 items:[
 {id:"c1-ellip:0",m:"\"I've never tried sushi.\" – \"___\"",o:["Neither have I.","So have I.","Neither I have.","I haven't too."],w:["","so steht bei bejahten Sätzen.","Hilfsverb vor Subjekt: Neither have I.","Verneint steht either: I haven't either."],de:"„Ich habe noch nie Sushi probiert.“ – „Ich auch nicht.“"},
 {id:"c1-ellip:1",m:"\"Will it rain tomorrow?\" – \"___\"",o:["I hope not.","I don't hope so.","I hope it not.","I'm not hoping."],w:["","Bei hope steht not danach: I hope not.","it ist zu viel.","Unnatürlich als kurze Antwort."],de:"„Regnet es morgen?“ – „Ich hoffe nicht.“"},
-{id:"c1-ellip:2",m:"She said she would call, and she ___.",o:["did","called it","has","would do"],w:["","it hat hier keinen Bezug.","Einfache Vergangenheit: did.","Es ist wirklich passiert: did."],de:"Sie sagte, sie würde anrufen, und das tat sie auch."},
+{id:"c1-ellip:2",m:"She said she would call, and she ___.",o:["did","called it","does","would do"],w:["","it hat hier keinen Bezug.","Einfache Vergangenheit: did.","Es ist wirklich passiert: did."],de:"Sie sagte, sie würde anrufen, und das tat sie auch."},
 {id:"c1-ellip:3",m:"I didn't want to go, but my parents ___.",o:["made me","made me to","did me","let me to"],w:["","Nach make steht kein to.","did me ergibt keinen Sinn.","let heißt erlauben, und ohne to."],de:"Ich wollte nicht hingehen, aber meine Eltern haben mich gezwungen."},
-{id:"c1-ellip:4",m:"\"Would you like to join us?\" – \"I'd love ___, thanks.\"",o:["to","it","that","so"],w:["","Statt des ganzen Infinitivs bleibt nur to.","would love to: Der Infinitiv fehlt.","so steht nach think, hope, suppose."],de:"„Möchtest du mitkommen?“ – „Sehr gern, danke.“"},
+{id:"c1-ellip:4",m:"\"Would you like to join us?\" – \"I'd love ___, thanks.\"",o:["to","joining","to do","so"],w:["","Nach would love steht to, nicht -ing.","Ohne do: Das to allein reicht.","so steht nach think, hope, suppose."],de:"„Möchtest du mitkommen?“ – „Sehr gern, danke.“"},
 {id:"c1-ellip:5",g:"\"I'm exhausted.\" – \"So ___ I.\"",a:["am"],tr:[["^do$","Im ersten Satz steht I am, also: So am I."],["^was$","Gegenwart: So am I."]]},
-{id:"c1-ellip:6",g:"He doesn't eat meat, but his wife ___.",a:["does"],tr:[["^eats$","Nicht falsch, aber natürlicher mit Hilfsverb: does."],["^do$","his wife = she: does."]]},
+{id:"c1-ellip:6",g:"He doesn't eat meat, but his wife ___.",a:["does"],tr:[["^eats$","Das Verb wird nicht wiederholt, das Hilfsverb ersetzt es: does."],["^do$","his wife = she: does."]]},
 {id:"c1-ellip:7",s:"I was not convinced and neither was the judge",de:"Ich war nicht überzeugt und der Richter auch nicht."},
 {id:"c1-ellip:8",e:"I haven't seen him, and so has my sister.",x:5,f:"neither",why:"Verneint steht neither: ... and neither has my sister."},
-{id:"c1-ellip:9",t:"„Ist der Laden offen?“ – „Ich glaube nicht.“ (Antwort übersetzen)",a:["I don't think so"],tr:[["i think not","Klingt veraltet: I don't think so."],["i don't believe$","Es fehlt so: I don't believe so. Üblicher: I don't think so."],["i think no","Verneint wird think: I don't think so."]]}
+{id:"c1-ellip:9",t:"„Ist der Laden offen?“ – „Ich glaube nicht.“ (Antwort übersetzen)",a:["I don't think so","No, I don't think so","I don't believe so"],tr:[["i think not","Klingt veraltet: I don't think so."],["i don't believe$","Es fehlt so: I don't believe so."],["i think no","Verneint wird think: I don't think so."]]}
 ]},
 {id:"c1-report", lv:"C1", title:"Verben genau anschließen: deny doing, urge sb to do",
 tip:"Jedes Verb hat sein Muster: deny doing, insist on doing, urge somebody to do, accuse somebody of doing.",

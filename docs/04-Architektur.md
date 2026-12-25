@@ -180,7 +180,7 @@ Stand 2.4.8 (Liga-Block S6, E-043). Backend: Google-Tabelle + Google Apps Script
 
 | Aufruf | Methode | App sendet | Server prüft und tut | Antwort |
 |---|---|---|---|---|
-| `ping` | GET `?a=ping` | – | – | `{ ok: true, app: "fluenta", api: 3 }` |
+| `ping` | GET `?a=ping` | – | – | `{ ok: true, app: "fluenta", api: 4 }` |
 | `board` | GET | `a=board, g, w, d` | `w` wird ignoriert; `d` = Tag für das Duell (sonst heute, Europe/Berlin) | `{ ok, board: { players, duel } }` |
 | `check` | POST | `a, g, id, key` | Schreibt nichts. Profil unbekannt → `NEED_PIN`; Schlüssel unbekannt → `AUTH` | `{ ok, pub }` |
 | `push` | POST | `a, g, id, key, state=<Spielstand als JSON-Text>` + Kurzwerte; `pin` nur solange das Profil noch nicht angelegt ist | Unbekanntes Profil: nur mit gültiger `pin` (sonst `NEED_PIN`) und nur bei < 30 Profilen in der Gruppe (sonst `FULL`). Bekanntes Profil: `key` muss passen (sonst `AUTH`); kommt trotzdem eine `pin` mit → `EXISTS`, nichts geschrieben (PIN ändern nur über `setpin`). `state` > 450.000 Zeichen → `BIG`, nichts geschrieben. Kurzwerte geprüft (unten). Duell: nur der erste Eintrag je Gruppe, Tag und Kennung. `state` nur, wenn JSON-Objekt mit derselben `id`; `pinHash`/`pinSet` werden entfernt | `{ ok, pub, board, srvRev }` (`srvRev` nur, wenn ein Spielstand gespeichert wurde) |
@@ -206,7 +206,7 @@ Alle POST-Aufrufe laufen unter einer Skript-Sperre (`LockService`, bis 20 s Wart
 
 **Text in Zellen:** Alle Blätter sind als Text formatiert; neue Blätter bekommen vorher 45 Spalten (Google legt nur 26 an). Texte werden mit Apostroph geschrieben (keine Formel, keine Umwandlung) und beim Lesen ohne führenden Apostroph verglichen (`U`). Ob Google den Apostroph in Textzellen entfernt oder stehen lässt, ist **nicht live geprüft** – der Code ist so gebaut, dass beides stimmt (Test in allen Varianten des Nachbaus). Damit das eindeutig ist, beginnen Namen nie mit `'` (wird entfernt) und Spielstand-Stücke immer mit `~`.
 
-`srvRev` (04 §11): zählt je gespeichertem Spielstand um 1 hoch, wird bei `push` und `login` zurückgegeben; die App legt den Wert je Liga im Gerätedatensatz ab (`srv`). **Noch keine Prüfung** (kommt mit B-083: Server nimmt einen Stand nur an, wenn die Basis-Revision passt).
+`srvRev` (04 §11): zählt je gespeichertem Spielstand um 1 hoch, wird bei `push` und `login` zurückgegeben; die App legt den Wert je Liga im Gerätedatensatz ab (`srv`). **Seit 2.11.0 geprüft** (B-083: `push` mit `baseRev`, bei Abweichung `CONFLICT` mit Stand und Revision; `pull` liefert den Stand an angemeldete Geräte. Ursprünglicher Plan: Server nimmt einen Stand nur an, wenn die Basis-Revision passt).
 
 `cleanup()` löscht Duell-Zeilen älter als 60 Tage, nur wenn von Hand als Zeit-Trigger eingerichtet.
 

@@ -28,7 +28,8 @@ function device(servers) {
     }
   };
   const el = () => ({ hidden: true, inert: false, classList: { add() {}, remove() {} }, appendChild() {}, remove() {}, focus() {} });
-  const document = { getElementById: el, querySelector: () => null, querySelectorAll: () => [], createElement: el, body: el(), addEventListener() {} };
+  const lesson = el();
+  const document = { getElementById: id => (id === "lesson" ? lesson : el()), querySelector: () => null, querySelectorAll: () => [], createElement: el, body: el(), addEventListener() {} };
   const net = { offline: false, delay: null, log: [] };
   async function fetch(url, o) {
     url = String(url);
@@ -59,7 +60,7 @@ function device(servers) {
   F.render = () => {};
   F.toasts = [];
   F.toast = m => F.toasts.push(m);
-  return { F, ls: localStorage, net };
+  return { F, ls: localStorage, net, lesson };
 }
 /* neues Profil auf einem Gerät anlegen und aktiv machen */
 function profile(d, name) {
@@ -272,6 +273,113 @@ T("Liga-Code wie der Server normalisiert, Einladung ebenso", async () => {
   must(d.F.ligaCfg().code === "meinegruppe", "Code: " + d.F.ligaCfg().code);
   d.F.setLigaCfg(URL_A, "!!!");
   must(d.F.ligaCfg().code === "familie", "leerer Code: " + d.F.ligaCfg().code);
+});
+
+/* ---------- B-083: zwei Geräte, ein Spielstand ---------- */
+async function pair() {
+  const d1 = device(srv);
+  d1.F.setLigaCfg(URL_A, "familie");
+  const S = profile(d1, "Ana");
+  await d1.F.League.setPin(await d1.F.pinHash("135790"));
+  const d2 = device(srv);
+  d2.F.setLigaCfg(URL_A, "familie");
+  const got = await d2.F.League.login({ pub: d1.F.devRec(S.id).pub }, await d2.F.pinHash("135790"));
+  d2.F.adoptState(got.state);
+  d2.F.League.remember(got);
+  d2.F.registerProfile();
+  await d2.F.League.push(true);
+  return [d1, d2, S.id];
+}
+const learn = (d, id, n, xp) => {
+  const F = d.F;
+  F.S.srs[id] = { s: Math.min(n, 6), d: F.today(), ok: n, ko: 0 };
+  F.S.xp.days[F.today()] = (F.S.xp.days[F.today()] || 0) + xp;
+  F.S.xp.total += xp;
+  F.save(true);
+};
+T("B-083 zweites Gerät übernimmt den neueren Stand, ohne etwas dazuzuerfinden", async () => {
+  const [d1, d2] = await pair();
+  learn(d1, "v:house", 2, 50);
+  d1.F.S.err["x"] = { n: 1 };
+  d1.F.save(true);
+  must(await d1.F.League.push(true), "Gerät 1 überträgt nicht: " + d1.F.League.lastError);
+  await d2.F.League.sync(true);
+  must(d2.F.S.srs["v:house"] && d2.F.S.xp.total === 50 && d2.F.S.err["x"], "Stand nicht übernommen: " + JSON.stringify(d2.F.S.xp));
+  delete d2.F.S.err["x"]; // auf Gerät 2 erledigt
+  learn(d2, "v:dog", 1, 10);
+  must(await d2.F.League.push(true), "Gerät 2 überträgt nicht");
+  await d1.F.League.sync(true);
+  must(!d1.F.S.err["x"] && d1.F.S.xp.total === 60, "erledigter Fehler kommt zurück oder XP falsch: " + d1.F.S.xp.total);
+});
+T("B-083 beide lernen ohne Netz: nichts geht verloren, beide enden gleich", async () => {
+  const [d1, d2] = await pair();
+  learn(d1, "v:both", 1, 10);
+  await d1.F.League.push(true);
+  await d2.F.League.sync(true);
+  const y = d1.F.addDays(d1.F.today(), -1);
+  learn(d1, "v:phone", 2, 40);
+  d1.F.S.boss["A1.1"] = "frei";
+  d1.F.S.units["u1"] = { st: 3, n: 1 };
+  d1.F.save(true);
+  learn(d2, "v:tablet", 3, 5);
+  learn(d2, "v:both", 4, 0);
+  d2.F.S.xp.days[y] = 70;
+  d2.F.S.xp.total += 70;
+  d2.F.S.boss["A1.1"] = y;
+  d2.F.S.units["u1"] = { st: 1, n: 2 };
+  d2.F.S.units["u2"] = { st: 2 };
+  d2.F.save(true);
+  must(await d1.F.League.push(true), "Gerät 1");
+  must(await d2.F.League.push(true), "Gerät 2: " + d2.F.League.status + " " + d2.F.League.lastError);
+  await d1.F.League.sync(true);
+  for (const [n, F] of [["Gerät 1", d1.F], ["Gerät 2", d2.F]]) {
+    const S = F.S;
+    must(S.srs["v:phone"] && S.srs["v:tablet"] && S.srs["v:both"].ok === 4, n + ": Karten fehlen");
+    must(S.boss["A1.1"] === y && S.units.u1.st === 3 && S.units.u1.n === 2 && S.units.u2.st === 2, n + ": Karte/Boss " + JSON.stringify([S.boss, S.units]));
+    must(S.xp.total === 120 && S.xp.days[y] === 70 && S.xp.days[F.today()] === 50, n + ": XP " + JSON.stringify(S.xp));
+  }
+  must(d1.F.toasts.concat(d2.F.toasts).some(t => /anderen Gerät/.test(t)), "keine Meldung");
+});
+T("B-083 während einer Lektion wird nichts ausgetauscht, danach nachgeholt", async () => {
+  const [d1, d2] = await pair();
+  learn(d1, "v:phone", 2, 40);
+  await d1.F.League.push(true);
+  learn(d2, "v:tablet", 2, 5);
+  d2.lesson.hidden = false;
+  const S = d2.F.S;
+  must(!(await d2.F.League.push(true)) && d2.F.S === S && !S.srs["v:phone"], "Stand während der Lektion getauscht");
+  must(d2.F.League.wait, "nicht vorgemerkt");
+  d2.lesson.hidden = true;
+  d2.F.League.resume();
+  for (let i = 0; i < 40 && !d2.F.S.srs["v:phone"]; i++) await new Promise(r => setTimeout(r, 5));
+  must(d2.F.S.srs["v:phone"] && d2.F.S.srs["v:tablet"], "nach der Lektion nicht zusammengeführt");
+});
+T("B-083 Sicherung auf neuem Gerät anmelden führt mit dem Server-Stand zusammen", async () => {
+  const [d1, , id] = await pair();
+  const alt = JSON.parse(JSON.stringify(d1.F.S));
+  learn(d1, "v:neu", 3, 30);
+  await d1.F.League.push(true);
+  const d3 = device(srv);
+  d3.F.setLigaCfg(URL_A, "familie");
+  d3.F.adoptState(alt);
+  d3.F.registerProfile();
+  learn(d3, "v:drei", 1, 5);
+  await d3.F.League.connect(await d3.F.pinHash("135790"));
+  must(d3.F.S.id === id && d3.F.S.srs["v:neu"] && d3.F.S.srs["v:drei"], "Stand verloren");
+  await d1.F.League.sync(true);
+  must(d1.F.S.srs["v:drei"], "Gerät 1 bekommt die neue Karte nicht");
+});
+T("B-091 Speichern ohne Änderung zählt keine Revision, Verlassen der App stört das andere Gerät nicht", async () => {
+  const [d1, d2] = await pair();
+  const r0 = d1.F.S.rev;
+  d1.F.save(true);
+  d1.F.save(true);
+  must(d1.F.S.rev === r0, "rev " + r0 + " → " + d1.F.S.rev);
+  await d1.F.League.push(true);
+  const s1 = d1.F.devRec(d1.F.S.id).srv;
+  await d1.F.League.push(true);
+  must(d1.F.devRec(d1.F.S.id).srv === s1, "Server-Revision ohne Änderung hochgezählt");
+  must(!(await d2.F.League.sync(true)), "Abgleich ohne Änderung");
 });
 
 let fail = 0,

@@ -135,7 +135,7 @@ vocab: [
 ["indifferent","gleichgültig","He seemed indifferent to our problems."],
 ["content","zufrieden","She was content with her quiet life."],
 ["restless","unruhig","I get restless when I sit too long."],
-["homesick","heimwehkrank","He was homesick for the first few weeks."],
+["homesick","voller Heimweh","He was homesick for the first few weeks."],
 ["nostalgic","nostalgisch","Old photos make me nostalgic."],
 ["longing","Sehnsucht","There was a longing in her voice."],
 ["peace of mind","Seelenfrieden","The insurance gives me peace of mind."],

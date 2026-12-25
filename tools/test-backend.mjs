@@ -317,12 +317,12 @@ T("Review-5 Profil einer fremden Gruppe vorab belegen: ohne ID nicht möglich", 
   must(!login(b, "neu", "opf", "666666").ok, "Kennung als ID belegt das Profil");
 });
 
-/* ---------- 04 §11: Server-Revision (Vorbereitung B-083, noch ohne Prüfung) ---------- */
+/* ---------- 04 §11: Server-Revision (B-083) ---------- */
 T("Server-Revision srvRev zählt je gespeichertem Spielstand hoch und wird zurückgegeben", () => {
   const b = load();
   const k = newKey();
   const r1 = b.post(base("pr", "familie", k, { pin: pinH("familie", "471100"), state: st("pr") }));
-  const r2 = b.post(base("pr", "familie", k, { state: st("pr") }));
+  const r2 = b.post(base("pr", "familie", k, { state: st("pr", { n: 2 }) }));
   must(r1.srvRev === 1 && r2.srvRev === 2, "srvRev falsch: " + JSON.stringify([r1.srvRev, r2.srvRev]));
   const r3 = login(b, "familie", "pr", "471100");
   must(r3.srvRev === 2, "login liefert srvRev nicht: " + r3.srvRev);
@@ -333,12 +333,47 @@ T("Server-Revision srvRev zählt je gespeichertem Spielstand hoch und wird zurü
 /* ---------- Grundfunktionen ---------- */
 T("ping, board, unbekannte Aktion, ungültiges JSON, Gruppe normalisiert", () => {
   const b = load();
-  must(b.get({ a: "ping" }).ok && b.get({ a: "ping" }).api === 3, "ping");
+  must(b.get({ a: "ping" }).ok && b.get({ a: "ping" }).api === 4, "ping");
   must(b.get({ a: "board", g: "familie" }).ok, "board");
   must(!b.post({ a: "xyz", g: "familie", id: "q", key: newKey() }).ok, "unbekannte Aktion angenommen");
   must(!b.raw("{kaputt").ok, "ungültiges JSON angenommen");
   create(b, "gn", "Meine Gruppe!", "471100");
   must(b.get({ a: "board", g: "meinegruppe" }).board.players.length === 1, "Gruppe nicht normalisiert");
+});
+
+/* ---------- B-083: Online-Spielstand ---------- */
+T("B-083 veraltete Basis: nichts überschrieben, Stand vom Server kommt zurück", () => {
+  const b = load();
+  const a = create(b, "zwei", "familie", "123456", { state: st("zwei", { n: 1 }) });
+  const k2 = newKey();
+  must(login(b, "familie", "zwei", "123456", k2).srvRev === 1, "Anmelden ohne Revision");
+  const p1 = b.post(base("zwei", "familie", a.key, { state: st("zwei", { n: 2 }), baseRev: 1 }));
+  must(p1.ok && p1.srvRev === 2, "passende Basis abgelehnt: " + JSON.stringify(p1).slice(0, 100));
+  const p2 = b.post(base("zwei", "familie", k2, { state: st("zwei", { n: 3 }), baseRev: 1, weekXP: 9999 }));
+  must(!p2.ok && p2.code === "CONFLICT" && p2.srvRev === 2 && JSON.parse(p2.state).n === 2, "Konflikt nicht gemeldet: " + JSON.stringify(p2).slice(0, 100));
+  must(b.get({ a: "board", g: "familie" }).board.players[0].weekXP === 120, "Rangliste trotz Konflikt geändert");
+  const p3 = b.post(base("zwei", "familie", k2, { state: st("zwei", { n: 4 }), baseRev: 2 }));
+  must(p3.ok && p3.srvRev === 3, "zweiter Versuch: " + JSON.stringify(p3).slice(0, 100));
+  must(b.post(base("zwei", "familie", k2, { state: st("zwei", { n: 4 }), baseRev: 3 })).srvRev === 3, "unveränderter Stand bekommt neue Revision");
+});
+T("B-083 pull und check nur mit angemeldetem Gerät", () => {
+  const b = load();
+  const a = create(b, "holen", "familie", "123456", { state: st("holen", { n: 1 }) });
+  const r = b.post({ a: "pull", g: "familie", id: "holen", key: a.key });
+  must(r.ok && r.srvRev === 1 && JSON.parse(r.state).n === 1, "pull: " + JSON.stringify(r).slice(0, 100));
+  must(b.post({ a: "check", g: "familie", id: "holen", key: a.key }).srvRev === 1, "check ohne Revision");
+  const f = b.post({ a: "pull", g: "familie", id: "holen", key: newKey() });
+  must(!f.ok && f.code === "AUTH" && !("state" in f), "fremdes Gerät bekommt den Stand");
+  must(b.post({ a: "pull", g: "andere", id: "holen", key: a.key }).code === "AUTH", "andere Gruppe bekommt den Stand");
+});
+T("B-038 Gesicht in der Rangliste, nur erlaubte Zeichen", () => {
+  const b = load();
+  const av = JSON.stringify({ s: 1, h: 2, hc: 0, bg: "#ffcc00" });
+  const a = create(b, "gesicht", "familie", "123456", { av });
+  const get = () => b.get({ a: "board", g: "familie" }).board.players[0].av;
+  must(get() === av, "Gesicht: " + get());
+  b.post(base("gesicht", "familie", a.key, { av: "<img onerror=x>" }));
+  must(get() === "", "ungültiges Gesicht gespeichert: " + get());
 });
 
 let fail = 0,

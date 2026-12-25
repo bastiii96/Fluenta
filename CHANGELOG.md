@@ -4,6 +4,22 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.11.0] – 25.12.2026
+### Neu
+- **Online-Spielstand** (B-083, E-059): Mehrere Geräte lernen am selben Profil weiter. Beim Öffnen gleicht die App ab. Haben zwei Geräte unabhängig gelernt, werden beide Stände zusammengeführt, nie überschrieben; während einer Lektion wird gewartet. Braucht die Google-Tabelle, ohne sie ändert sich nichts.
+- `Code.gs` (api 4): Prüfung der Revision (`CONFLICT`), `pull`, Gesicht in der Rangliste (B-038).
+- Einladungslink lässt sich im Profil und beim Laden eines Profils einfügen (wichtig für die iPhone-App vom Home-Bildschirm, B-094 teilweise).
+### Geändert
+- **Fairer Bosskampf** (B-122, E-060): Nach einer Niederlage bleiben die Treffer 14 Tage gültig, die Revanche fragt nur, was gefehlt hat. Nötig bleiben 80 % aller Fragen.
+- „someone/somebody“ und „sb“ zählen überall gleich, ebenso „something“ und „sth“.
+- Speichern ohne Änderung zählt keine neue Revision mehr (B-091).
+- Nach dem Endboss heißt es „Fluenta-Route B1 geschafft“ statt „Niveau abgeschlossen“: Die App ersetzt keinen Sprachtest.
+### Behoben
+- Zwei Aufgaben zu Auslassungen (C1) hatten zwei richtige Antworten; weitere übliche Antworten und kleine Sprachfehler aus der Prüfung von 2.10.0.
+- Lesbarkeit (B-121): Kontrast offener Abzeichen, Namen für Vorlesehilfen, abgeschnittene Wörter bei 320 px, Liga-Text ohne XP.
+### Tests
+- `test-backend` +3, `test-league` +5 (zwei Geräte, ohne Netz, während der Lektion, Sicherung), Rauchtest „B-121 Lesbarkeit“ und „B-122 Revanche“. Nur gegen den Nachbau geprüft, nicht gegen echtes Google (B-050).
+
 ## [2.10.0] – 25.12.2026
 ### Neu
 - **C1 ist gefüllt:** 192 neue Wörter in zwölf Themensets (`vocab-c1.js`), neun Texte, davon sechs zum Hören; jede C1-Insel hat 6 oder 7 Einheiten.
