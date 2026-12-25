@@ -560,6 +560,38 @@ const PATHS = {
       F.startVocabUnit(u);const q=F.session().queue,due=q.filter(x=>x.it&&x.type!=="pairs"&&S.srs[x.it.id]&&F.isDue(x.it.id)).length,idle=q.filter(x=>x.it&&x.type!=="pairs"&&S.srs[x.it.id]&&!F.isDue(x.it.id)).length;
       F.closeSession();return due>=8&&!idle?"ok":"fällig "+due+", nicht fällig "+idle
     }finally{const o=JSON.parse(snap);S.srs=o.s;S.day=o.d}})()`),
+  // B-120: richtige Antwort wächst höchstens auf 104 %, Serien-Hinweis einzeilig in der Szene, Belohnung bremst nicht
+  "B-120 Spielgefühl": async c => {
+    const bad = [];
+    try {
+      for (const [w, h] of [[320, 568], [360, 640], [390, 664]]) {
+        await c.size(w, h, true);
+        await c.ev(`F.runSession({mode:"practice",title:"G",queue:F.C.items.filter(i=>i.kind==="m").slice(0,2).map(i=>F.qFor(i,{type:"m"}))});0`);
+        await c.sleep(300);
+        bad.push(...(await c.ev(`(()=>{const out=[];const o=document.querySelector("#opts .opt");o.classList.add("ok");const k=o.getAnimations().flatMap(a=>a.effect.getKeyframes()).map(x=>+((/scale\\(([\\d.]+)/.exec(x.transform||"")||[])[1]||1));
+          if(!k.length||Math.max(...k)>1.04)out.push("${w}: Antwort wächst auf "+Math.max(0,...k));
+          F.toast("10 in Folge: XP × 2","serie");F.toast("5 in Folge: XP × 1,5","serie");
+          for(const t of document.querySelectorAll(".toast")){const r=t.getBoundingClientRect(),b=document.querySelector("#lsBody").getBoundingClientRect();
+            if(r.height>46)out.push("${w}: Hinweis mehrzeilig, "+Math.round(r.height)+" px");
+            if(t.scrollWidth>t.clientWidth+1||r.left<0||r.right>innerWidth)out.push("${w}: Hinweis läuft aus dem Schild");
+            if(r.bottom>b.top+1)out.push("${w}: Hinweis "+Math.round(r.bottom-b.top)+" px über der Aufgabe");
+            if(getComputedStyle(t).color==="rgb(255, 255, 255)")out.push("weiße Schrift auf Gelb");t.remove()}
+          F.closeSession();return out})()`)));
+      }
+      await c.size(390, 844, true);
+      bad.push(...(await c.ev(`(async()=>{const out=[],snap=JSON.stringify(F.S),box=document.createElement("div");
+        for(const n of ["ok","no","tap","combo5","combo10","end","perfect","level","boss","lose","hit","find","sail","coin"])F.sfx(n,3);
+        box.innerHTML='<div class="result"><i></i><div class="bigxp">+120 <small>XP</small></div></div>';document.body.appendChild(box);
+        F.revealResult(box,120,true);const x=box.querySelector(".bigxp");await new Promise(r=>setTimeout(r,120));
+        box.dispatchEvent(new Event("pointerdown"));if(x.textContent!=="+120 XP")out.push("Tipp zeigt nicht alles: "+x.textContent);
+        F.revealResult(box,120,true);await new Promise(r=>setTimeout(r,2000));if(x.textContent!=="+120 XP")out.push("XP am Ende falsch: "+x.textContent);
+        box.remove();if(JSON.stringify(F.S)!==snap)out.push("Klang ändert den Spielstand");return out})()`)));
+    } finally {
+      await c.size(390, 844, true);
+      await c.ev(`F.closeSession();F.setTab("lernen");0`);
+    }
+    return bad.length ? [...new Set(bad)].join("; ") : "ok";
+  },
   // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
   "B-060 Push+Profilwechsel": async c => {
     const r = await c.ev(`(async()=>{const out=[];const of=window.fetch;const cfg0=localStorage.getItem("fluenta.liga");

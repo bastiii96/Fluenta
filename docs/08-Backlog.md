@@ -1,7 +1,7 @@
 # 08 – Backlog
 
 Stand: 02.12.2026, Aufräum-Schritt 7 erledigt (2.4.9); vorher Schritt 5 (Audit, `10-Audit.md`). Alles, was keinem Aufräum-Schritt zugeordnet ist, bleibt bis Schritt 9 gesperrt (Feature-Sperre, `CLAUDE.md`).
-Neue Einträge über Vorlage H. Nächste freie ID: B-107.
+Neue Einträge über Vorlage H. Nächste freie ID: B-121.
 
 **Spalten:** Typ = Feature / Fix / Inhalt / Umbau („Fix (Doku)“ = nur Dokumentation, „Fix (Test)“ = nur Prüfwerkzeuge). Nutzen und Aufwand: hoch/mittel/niedrig bzw. klein/mittel/groß, grobe **Schätzung**. Priorität: Must / Should / Could / Won't. Wann: Aufräum-Schritt (S4 …) oder „nach S9“. Status: offen, sofern nicht anders angegeben.
 Quelle: A-xx / D-xx = `00-Ausgangslage.md`, K = Erfolgskriterium in `01`, E = Entscheidung in `07`.
@@ -204,4 +204,7 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | B-115 | **Erledigt 2.8.1** (24.12.2026). Startleiste bei Boss und Endboss unlesbar; nach verlorenem Boss führte der Hauptknopf direkt wieder in den Kampf. | – | – | – | – | – | – |
 | B-116 | **Erledigt 2.8.1** (24.12.2026). Zu viele Wiederholungsrunden am Stück, jetzt höchstens zwei. | – | – | – | – | – | – |
 | B-117 | **Erledigt 2.9.0** (25.12.2026). Nach B-116 blieben fällige Karten liegen; Wortschatz- und Leseeinheiten nehmen jetzt fällige Karten mit. | – | – | – | – | – | – |
+| B-118 | **Erledigt 2.10.0** (25.12.2026). Richtige Antwort war in Dialogen und Lesefragen oft klar die längste. | – | – | – | – | – | – |
+| B-119 | **Erledigt 2.10.0** (25.12.2026). Zu wenig Sprache im Zusammenhang: Wortschatz-Runden enden mit zwei Dialogen und einem Sprechsatz. | – | – | – | – | – | – |
+| B-120 | **Erledigt 2.10.0** (25.12.2026). Richtige Antwort wuchs auf 135 %, Serien-Hinweis unlesbar und über dem Beispielsatz. | – | – | – | – | – | – |
 

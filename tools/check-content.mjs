@@ -244,6 +244,20 @@ if (accept && app) {
   }
 }
 
+// B-118: Die richtige Antwort darf nicht an der Länge zu erkennen sein (höchstens 40 % klar die längste)
+{
+  const g = {};
+  for (const p of packs) {
+    for (const r of p.reads || []) for (const x of r.q || []) (g["Lesefragen " + r.lv] = g["Lesefragen " + r.lv] || []).push(x);
+    for (const d of p.dialogs || []) (g["Dialoge " + d.lv] = g["Dialoge " + d.lv] || []).push(d);
+  }
+  for (const [name, l] of Object.entries(g)) {
+    const long = l.filter(x => Array.isArray(x.o) && x.o.length > 1 && x.o[0].length >= 1.15 * Math.max(...x.o.slice(1).map(o => o.length)));
+    if (l.length >= 8 && long.length > l.length * 0.4)
+      E(name, `bei ${long.length} von ${l.length} ist die richtige Antwort klar die längste (höchstens 40 %, B-118): ${long.map(x => x.id).slice(0, 5).join(", ")}`);
+  }
+}
+
 console.log(
   `Fluenta-Inhalte (${lang}): ${packs.length} Pakete, ${topicIds.size} Grammatikthemen, ${nItems} Aufgaben, ` +
     `${vocab.size} Vokabeln, ${readIds.size} Lesetexte, ${curr.length} Stufen`

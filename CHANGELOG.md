@@ -4,6 +4,24 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.10.0] – 25.12.2026
+### Neu
+- **C1 ist gefüllt:** 192 neue Wörter in zwölf Themensets (`vocab-c1.js`), neun Texte, davon sechs zum Hören; jede C1-Insel hat 6 oder 7 Einheiten.
+- Jede Insel von A1 bis C1 hat mindestens einen Lese- und einen Hörtext (`reading-4.js`), 30 neue Dialoge für A1 und A2 (`dialogs-3.js`).
+- Sechs Grammatikthemen (`grammar-b-3.js`): Zeitpräpositionen, indirekte Fragen, ever/never/yet; Partizipien, Auslassungen, Berichten für Fortgeschrittene.
+- **Klänge aus einem Guss** (`js/feel.js`, E-058): Holz- und Glockentöne, eine Serie klingt Schritt für Schritt höher, eigene Klänge für Treffer, Boss, Level und Rundenende. Nie über Sprachausgabe oder Aufnahme.
+- Vibration auf Android, im Profil abschaltbar.
+### Geändert
+- Jede Wortschatz-Runde endet mit zwei Dialogen und einem Satz zum Nachsprechen (B-119). Wiederholungen nehmen bis zu 20 statt 15 Karten.
+- Ergebnis erscheint gestaffelt, XP zählen hoch, ein Tipp zeigt alles sofort. Konfetti nur noch bei fehlerfreier Runde, Level und Boss.
+- Weicher Übergang zwischen Aufgaben; die Karte steht still, solange eine Lektion offen ist.
+### Behoben
+- Richtige Antworten in Dialogen und Texten waren oft an der Länge zu erkennen (B-118).
+- Richtige Antwort wuchs kurz auf 135 %, der Serien-Hinweis war weiß auf Gelb und verdeckte den Beispielsatz (B-120).
+- Weitere richtige Antworten und kleine Inhaltsfehler (`accept.js`, „to crash“, „ground floor“).
+### Tests
+- `check-content` meldet zu lange richtige Antworten (B-118, mit Selbsttest); neu „B-120 Spielgefühl“. Fingerabdruck bewusst neu gesetzt (neue Inhalte, Lernlogik).
+
 ## [2.9.0] – 25.12.2026
 ### Neu
 - **B1 und B2 sind gefüllt:** 432 neue Wörter in 24 Themensets (`vocab-b1.js`, `vocab-b2.js`), jede Insel hat jetzt 7 oder 8 Pflicht-Einheiten.
