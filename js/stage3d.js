@@ -359,6 +359,12 @@
       if (this.rain) this.rain.forEach((n, i) => (n.m = tf(cam.at[0] - ((t * 14) % 18) * 0.12, i * 18 - ((t * 14) % 18), cam.at[2] + 4)));
       if (this.sparks) this.sparks.m = tf(Math.sin(t * 0.4) * 0.5, Math.sin(t * 0.6) * 0.3, 1 + Math.cos(t * 0.3) * 0.4);
       if (this.veils) this.veils.forEach(n => (n.m = tf(((n.i * 5.3 + t * 0.35) % 20) - 10, 0.5 + (n.i % 3) * 0.55, -6 + n.i * 1.35, 0, [2.1, 0.75, 0.7])));
+      if (this.env.mist) {
+        // Je näher die Kamera an der Figur, desto dichter schließt der Nebel dahinter
+        const d = Math.hypot(cam.eye[0] - cam.at[0], cam.eye[1] - cam.at[1], cam.eye[2] - cam.at[2]),
+          k = Math.min(1, Math.max(0, (d - 5) / 8));
+        this.env.range = [4.6 + 2.4 * k, 13 + 31 * k];
+      }
       this.tick && this.tick(t);
       return { cam, env: this.env, nodes: this.nodes, isles: this.isles, shore: this.shore, ship: this.boat && this.boat.wake, focus: o.focus || cam.at, reach: o.reach || 13, ink: o.ink };
     }
@@ -412,7 +418,7 @@
   /* Ankunft: Haltung und Bildausschnitt wechseln von Insel zu Insel. ax rückt die Figur aus der Mitte, die Sprechblase zeigt mit */
   const TAKES = [
     { d: 4.3, armL: "", turn: 0 },
-    { d: 3.9, ax: 0.42, dx: -0.2, dy: 0.05, armL: "open", turn: 0.12 },
+    { d: 4.6, ax: 0.2, dx: -0.2, dy: 0.05, armL: "open", turn: 0.12 },
     { d: 4.7, ax: -0.42, dx: -1.5, dy: 0.5, armL: "hip", armR: "high", turn: -0.1 },
     { d: 3.4, dx: 0.7, dy: 0, armL: "raise", turn: 0.15 },
     { d: 4.4, ax: 0.38, dx: 0.6, dy: 0.7, armL: "back", turn: -0.15 },
