@@ -604,6 +604,125 @@
 .scene-top.tall {
   height: 230px;
 }
+/* Nahaufnahme: Figur ab dem Oberschenkel, Sprechblase schließt unten an */
+.scene-top.close,
+.scene-top.haspic {
+  height: clamp(150px, 33vh, 250px);
+}
+.scene-top.haspic.short {
+  height: clamp(110px, 22vh, 180px);
+}
+.scene-top.close .actor.you {
+  right: -8px;
+  bottom: -118px;
+}
+.pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scene-act {
+  display: flex;
+  gap: 10px;
+}
+.scene-act .btn {
+  padding-inline: 14px;
+}
+.scene-act .primary {
+  flex: 1;
+}
+/* Kleines Schild auf dem Bild, Trefferfläche mindestens 44 px */
+.sc-skip {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 3;
+  padding: 5px 12px 6px;
+  border: 2.5px solid var(--k);
+  border-radius: 12px;
+  background: #fff6e2;
+  color: var(--k);
+  font: 800 13px/1.2 var(--f);
+}
+.sc-skip::after {
+  content: "";
+  position: absolute;
+  inset: -9px -6px;
+}
+.talk.onpic::before {
+  display: none;
+}
+.talk .mute {
+  margin: 4px 0 0;
+}
+.replies {
+  display: grid;
+  gap: 10px;
+}
+.btn.reply {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.25;
+}
+.btn.reply small {
+  font-weight: 600;
+  font-size: 14px;
+  opacity: 0.75;
+}
+/* Boss spricht im Kampf */
+.bsay {
+  position: absolute;
+  left: 21%;
+  bottom: 6px;
+  max-width: min(50%, 300px);
+  padding: 5px 11px 6px;
+  border: 2.5px solid var(--k);
+  border-radius: 14px 14px 4px 14px;
+  background: #fff;
+  color: var(--k);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+  z-index: 3;
+  animation: pop 0.35s ease;
+}
+.lastpage {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 3px solid var(--k);
+  border-radius: 16px;
+  background: #fffaf0;
+  color: var(--k);
+  font: 600 17px/1.45 var(--f);
+  resize: vertical;
+}
+.mypage {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 3px solid var(--k);
+  border-radius: 18px;
+  background: #fff3a8;
+}
+.mypage p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.replay {
+  display: grid;
+  justify-items: start;
+}
+.replay .link {
+  text-align: left;
+}
 .scship {
   position: absolute;
   left: 9%;
@@ -1119,4 +1238,27 @@
 /* Hüte und große Figuren dürfen über den Rahmen der Zeichnung ragen */
 .fig {
   overflow: visible;
+}
+
+/* Szenen auf niedrigen Handys: Bild kleiner, damit die Knöpfe ohne Scrollen sichtbar sind */
+@media (max-height: 650px) {
+  .scene-top.close,
+  .scene-top.haspic {
+    height: 27vh;
+  }
+}
+@media (max-height: 600px) {
+  .scene {
+    gap: 10px;
+  }
+  .scene-top.close,
+  .scene-top.haspic {
+    height: 124px;
+  }
+  .scene .talk {
+    padding: 13px 14px 10px;
+  }
+  .scene-t {
+    font-size: 17px;
+  }
 }

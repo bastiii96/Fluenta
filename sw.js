@@ -33,6 +33,7 @@ const SHELL = [
   "js/art.js",
   "js/figures.js",
   "js/chart.js",
+  "js/scenes.js",
   "js/world.js",
   "js/games.js",
   "js/views.js",

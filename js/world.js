@@ -238,7 +238,7 @@
     C1: { sky: ["#2a1c5e", "#8a6fd0"], sea: ["#352f8a", "#7ff0ea"], moon: 1 }
   };
   const lvOf = place => (F.LV.includes(place.slice(-2)) ? place.slice(-2) : place.slice(0, 2));
-  F.sceneBg = function (place, landmark = 0.92) {
+  F.sceneBg = function (place, landmark = 0.92, lx = 0) {
     const lv = lvOf(place),
       A = AIR[lv] || AIR.A1,
       T = F.actTheme(lv),
@@ -253,7 +253,7 @@
       <path d="M-600 84H1000V170H-600Z" fill="${A.sea[0]}"/><path d="M-600 84H1000v5H-600Z" fill="${A.sea[1]}" opacity=".8"/>${wave(20, 104)}${wave(150, 98)}${wave(-110, 108)}${wave(440, 104)}
       <path d="M-600 170V136Q-260 118-40 128Q120 104 400 112Q640 118 1000 134V170Z" fill="${T.grass[0]}" stroke="${K}" stroke-width="3"/><path d="M-600 139Q-260 121-40 131Q120 107 400 115Q640 121 1000 137" fill="none" stroke="${T.grass[1]}" stroke-width="4"/>
       <path d="M-600 170V152Q100 130 1000 150V170Z" fill="${T.land[0]}"/><path d="M-600 152Q100 130 1000 150" fill="none" stroke="${T.land[1]}" stroke-width="3"/>
-      ${landmark ? at(place.startsWith("end:") ? 214 : 232, 126, landmark, F.landmark(place)) : ""}${at(360, 134, 0.62, N[T.deco[0]](1))}${at(-60, 140, 0.8, N[T.deco[1]](0))}${at(470, 140, 0.8, N[T.deco[4]](2))}${rain}</svg>`;
+      ${landmark ? at(lx || (place.startsWith("end:") ? 214 : 232), 126, landmark, F.landmark(place)) : ""}${at(360, 134, 0.62, N[T.deco[0]](1))}${at(-60, 140, 0.8, N[T.deco[1]](0))}${at(470, 140, 0.8, N[T.deco[4]](2))}${rain}</svg>`;
   };
   /* Ort der laufenden Lektion: Insel der gestarteten Einheit, sonst die Insel, auf der man gerade ist */
   F.lessonPlace = null;
@@ -322,9 +322,25 @@
       you.innerHTML = F.castFigure(FOE, kind === "ok" ? "wow" : "happy", 170);
       you.className = "actor you " + (kind === "ok" ? "hitby" : "jump");
     }
+    // Boss spricht: bei halber Kraft und beim letzten Treffer
+    const said = FOE && kind === "ok" && bossSays();
+    if (said) {
+      fx.innerHTML = `<span class="bsay" lang="en">${esc(said)}</span>`;
+      return;
+    }
     fx.innerHTML = `<span class="burst ${kind} ${FOE && kind === "ok" ? "onfoe" : ""}"><svg viewBox="0 0 100 78" aria-hidden="true"><path d="${BURST}" fill="${kind === "ok" ? "#ffd12e" : kind === "neu" ? "#8fe4ff" : "#d9d2e6"}" stroke="${K}" stroke-width="3.500" stroke-linejoin="round"/></svg><b>${esc(txt)}</b></span>`;
   };
 
+  const voice = key => ((key.startsWith("end:") ? St().acts[key.slice(4)] : St().stages[key]) || {}).say || [];
+  function bossSays() {
+    const s = F.session && F.session();
+    if (!s || !s.boss) return "";
+    const hits = s.log.filter(x => x.ok).length;
+    return hits === s.boss.need ? voice(FOE)[1] || "" : hits === Math.ceil(s.boss.need / 2) ? voice(FOE)[0] || "" : "";
+  }
+
+  /* Platzhalter {A1.2|a|b}: Text je nachdem, was man auf dieser Insel geantwortet hat */
+  const fill = t => String(t).replace(/\{([\w.]+)\|([^|}]*)\|([^}]*)\}/g, (_, id, a, b) => ((F.storyState().pick || {})[id] ? b : a));
   /* Szene zeigen: kurze Karten, jederzeit überspringbar. Danach done(). */
   F.playScene = function (key, cards, done, item) {
     let i = 0,
@@ -339,31 +355,47 @@
       done && done();
     };
     const name = who => (who === "ich" ? F.S.name : (St().people[who] || {}).name || "");
+    const list = cards.map((c, n) => ({ c, pic: F.pictureFor(key, n) }));
     const show = () => {
-      const c = cards[i],
-        last = i >= cards.length - 1;
+      const { c, pic } = list[i],
+        replies = Array.isArray(c[3]) ? c[3] : null,
+        last = i >= list.length - 1,
+        // Beim Antworten bleibt das Gegenüber im Bild
+        who = replies && i ? list[i - 1].c[0] : c[0];
+      const top = pic || `${F.sceneBg(place, 1.3, 118)}<span class="actor you">${who === "ich" ? F.hero("happy", 330) : F.castFigure(who, who === "crane" ? "grim" : replies || i % 2 ? "calm" : "happy", 330)}</span>${key.startsWith("arr:") ? `<span class="scship">${F.shipSvg(F.S.maxLevel, 84)}</span>` : ""}`;
+      const text = replies
+        ? `<div class="talk ask"><span class="who">${esc(F.S.name)}</span><p class="scene-t">${esc(c[1])}</p><p class="small mute">${esc(c[2] || "")}</p></div><div class="replies">${replies.map((r, n) => `<button class="btn ghost reply" data-r="${n}"><span lang="en">${esc(r[0])}</span><small>${esc(r[1])}</small></button>`).join("")}</div>`
+        : `<div class="talk ${pic ? "onpic" : ""}"><span class="who">${esc(name(c[0]))}</span><p class="scene-t"${c[2] ? ' lang="en"' : ""}>${esc(fill(c[1]))}</p>${c[2] ? `<p class="scene-de small mute" id="scDe" hidden>${esc(fill(c[2]))}</p>` : ""}</div><div class="scene-act">${c[2] ? `${F.canSpeak() ? `<button class="btn ghost" id="scSay" aria-label="Anhören">${IC.sound}</button>` : ""}<button class="btn ghost" id="scTr" aria-label="Übersetzung zeigen">Deutsch</button>` : ""}<button class="btn primary" id="scNext">${last ? (item ? "Eingepackt" : "Los geht's") : "Weiter"} ${IC.arrow}</button></div>`;
       F.sheet(
-        `<div class="scene"><div class="scene-top">${F.sceneBg(place)}<span class="actor you">${c[0] === "ich" ? F.hero("happy", 178) : F.castFigure(c[0], c[0] === "crane" ? "grim" : i % 2 ? "calm" : "happy", 178)}</span><span class="scship">${F.shipSvg(F.S.maxLevel, 84)}</span>${item && i === 0 ? `<div class="found">${F.itemSvg(item[0], 64)}<span><small>Fundstück</small><b>${esc(item[1])}</b></span></div>` : ""}</div>
-        <div class="talk"><span class="who">${esc(name(c[0]))}</span><p class="scene-t">${esc(c[1])}</p>${c[2] ? `<p class="scene-de small mute" id="scDe" hidden>${esc(c[2])}</p>` : ""}</div>${c[2] ? `<div class="row center">${F.canSpeak() ? `<button class="btn ghost" id="scSay">${IC.sound} Anhören</button>` : ""}<button class="btn ghost" id="scTr">Übersetzung</button></div>` : ""}
-        <button class="btn primary wide" id="scNext">${last ? (item ? "Eingepackt" : "Los geht's") : "Weiter"} ${IC.arrow}</button>${last ? "" : '<button class="link wide" id="scSkip">Überspringen</button>'}</div>`,
+        `<div class="scene"><div class="scene-top ${pic ? "haspic" : "close"}">${top}${item && i === 0 ? `<div class="found">${F.itemSvg(item[0], 64)}<span><small>Fundstück</small><b>${esc(item[1])}</b></span></div>` : ""}${last ? "" : '<button class="sc-skip" id="scSkip">Überspringen</button>'}</div>${text}</div>`,
         el => {
-          el.querySelector("#scNext").onclick = () => {
-            if (last) end();
-            else {
-              i++;
-              show();
-            }
+          const on = (id, f) => {
+            const b = el.querySelector(id);
+            if (b) b.onclick = f;
           };
-          const say = el.querySelector("#scSay"),
-            tr = el.querySelector("#scTr");
-          if (say) say.onclick = () => F.speakLong(c[1]);
-          if (tr)
-            tr.onclick = () => {
-              el.querySelector("#scDe").hidden = false;
-              tr.hidden = true;
-            };
-          const s = el.querySelector("#scSkip");
-          if (s) s.onclick = end;
+          on("#scNext", () => {
+            if (last) return end();
+            i++;
+            show();
+          });
+          on("#scSay", () => F.speakLong(fill(c[1])));
+          on("#scTr", () => {
+            el.querySelector("#scDe").hidden = false;
+            el.querySelector("#scTr").disabled = true;
+          });
+          on("#scSkip", end);
+          el.querySelectorAll("[data-r]").forEach(
+            b =>
+              (b.onclick = () => {
+                const n = +b.dataset.r,
+                  st = F.storyState();
+                (st.pick = st.pick || {})[id || key] = n;
+                // Reaktion des Gegenübers als eigene Karte einschieben
+                list.splice(i + 1, 0, { c: [who, replies[n][2], replies[n][3]], pic });
+                i++;
+                show();
+              })
+          );
         }
       );
     };
@@ -389,12 +421,62 @@
     }
     if (win.level) {
       const a = A.acts[win.level];
+      const lastAct = win.level === F.LV[F.LV.length - 1];
+      if (lastAct && A.epilogue) {
+        const epi = () => (seen("epi") ? done() : F.playScene("epi", A.epilogue, () => F.lastPage(done)));
+        return a && a.outro && !seen("out:" + win.level) ? F.playScene("out:" + win.level, a.outro, epi) : epi();
+      }
       const goal = F.LV.indexOf(win.level) >= win.goal && !seen("goal:" + win.level);
       const fin = () => (goal && A.goal ? F.playScene("goal:" + win.level, A.goal, done) : done());
       if (a && a.outro && !seen("out:" + win.level)) return F.playScene("out:" + win.level, a.outro, fin);
       return fin();
     }
     done();
+  };
+
+  /* Die letzte Seite gehört der Spielfigur: freier Text, keine Bewertung, jederzeit änderbar */
+  F.lastPage = function (done) {
+    const st = F.storyState();
+    let out = false;
+    const fin = () => {
+      if (out) return;
+      out = true;
+      F.closeSheet();
+      done && done();
+    };
+    F.sheet(
+      `<div class="scene"><div class="scene-top haspic short">${F.picture("seite")}</div><h2 class="center">Deine Seite</h2><label class="small mute" for="lpText">Ein Satz genügt, am besten auf Englisch. Niemand korrigiert ihn.</label><textarea id="lpText" class="lastpage" lang="en" maxlength="600" rows="4" placeholder="To whoever finds this logbook: …">${esc(st.page || "")}</textarea><button class="btn primary wide" id="lpSave">Ins Logbuch schreiben</button><button class="link wide" id="lpLater">Später</button></div>`,
+      el => {
+        el.querySelector("#lpSave").onclick = () => {
+          st.page = el.querySelector("#lpText").value.trim().slice(0, 600);
+          F.save(true);
+          fin();
+        };
+        el.querySelector("#lpLater").onclick = fin;
+      }
+    );
+  };
+  /* Alle schon gesehenen Szenen, damit man sie nachlesen kann */
+  F.seenScenes = function () {
+    const A = St(),
+      out = [];
+    const add = (key, label, cards, item) => cards && seen(key) && out.push({ key, label, cards, item });
+    add("pro", "Prolog", A.prologue);
+    for (const lv of F.LV) {
+      const a = A.acts[lv];
+      if (!a) continue;
+      add("act:" + lv, `${lv} · ${a.title}, Aufbruch`, a.intro);
+      for (const st of F.stagesOf(lv)) {
+        const s = A.stages[st.id];
+        if (!s) continue;
+        add("arr:" + st.id, `${s.island}, Ankunft`, s.arrive);
+        add("mid:" + st.id, `${s.island}, Gespräch mit ${(s.boss || [""])[0]}`, s.mid);
+        add("win:" + st.id, `${s.island}, Fundstück`, s.win, s.item);
+      }
+      add("out:" + lv, `${lv} · ${a.title}, Abschluss`, a.outro);
+    }
+    add("epi", "Epilog", A.epilogue);
+    return out;
   };
 
   /* ---------- Logbuch und Fundstücke ---------- */
@@ -430,9 +512,15 @@
     const items = F.storyItems(),
       pages = F.logPages();
     const open = pages.filter(p => p.open);
+    const recap = F.LV.filter(lv => F.S.endboss[lv] && (St().recap || {})[lv]),
+      scenes = F.seenScenes(),
+      mine = !!F.S.endboss[F.LV[F.LV.length - 1]];
     F.sheet(
       `<div class="spread"><h2>Marlens Logbuch</h2><button class="x-btn" data-close aria-label="Schließen">${IC.x}</button></div>
       <p class="small mute">${open.length} von ${pages.length} Seiten gefunden. Marlen schrieb auf Englisch: Lies oder hör zuerst und schau erst danach auf die Übersetzung.</p>
+      ${mine ? `<div class="mypage"><b>Die letzte Seite</b><p lang="en">${esc(F.storyState().page || "Noch leer.")}</p><button class="btn ghost" id="lbPage">${F.storyState().page ? "Ändern" : "Schreiben"}</button></div>` : ""}
+      ${recap.length ? `<details class="logpage recap"><summary><b>Was bisher geschah</b><small>${recap.length === 1 ? "1 Akt" : recap.length + " Akte"}</small></summary>${recap.map(lv => `<p><b>${esc((St().acts[lv] || {}).title || lv)}.</b> ${esc(St().recap[lv])}</p>`).join("")}</details>` : ""}
+      ${scenes.length ? `<details class="logpage"><summary><b>Szenen noch einmal ansehen</b><small>${scenes.length}</small></summary><div class="replay">${scenes.map((x, i) => `<button class="link" data-scene="${i}">${esc(x.label)}</button>`).join("")}</div></details>` : ""}
       ${items.length ? `<div class="items">${items.map(i => `<div class="item"><span>${F.itemSvg(i.icon, 48)}</span><small>${esc(i.name)}</small></div>`).join("")}</div>` : ""}
       <div class="logpages">${
         open
@@ -446,6 +534,12 @@
       }</div>`,
       el => {
         el.querySelectorAll("details[data-log]").forEach(d => (d.ontoggle = () => d.open && !seen(d.dataset.log) && mark(d.dataset.log)));
+        el.querySelectorAll("[data-scene]").forEach(b => {
+          const x = scenes[+b.dataset.scene];
+          b.onclick = () => F.playScene(x.key, x.cards, F.logbookSheet, x.item);
+        });
+        const lb = el.querySelector("#lbPage");
+        if (lb) lb.onclick = () => F.lastPage(F.logbookSheet);
         el.querySelectorAll("[data-tr]").forEach(b => (b.onclick = () => (b.closest("details").querySelector(".log-de").hidden = false)));
         el.querySelectorAll("[data-play]").forEach(b => (b.onclick = () => F.speakLong(pages.find(p => p.key === b.dataset.play).en)));
       }

@@ -557,6 +557,11 @@
     const c = castOf(key);
     return F.face(c.av, bg, mood, size, c);
   };
+  /* Figur der Story als Gruppe für Szenenbilder; x überschreibt Haltung, Gegenstand usw. */
+  F.castG = (key, mood, x) => {
+    const c = castOf(key);
+    return F.figureG((x && x.av) || c.av, Object.assign({}, c, { mood }, x));
+  };
   F.castFigure = (key, mood, h) => {
     const c = castOf(key);
     return F.figure(c.av, Object.assign({}, c, { mood }), h);
@@ -567,6 +572,7 @@
     const fits = ["ringel", "ringel", "hemd", "mantel", "weste", "robe"];
     return { mood, fit: fits[o] || "ringel", shirt: (F.OUTFITS[o] || {}).c || "#ff4f3c", hat: (S && S.av && S.av.ht) || 0 };
   };
+  F.heroG = (mood, x) => F.figureG(F.S && F.S.av, Object.assign(F.heroX(F.S, mood), x));
   F.hero = (mood, h, pose) => F.figure(F.S && F.S.av, Object.assign(F.heroX(F.S, mood), pose ? { pose } : {}), h);
 
 })(window.F);
