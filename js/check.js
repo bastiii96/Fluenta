@@ -27,6 +27,8 @@
       .replace(/'m\b/g, " am")
       .replace(/'ve\b/g, " have")
       .replace(/\bo'clock\b/g, "oclock")
+      .replace(/\b(someone|somebody)\b/g, "sb") // Wörterbuch-Kürzel sb, sth zählen wie das ausgeschriebene Wort
+      .replace(/\bsomething\b/g, "sth")
       .replace(/[a-z]+/g, w => (US && Object.hasOwn(US, w) ? US[w] : w))
       .replace(/\s+/g, " ")
       .trim();

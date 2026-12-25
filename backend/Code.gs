@@ -25,13 +25,14 @@
  *    5 Fehlversuchen für 15 Minuten (dauerhaft in der Tabelle gezählt). Ohne PIN entsteht kein Profil (B-049).
  *    Eine PIN beim push für ein schon bestehendes Profil wird abgelehnt (EXISTS), nie still ignoriert.
  *  - Höchstens 30 Profile je Gruppe, Spielstand höchstens 450.000 Zeichen.
- *  - srvRev: Revision des Spielstands auf dem Server (04 §11). Wird gezählt und zurückgegeben,
- *    aber noch nicht geprüft (Prüfung kommt mit dem Online-Spielstand B-083).
+ *  - srvRev: Revision des Spielstands auf dem Server (04 §11). push nennt mit baseRev die Revision, auf der das Gerät
+ *    aufbaut. Hat inzwischen ein anderes Gerät gespeichert, wird nichts geschrieben: Antwort CONFLICT mit dem
+ *    Stand vom Server, die App führt beide zusammen und sendet erneut (B-083).
  *  - Textzellen werden mit Apostroph geschrieben und beim Lesen ohne Apostroph verglichen. So stimmt es,
  *    egal ob Google den Apostroph in Textzellen entfernt oder stehen lässt (nicht live geprüft, B-050).
  */
 
-const P_HEAD = ["id", "group", "pub", "lang", "name", "color", "lvl", "tier", "pin", "keys", "fails", "lockUntil", "week", "weekXP", "totalXP", "streak", "goal", "updated"];
+const P_HEAD = ["id", "group", "pub", "lang", "name", "color", "lvl", "tier", "pin", "keys", "fails", "lockUntil", "week", "weekXP", "totalXP", "streak", "goal", "updated", "av"];
 const D_HEAD = ["group", "date", "pub", "lang", "name", "color", "score", "ms"];
 const S_HEAD = ["id", "group", "updated", "srvRev"]; // danach der Spielstand in Stücken
 const P = {}; P_HEAD.forEach((h, i) => (P[h] = i)); // Spaltenindex (0-basiert) je Name
@@ -100,7 +101,7 @@ function parseKeys(v) { try { const a = JSON.parse(U(v) || "[]"); return Array.i
 function board(g, d) {
   const ps = rows(sheet("players", P_HEAD)).filter(r => U(r[P.group]) === g).map(r => ({
     pub: U(r[P.pub]), lang: U(r[P.lang]), name: U(r[P.name]), color: U(r[P.color]), lvl: U(r[P.lvl]), tier: num(r[P.tier]),
-    week: U(r[P.week]), weekXP: num(r[P.weekXP]), totalXP: num(r[P.totalXP]), streak: num(r[P.streak]), goal: num(r[P.goal]), updated: num(r[P.updated])
+    week: U(r[P.week]), weekXP: num(r[P.weekXP]), totalXP: num(r[P.totalXP]), streak: num(r[P.streak]), goal: num(r[P.goal]), updated: num(r[P.updated]), av: U(r[P.av])
   }));
   const day = d || berlin(new Date());
   const du = rows(sheet("duel", D_HEAD)).filter(r => U(r[0]) === g && U(r[1]) === day)
@@ -111,7 +112,7 @@ function board(g, d) {
 function doGet(e) {
   const p = e.parameter || {};
   try {
-    if (p.a === "ping") return out({ ok: true, app: "fluenta", api: 3 });
+    if (p.a === "ping") return out({ ok: true, app: "fluenta", api: 4 });
     if (p.a === "board") return out({ ok: true, board: board(grp(p.g), pick(p.d, /^\d{4}-\d{2}-\d{2}$/, "")) });
     return fail("BAD", "unbekannte Aktion");
   } catch (err) { return fail("ERR", String(err)); }
@@ -165,7 +166,13 @@ function doPost(e) {
       // Ohne Daten fragen: Kennt die Liga dieses Profil, und ist dieses Gerät angemeldet?
       if (!cur) return fail("NEED_PIN", "Profil in dieser Liga unbekannt");
       if (!hasKey) return fail("AUTH", "Gerät nicht angemeldet");
-      return out({ ok: true, pub: U(cur[P.pub]) });
+      return out({ ok: true, pub: U(cur[P.pub]), srvRev: stateRev(id, g) });
+    }
+    if (b.a === "pull") {
+      // Stand für ein angemeldetes Gerät (Weiterlernen auf dem zweiten Gerät)
+      if (!cur || !hasKey) return fail("AUTH", "Gerät nicht angemeldet");
+      const s = readState(id, g);
+      return out({ ok: true, state: s.state, srvRev: s.rev });
     }
     if (b.a === "setpin") {
       if (!cur || !hasKey) return fail("AUTH", "Gerät nicht angemeldet");
@@ -190,6 +197,13 @@ function doPost(e) {
       // Spielstand vorab prüfen: zu groß → ablehnen, bevor etwas geschrieben wird
       const s = cleanState(b.state, id);
       if (s === null) return fail("BIG", "Spielstand zu groß");
+      // Konflikt: ein anderes Gerät hat seitdem gespeichert → nichts überschreiben, Stand vom Server zurückgeben
+      let old = null;
+      if (s && cur) old = readState(id, g);
+      if (old && Number.isInteger(b.baseRev)) {
+        if (old.state && old.rev !== b.baseRev)
+          return out({ ok: false, code: "CONFLICT", error: "Auf einem anderen Gerät wurde weitergelernt", state: old.state, srvRev: old.rev });
+      }
       // Werte prüfen (B-062): Formate per Regex, Zahlen mit Grenzen, alle Texte mit Apostroph
       const lang = pick(b.lang, /^[a-z]{2,3}$/, "en"), name = str(b.name, 20), color = pick(b.color, /^#[0-9a-fA-F]{6}$/, "");
       const row = [];
@@ -198,6 +212,7 @@ function doPost(e) {
       row[P.pin] = T(pin); row[P.keys] = T(JSON.stringify(ks)); row[P.fails] = fails; row[P.lockUntil] = lockUntil;
       row[P.week] = T(pick(b.week, /^\d{4}-W\d{2}$/, "")); row[P.weekXP] = clamp(b.weekXP, 0, 100000); row[P.totalXP] = clamp(b.totalXP, 0, 1e8);
       row[P.streak] = clamp(b.streak, 0, 10000); row[P.goal] = clamp(b.goal, 0, 10000); row[P.updated] = Date.now();
+      row[P.av] = T(pick(b.av, /^[\w{}":,#.-]{0,200}$/, ""));
       if (r > 0) ps.getRange(r, 1, 1, row.length).setValues([row]); else ps.appendRow(row);
       // Tagesduell: nur der erste Versuch zählt; Datum heute ±1 Tag (Zeitzonen), Punkte 0–100
       const day = pick(b.duelDate, /^\d{4}-\d{2}-\d{2}$/, ""); const now = Date.now();
@@ -210,7 +225,7 @@ function doPost(e) {
           ds.appendRow([T(g), T(day), T(pub), T(lang), T(name), T(color), dsc, clamp(b.duelMs, 0, 3600000)]);
       }
       let srvRev;
-      if (s) srvRev = writeState(id, g, s);
+      if (s) srvRev = old && old.state === s ? old.rev : writeState(id, g, s); // unverändert: keine neue Revision
       return out({ ok: true, pub: pub, board: board(g, day), srvRev: srvRev });
     }
     return fail("BAD", "unbekannte Aktion");
@@ -241,6 +256,10 @@ function writeState(id, g, s) {
   while (row.length < width) row.push("");
   sh.getRange(r, 1, 1, row.length).setValues([row]);
   return rev;
+}
+function stateRev(id, g) {
+  const sh = sheet("states", S_HEAD); const r = scan(sh, g, 0, id).row;
+  return r < 0 ? 0 : num(sh.getRange(r, 4).getValue());
 }
 function readState(id, g) {
   const sh = sheet("states", S_HEAD); const r = scan(sh, g, 0, id).row;

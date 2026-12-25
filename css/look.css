@@ -1563,3 +1563,28 @@ body.noscroll #app *::before,
 body.noscroll #app *::after {
   animation-play-state: paused !important;
 }
+/* Q7: schmale Handys (320 px) */
+@media (max-width: 350px) {
+  .mapbtns {
+    grid-template-columns: 1fr 1fr 46px;
+    gap: 6px;
+  }
+  .mapbtns .btn {
+    font-size: 14px;
+    padding: 8px 3px;
+    gap: 3px;
+  }
+  .mapbtns .btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+.bdg {
+  padding: 12px 3px;
+}
+.bdg b {
+  max-width: 100%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+}

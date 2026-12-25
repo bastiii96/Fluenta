@@ -166,6 +166,7 @@
     document.body.classList.remove("noscroll");
     if (SES && SES.timerId) clearInterval(SES.timerId);
     SES = null;
+    if (F.League && F.League.wait) setTimeout(() => F.League.resume(), 500); // aufgeschobener Abgleich (B-083)
   }
   F.closeSession = closeUI;
 
@@ -274,9 +275,9 @@
     $("#lsBar").style.width = "0%";
     $("#lsBody").innerHTML =
       `<div class="bossintro"><span class="lbl">${esc(b.label)}</span><h2>${esc(b.name)}</h2><p class="mute">${esc(b.line)}</p>
-      <div class="bossrules"><div><b>${cfg.queue.length}</b><span>Fragen</span></div><div><b>80 %</b><span>zum Sieg</span></div><div><b>${cfg.queue.length - b.need}</b><span>Fehler erlaubt</span></div></div>
+      <div class="bossrules"><div><b>${cfg.queue.length}</b><span>Fragen</span></div><div><b>${b.had ? b.had : "80 %"}</b><span>${b.had ? "Treffer hast du schon" : "zum Sieg"}</span></div><div><b>${cfg.queue.length - b.need}</b><span>Fehler erlaubt</span></div></div>
       <div class="card flat left"><span class="lbl">Das wird abgefragt</span><div class="small">${b.topics.map(esc).join(" · ")}</div></div>
-      <p class="small mute">Kein zweiter Versuch. Nach jeder Frage siehst du die Erklärung. Verlierst du, zeigt dir die Auswertung, was du nochmal üben solltest. Du kannst jederzeit wieder antreten.</p></div>`;
+      <p class="small mute">Nach jeder Frage siehst du die Erklärung. Verlierst du, bleiben deine Treffer 14 Tage gültig: In der Revanche kommt nur, was gefehlt hat.</p></div>`;
     Fo.innerHTML = `<div><button class="btn coral wide" id="fGo">${IC.swords} Kampf beginnen</button></div>`;
     $("#lesson").classList.add("big");
     $("#fGo").onclick = () => {
@@ -2057,8 +2058,25 @@
     out.forEach(q => used.add(q.it.id));
     return out;
   }
+  /* Revanche: Treffer aus dem letzten Kampf zählen weiter, gefragt wird nur, was gefehlt hat (E-060). Gilt 14 Tage. */
+  function rematch(key) {
+    const r = F.S.bossRe[key];
+    if (!r || F.addDays(r.d, 14) < F.today()) return null;
+    const q = r.q.map(([id, type]) => ({ it: F.find(id), type })).filter(x => x.it);
+    const need = Math.ceil(r.n * 0.8) - r.h;
+    return need > 0 && q.length >= need ? { q: F.shuffle(q), need, h: r.h, n: r.n } : null;
+  }
+  F.bossRematch = rematch;
   function bossRun(cfg) {
-    const need = Math.ceil(cfg.queue.length * 0.8);
+    const re = rematch(cfg.key);
+    const total = re ? re.n : cfg.queue.length,
+      had = re ? re.h : 0;
+    if (re) {
+      cfg.queue = re.q;
+      cfg.line = "Du schon wieder? Gut. Ich frage nur, was letztes Mal gefehlt hat.";
+      cfg.label = "Revanche · " + cfg.label.replace(/^Boss-Kampf · /, "");
+    }
+    const need = Math.ceil(total * 0.8) - had;
     F.runSession({
       mode: "boss",
       title: cfg.title,
@@ -2071,7 +2089,9 @@
         label: cfg.label,
         line: cfg.line,
         topics: cfg.topics,
-        need
+        need,
+        had,
+        total
       },
       bossIntro: true,
       onAnswer: (q, ok) => {
@@ -2087,6 +2107,11 @@
         const hits = s.log.filter(x => x.ok).length;
         const win = hits >= need && s.log.length >= cfg.queue.length;
         s.bossWin = win;
+        s.bossHits = had + hits;
+        s.bossNeed = Math.ceil(total * 0.8);
+        const miss = [...s.log.filter(x => !x.ok).map(x => x.q), ...s.queue.slice(s.log.length)];
+        if (win) delete F.S.bossRe[cfg.key];
+        else F.S.bossRe[cfg.key] = { h: had + hits, n: total, q: miss.map(q => [q.it.id, q.type]), d: F.today() };
         s.resultFace = `<div class="duo">${F.hero(win ? "happy" : "think", 150)}${F.castFigure(cfg.key, win ? "sad" : "happy", 150)}</div>`;
         s.resultHead = `<h2 class="bossres ${win ? "win" : "lose"}">${win ? `${esc(cfg.name)} ist besiegt!` : `${esc(cfg.name)} hält noch durch`}</h2>`;
         // Schwache Einheiten merken
@@ -2158,7 +2183,7 @@
           );
         } else
           s.notes.unshift(
-            `${hits} Treffer, ${Math.ceil(s.queue.length * 0.8)} nötig. Die Stufe bleibt offen, du kannst jederzeit wieder antreten.`
+            `${s.bossHits} Treffer, ${s.bossNeed} nötig. Deine Treffer bleiben: In der Revanche kommen nur noch die verfehlten Fragen.`
           );
       }
     });
@@ -2207,12 +2232,12 @@
             F.S.viewLevel = F.S.level;
             if (F.S.goal.level < F.S.maxLevel) F.S.goal.level = F.S.maxLevel;
             s.notes.unshift(
-              `Niveau ${lv} abgeschlossen! Willkommen auf ${next} (${F.LVN[next]}).${first ? " +60 Kristalle" : ""}`
+              `Fluenta-Route ${lv} geschafft! Weiter mit ${next} (${F.LVN[next]}).${first ? " +60 Kristalle" : ""}`
             );
           } else s.notes.unshift(`${lv} gemeistert!${first ? " +60 Kristalle" : ""}`);
         } else
           s.notes.unshift(
-            `${hits} Treffer, ${Math.ceil(s.queue.length * 0.8)} nötig. Schau dir die Schwächen an und versuch es erneut.`
+            `${s.bossHits} Treffer, ${s.bossNeed} nötig. Deine Treffer bleiben: In der Revanche kommen nur noch die verfehlten Fragen.`
           );
       }
     });
