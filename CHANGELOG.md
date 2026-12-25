@@ -4,6 +4,14 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.12.1] – 25.12.2026
+### Behoben
+- Lange Bossnamen werden im Kampf nicht mehr abgeschnitten, der Trefferzähler steht im Lebensbalken (B-124).
+- Fundstück-Schild wächst mit dem Namen und verdeckt kein Gesicht mehr (B-125), abgelaufene Revanchen verdrängen keine gültigen, drei Erklärungen klarer.
+- 22 Lesefragen, bei denen die kürzeste Antwort immer stimmte, haben jetzt ausgeglichene Antworten.
+### Tests
+- Rauchtest „B-124 Bossname“, „B-125 Fundstück“ (am alten Stand rot).
+
 ## [2.12.0] – 25.12.2026
 ### Neu
 - **Story ausgebaut** (E-061): Figuren neu gezeichnet, 22 Szenenbilder, kurze Szene mit eigener Antwort auf jeder Insel, Bosse sprechen im Kampf, neues Ende nach C1 mit eigener letzter Logbuchseite, Logbuch mit Rückblick und Szenen zum Wiederansehen. Eigene Haltungen für alle Figuren, Bosse begrüßen dich zur Revanche.

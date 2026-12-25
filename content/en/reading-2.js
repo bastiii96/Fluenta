@@ -11,7 +11,7 @@ Ella: No, we've got butter. But we need chocolate!
 Sam: Milk, eggs and chocolate. See you at five!`,
 q:[
 {id:"r:r-a1-4:0",q:"Where is Sam?",o:["At the supermarket","At home","At work"],w:["","Sam sagt: No, I'm at the supermarket.","Von der Arbeit sagt er nichts."]},
-{id:"r:r-a1-4:1",q:"What does Ella want to make?",o:["A cake","Breakfast","A salad"],w:["","Sie sagt: I want to make a cake.","Von Salat sagt sie nichts."]},
+{id:"r:r-a1-4:1",q:"What does Ella want to make?",o:["A chocolate cake","Breakfast","A salad"],w:["","Sie sagt: I want to make a cake.","Von Salat sagt sie nichts."]},
 {id:"r:r-a1-4:2",q:"What have they already got?",o:["Butter","Milk","Chocolate"],w:["","Milch soll Sam kaufen.","Schokolade brauchen sie noch."]},
 {id:"r:r-a1-4:3",q:"When does Sam come home?",o:["At five","At six","At nine"],w:["","Sechs ist die Zahl der Eier.","five und nine klingen ähnlich. Er sagt: See you at five!"]}
 ]},
@@ -43,8 +43,8 @@ Paul: No, thanks. I think I can come tomorrow.
 Kate: Don't worry about work. Call me tomorrow morning.`,
 q:[
 {id:"r:r-a1-7:0",q:"What is Paul's problem?",o:["He has a headache.","He has a bad tooth.","He is late."],w:["","Er sagt headache (Kopfschmerzen), nicht tooth.","Er kommt heute gar nicht."]},
-{id:"r:r-a1-7:1",q:"What does Kate say?",o:["Stay in bed.","Come to work.","Go to the hospital."],w:["","Im Gegenteil: Stay in bed.","Sie fragt nur, ob er einen Arzt braucht."]},
-{id:"r:r-a1-7:2",q:"What does Paul do tomorrow morning?",o:["He calls Kate.","He goes to the doctor.","He sends an email."],w:["","Er sagt: No, thanks.","Kate sagt: Call me tomorrow morning."]}
+{id:"r:r-a1-7:1",q:"What does Kate say?",o:["Stay in bed today.","Come to work.","Go to the hospital."],w:["","Im Gegenteil: Stay in bed.","Sie fragt nur, ob er einen Arzt braucht."]},
+{id:"r:r-a1-7:2",q:"What does Paul do tomorrow morning?",o:["He phones Kate again.","He goes to the doctor.","He sends an email."],w:["","Er sagt: No, thanks.","Kate sagt: Call me tomorrow morning."]}
 ]},
 {id:"r-a2-4", lv:"A2", rub:"reisen", listen:1, title:"The birds on Gull Rock",
 text:`Greta: Shh! Can you see them? They're sitting on the big rock.
@@ -55,7 +55,7 @@ Greta: Usually there are two, but this year there are three. That's very unusual
 Tom: Can I take a photo?
 Greta: Yes, but please don't go closer. They are getting nervous.`,
 q:[
-{id:"r:r-a2-4:0",q:"What is the father doing?",o:["He is looking for fish.","He is feeding the young birds.","He is sleeping on the rock."],w:["","Das macht die Mutter.","Er fliegt über dem Meer."]},
+{id:"r:r-a2-4:0",q:"What is the father doing?",o:["He is looking for fish in the sea.","He is feeding the young birds.","He is sleeping on the rock."],w:["","Das macht die Mutter.","Er fliegt über dem Meer."]},
 {id:"r:r-a2-4:1",q:"How many young birds are there this year?",o:["Three","Two","Four"],w:["","Zwei sind es normalerweise: Usually there are two.","Vier kommt nicht vor."]},
 {id:"r:r-a2-4:2",q:"What does Greta ask Tom to do?",o:["To stay where he is","To put his camera away","To feed the birds"],w:["","Ein Foto darf er machen.","Vom Füttern durch Tom sagt sie nichts."]}
 ]},
@@ -97,7 +97,7 @@ Hazel: Of course. Many times. But look, I've just taken this honey out. Try some
 Ben: Wow, that's delicious! What should I do if a bee lands on me?
 Hazel: Nothing. Don't move and breathe slowly. She will leave when she is ready.`,
 q:[
-{id:"r:r-a2-8:0",q:"Why has Ben never held a bee?",o:["He is afraid of them.","He is allergic to them.","He doesn't like honey."],w:["","Von einer Allergie sagt er nichts.","Den Honig findet er köstlich."]},
+{id:"r:r-a2-8:0",q:"Why has Ben never held a bee?",o:["He is afraid of being stung.","He is allergic to them.","He doesn't like honey."],w:["","Von einer Allergie sagt er nichts.","Den Honig findet er köstlich."]},
 {id:"r:r-a2-8:1",q:"What has Hazel just done?",o:["She has taken honey out.","She has bought some honey.","She has fed the bees."],w:["","Sie kauft ihn nicht, sie ist Imkerin.","Vom Füttern sagt sie nichts."]},
 {id:"r:r-a2-8:2",q:"What should Ben do if a bee lands on him?",o:["Stay still","Run away","Shout for help"],w:["","Im Gegenteil: Don't move.","Er soll ruhig bleiben und langsam atmen."]}
 ]},

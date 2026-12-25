@@ -45,7 +45,7 @@ Amy: It was long! It was from ten to one.
 Dan: Three hours? Then I'm happy that I was in bed!`,
 q:[
 {id:"r:r-a1-11:0",q:"Where was Dan yesterday?",o:["At home","At work","In hospital"],w:["","Amy sagt: You weren't at work.","Er war im Bett, zu Hause."]},
-{id:"r:r-a1-11:1",q:"How is Dan today?",o:["He is OK.","He is very ill.","He is tired."],w:["","Krank war er gestern.","Von Müdigkeit sagt er nichts."]},
+{id:"r:r-a1-11:1",q:"How is Dan today?",o:["He is OK again.","He is very ill.","He is tired."],w:["","Krank war er gestern.","Von Müdigkeit sagt er nichts."]},
 {id:"r:r-a1-11:2",q:"How long was the meeting?",o:["Three hours","One hour","Ten hours"],w:["","one ist die Uhrzeit am Ende.","ten ist die Uhrzeit am Anfang."]}
 ]},
 {id:"r-a1-12", lv:"A1", rub:"gesundheit", title:"A message to a friend",
@@ -55,15 +55,15 @@ Can we meet next week? I have got your birthday present here. It's not a book th
 Have a great party.
 Love, Jo`,
 q:[
-{id:"r:r-a1-12:0",q:"Why can't Jo come?",o:["Jo is ill.","Jo has to work.","Jo is on holiday."],w:["","Von Arbeit steht nichts da.","Von Urlaub steht nichts da."]},
-{id:"r:r-a1-12:1",q:"What does Jo need?",o:["Sleep","Medicine","Coffee"],w:["","Medizin steht nicht im Text.","Wasser und Suppe, kein Kaffee."]},
+{id:"r:r-a1-12:0",q:"Why can't Jo come?",o:["Jo is ill at home.","Jo has to work.","Jo is on holiday."],w:["","Von Arbeit steht nichts da.","Von Urlaub steht nichts da."]},
+{id:"r:r-a1-12:1",q:"What does Jo need?",o:["A lot of sleep","Medicine","Coffee"],w:["","Medizin steht nicht im Text.","Wasser und Suppe, kein Kaffee."]},
 {id:"r:r-a1-12:2",q:"What do we know about the present?",o:["It isn't a book.","It is a book.","Sarah has already got it."],w:["","Jo schreibt: not a book this year.","Jo hat es noch zu Hause."]}
 ]},
 {id:"r-a2-10", lv:"A2", rub:"essen", title:"The cheapest lunch in town",
 text:`Last week I tried three places near my office. The Green Bowl has the freshest salads, but it is also the most expensive: I paid eleven pounds for a small bowl. Pepe's is cheaper, and the pizza is bigger than the plate. However, you have to wait for at least twenty minutes.
 My favourite is Rosa's van in the car park. There aren't many dishes, only two soups a day, but they are as good as my grandmother's. A big soup with bread costs four pounds. There are only a few chairs, so come early.`,
 q:[
-{id:"r:r-a2-10:0",q:"What is the problem with Pepe's?",o:["You wait a long time.","The pizzas are too small.","It costs more than the others."],w:["","Im Gegenteil: bigger than the plate.","Am teuersten ist The Green Bowl."]},
+{id:"r:r-a2-10:0",q:"What is the problem with Pepe's?",o:["You often wait a long time.","The pizzas are too small.","It costs more than the others."],w:["","Im Gegenteil: bigger than the plate.","Am teuersten ist The Green Bowl."]},
 {id:"r:r-a2-10:1",q:"What can you eat at Rosa's?",o:["Soup","Salad","Pizza"],w:["","Salate gibt es im Green Bowl.","Pizza gibt es bei Pepe's."]},
 {id:"r:r-a2-10:2",q:"Why should you come to Rosa's early?",o:["There aren't many seats.","The soup gets cold.","She closes at noon."],w:["","Davon steht nichts da.","Eine Uhrzeit steht nicht da."]}
 ]},
@@ -77,7 +77,7 @@ Jim: Yes, we had dinner together. He showed me the best places in the city.`,
 q:[
 {id:"r:r-a2-11:0",q:"What happened at the airport?",o:["A man took Jim's suitcase.","Jim forgot his suitcase.","Jim's plane was late."],w:["","Jim hat gewartet, als jemand den Koffer nahm.","Vom Flug sagt er nichts."]},
 {id:"r:r-a2-11:1",q:"What did Jim buy?",o:["Clothes and a toothbrush","A new suitcase","A guidebook"],w:["","Den alten bekam er zurück.","Der Mann zeigte ihm die Stadt, ein Buch kommt nicht vor."]},
-{id:"r:r-a2-11:2",q:"How did Jim get his suitcase back?",o:["The man called him.","The police found it.","It was at the hotel."],w:["","Die Polizei kommt nicht vor.","Das Hotel kommt nicht vor."]}
+{id:"r:r-a2-11:2",q:"How did Jim get his suitcase back?",o:["The other man called him.","The police found it.","It was at the hotel."],w:["","Die Polizei kommt nicht vor.","Das Hotel kommt nicht vor."]}
 ]},
 {id:"r-a2-12", lv:"A2", rub:"gesundheit", title:"Dear Dr Kim",
 text:`Dear Dr Kim,
@@ -106,10 +106,10 @@ Historian: Not necessarily. They may well have seen another ship in trouble and 
 Interviewer: You sound almost proud of them.
 Historian: I suppose I am. They should have turned back. I'm glad they didn't.`,
 q:[
-{id:"r:r-c1-4:0",q:"Why does the historian doubt that the storm was a surprise?",o:["It had been developing for two days.","The captain mentioned it in his letter.","There were no storms at that time of year."],w:["","Der Brief spricht von etwas, das sie gesehen hatten.","Das Wetter war schlecht, nur eben absehbar."]},
+{id:"r:r-c1-4:0",q:"Why does the historian doubt that the storm was a surprise?",o:["It had been building up for two days beforehand.","The captain mentioned it in his letter.","There were no storms at that time of year."],w:["","Der Brief spricht von etwas, das sie gesehen hatten.","Das Wetter war schlecht, nur eben absehbar."]},
 {id:"r:r-c1-4:1",q:"What does the historian think is possible?",o:["The crew tried to rescue someone.","The crew ignored a clear warning.","The crew sailed in the wrong direction."],w:["","Not necessarily: An einen bloßen Fehler glaubt die Person nicht.","Vom Kurs ist keine Rede."]},
-{id:"r:r-c1-4:2",q:"What does the captain's line suggest?",o:["They felt they had a duty to act.","They wanted to hide what they saw.","They weren't sure what they had seen."],w:["","Im Gegenteil: Wegsehen kam für sie nicht infrage.","Sie hatten es klar gesehen."]},
-{id:"r:r-c1-4:3",q:"How does the historian feel about their decision?",o:["It was unwise but admirable.","It was careless and unforgivable.","It was sensible under the circumstances."],w:["","I'm glad they didn't zeigt Bewunderung.","They should have turned back: vernünftig war es nicht."]}
+{id:"r:r-c1-4:2",q:"What does the captain's line suggest?",o:["They felt they had a moral duty to act.","They wanted to hide what they saw.","They weren't sure what they had seen."],w:["","Im Gegenteil: Wegsehen kam für sie nicht infrage.","Sie hatten es klar gesehen."]},
+{id:"r:r-c1-4:3",q:"How does the historian feel about their decision?",o:["It was unwise, yet it deserves admiration.","It was careless and unforgivable.","It was sensible under the circumstances."],w:["","I'm glad they didn't zeigt Bewunderung.","They should have turned back: vernünftig war es nicht."]}
 ]},
 {id:"r-c1-5", lv:"C1", rub:"smalltalk", listen:1, title:"The singer who stopped",
 text:`Presenter: At the height of your career, you stopped performing for six years. What prompted that?
@@ -119,7 +119,7 @@ Singer: From the emphasis on it, yes. Not until I sang in a village hall with a 
 Presenter: And now you leave the mistakes in.
 Singer: Only the honest ones. It's the cracks that people write to me about.`,
 q:[
-{id:"r:r-c1-5:0",q:"Why did the singer stop performing?",o:["Flawless singing no longer moved her.","She was worn out after years of touring.","Her voice had been damaged by a recording."],w:["","Das vermuten die Leute: What people assume.","Die Aufnahme war makellos, das war das Problem."]},
+{id:"r:r-c1-5:0",q:"Why did the singer stop performing?",o:["Singing flawlessly no longer moved her at all.","She was worn out after years of touring.","Her voice had been damaged by a recording."],w:["","Das vermuten die Leute: What people assume.","Die Aufnahme war makellos, das war das Problem."]},
 {id:"r:r-c1-5:1",q:"What changed her mind?",o:["A simple concert in a village hall","A letter from a disappointed fan","A new microphone that worked better"],w:["","Briefe bekommt sie erst seitdem.","Das Mikrofon war kaputt."]},
 {id:"r:r-c1-5:2",q:"What are \"the cracks\"?",o:["Small imperfections in her voice","Arguments with her audience","Gaps between her concerts"],w:["","Um Streit geht es nicht.","Es geht um die Stimme, nicht um Termine."]},
 {id:"r:r-c1-5:3",q:"What is her attitude to mistakes now?",o:["She keeps those that are genuine.","She corrects every single one of them.","She makes them on purpose for effect."],w:["","Sie lässt sie drin.","Only the honest ones: nicht die gespielten."]}
@@ -132,7 +132,7 @@ q:[
 {id:"r:r-c1-6:0",q:"What is wrong with translating Feierabend as \"end of work\"?",o:["It misses what people associate with the word.","It is factually wrong and causes misunderstandings.","It sounds too informal for most written texts."],w:["","Es ist richtig (accurate), aber es reicht nicht.","Zur Stilebene sagt der Text nichts."]},
 {id:"r:r-c1-6:1",q:"What do linguists warn against?",o:["Reading too much into a missing word","Using foreign words in everyday English","Translating words that have no equivalent"],w:["","Entlehnen beschreibt der Text als normal.","Übersetzen kann man, nur mit mehr Wörtern."]},
 {id:"r:r-c1-6:2",q:"According to the text, what is the advantage of a single word?",o:["It makes an experience easier to grasp and share.","It proves that a nation has had the experience first.","It saves translators a considerable amount of time."],w:["","Diesen Schluss hält der Text für voreilig.","Um die Zeit der Übersetzer geht es nicht."]},
-{id:"r:r-c1-6:3",q:"What does \"someone else had already done the wrapping\" mean?",o:["A handy word for the idea already existed.","The idea had been kept secret by another nation.","The word had already been translated into English."],w:["","Die Idee war gerade nicht fremd.","Übernommen wurde das Original, keine Übersetzung."]}
+{id:"r:r-c1-6:3",q:"What does \"someone else had already done the wrapping\" mean?",o:["Another language already had a handy word for the idea.","The idea had been kept secret by another nation.","The word had already been translated into English."],w:["","Die Idee war gerade nicht fremd.","Übernommen wurde das Original, keine Übersetzung."]}
 ]},
 {id:"r-c1-7", lv:"C1", rub:"alltag", listen:1, title:"In the silent room",
 text:`Guide: This is the quietest room in the building. Some visitors can't stand it for longer than ten minutes.
@@ -143,7 +143,7 @@ Guide: Officially, for testing hearing aids. Between you and me, half the staff 
 Visitor: And you?
 Guide: I come when I'm looking for a word. It's remarkable how often it turns up once nobody is talking.`,
 q:[
-{id:"r:r-c1-7:0",q:"Why do some visitors leave the room so soon?",o:["Hearing their own body unsettles them.","There is nothing to do, so they get bored.","The air in the room makes them feel ill."],w:["","Quite the opposite, sagt die Führung.","Von schlechter Luft ist keine Rede."]},
+{id:"r:r-c1-7:0",q:"Why do some visitors leave the room so soon?",o:["The sounds of their own body unsettle them.","There is nothing to do, so they get bored.","The air in the room makes them feel ill."],w:["","Quite the opposite, sagt die Führung.","Von schlechter Luft ist keine Rede."]},
 {id:"r:r-c1-7:1",q:"What is the official purpose of the room?",o:["Testing hearing aids","Recording voices","Relaxing after work"],w:["","Aufnahmen werden nicht erwähnt.","Pausen sind die inoffizielle Nutzung."]},
 {id:"r:r-c1-7:2",q:"What does \"between you and me\" signal here?",o:["Something not everybody should know","Something only two people have seen","Something the visitor should repeat"],w:["","Es geht um Vertraulichkeit, nicht um Augenzeugen.","Im Gegenteil: Es bleibt unter uns."]},
 {id:"r:r-c1-7:3",q:"Why does the guide go there?",o:["To find the right word in the quiet","To have lunch with colleagues","To check the technical equipment"],w:["","Das macht das halbe Personal, der Grund hier ist ein anderer.","Von einer Kontrolle ist keine Rede."]}
@@ -168,9 +168,9 @@ Yet those whose predictions turn out to be right tend to be surprisingly fond of
 This is not an argument for sitting on the fence. A doctor who merely lists possibilities is of little use to a patient. It is, however, an argument for being precise about uncertainty. "I'm about seventy per cent sure" may sound less impressive than "Trust me", but it has one decisive advantage: it can be checked.`,
 q:[
 {id:"r:r-c1-9:0",q:"What does the text criticise about talk shows?",o:["They reward certainty over careful thought.","They invite too many politicians and experts.","They spread predictions that nobody checks."],w:["","Die Zahl der Gäste ist kein Thema.","Um Zögern als Schwäche geht es, nicht um Prüfungen."]},
-{id:"r:r-c1-9:1",q:"What did the study find?",o:["Confident experts were less accurate.","Experts were no better than politicians.","Experts improved when they felt certain."],w:["","Ein Vergleich mit der Politik kommt nicht vor.","Es war umgekehrt."]},
-{id:"r:r-c1-9:2",q:"What does the example of the doctor show?",o:["Being vague is not the solution either.","Doctors should admit when they are wrong.","Patients prefer to hear several opinions."],w:["","Um Fehler geht es in dem Beispiel nicht.","Mehrere Möglichkeiten allein helfen laut Text wenig."]},
-{id:"r:r-c1-9:3",q:"Why is \"about seventy per cent sure\" better than \"Trust me\"?",o:["You can test whether it was justified.","It sounds more impressive to listeners.","It protects the speaker from criticism."],w:["","Im Gegenteil: less impressive.","Überprüfbar heißt gerade: angreifbar."]}
+{id:"r:r-c1-9:1",q:"What did the study find?",o:["The more confident experts were less accurate.","Experts were no better than politicians.","Experts improved when they felt certain."],w:["","Ein Vergleich mit der Politik kommt nicht vor.","Es war umgekehrt."]},
+{id:"r:r-c1-9:2",q:"What does the example of the doctor show?",o:["Being vague all the time is no solution either.","Doctors should admit when they are wrong.","Patients prefer to hear several opinions."],w:["","Um Fehler geht es in dem Beispiel nicht.","Mehrere Möglichkeiten allein helfen laut Text wenig."]},
+{id:"r:r-c1-9:3",q:"Why is \"about seventy per cent sure\" better than \"Trust me\"?",o:["You can check later whether it was justified.","It sounds more impressive to listeners.","It protects the speaker from criticism."],w:["","Im Gegenteil: less impressive.","Überprüfbar heißt gerade: angreifbar."]}
 ]},
 {id:"r-c1-10", lv:"C1", rub:"alltag", title:"The keeper's logbook",
 text:`Having spent thirty-one years on the same rock, Arthur Pell left behind forty-four notebooks and hardly a word about himself. The entries are, for the most part, what one would expect: wind, visibility, the price of oil. Now and then, however, something slips through. "Fog. Nobody came. Lit the lamp regardless."
@@ -180,7 +180,7 @@ q:[
 {id:"r:r-c1-10:0",q:"What do the notebooks mostly contain?",o:["Matter-of-fact observations","Thoughts about his loneliness","Letters to his daughter"],w:["","Über sich selbst schrieb er kaum etwas.","Es sind Einträge, keine Briefe."]},
 {id:"r:r-c1-10:1",q:"What made them valuable in the end?",o:["They document the weather without gaps.","They describe how lighthouses were automated.","They were written by a famous person."],w:["","Die Automatisierung beendete sie.","Berühmt war er nicht."]},
 {id:"r:r-c1-10:2",q:"What does \"Lit the lamp regardless\" tell us about Pell?",o:["He did his duty even if it seemed pointless.","He ignored the rules when nobody was looking.","He was afraid of being alone in the dark."],w:["","Er hielt sich gerade daran.","Von Angst steht nichts da."]},
-{id:"r:r-c1-10:3",q:"What does his daughter hint at in the last sentence?",o:["He secretly hoped for a reader.","He was worried about losing pages.","He had planned to sell the notebooks."],w:["","Es geht um den Widerspruch zu dem, was er immer sagte.","Vom Verkaufen ist keine Rede."]}
+{id:"r:r-c1-10:3",q:"What does his daughter hint at in the last sentence?",o:["He secretly hoped someone would read them.","He was worried about losing pages.","He had planned to sell the notebooks."],w:["","Es geht um den Widerspruch zu dem, was er immer sagte.","Vom Verkaufen ist keine Rede."]}
 ]},
 {id:"r-c1-11", lv:"C1", rub:"smalltalk", listen:1, title:"Fifty years next door",
 text:`Granddaughter: Grandpa, is it true that you and Mr Ellis didn't speak for eleven years?
@@ -203,7 +203,7 @@ Woman: Yes, although a recording isn't a conversation. What cheers me up is my n
 Reporter: Is that enough to save a language?
 Woman: Probably not. But it's enough to save an afternoon.`,
 q:[
-{id:"r:r-c1-12:0",q:"What does the image of the locked rooms express?",o:["Parts of her life can no longer be shared.","She is no longer able to look after her house.","The university has taken away her recordings."],w:["","Es ist ein Bild, es geht nicht um ein echtes Haus.","Die Aufnahmen macht sie freiwillig."]},
+{id:"r:r-c1-12:0",q:"What does the image of the locked rooms express?",o:["Parts of her life can no longer be shared with anyone.","She is no longer able to look after her house.","The university has taken away her recordings."],w:["","Es ist ein Bild, es geht nicht um ein echtes Haus.","Die Aufnahmen macht sie freiwillig."]},
 {id:"r:r-c1-12:1",q:"What does she think of the recordings?",o:["Useful, but no substitute for talking","Pointless, because nobody listens to them","The best way to keep a language alive"],w:["","So hart urteilt sie nicht.","Sie sagt: a recording isn't a conversation."]},
 {id:"r:r-c1-12:2",q:"What does \"or so he claims\" suggest?",o:["The boy really comes for the language.","The boy steals biscuits from her kitchen.","The boy doesn't understand what she says."],w:["","Die Bemerkung ist liebevoll gemeint.","Er lernt jedes Mal neue Wörter."]},
 {id:"r:r-c1-12:3",q:"How does she see the future of the language?",o:["Realistically, but without bitterness","With great confidence and energy","With anger at the younger generation"],w:["","Probably not: Große Hoffnung hat sie nicht.","Über den Jungen freut sie sich."]}

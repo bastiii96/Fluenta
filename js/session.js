@@ -195,7 +195,7 @@
     F.syncInert();
     document.body.classList.add("noscroll");
     const bossBar = cfg.boss
-      ? `<div class="bossbar" id="bossBar"><div class="hpwrap"><div class="hpname"><b>${esc(cfg.boss.name)}</b><span id="bossHpN"></span></div><div class="hp"><i id="bossHp" style="width:100%"></i></div></div></div>`
+      ? `<div class="bossbar" id="bossBar"><div class="hpwrap"><div class="hpname"><b>${esc(cfg.boss.name)}</b></div><div class="hp"><i id="bossHp" style="width:100%"></i><span id="bossHpN"></span></div></div></div>`
       : "";
     const place = cfg.boss ? cfg.boss.key : cfg.place || F.placeNow();
     const lv = place.replace("end:", "").slice(0, 2);

@@ -2204,10 +2204,6 @@ mark {
   gap: 8px;
   font-size: 13px;
 }
-.hpname span {
-  color: var(--mute);
-  font-weight: 700;
-}
 .hp {
   height: 14px;
   border-radius: var(--rs);
