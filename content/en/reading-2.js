@@ -97,7 +97,7 @@ Hazel: Of course. Many times. But look, I've just taken this honey out. Try some
 Ben: Wow, that's delicious! What should I do if a bee lands on me?
 Hazel: Nothing. Don't move and breathe slowly. She will leave when she is ready.`,
 q:[
-{id:"r:r-a2-8:0",q:"Why has Ben never held a bee?",o:["He is afraid of being stung.","He is allergic to them.","He doesn't like honey."],w:["","Von einer Allergie sagt er nichts.","Den Honig findet er köstlich."]},
+{id:"r:r-a2-8:0",q:"Why has Ben never held a bee?",o:["He is afraid of these animals.","He is allergic to them.","He doesn't like honey."],w:["","Von einer Allergie sagt er nichts.","Den Honig findet er köstlich."]},
 {id:"r:r-a2-8:1",q:"What has Hazel just done?",o:["She has taken honey out.","She has bought some honey.","She has fed the bees."],w:["","Sie kauft ihn nicht, sie ist Imkerin.","Vom Füttern sagt sie nichts."]},
 {id:"r:r-a2-8:2",q:"What should Ben do if a bee lands on him?",o:["Stay still","Run away","Shout for help"],w:["","Im Gegenteil: Don't move.","Er soll ruhig bleiben und langsam atmen."]}
 ]},

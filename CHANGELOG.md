@@ -4,6 +4,15 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.13.0] – 25.12.2026
+### Neu
+- **156 neue Wörter für B1** in acht Themensets (`vocab-b1-2.js`): Natur, Stadt, Gesundheit, Arbeit, Küche, Phrasal Verbs, Bindewörter, Urteilen. Übliche Alternativen zählen (`accept.js`).
+- 56 Dialoge für B1 bis C1 (`dialogs-5.js`). Ab B2 geht es auch um Ton, Höflichkeit und das, was gemeint ist.
+### Behoben
+- Lange Themenangaben neben der Aufgabenart enden mit Auslassungspunkten statt hart abgeschnitten; eine Lesefrage in A2 einfacher.
+### Tests
+- Fingerabdruck bewusst neu gesetzt (neue Inhalte).
+
 ## [2.12.1] – 25.12.2026
 ### Behoben
 - Lange Bossnamen werden im Kampf nicht mehr abgeschnitten, der Trefferzähler steht im Lebensbalken (B-124).
