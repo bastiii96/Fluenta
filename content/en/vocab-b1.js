@@ -57,7 +57,7 @@ vocab: [
 ["public transport","öffentliche Verkehrsmittel","Public transport is cheap here."],
 ["pedestrian","Fußgänger","This path is for pedestrians only."],
 ["to overtake","überholen","Don't overtake here, it's dangerous."],
-["to crash","einen Unfall bauen / abstürzen","My computer has just crashed."],
+["to crash","einen Unfall bauen / abstürzen (Computer)","He crashed his car into a tree."],
 ["to slow down","langsamer werden","Slow down, there's a school here."],
 ["to run out of petrol","kein Benzin mehr haben","We ran out of petrol near the coast."],
 ["to give sb a lift","jemanden mitnehmen (im Auto)","Can you give me a lift to the station?"]
@@ -114,7 +114,7 @@ vocab: [
 ["fence","Zaun","The dog jumped over the fence."],
 ["doorbell","Türklingel","The doorbell doesn't work."],
 ["attic","Dachboden","There must be mice in the attic."],
-["ground floor","Erdgeschoss","We live on the ground floor."],
+["ground floor","Erdgeschoss","We live on the ground floor.","Britisch. Amerikanisch: first floor. Britisch first floor = erster Stock."],
 ["rubbish bag","Müllsack","Can you take out the rubbish bag?"],
 ["draught","Luftzug","There is a cold draught under the door."],
 ["to decorate","dekorieren / streichen und tapezieren","We decorated the living room ourselves."],

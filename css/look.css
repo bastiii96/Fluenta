@@ -736,8 +736,20 @@ p.warn {
   box-shadow: 0 5px 0 var(--k);
   font-weight: 800;
 }
-.toast.combo {
-  background: linear-gradient(#ffe45c, #ff9a1e);
+/* Serie: eine Zeile im Kopf neben dem Zähler, dunkle Schrift, nie über Lerninhalt (B-120) */
+.toast.serie {
+  top: calc(17px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  left: auto;
+  right: max(clamp(86px, 100vw - 240px, 122px), calc(50% - 258px));
+  transform: none;
+  padding: 5px 12px;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: #2a1608;
+  background: linear-gradient(#ffe45c, #ffc21e);
+  pointer-events: none;
 }
 .upd .btn {
   min-height: 46px;
@@ -907,7 +919,7 @@ p.warn {
   box-shadow:
     0 4px 0 -0.5px #267018,
     0 4px 0 2.5px var(--k);
-  animation: pop 0.35s ease;
+  animation: okhop 0.26s ease-out;
 }
 .opt.no,
 .w.no {
@@ -1506,4 +1518,48 @@ p.warn {
 }
 #lesson.kbd.bossmode .ls-top {
   background: none;
+}
+
+/* ---------- Spielgefühl (E-058) ---------- */
+@keyframes toastin {
+  from {
+    opacity: 0;
+    margin-top: -8px;
+    margin-bottom: -8px;
+  }
+}
+.toast {
+  animation: toastin 0.2s ease-out;
+}
+@keyframes okhop {
+  45% {
+    transform: scale(1.03);
+  }
+}
+@keyframes qin {
+  from {
+    opacity: 0.35;
+    transform: translateX(14px);
+  }
+}
+@keyframes rv {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+.ls-body.qin > * {
+  animation: qin 0.17s ease-out;
+}
+.result > .rv {
+  animation: rv 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--d, 0s) backwards;
+}
+.shown .result > .rv {
+  animation: none;
+}
+/* Karte steht still, solange eine Lektion offen ist: spart Akku und Rechenzeit */
+body.noscroll #app *,
+body.noscroll #app *::before,
+body.noscroll #app *::after {
+  animation-play-state: paused !important;
 }

@@ -339,7 +339,7 @@ Verhalten: `.js` oder `.json` (max. 3 MB) wird im Sandbox-iframe ausgewertet, nu
 ## K. Querschnitt
 
 ### F-080 Sprachausgabe und Töne
-Verhalten: Browser-Sprachausgabe (bevorzugt natürliche Stimmen der Lernsprache, `en-GB`), Texte max. 500 Zeichen, „___“ wird als „blank“ gesprochen. Töne für richtig/falsch per Web Audio, abschaltbar.
+Verhalten: Browser-Sprachausgabe (bevorzugt natürliche Stimmen der Lernsprache, `en-GB`), Texte max. 500 Zeichen, „___“ wird als „blank“ gesprochen. Klänge per Web Audio (`F.sfx`, `js/feel.js`, E-058), abschaltbar; schweigen während Sprachausgabe und Aufnahme. Vibration nur auf Android, abschaltbar.
 - AK1: Ohne Sprachausgabe fehlen alle Lautsprecher-Knöpfe, ohne Fehler.
 
 ### F-081 Barrierefreiheit (Ist)
@@ -354,7 +354,7 @@ Verhalten: Sprachen in `content/languages.js`; bei mehr als einer Sprache Auswah
 Seit 2.5.0. Code: `js/world.js`, `js/games.js`, `css/world.css`; Inhalt: `content/en/story.js`; Hintergrund: `docs/11-Story.md`.
 
 ### F-083 Inselkarte und Story
-Verhalten: Ab 8 fälligen Karten ist zuerst Wiederholung dran, höchstens zwei Runden am Stück, dann Neues (`F.reviewFirst`, B-116). Der Reiter „Lernen“ ist eine Seekarte je Niveau, die man von unten nach oben befährt: 6 Inseln (Stufen), oben der Endboss. Die aktuelle Insel ist aufgeklappt, Einheiten sind Knoten auf dem Weg, über gesperrten Inseln liegen Wolken. Einheiten sind Bojen auf dem Weg, die Spielfigur steht an der nächsten; das Schiff wächst mit dem Niveau. In jeder Lektion zeigt eine Bühne den Ort der Einheit mit der Spielfigur, im Kampf auch den Boss (E-057). „Seekarte“ zeigt alle 5 Akte, „Logbuch“ Marlens gefundene Seiten und Fundstücke. Die Leiste unten zeigt immer den nächsten Schritt (bei ≥ 8 fälligen Karten zuerst die Wiederholung), Minuten, Tagesaufgaben. Szenen kommen vor einem Lernschritt und nach Boss-Siegen, je einmal.
+Verhalten: Wortschatz-Runden enden mit zwei Dialogen und einem Sprechsatz (B-119), Wiederholungen nehmen bis zu 20 Karten. Ab 8 fälligen Karten ist zuerst Wiederholung dran, höchstens zwei Runden am Stück, dann Neues (`F.reviewFirst`, B-116). Der Reiter „Lernen“ ist eine Seekarte je Niveau, die man von unten nach oben befährt: 6 Inseln (Stufen), oben der Endboss. Die aktuelle Insel ist aufgeklappt, Einheiten sind Knoten auf dem Weg, über gesperrten Inseln liegen Wolken. Einheiten sind Bojen auf dem Weg, die Spielfigur steht an der nächsten; das Schiff wächst mit dem Niveau. In jeder Lektion zeigt eine Bühne den Ort der Einheit mit der Spielfigur, im Kampf auch den Boss (E-057). „Seekarte“ zeigt alle 5 Akte, „Logbuch“ Marlens gefundene Seiten und Fundstücke. Die Leiste unten zeigt immer den nächsten Schritt (bei ≥ 8 fälligen Karten zuerst die Wiederholung), Minuten, Tagesaufgaben. Szenen kommen vor einem Lernschritt und nach Boss-Siegen, je einmal.
 - AK1: Jede Stufe hat eine Insel, genau ein nächster Schritt ist markiert.
 - AK2: Jede Szene lässt sich mit einem Tipp überspringen, danach startet der Lernschritt.
 - AK3: Fundstücke und Seiten hängen nur an Lernfortschritt, nie an Kristallen.

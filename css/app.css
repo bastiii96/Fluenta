@@ -1861,9 +1861,6 @@ mark {
 .bar.lv i {
   background: var(--primary);
 }
-.toast.combo {
-  background: #cf3222;
-}
 
 /* Erklärung Schritt für Schritt */
 .navbtns {
