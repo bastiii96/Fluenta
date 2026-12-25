@@ -158,6 +158,7 @@
   function closeUI() {
     stopRec();
     if (F.canSpeak()) F.stopSpeak();
+    document.querySelectorAll(".confetti").forEach(x => x.remove());
     const L = $("#lesson");
     L.hidden = true;
     L.innerHTML = "";
@@ -452,7 +453,11 @@
     body.scrollTop = 0;
     body.innerHTML = renderQ(q);
     F.sceneAsk(q);
-    body.classList.remove("shake");
+    body.classList.remove("shake", "qin");
+    if (!SES.timer) {
+      void body.offsetWidth; // Übergang neu starten; Tippen geht sofort (E-058)
+      body.classList.add("qin");
+    }
     mountQ(q, body);
     setFoot("ask");
   }
@@ -1609,7 +1614,9 @@
       setTimeout(() => advance(), SES.timer ? 220 : 120);
       return;
     }
-    F.beep(r.ok);
+    const five = r.ok && (SES.combo === 5 || SES.combo === 10);
+    F.sfx(five ? "combo" + SES.combo : r.ok ? (SES.mode === "boss" ? "hit" : "ok") : "no", SES.combo - 1);
+    F.buzz(five ? "combo" : r.ok ? "ok" : "no");
     if (!r.ok) {
       const b = $("#lsBody");
       b.classList.add("shake");
@@ -1652,7 +1659,7 @@
       }
       const cb = SES.combo;
       if ((cb === 5 || cb === 10) && !SES.noFeedback)
-        setTimeout(() => F.toast(cb === 10 ? "10 in Folge: doppelte XP!" : "5 in Folge: 1,5-fache XP!", "combo"), 300);
+        setTimeout(() => F.toast(cb === 10 ? "10 in Folge: XP × 2" : "5 in Folge: XP × 1,5", "serie"), 300);
     } else {
       if (!isNew(q)) SES.combo = 0; // ein unbekanntes neues Wort ist kein Fehler
       if (!SES.noRetry && q.type !== "pairs" && q.type !== "speak" && !q.follow) SES.wrong.push(q);
@@ -1771,6 +1778,7 @@
     const L = $("#lesson");
     $("#lsBar").style.width = "100%";
     $("#lsCombo").textContent = "";
+    document.querySelectorAll(".toast.serie").forEach(x => x.remove());
     L.classList.remove("typing", "big");
     L.classList.add("finished");
     $("#lsBody").innerHTML =
@@ -1815,7 +1823,14 @@
         F.runSession({ mode: "review", title: "Fehler aus dem Kampf", queue: its.map(i => F.qFor(i, { rev: true })) });
       };
     if (L) L.scrollTop = 0;
-    if (s.levelUp || acc >= 80 || badges.length) setTimeout(() => F.confetti(s.levelUp ? 110 : 60), 150);
+    // Drei Stufen: normale Runde ruhig, fehlerfrei mehr, Boss und Level groß (E-058)
+    const boss = s.mode === "boss",
+      won = boss && s.after,
+      flawless = acc === 100 && s.firstTotal >= 6;
+    F.sfx(won ? "boss" : boss ? "lose" : s.levelUp ? "level" : flawless ? "perfect" : "end");
+    if (won || s.levelUp) F.buzz(won ? "boss" : "level");
+    F.revealResult($("#lsBody"), s.mode === "duel" ? 0 : gain, won || s.levelUp);
+    if (won || s.levelUp || flawless) setTimeout(() => !L.hidden && F.confetti(won || s.levelUp ? 110 : 36), won ? 500 : 250);
   }
   F.itemTitle = itemTitle;
   F.itemSolution = itemSolution;
@@ -1911,6 +1926,12 @@
     if (u.kind === "v") return F.startVocabUnit(u);
     if (u.kind === "r") return F.startReadUnit(u);
   };
+  /* Abschluss jeder Wort- und Grammatikrunde: Gespräch statt Einzelwort (Q4, B-119) – zwei Dialoge, dazu ein Satz zum Nachsprechen */
+  function talk(lv) {
+    const max = F.LV.indexOf(lv);
+    const pool = F.C.items.filter(i => i.kind === "dlg" && F.LV.indexOf(i.lv) <= max && F.LV.indexOf(i.lv) >= max - 1);
+    return [...F.pickFrom(pool, 2).map(d => F.qFor(d)), ...(F.canSpeak() ? speakPool(1).map(v => ({ it: v, type: "speak" })) : [])];
+  }
   /* Wortschatz-Einheit: bis zu 7 neue Wörter pro Runde (erst erkennen, dann selbst schreiben) + Wiederholung */
   F.startVocabUnit = function (u) {
     const words = F.wordsOfUnit(u);
@@ -1929,6 +1950,7 @@
     const mid = F.shuffle([...old.map(v => F.qFor(v)), ...rv.map(r => F.qFor(r, { rev: true }))]);
     const q = interleave(first, mid.slice(0, Math.ceil(mid.length / 2)));
     q.push({ it: fresh[0] || old[0], type: "pairs", dyn: true }, ...mid.slice(Math.ceil(mid.length / 2)));
+    q.push(...talk(u.stage ? F.stageById(u.stage).lv : F.LV[S.maxLevel]));
     F.runSession({
       mode: "lesson",
       title: u.title,
@@ -2196,7 +2218,7 @@
     });
   };
   F.startReview = function () {
-    let items = F.dueList().slice(0, 15);
+    let items = F.dueList().slice(0, 20);
     if (items.length < 6) {
       const weak = Object.keys(F.S.srs)
         .filter(id => !items.some(i => i.id === id) && F.find(id))

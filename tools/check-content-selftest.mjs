@@ -87,6 +87,16 @@ const CASES = [
     mut: d => edit(d, "content/en/accept.js", '"house":"home"', '"housse":"home"'),
     exit: 1,
     msg: "steht nicht im Wortschatz"
+  },
+  {
+    name: "richtige Antwort an der Länge erkennbar (B-118)",
+    mut: d => {
+      const p = join(d, "content/en/dialogs.js");
+      // erste Antwort jeder Dialogaufgabe künstlich verlängern
+      writeFileSync(p, readFileSync(p, "utf8").replace(/(\bo:\s*\[\s*")/g, "$1Well, to be completely honest with you, "));
+    },
+    exit: 1,
+    msg: "B-118"
   }
 ];
 

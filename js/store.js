@@ -746,25 +746,4 @@
   /* Aufnahme nur zum eigenen Vergleich: bleibt im Arbeitsspeicher, wird nie gesendet oder gespeichert (E-051) */
   F.canRecord = () => !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
-  let AC = null;
-  F.beep = function (ok) {
-    if (!F.S || !F.S.settings.sound) return;
-    try {
-      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-      const t = AC.currentTime;
-      const f = ok ? [523, 784] : [311, 233];
-      f.forEach((fr, i) => {
-        const o = AC.createOscillator(),
-          g = AC.createGain();
-        o.type = ok ? "sine" : "triangle";
-        o.frequency.value = fr;
-        g.gain.setValueAtTime(0.0001, t + i * 0.09);
-        g.gain.exponentialRampToValueAtTime(0.13, t + i * 0.09 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 0.18);
-        o.connect(g).connect(AC.destination);
-        o.start(t + i * 0.09);
-        o.stop(t + i * 0.09 + 0.2);
-      });
-    } catch (e) {}
-  };
 })(window.F);

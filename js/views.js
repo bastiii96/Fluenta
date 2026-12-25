@@ -1325,7 +1325,8 @@
         ${F.planHtml()}</section>
       <section class="card"><h3>Einstellungen</h3><div class="list">
         <div class="li row"><span>Name und Gesicht</span><button class="link" id="prEdit">${IC.edit} Ändern</button></div>
-        <label class="li row"><span>Töne bei richtig/falsch</span><input type="checkbox" id="prSnd" ${S.settings.sound ? "checked" : ""}></label>
+        <label class="li row"><span>Töne</span><input type="checkbox" id="prSnd" ${S.settings.sound ? "checked" : ""}></label>
+        ${F.canBuzz() ? `<label class="li row"><span>Vibration</span><input type="checkbox" id="prVib" ${S.settings.vib === false ? "" : "checked"}></label>` : ""}
         <label class="li row"><span>Lösung automatisch vorlesen</span><input type="checkbox" id="prSay" ${S.settings.say !== false ? "checked" : ""}></label>
         <label class="li row"><span>Sprechtempo</span><select id="prRate">${[
           [0.75, "langsam"],
@@ -1402,6 +1403,12 @@
       S.settings.sound = e.target.checked;
       F.save();
     };
+    if ($("#prVib"))
+      $("#prVib").onchange = e => {
+        S.settings.vib = e.target.checked;
+        F.buzz("ok");
+        F.save();
+      };
     $("#prSay").onchange = e => {
       S.settings.say = e.target.checked;
       F.save();
