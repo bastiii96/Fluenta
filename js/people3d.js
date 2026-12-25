@@ -739,8 +739,10 @@
       sway = ((x.tilt || 0) * PI) / 180; // Gewichtsverlagerung: Körper kippt, Kopf gleicht aus
     const arm = (s, pose) => arms[s + pose] || (arms[s + pose] = armMesh(a, x, s, pose, s > 0 && !["wave", "point", "down", "cross"].includes(pose) ? x.prop : null));
     const face = m => faces[m] || (faces[m] = faceMesh(a, x, m));
-    const N = { body: { mesh: bodyMesh(a, x) }, head: { mesh: headMesh(a, x), bare: 1 }, face: { bare: 1 }, armL: {}, armR: {}, legL: { mesh: legMesh(a, x, -1) }, legR: { mesh: legMesh(a, x, 1) } };
+    const N = { body: { mesh: bodyMesh(a, x) }, head: { mesh: headMesh(a, x), soft: 0.55 }, face: { soft: 0.55 }, armL: {}, armR: {}, legL: { mesh: legMesh(a, x, -1) }, legR: { mesh: legMesh(a, x, 1) } };
     const st = { mood: o.mood || "calm", talk: 0, x: 0, y: 0, z: 0, ry: 0, s: o.s || 1, armR: right, armL: pick(L_ARM, x.armL, "hip"), kick: 0, seed: F.hash("p" + key) % 97 };
+    // Keine Schlagschatten auf Figuren: Haar- und Armschatten sehen aus wie Bart und Flecken
+    for (const n of Object.values(N)) n.bare = 1;
     const sc = [b[0], b[1], (b[0] + 1) / 2],
       hk = 1.1 * b[2];
     const P = {
