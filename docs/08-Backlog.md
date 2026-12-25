@@ -210,6 +210,6 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | B-121 | **Erledigt 2.11.0** (25.12.2026). Lesbarkeit: Abzeichen, Namen für Vorlesehilfen, 320 px, Liga ohne XP. | – | – | – | – | – | – |
 | B-122 | **Erledigt 2.11.0** (25.12.2026). Boss war bei 80 % Können ein Münzwurf (52 bis 69 % Siegchance); Revanche fragt nur noch Verfehltes. | – | – | – | – | – | – |
 | B-123 | **Erledigt 2.12.0** (25.12.2026). Zusammenführen zweier Geräte: Serie, Niveau, Tagesaufgaben, Revanche, alte Lerntage. | – | – | – | – | – | – |
-| B-124 | **Erledigt 2.13.0** (25.12.2026). Bossname im Kampf auf schmalen Handys abgeschnitten. | – | – | – | – | – | – |
-| B-125 | **Erledigt 2.13.0** (25.12.2026). Name lief aus dem Fundstück-Schild. | – | – | – | – | – | – |
+| B-124 | **Erledigt 2.12.1** (25.12.2026). Bossname im Kampf auf schmalen Handys abgeschnitten. | – | – | – | – | – | – |
+| B-125 | **Erledigt 2.12.1** (25.12.2026). Name lief aus dem Fundstück-Schild. | – | – | – | – | – | – |
 
