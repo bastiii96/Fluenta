@@ -60,6 +60,7 @@ Start im Handy-Durchlauf, Lerner bis die Runde schließt (höchstens 400 Schritt
 Die Schrittzahlen sind mit Seed fest; ändert sich eine, ändert sich auch der Fingerabdruck.
 
 ### Gezielte Pfade (Ende des Handy-Durchlaufs, `PATHS`)
+- Seit 2.11.0: „B-121 Lesbarkeit“, „B-122 Revanche“; `test-league` und `test-backend` mit Online-Spielstand (B-083).
 - Seit 2.10.0: „B-120 Spielgefühl“ (Animation, Serien-Hinweis, Ergebnis); `check-content` prüft Antwortlängen (B-118).
 - Seit 2.9.0: „B-117 Rückstau“ (Wortschatz-Runde holt fällige Karten); „B-113“ mit Aufgaben aller Niveaus, „B-115“ mit allen Einheiten.
 - Seit 2.8.1: „B-115 Startleiste“ (alle Zustände lesbar, Üben vor Revanche, höchstens zwei Wiederholungsrunden); „B-113“ um Lücken, Dialoge, Hörtexte und Bosskampf erweitert.
@@ -147,13 +148,14 @@ Rückweg zum Ausgangsstand: `git checkout v2.4.0`.
 
 ## Liga live prüfen (B-050, vor dem ersten Mitspieler, ca. 15 Minuten)
 Der Nachbau bildet Google nicht vollständig ab (siehe `test-backend`). Diese Punkte einmal gegen die echte Tabelle prüfen, Ergebnis in `10-Audit.md` eintragen:
-1. `Code.gs` aus dem Repo einfügen, als Web-App bereitstellen (Kopf der Datei), URL im Browser mit `?a=ping` öffnen → `{"ok":true,"app":"fluenta","api":3}`.
+1. `Code.gs` aus dem Repo einfügen, als Web-App bereitstellen (Kopf der Datei), URL im Browser mit `?a=ping` öffnen → `{"ok":true,"app":"fluenta","api":4}`.
 2. In der App (Handy oder PC) Liga eintragen, Profil anlegen, 6-stellige PIN festlegen. In der Tabelle: Blätter `players`, `states` mit **45 Spalten** angelegt, kein Fehler im Apps-Script-Protokoll (Ausführungen).
 3. Zelle `players!A2` ansehen: steht dort die ID **mit** sichtbarem `'` am Anfang oder ohne? Beides ist für den Code in Ordnung – Ergebnis notieren (klärt die Annahme hinter der Variante „Apostroph bleibt“).
 4. Eine Lektion machen → Zeile in `players` wird aktualisiert, **keine zweite Zeile** für dasselbe Profil; `states` hat `srvRev` 2 oder höher.
 5. Zweites Gerät: „Profil laden“ → Profil aus der Liste, PIN → Spielstand kommt an. Fünfmal falsche PIN → „Zu viele Fehlversuche“, in `players` steht `lockUntil`.
-6. Auf Gerät 2 PIN ändern; Gerät 1 lernt weiter und überträgt (Zeitstempel `updated` ändert sich).
-7. Rangliste im Browser `?a=board&g=<code>` öffnen: keine Profil-ID, keine PIN, keine Schlüssel.
+6. Beide Geräte in den Flugmodus, auf jedem eine Lektion machen, wieder online, App öffnen: Beide zeigen danach denselben Stand mit beiden Lektionen (B-083).
+7. Auf Gerät 2 PIN ändern; Gerät 1 lernt weiter und überträgt (Zeitstempel `updated` ändert sich).
+8. Rangliste im Browser `?a=board&g=<code>` öffnen: keine Profil-ID, keine PIN, keine Schlüssel.
 
 ## Bekannte Hinweise
 - Doppelte Wörter aus `check-content`: Stand 2.4.0: **39 Hinweise** (gemessen in Schritt 1 und 4), meist nur andere Schreibweise der gleichen Bedeutung. Liste in `00-Ausgangslage.md`, Abschnitt 2; Bereinigung B-022.

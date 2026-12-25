@@ -19,3 +19,7 @@ Einrichtung: Anleitung im Kopf von `Code.gs`. Die Sicherheitsbefunde aus dem Aud
 - **Skript-Eigenschaft `salt`** wird beim ersten Aufruf automatisch angelegt (Projekteinstellungen → Skripteigenschaften). Nicht löschen und nicht weitergeben: Ohne sie passen alle gespeicherten PINs und Geräte nicht mehr.
 - Getestet nur im Nachbau: `node tools/test-backend.mjs` (26 Fälle in 5 Varianten, u. a. „Apostroph bleibt in Textzellen“), `node tools/test-league.mjs`, Rauchtest-Pfad „Liga Ende-zu-Ende“. Nicht gegen echtes Google – vor dem ersten Mitspieler `docs/09-Testplan.md` „Liga live prüfen“ (B-050).
 - Kein Übergang von einer alten Tabelle nötig: Es gab nie eine (E-042, Testphase).
+
+## Stand 2.11.0 (Online-Spielstand, 25.12.2026)
+- `api: 4`. `push` nennt mit `baseRev` die Revision, auf der das Gerät aufbaut; veraltet → `CONFLICT` mit Stand und Revision vom Server, nichts geschrieben. `pull` liefert den Stand an ein angemeldetes Gerät, `check` zusätzlich `srvRev`. Unveränderter Stand bekommt keine neue Revision. Neue Spalte `av` (Gesicht).
+- Weiter nur im Nachbau getestet (B-050).

@@ -1,7 +1,7 @@
 # 08 – Backlog
 
 Stand: 02.12.2026, Aufräum-Schritt 7 erledigt (2.4.9); vorher Schritt 5 (Audit, `10-Audit.md`). Alles, was keinem Aufräum-Schritt zugeordnet ist, bleibt bis Schritt 9 gesperrt (Feature-Sperre, `CLAUDE.md`).
-Neue Einträge über Vorlage H. Nächste freie ID: B-121.
+Neue Einträge über Vorlage H. Nächste freie ID: B-123.
 
 **Spalten:** Typ = Feature / Fix / Inhalt / Umbau („Fix (Doku)“ = nur Dokumentation, „Fix (Test)“ = nur Prüfwerkzeuge). Nutzen und Aufwand: hoch/mittel/niedrig bzw. klein/mittel/groß, grobe **Schätzung**. Priorität: Must / Should / Could / Won't. Wann: Aufräum-Schritt (S4 …) oder „nach S9“. Status: offen, sofern nicht anders angegeben.
 Quelle: A-xx / D-xx = `00-Ausgangslage.md`, K = Erfolgskriterium in `01`, E = Entscheidung in `07`.
@@ -69,7 +69,7 @@ Fix-Liste S6 freigegeben (E-036). In Schritt 5 bewertet: B-001, B-003, B-014, B-
 | ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
 |---|---|---|---|---|---|---|---|
 | B-037 | **Weltkarte / Level Progression Map:** heutigen Lernpfad (Stufen, Bosse) zur Weltkarte ausbauen. Vor dem Bau festlegen, was über den heutigen Lernpfad hinausgeht (Akzeptanzkriterien), damit es kein reines Design-Projekt wird | Feature | Vision (Kernversprechen) | mittel (Motivation, K1) | mittel–groß | Should | nach Pilot |
-| B-038 | Liga zeigt echte Gesichter: `Code.gs` speichert Spalte `av` und gibt sie in `board` zurück. **Bestätigt S4:** `av` fehlt in `players` und `board` | Fix | D-08, `04` Liga | niedrig | klein | Could | mit B-027 (gleiche Datei) |
+| B-038 | **Erledigt 2.11.0** (25.12.2026). Liga zeigt echte Gesichter: `Code.gs` speichert Spalte `av` und gibt sie in `board` zurück. **Bestätigt S4:** `av` fehlt in `players` und `board` | Fix | D-08, `04` Liga | niedrig | klein | Could | mit B-027 (gleiche Datei) |
 | B-039 | Weitere Sprache (z. B. Spanisch) | Feature + Inhalt | E-006 | niedrig (jetzt) | groß | Could | frühestens nach Erreichen von K1–K4 |
 
 ## 7. Neu aus Schritt 4 (Abweichungen Code ↔ Doku, Funde beim Code-Abgleich)
@@ -152,7 +152,7 @@ Grundlage: E-040, E-041, `04` Abschnitt 11. Quelle der Vorgabe: `claude/Fluenta-
 |---|---|---|---|---|---|---|---|
 | B-081 | Mobil-Regeln, E-040, E-041 in `docs/`, `CLAUDE.md`, README und Projektplan übernehmen. **Erledigt 01.12.2026** (S6) | Doku | Vorgabe | hoch | klein | Must | S6 |
 | B-082 | **Erledigt 2.5.0** (22.12.2026). Mobil-Paket: Installationsanleitung iOS/Android in der App (inkl. Hinweis: auf iOS Profil erst **in** der Home-Bildschirm-App anlegen, Safari-Daten werden nicht übernommen), `navigator.storage.persist()` | Feature | Vorgabe, `04` §11 | mittel | klein | Should | nach S9 |
-| B-083 | Online-Spielstand: Anmeldung auf neuem Gerät (Profil + Geheimnis), Laden/Hochladen, Konfliktregel über Revision, Wiederherstellungscode. Grundlage seit 2.4.8: Geräteschlüssel + `login` (E-043), `srvRev` je Spielstand (noch ohne Prüfung). Offen: Laden einer Sicherung auf neuem Gerät + Anmelden überträgt danach den Gerätestand ohne Vergleich mit dem Server-Stand | Feature | E-041 | hoch | groß | Must | nach S9, mit B-027/B-029, vor Pilot 1 |
+| B-083 | **Erledigt 2.11.0** (25.12.2026). Online-Spielstand: Anmeldung auf neuem Gerät (Profil + Geheimnis), Laden/Hochladen, Konfliktregel über Revision, Wiederherstellungscode. Grundlage seit 2.4.8: Geräteschlüssel + `login` (E-043), `srvRev` je Spielstand (noch ohne Prüfung). Offen: Laden einer Sicherung auf neuem Gerät + Anmelden überträgt danach den Gerätestand ohne Vergleich mit dem Server-Stand | Feature | E-041 | hoch | groß | Must | nach S9, mit B-027/B-029, vor Pilot 1 |
 | B-084 | Größe und Grenzen der Google-Tabelle für Spielstände messen (Zellgröße, Apps-Script-Kontingente, Last 10–15 Personen, mit B-061) | Prüfung | E-041 | hoch | klein | Must | **erledigt 2.4.8** (Messung `04` §8: ungünstig ~162 KB je Profil = 4 Zellen, weit unter den Grenzen; Live-Werte in B-050) |
 | B-085 | Android-APK / iOS-App per Capacitor | Feature | E-040 | – | – | Won't (zurückgestellt) | nur falls die Web-App im Pilot nicht reicht |
 | B-086 | Touch-Ziele unter 44 px (gemessen 390 px Breite, 01.12.2026): Profilbild oben 34 px, kleine Lautsprecher 34 px, Schalter Ton/Vorlesen 24 px, viele Textknöpfe und Chips 40–42 px (`#fDunno`, `#fRule`, `#fOver`, `#hint`, `#goRev`, `.chip` …) **Erledigt 2.4.6** (S6, Entscheidung Nutzer 01.12.2026) | Fix (Design) | Mobil-Regel 5 | mittel | klein | Should | Entscheidung Nutzer: S6 (Fix) oder S8 |
@@ -161,7 +161,7 @@ Grundlage: E-040, E-041, `04` Abschnitt 11. Quelle der Vorgabe: `claude/Fluenta-
 | B-089 | Rauchtest zusätzlich mit WebKit-Engine (z. B. Playwright als reines Entwicklungswerkzeug in `tools/`, nicht in der App). Entscheidung nötig: E-009 verbietet Bibliotheken für die App; für Testwerkzeuge ist es nicht geregelt | Fix (Test) | Mobil-Regel 7 | mittel | klein | Should | **entschieden E-047:** nicht einbauen; echtes iPhone in der Release-Checkliste |
 | B-095 | **PIN gegenüber fremder Liga:** Ein Einladungslink zu einem fremden Skript bekommt beim Anlegen die PIN-Prüfsumme und kann daraus die 6-stellige PIN zurückrechnen (10⁶ Möglichkeiten). Schlüssel und Prüfsumme sind seit dem Review an die Liga gebunden, die PIN selbst nicht. Mögliche Abhilfe: langsame Ableitung (PBKDF2 mit vielen Runden) bremst nur, löst nicht; echte Lösung wäre ein PAKE-Verfahren (zu groß für die Familien-Liga). Bis dahin: Rückfrage beim Einladungslink, Hinweis „keine wichtige PIN“. Gefunden im Review Liga-Block (Befund 3) | Risiko | `04` §9 | niedrig–mittel | – | Could | bewusst akzeptiert |
 | B-096 | **Toter Schlüsselplatz nach „Profil laden“ mit Abbruch:** Der Server nimmt den Schlüssel beim erfolgreichen `login` auf; bricht der Nutzer die Übernahme danach ab, belegt der (nirgends gespeicherte) Schlüssel einen der 5 Plätze, bis er herausfällt. Harmlos, aber nach mehreren Abbrüchen fällt ein echtes Gerät heraus. Abhilfe mit B-094 (Geräte verwalten) | Fix | Review Liga-Block | niedrig | klein | Could | mit B-094 |
-| B-094 | Liga-Geräte verwalten: Gerät abmelden (Schlüssel entziehen, z. B. verlorenes Handy) und Profil auf dem Server löschen; heute nur durch den Tabellenbesitzer (Zeile löschen, Spalte `keys` leeren). Dazu: `#join`-Link öffnet auf iOS Safari statt der Home-Bildschirm-App – Liga dort von Hand eintragen (Hinweis in B-082) | Feature | Liga-Block, E-043 | mittel | klein–mittel | Should | mit B-083 |
+| B-094 | **Teilweise 2.11.0** (Einladungslink einfügen). Liga-Geräte verwalten: Gerät abmelden (Schlüssel entziehen, z. B. verlorenes Handy) und Profil auf dem Server löschen; heute nur durch den Tabellenbesitzer (Zeile löschen, Spalte `keys` leeren). Dazu: `#join`-Link öffnet auf iOS Safari statt der Home-Bildschirm-App – Liga dort von Hand eintragen (Hinweis in B-082) | Feature | Liga-Block, E-043 | mittel | klein–mittel | Should | mit B-083 |
 
 ## 11. Aus dem Review B-003/B-060 (01.12.2026)
 Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtpunkte erledigt in 2.4.4 (Absturz bei offener Lektion, Gerätetest in `09`, Doku `04` §11). Offen:
@@ -169,7 +169,7 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
 |---|---|---|---|---|---|---|---|
 | B-090 | **Entscheidung:** Fehlender Spielstand gilt immer als „in anderem Fenster gelöscht“, der Stand im Arbeitsspeicher wird verworfen – auch wenn der ganze Speicher weg ist (Browserdaten gelöscht, iOS räumt auf); dann oft die letzte Kopie. Vorschlag Review: nur als gelöscht werten, wenn die Profilliste noch da ist; fehlt alles, Stand behalten und neu registrieren **Entschieden und erledigt 2.4.5** (Vorschlag Review übernommen) | Fix + Entscheidung | Review Befund 2 | mittel | klein | Should | S6 (mit B-045) |
-| B-091 | Speichern ohne Änderung zählt `rev` hoch → anderes Fenster lädt unnötig neu und zeigt „In einem anderen Fenster wurde weitergelernt“; Hinweis nur bei echtem Unterschied. Wichtig vor B-083 (sonst neue Server-Revision bei jedem Verlassen der App) | Fix | Review Befund 3 | niedrig | klein | Should | S6 oder S8 (Speicher-Schicht) |
+| B-091 | **Erledigt 2.11.0** (25.12.2026). Speichern ohne Änderung zählt `rev` hoch → anderes Fenster lädt unnötig neu und zeigt „In einem anderen Fenster wurde weitergelernt“; Hinweis nur bei echtem Unterschied. Wichtig vor B-083 (sonst neue Server-Revision bei jedem Verlassen der App) | Fix | Review Befund 3 | niedrig | klein | Should | S6 oder S8 (Speicher-Schicht) |
 | B-092 | `pageshow` zusätzlich zu `visibilitychange` (Rückkehr aus dem Seiten-Zwischenspeicher, iOS) – erst nach Gerätetest | Fix | Review Befund 5 | niedrig | klein | Could | nach Gerätetest |
 
 ## 12. Start-Release (E-042, 01.12.2026)
@@ -207,4 +207,6 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | B-118 | **Erledigt 2.10.0** (25.12.2026). Richtige Antwort war in Dialogen und Lesefragen oft klar die längste. | – | – | – | – | – | – |
 | B-119 | **Erledigt 2.10.0** (25.12.2026). Zu wenig Sprache im Zusammenhang: Wortschatz-Runden enden mit zwei Dialogen und einem Sprechsatz. | – | – | – | – | – | – |
 | B-120 | **Erledigt 2.10.0** (25.12.2026). Richtige Antwort wuchs auf 135 %, Serien-Hinweis unlesbar und über dem Beispielsatz. | – | – | – | – | – | – |
+| B-121 | **Erledigt 2.11.0** (25.12.2026). Lesbarkeit: Abzeichen, Namen für Vorlesehilfen, 320 px, Liga ohne XP. | – | – | – | – | – | – |
+| B-122 | **Erledigt 2.11.0** (25.12.2026). Boss war bei 80 % Können ein Münzwurf (52 bis 69 % Siegchance); Revanche fragt nur noch Verfehltes. | – | – | – | – | – | – |
 

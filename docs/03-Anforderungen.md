@@ -4,7 +4,7 @@ Stand: 29.11.2026, Aufräum-Schritt 4. **Quelle ist der Code** (Commit `28bb4c1`
 Technischer Aufbau, Spielstand und Schnittstellen: `04-Architektur.md`. Inhaltsformat der Aufgaben: `06-Inhaltsformat.md`.
 
 **Lesart:** Je Funktion eine ID (F-xxx), kurzes Verhalten, Akzeptanzkriterien (AK). Ein AK ist so formuliert, dass man es in der App oder im Rauchtest prüfen kann. Zahlen sind die Werte im Code. „Test“ sagt, ob `tools/smoke.mjs` die Funktion heute berührt (nur Start und Ende, keine fachliche Prüfung, siehe A-05).
-Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-083**.
+Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-090**.
 
 ## Übersicht
 | Bereich | IDs |
@@ -20,7 +20,7 @@ Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-083**.
 | I. Offline und Betrieb | F-070 – F-072 |
 | J. Import und Export | F-075 – F-077 |
 | K. Querschnitt | F-080 – F-082 |
-| L. Spielwelt | F-083 – F-088 |
+| L. Spielwelt | F-083 – F-089 |
 
 ---
 
@@ -376,3 +376,8 @@ Verhalten: Link nach jeder Antwort; Meldung (Aufgabe, eigene Antwort, Kommentar)
 ### F-088 Sprechen
 Verhalten: Satz anhören, aufnehmen (max. 15 s), beides vergleichen, sich selbst einschätzen. Ohne Mikrofon nur nachsprechen und einschätzen. Zählt nicht für die Wiederholung.
 - AK1: Die Aufnahme wird weder gespeichert noch gesendet.
+
+### F-089 Online-Spielstand
+Verhalten: Mit eingerichteter Liga und PIN gleicht die App den Spielstand beim Öffnen und nach jeder Runde mit der Google-Tabelle ab (`L.sync`, `L.push`, B-083). Hat dieses Gerät nichts Neues, gilt der Stand vom Server; sonst werden beide zusammengeführt (`F.joinStates`, E-059). Während einer Lektion oder eines offenen Fensters wird nichts ausgetauscht, das folgt danach (`L.resume`). Neues Gerät: Einladungslink öffnen oder einfügen, Profil wählen, PIN eingeben.
+- AK1: Lernen zwei Geräte ohne Netz, haben danach beide alle Karten, Einheiten und Bosse.
+- AK2: Ohne Liga oder ohne Netz funktioniert alles wie bisher.
