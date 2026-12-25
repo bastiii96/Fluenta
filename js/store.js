@@ -166,6 +166,28 @@
     if (st.srs && Object.values(st.srs).some(r => !obj(r))) return "Wiederholungsdaten beschädigt";
     return "";
   };
+  /* Serie aus zwei Ständen: Vom letzten Lerntag rückwärts über die gemeinsamen Lerntage; trifft die Kette auf die Serie des
+     anderen Geräts (auch über einen Tag, den dessen Serienschutz abdeckt), wird sie angehängt. Nie kürzer als bisher. */
+  function joinStreak(a, b, days) {
+    const [L, E] = a.last > b.last || (a.last === b.last && a.count >= b.count) ? [a, b] : [b, a];
+    const r = Object.assign({}, L, { freezes: Math.max(a.freezes || 0, b.freezes || 0) });
+    if (!L.last || !E.last) return r;
+    let c = 0,
+      d = L.last;
+    while (days[d] && d !== E.last) {
+      c++;
+      d = F.addDays(d, -1);
+    }
+    const gap = d === E.last ? 0 : F.dayDiff(E.last, d); // verpasste Tage zwischen beiden Serien
+    let n = c;
+    if (gap === 0) n = c + E.count;
+    else if (gap > 0 && gap <= (E.freezes || 0) && c + E.count > L.count) {
+      n = c + E.count;
+      r.freezes = Math.min(r.freezes, E.freezes - gap);
+    }
+    r.count = Math.max(L.count, n);
+    return r;
+  }
   /* Zwei Stände desselben Profils zusammenführen (B-083): Handy und Tablet haben unabhängig weitergelernt.
      Regel: Fortschritt geht nie verloren, Einstellungen gelten vom zuletzt benutzten Gerät. Je Karte zählt der Stand
      mit mehr Antworten. Am selben Tag auf beiden Geräten gesammelte XP zählen nur einmal (der höhere Wert). */
@@ -189,7 +211,11 @@
     }
     for (const id in O.err) if (!N.err[id] && !N.srs[id]) N.err[id] = O.err[id];
     let plus = 0;
+    // Mehr als 400 Tage werden nicht gespeichert: Ein hier schon gelöschter alter Tag steckt bereits in der Summe
+    const nd = Object.keys(N.xp.days).sort();
+    const from = nd.length >= 400 ? nd[0] : "";
     for (const d in O.xp.days) {
+      if (d < from) continue;
       const more = O.xp.days[d] - (N.xp.days[d] || 0);
       if (more > 0) {
         plus += more;
@@ -199,11 +225,27 @@
     N.xp.total = Math.max(N.xp.total + plus, O.xp.total);
     for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open"]) N[k] = uni(N[k], O[k]);
     for (const k of ["boss", "endboss"]) for (const id in O[k]) if (!N[k][id] || (N[k][id] === "frei" && O[k][id] !== "frei")) N[k][id] = O[k][id];
+    const up = O.maxLevel > N.maxLevel && O.level === O.maxLevel;
     for (const k of ["maxLevel", "gems", "boost", "plevel", "errFixed"]) N[k] = Math.max(N[k] || 0, O[k] || 0);
-    if (N.day.date && N.day.date === O.day.date) N.day = uni(N.day, O.day);
+    if (N.day.date && N.day.date === O.day.date) {
+      const done = [...new Set([...(N.day.done || []), ...(O.day.done || [])])]; // belohnte Tagesaufgaben nicht noch einmal belohnen
+      N.day = uni(N.day, O.day);
+      N.day.done = done;
+    }
+    // Wer auf dem anderen Gerät schon ein Niveau weiter war, wird nicht zurückgestuft
+    if (up) {
+      N.level = O.level;
+      N.viewLevel = O.viewLevel;
+      N.goal.level = Math.max(N.goal.level, O.goal.level);
+    }
+    // Revanche: je Boss der Stand mit mehr Treffern, nach einem Sieg keiner
+    for (const k in O.bossRe) if (!N.bossRe[k] || O.bossRe[k].h > N.bossRe[k].h) N.bossRe[k] = O.bossRe[k];
+    for (const k in O.bossFail) if (!N.bossFail[k]) N.bossFail[k] = O.bossFail[k];
+    const won = k => (k.startsWith("end:") ? N.endboss[k.slice(4)] : N.boss[k]);
+    for (const m of [N.bossRe, N.bossFail]) for (const k in m) if (won(k) && won(k) !== "frei") delete m[k];
     const best = Math.max(N.streak.best || 0, O.streak.best || 0);
-    if (O.streak.last > N.streak.last || (O.streak.last === N.streak.last && O.streak.count > N.streak.count)) N.streak = O.streak;
-    N.streak.best = best;
+    N.streak = joinStreak(N.streak, O.streak, N.xp.days);
+    N.streak.best = Math.max(best, N.streak.count);
     const rep = new Set(N.reports.map(r => JSON.stringify(r)));
     N.reports.push(...O.reports.filter(r => !rep.has(JSON.stringify(r))));
     N.onb = N.onb || O.onb;

@@ -369,6 +369,30 @@ T("B-083 Sicherung auf neuem Gerät anmelden führt mit dem Server-Stand zusamme
   await d1.F.League.sync(true);
   must(d1.F.S.srs["v:drei"], "Gerät 1 bekommt die neue Karte nicht");
 });
+T("B-123 Zusammenführen: Serie, Niveau, Tagesaufgaben, Revanche, alte Tage", async () => {
+  const F = device(srv).F;
+  const t = F.today(), D = n => F.addDays(t, n);
+  const mk = (at, p) => Object.assign(F.defState(), { id: "x", updatedAt: at }, p);
+  const J = (a, b) => [F.joinStates(mk(1, a), mk(2, b)), F.joinStates(mk(2, b), mk(1, a))];
+  const st = (count, last, freezes = 0) => ({ count, last, best: count, freezes });
+  const days = l => ({ total: l.length * 10, days: Object.fromEntries(l.map(n => [D(n), 10])) });
+  for (const r of J({ streak: st(3, D(-1)), xp: days([-3, -2, -1]) }, { streak: st(1, t), xp: days([0]) }))
+    must(r.streak.count === 4 && r.streak.best === 4 && r.xp.total === 40, "Serie 3 + heute: " + JSON.stringify(r.streak));
+  for (const r of J({ streak: st(3, D(-2), 1), xp: days([-4, -3, -2]) }, { streak: st(1, t), xp: days([0]) }))
+    must(r.streak.count === 4 && r.streak.freezes === 0, "Serienschutz: " + JSON.stringify(r.streak));
+  for (const r of J({ streak: st(3, D(-3)), xp: days([-5, -4, -3]) }, { streak: st(1, t), xp: days([0]) }))
+    must(r.streak.count === 1 && r.streak.best === 3, "Lücke: " + JSON.stringify(r.streak));
+  for (const r of J({ streak: st(5, t), xp: days([-4, -3, -2, -1, 0]) }, { streak: st(5, t), xp: days([-4, -3, -2, -1, 0]) }))
+    must(r.streak.count === 5, "gleiche Serie doppelt: " + r.streak.count);
+  for (const r of J({ maxLevel: 1, level: 1, endboss: { A1: t }, bossRe: {} }, { maxLevel: 0, level: 0, bossRe: { "end:A1": { h: 9, n: 24, q: [], d: t } } }))
+    must(r.level === 1 && r.maxLevel === 1 && !r.bossRe["end:A1"], "Niveau/Revanche nach Sieg: " + JSON.stringify([r.level, r.maxLevel, r.bossRe]));
+  for (const r of J({ bossRe: { "A1.1": { h: 14, n: 18, q: [], d: t } }, bossFail: { "A1.1": ["u"] } }, { day: { date: t, done: ["a"], lessons: 1 } }))
+    must(r.bossRe["A1.1"].h === 14 && r.bossFail["A1.1"].length === 1, "Treffer der Revanche verloren");
+  const r = J({ day: { date: t, done: ["a", "b"], lessons: 2 } }, { day: { date: t, done: ["a", "c"], lessons: 1 } })[0];
+  must(r.day.done.length === 3 && r.day.lessons === 2, "Tagesaufgaben: " + JSON.stringify(r.day));
+  const viele = Array.from({ length: 400 }, (_, i) => -i);
+  must(F.joinStates(mk(1, { xp: days([-400, ...viele.slice(1)]) }), mk(2, { xp: { total: 4010, days: days(viele).days } })).xp.total === 4010, "gelöschter alter Tag zählt erneut");
+});
 T("B-091 Speichern ohne Änderung zählt keine Revision, Verlassen der App stört das andere Gerät nicht", async () => {
   const [d1, d2] = await pair();
   const r0 = d1.F.S.rev;

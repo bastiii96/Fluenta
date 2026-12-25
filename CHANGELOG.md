@@ -4,6 +4,15 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.12.0] – 25.12.2026
+### Neu
+- **Story ausgebaut** (E-061): Figuren neu gezeichnet, 22 Szenenbilder, kurze Szene mit eigener Antwort auf jeder Insel, Bosse sprechen im Kampf, neues Ende nach C1 mit eigener letzter Logbuchseite, Logbuch mit Rückblick und Szenen zum Wiederansehen.
+- 60 Dialoge für A1 bis B1 (`dialogs-4.js`), damit sich auf den ersten Inseln weniger wiederholt.
+### Behoben
+- Zusammenführen zweier Geräte (B-123): Serie, erreichtes Niveau, belohnte Tagesaufgaben und Treffer der Revanche gehen nicht mehr verloren.
+### Tests
+- `test-league` „B-123“, am Stand 2.11.0 rot. Neu „Story-Szenen“. Fingerabdruck bewusst neu gesetzt (neue Dialoge).
+
 ## [2.11.0] – 25.12.2026
 ### Neu
 - **Online-Spielstand** (B-083, E-059): Mehrere Geräte lernen am selben Profil weiter. Beim Öffnen gleicht die App ab. Haben zwei Geräte unabhängig gelernt, werden beide Stände zusammengeführt, nie überschrieben; während einer Lektion wird gewartet. Braucht die Google-Tabelle, ohne sie ändert sich nichts.
