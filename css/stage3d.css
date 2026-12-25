@@ -165,6 +165,15 @@
 .s3-talk .talk::before {
   right: calc(50% - 12px);
 }
+/* Figur steht neben der Mitte: Die Spitze der Sprechblase zeigt zu ihr */
+@media (max-width: 640px) {
+  .s3.tl .talk::before {
+    right: calc(60% - 12px);
+  }
+  .s3.tr .talk::before {
+    right: calc(34% - 12px);
+  }
+}
 @media (max-height: 600px) {
   .s3-sign {
     top: calc(12px + env(safe-area-inset-top, 0px));

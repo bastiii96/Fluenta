@@ -337,6 +337,21 @@
       q += w + 0.012;
     }
   };
+  /* Klanggläser: Glas mit Deckel, Schild und einem Licht darin */
+  const jars = (k, x, y, z, n, seed) => {
+    const r = F.rng(seed),
+      C = ["#7ffcf2", "#ffb0e0", "#ffe07a", "#a8b4ff"];
+    for (let i = 0; i < n; i++) {
+      const h = 0.36 + r() * 0.12,
+        c = C[Math.floor(r() * 4)];
+      k.at(tf(x + i * 0.4, y, z), k => {
+        k.cyl(0.14, 0.14, h, shade(c, -0.22), 0, 0, 0, { seg: 12, gloss: 1, line: 0.7 });
+        k.cyl(0.1, 0.12, 0.07, "#8a5a2c", 0, h, 0, { seg: 10, line: 0.6 });
+        k.ball([0.075, 0.1, 0.04], c, 0, h * 0.62, 0.115, { seg: 8, glow: 1, line: 0 });
+        k.box(0.15, 0.1, 0.02, "#fff6e2", 0, 0.05, 0.135, 0, { b: 0, line: 0.4 });
+      });
+    }
+  };
   const LM = {
     "A1.1": k => {
       k.at(tf(-1.9, 0, 0, 0.18), k => hut(k, 2.6, 1.9, 2, "#ffe2ac", RED));
@@ -653,8 +668,8 @@
         for (const x of [-2.6, 0, 2.6]) k.box(0.22, 3.3, 1.05, "#8a4a20", x, 0, -0.5);
         for (let j = 0; j < 4; j++) {
           k.box(5.2, 0.12, 0.95, "#8a4a20", 0, j * 0.82, -0.5);
-          books(k, -2.45, j * 0.82 + 0.12, -0.35, 15, j + 3);
-          books(k, 0.14, j * 0.82 + 0.12, -0.35, 15, j + 13);
+          jars(k, -2.27, j * 0.82 + 0.12, -0.3, 6, j + 3);
+          jars(k, 0.3, j * 0.82 + 0.12, -0.3, 6, j + 13);
         }
         k.add(ext([[-3, 0], [3, 0], [0, 1.15]], 1.9, 0.05), "#7a5fc0", { m: tf(0, 3.25, -0.4) });
         k.add(G.lathe([[0.32, 0], [0.32, 0.08]], 16), "#7ffcf2", { m: tf(0, 3.68, 0.54, 0, 1, PI / 2), glow: 1 });
@@ -691,6 +706,13 @@
         k.add(G.ring(0.34, 0.07, 18, 6), "#7ffcf2", { m: tf(0, 2.56, 1.68, 0, 1, PI / 2), glow: 1 });
         k.ball(0.17, "#7ffcf2", 0, 2.56, 1.68, { seg: 10, glow: 1 });
       });
+      // Hier wohnen Leute: ein Haus und Wäsche auf der Leine
+      k.at(tf(4.1, 0, 1.5, -0.5, 0.95), k => N.house(k));
+      for (const x of [-3.3, -1]) k.cyl(0.06, 0.05, 1.75, WOOD, x, 0, 4.4, { seg: 8 });
+      k.tube([[-3.3, 1.66, 4.4], [-2.15, 1.52, 4.4], [-1, 1.66, 4.4]], 0.016, "#fff6e2", { seg: 5, line: 0.6 });
+      [["#ff7a5c", 0.42, 0.62], ["#fff6e2", 0.5, 0.78], ["#7fd0ff", 0.36, 0.5], ["#ffd45c", 0.3, 0.66]].forEach(([c, w, h], i) =>
+        k.add(G.sheet(6, 5, (u, v) => [(u - 0.5) * w, -v * h, 0.05 * Math.sin(u * 5 + i) * v], 0.02), c, { m: tf(-2.9 + i * 0.5, 1.56, 4.4), crease: 40 })
+      );
     },
     "end:A1": k => {
       for (const s of [-1, 1])
@@ -832,7 +854,8 @@
     S.deck = dy;
     if (!lvl) {
       for (const u of [0.2, 0.62]) k.box(0.34, 0.07, wid(u) * 1.75, "#e3b078", X(u), dy + 0.24, 0);
-      if (!o.bare) for (const s of [-1, 1]) k.at(tf(X(0.4), rail(0.4) + 0.05, s * B * 0.95, s * -0.5, 1, s * 0.32), k => (k.tube([[0, 0, -s * 0.6], [0, 0, s * 1.15]], 0.045, "#e3b078"), k.box(0.26, 0.05, 0.55, RED, 0, -0.025, s * 1.3, 0, { b: 0.02 })));
+      // Unter Segel liegen die Ruder längs im Boot
+      if (!o.bare) for (const s of [-1, 1]) k.at(tf(X(0.13), dy + 0.35, s * B * 0.52, s * -0.05), k => (k.tube([[0, 0, 0], [L * 0.5, 0, 0]], 0.04, "#e3b078"), k.box(0.5, 0.05, 0.2, RED, L * 0.5 + 0.2, -0.025, 0, 0, { b: 0.02 })));
     }
     if (o.bare) return S;
     const sailC = o.sail || (lvl === 4 ? "#e9fffb" : "#fff3d6");

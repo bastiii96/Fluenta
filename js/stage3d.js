@@ -208,6 +208,12 @@
     constructor(lv, place) {
       this.lv = lv;
       this.env = W.ENV[lv];
+      // Nebel gehört zu dieser Insel: „I can barely see my own hand.“
+      if (place === "C1.1") {
+        const e = this.env,
+          far = V.mix(e.fog, [1, 1, 1], 0.18);
+        this.env = Object.assign({}, e, { mist: 1, fog: far, range: [7, 44], sky: [V.mix(e.sky[0], far, 0.55), V.mix(e.sky[1], far, 0.85)] });
+      }
       this.place = place;
       this.nodes = [];
       this.people = {};
@@ -245,6 +251,10 @@
         });
         this.rain = [0, 1].map(() => ({ mesh: m, line: 0, cast: false, fx: "mix", a: 0.42 }));
         this.nodes.push(...this.rain);
+      }
+      if (e.mist) {
+        this.veils = [...Array(7)].map((_, i) => ({ mesh: c, line: 0, cast: false, fx: "mix", a: 0.3, i }));
+        this.nodes.push(...this.veils);
       }
       if (e.night) {
         const m = mesh("glow", k => {
@@ -348,6 +358,7 @@
         }
       if (this.rain) this.rain.forEach((n, i) => (n.m = tf(cam.at[0] - ((t * 14) % 18) * 0.12, i * 18 - ((t * 14) % 18), cam.at[2] + 4)));
       if (this.sparks) this.sparks.m = tf(Math.sin(t * 0.4) * 0.5, Math.sin(t * 0.6) * 0.3, 1 + Math.cos(t * 0.3) * 0.4);
+      if (this.veils) this.veils.forEach(n => (n.m = tf(((n.i * 5.3 + t * 0.35) % 20) - 10, 0.5 + (n.i % 3) * 0.55, -6 + n.i * 1.35, 0, [2.1, 0.75, 0.7])));
       this.tick && this.tick(t);
       return { cam, env: this.env, nodes: this.nodes, isles: this.isles, shore: this.shore, ship: this.boat && this.boat.wake, focus: o.focus || cam.at, reach: o.reach || 13, ink: o.ink };
     }
@@ -383,23 +394,46 @@
   /* ================= Drehbücher =================
      Jedes liefert { build: [Schritte], talk: ab wann gesprochen wird, frame(t, Bühne, Karte) } */
   const SPOT = [0.55, 4.0]; // Platz zum Reden vor dem Bauwerk
+  /* Ebene Stelle in der Nähe suchen, damit kein Fuß in einer Geländestufe steckt */
+  const flat = S => {
+    for (const d of [0, 0.25, -0.25, 0.5, -0.5, 0.75, 1]) {
+      const z = SPOT[1] + d,
+        h = [-0.4, 0, 0.4].flatMap(x => [-0.35, 0, 0.35].map(y => S.I.Y(SPOT[0] + x, z + y)));
+      if (Math.max(...h) - Math.min(...h) < 0.12) return [SPOT[0], z];
+    }
+    return SPOT;
+  };
   /* Kamera vor einer Person, Bauwerk dahinter */
   const face = (S, P, o = {}) => {
     const s = P.st,
       y = s.y + P.h * 0.66;
     return { eye: [s.x + (o.dx ?? -0.9), y + (o.dy ?? 0.25), s.z + (o.d || 4.3)], at: [s.x + (o.ax || 0), y - 0.02, s.z], fov: o.fov || 0.62 };
   };
+  /* Ankunft: Haltung und Bildausschnitt wechseln von Insel zu Insel. ax rückt die Figur aus der Mitte, die Sprechblase zeigt mit */
+  const TAKES = [
+    { d: 4.3, armL: "", turn: 0 },
+    { d: 3.9, ax: 0.42, dx: -0.2, dy: 0.05, armL: "open", turn: 0.12 },
+    { d: 4.7, ax: -0.42, dx: -1.5, dy: 0.5, armL: "hip", armR: "high", turn: -0.1 },
+    { d: 3.4, dx: 0.7, dy: 0, armL: "raise", turn: 0.15 },
+    { d: 4.4, ax: 0.38, dx: 0.6, dy: 0.7, armL: "back", turn: -0.15 },
+    { d: 3.7, ax: -0.36, dx: -0.7, dy: -0.15, armL: "chest", turn: 0.1 }
+  ];
+  const takeOf = place => place === "C1.6" ? TAKES[5] : TAKES[(F.LV.indexOf(place.slice(0, 2)) * 6 + +place[3] - 1 + F.LV.indexOf(place.slice(0, 2))) % 6];
   const speakerOf = c => (c[0] === "ich" ? "ich" : F.CAST[c[0]] ? c[0] : "tomas");
   const talkers = cards => [...new Set(cards.map(speakerOf))];
   /* Wer gerade nicht spricht, tritt zur Seite */
-  const cast = (S, cards, t, i, on, spot = SPOT) => {
+  const cast = (S, cards, t, i, on, take = {}, back = 0) => {
+    const spot = S.spot || (S.spot = flat(S));
     const who = speakerOf(cards[i]);
     for (const key of talkers(cards)) {
       const P = S.person(key);
-      S.stand(P, spot[0], spot[1], [spot[0] - 0.9, spot[1] + 4.3]);
+      S.stand(P, spot[0], spot[1], [spot[0] + (take.dx ?? -0.9), spot[1] + (take.d || 4.3)]);
       const hide = key !== who;
       P.set({ talk: on && !hide ? 1 : 0, mood: on ? (key === "crane" ? "grim" : i % 2 ? "calm" : "happy") : "calm" });
-      P.pose(t, { nod: Math.sin(t * 1.1) * 0.03 });
+      const q = { nod: Math.sin(t * 1.1) * 0.03, turn: (take.turn || 0) + back * 2.3, look: back ? 0 : -(take.turn || 0) };
+      if (take.armL) q.armL = take.armL;
+      if (take.armR && key === "bo") q.armR = take.armR;
+      P.pose(t, q);
       for (const n of P.nodes) n.hide = hide;
     }
     return S.people[who];
@@ -411,8 +445,10 @@
       const place = key.slice(4),
         lv = lvOf(place);
       let S, path, who;
-      const T = 5.4;
+      const T = 5.4,
+        take = takeOf(place);
       return {
+        tip: take.ax ? (take.ax > 0 ? "tl" : "tr") : "",
         talk: T,
         cues: [[0.1, "sail"], [3.4, "sail"]],
         build: [
@@ -438,7 +474,7 @@
             a = Math.atan2(-(q[1] - r[1]), q[0] - r[0]),
             v = Math.max(0, 1 - k) ** 0.45;
           S.sail(p[0], p[1], a, v, t);
-          who = cast(S, cards, t, i, t > T + 0.5);
+          who = cast(S, cards, t, i, t > T + 0.5, take, 1 - io((t - T - 0.1) / 0.75)); // dreht sich vom Bauwerk zu uns um
           const L = S.boat.S.L,
             c = Math.cos(a),
             s = -Math.sin(a);
@@ -447,7 +483,7 @@
           const far = 2.2 + L * 1.15,
             c1 = { eye: [p[0] - c * far - s * far * 0.42, 1.5 + L * 0.32, p[1] - s * far + c * far * 0.42], at: [p[0] + c * 1.5 - s * 0.3, 1.1 + L * 0.2, p[1] + s * 1.5 + c * 0.3], fov: 0.8 },
             c2 = { eye: [13.5 + L * 0.2, 5.4 + L * 0.15, 24 + L * 0.7], at: [4 + L * 0.2, 1.9 + h * 0.8, 3], fov: 0.74 },
-            c3 = face(S, who);
+            c3 = face(S, who, take);
           let cam = mixCam(c1, c2, io((t - 1.1) / 3.2));
           cam = mixCam(cam, c3, io((t - T + 0.25) / 1.5));
           cam.eye[0] += Math.sin(t * 0.35) * 0.12;
@@ -603,7 +639,7 @@
           const bow = io((t - 0.7) / 0.6) * (1 - io((t - 1.75) / 0.6));
           boss.set({ mood: "calm" }).pose(t, { bow: bow * 0.6, swing: bow * 0.25 });
           hero.set({ mood: "happy", armR: t > 1.9 && t < 2.9 ? "wave" : "down", talk: who === "ich" && say ? 1 : 0 }).pose(t, { hop: hop(t, 2, 0.4, 0.26), squash: squash(t, 2, 0.4) });
-          const talkAt = [3.3, 4.3];
+          const talkAt = [2.2, 3.2]; // oben auf der Wiese, dahinter Steg und Schiff
           let P = hero;
           for (const w of talkers(cards)) {
             if (w === "ich") continue;
@@ -619,7 +655,7 @@
           const c1 = { eye: [x - 0.6, S.I.Y(x, z) + 1.75, z + 5], at: [x - 0.35, S.I.Y(x, z) + 1.15, z - 0.4], fov: 0.68 };
           // Blick vom Land zum Steg: Figur vorn, neues Schiff dahinter
           const y = P.st.y + P.h * 0.66,
-            c2 = P === hero ? face(S, hero) : { eye: [P.st.x - 2.9, y + 0.75, P.st.z - 3.4], at: [P.st.x + 0.5, y + 0.25, P.st.z + 0.6], fov: 0.72 };
+            c2 = P === hero ? face(S, hero) : { eye: [P.st.x - 2.3, y + 0.75, P.st.z - 2.6], at: [P.st.x + 0.45, y, P.st.z + 0.5], fov: 0.8 };
           const cam = mixCam(c1, c2, io((t - T + 0.5) / 1.6));
           return S.frame(t, cam, { focus: [(x + talkAt[0]) / 2, 1, 5], reach: 11 });
         }
@@ -661,7 +697,7 @@
     };
     const poster = F.sceneBg(kind === "act" ? id + ".1" : kind === "out" ? "end:" + id : id);
     F.sheet(
-      `<div class="s3"><div class="s3-view" id="s3View"><div class="s3-poster">${poster}</div></div><div class="s3-art" aria-hidden="true"></div>
+      `<div class="s3 ${S.tip || ""}"><div class="s3-view" id="s3View"><div class="s3-poster">${poster}</div></div><div class="s3-art" aria-hidden="true"></div>
       <button class="sc-skip" id="scSkip" aria-label="Szene überspringen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z" fill="currentColor"/></svg></button>
       ${title[1] ? `<div class="s3-sign"><small>${esc(title[0])}</small><b>${esc(title[1])}</b></div>` : ""}
       ${item ? `<div class="s3-found"><small>Fundstück</small><b>${esc(item[1])}</b></div>` : ""}

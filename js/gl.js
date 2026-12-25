@@ -306,9 +306,9 @@ void main(){vec3 p=aP;p.z+=sin(p.x*2.6-uT*7.)*uFlap*p.x;vec4 w=uM*vec4(p,1.);vW=
 float un(vec4 c){return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.));}
 float sh(vec3 s){if(uShOn<.5||s.x<.01||s.x>.99||s.y<.01||s.y>.99||s.z>1.)return 1.;float r=0.,e=.7/1024.;
 r+=step(s.z-.0022,un(texture2D(uSh,s.xy+vec2(-e,-e))));r+=step(s.z-.0022,un(texture2D(uSh,s.xy+vec2(e,-e))));r+=step(s.z-.0022,un(texture2D(uSh,s.xy+vec2(-e,e))));r+=step(s.z-.0022,un(texture2D(uSh,s.xy+vec2(e,e))));return smoothstep(.3,.7,r*.25);}`;
-  const FS = HEAD + SHADOW + `varying vec3 vN,vW,vS;varying vec4 vC;varying float vD;uniform vec3 uL,uEye,uLit,uDark,uFog;uniform vec2 uFr;uniform vec4 uTint;uniform float uA;
+  const FS = HEAD + SHADOW + `varying vec3 vN,vW,vS;varying vec4 vC;varying float vD;uniform vec3 uL,uEye,uLit,uDark,uFog;uniform vec2 uFr;uniform vec4 uTint;uniform float uA,uSoft;
 void main(){vec3 n=normalize(vN),v=normalize(uEye-vW);float d=dot(n,uL);vec3 b=vC.rgb;vec3 c;
-if(vC.a>.9)c=b;else{float l=smoothstep(-.03,.05,d)*sh(vS);float up=n.y*.5+.5;
+if(vC.a>.9)c=b;else{float l=smoothstep(-.03-uSoft,.05-uSoft,d)*sh(vS);float up=n.y*.5+.5;
 vec3 dk=b*mix(uDark,uDark*1.22,up);vec3 lt=b*uLit;c=mix(dk,lt,l);float br=1.-dot(b,vec3(.3,.55,.15));c+=b*l*smoothstep(.62,.7,d)*.2*(br+.12);
 float rim=smoothstep(.62,.72,1.-dot(n,v))*smoothstep(-.1,.35,d);c+=uLit*rim*.2*(br+.1);
 if(vC.a>.3){float s=dot(n,normalize(uL+v));c+=l*smoothstep(.965,.975,s)*.6;}}
@@ -573,7 +573,7 @@ gl_FragColor=vec4(c,1.);}`;
         f3(u.uFog, e.fog);
         f3(u.uL, L);
         f3(u.uSun, e.orb);
-        f1(u.uStar, e.night ? 1 : 0);
+        f1(u.uStar, e.night && !e.mist ? 1 : 0);
         f1(u.uT, s.t);
         bind(P.sky, tri);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -602,7 +602,8 @@ gl_FragColor=vec4(c,1.);}`;
         gl.cullFace(gl.BACK);
         each(P.main, solid, n => {
           f4(u.uTint, n.tint || [0, 0, 0, 0]);
-          f1(u.uShOn, R.shadows && !n.bare ? 1 : 0); // bare: wirft Schatten, bekommt aber keine ab (Gesichter)
+          f1(u.uShOn, R.shadows && !n.bare ? 1 : 0); // bare: wirft Schatten, bekommt aber keine ab (Figuren)
+          f1(u.uSoft, n.soft || 0); // soft: Schattenseite rückt nach hinten, das Gesicht bleibt hell
         });
         // Kontur: Rückseiten, ein paar Pixel nach außen geschoben
         const ul = use(P.line);
