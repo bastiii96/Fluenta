@@ -11,7 +11,7 @@ Nora: What a shame. I've never been to Scotland at all.
 Paul: Then come with us in June. If the weather is good, we'll try again.`,
 q:[
 {id:"r:r-b1-4:0",q:"Why did Paul turn back the first time?",o:["It was foggy.","He was too tired.","It was raining heavily."],w:["","Von Müdigkeit sagt er nichts.","Er nennt einen anderen Grund: because of the fog."]},
-{id:"r:r-b1-4:1",q:"What happened last summer?",o:["He reached the top but saw nothing.","He enjoyed a great view.","He stopped halfway."],w:["","Es war zu bewölkt: we couldn't see anything.","Sie waren oben: We reached the top."]},
+{id:"r:r-b1-4:1",q:"What happened last summer?",o:["He reached the top but saw nothing.","He enjoyed a great view from the top.","He stopped halfway."],w:["","Es war zu bewölkt: we couldn't see anything.","Sie waren oben: We reached the top."]},
 {id:"r:r-b1-4:2",q:"What do we learn about Nora?",o:["She has never been to Scotland.","She has climbed Ben Nevis.","She lives in Scotland."],w:["","Das war Paul.","Sie sagt: I've never been to Scotland at all."]},
 {id:"r:r-b1-4:3",q:"When will they try again?",o:["In June, if the weather is good","In June, whatever the weather","In July"],w:["","Es gibt eine Bedingung: If the weather is good.","Paul sagt: Come with us in June."]}
 ]},
@@ -33,7 +33,7 @@ Mr Hall: About fifty. You think that's the reason, don't you?
 Doctor: I'm fairly sure. Take one of these pills after dinner, and go swimming twice a week.`,
 q:[
 {id:"r:r-b1-6:0",q:"How long has Mr Hall had the pain?",o:["For about two weeks","For two days","Since he stopped playing tennis"],w:["","Er sagt: for about two weeks.","Tennis hat er schon vorher aufgegeben. Er nennt zwei Wochen."]},
-{id:"r:r-b1-6:1",q:"What does Mr Hall think at first?",o:["It's the new chair.","It's the tennis.","It's the pills."],w:["","Tennis spielt er nicht mehr.","Die Tabletten bekommt er erst jetzt."]},
+{id:"r:r-b1-6:1",q:"What does Mr Hall think at first?",o:["It's the new chair.","It's the tennis he plays.","It's the pills."],w:["","Tennis spielt er nicht mehr.","Die Tabletten bekommt er erst jetzt."]},
 {id:"r:r-b1-6:2",q:"What is probably the real reason?",o:["He carried heavy boxes.","He sleeps badly.","He swims too much."],w:["","Vom Schlafen ist keine Rede.","Schwimmen soll er erst anfangen."]},
 {id:"r:r-b1-6:3",q:"What should he do twice a week?",o:["Go swimming","Take a pill","Play tennis"],w:["","Die Tablette nimmt er nach dem Abendessen.","Tennis empfiehlt die Praxis nicht."]}
 ]},
@@ -42,7 +42,7 @@ text:`Two years ago, my wife and I decided to sell our car. We live in a town wi
 At first, I regretted the decision. It was too cold to cycle in January, and carrying the shopping home wasn't much fun. But we got used to it. Now we order heavy things online and rent a car for holidays.
 We've saved enough money to go on a long trip next year. Would I recommend it to everyone? No. If you live in the countryside or have small children, life without a car is hard. But I'd suggest trying it for a month before you say no.`,
 q:[
-{id:"r:r-b1-7:0",q:"Why did they sell the car?",o:["They hardly used it, but it was expensive.","It broke down too often.","They moved to the countryside."],w:["","Von Pannen steht nichts im Text.","Sie leben in einer Stadt mit guten Verbindungen."]},
+{id:"r:r-b1-7:0",q:"Why did they sell the car?",o:["They hardly used it, but it was expensive.","It broke down too often and was old.","They moved to the countryside."],w:["","Von Pannen steht nichts im Text.","Sie leben in einer Stadt mit guten Verbindungen."]},
 {id:"r:r-b1-7:1",q:"How did the writer feel at first?",o:["He was sorry about the decision.","He was relieved.","He didn't notice a difference."],w:["","Im Gegenteil: At first, I regretted the decision.","Er fand es kalt und mühsam."]},
 {id:"r:r-b1-7:2",q:"What do they do for holidays?",o:["They rent a car.","They cycle.","They stay at home."],w:["","Das Radfahren kommt im Alltag vor.","Sie planen sogar eine lange Reise."]},
 {id:"r:r-b1-7:3",q:"What is the writer's advice?",o:["Try it for a month first.","Everyone should sell their car.","Families should buy a small car."],w:["","Er sagt ausdrücklich: No.","Zu kleinen Autos sagt er nichts."]}
@@ -68,7 +68,7 @@ That was forty years ago. Since then, Grace has never given up her hobby. She ha
 q:[
 {id:"r:r-b1-9:0",q:"What did Grace do with the old radio?",o:["She repaired it herself.","She sold it.","She gave it to a fisherman."],w:["","Vom Verkaufen steht nichts im Text.","Den Fischer hat sie nur gehört."]},
 {id:"r:r-b1-9:1",q:"How did she help the fisherman?",o:["She called the coastguard.","She repaired his engine.","She went out in a boat."],w:["","Der Motor war kaputt, repariert hat sie ihn nicht.","Sie blieb an Land und rief an."]},
-{id:"r:r-b1-9:2",q:"What is true today?",o:["She still listens to the radio early in the morning.","She has stopped because of the internet.","She works for the coastguard."],w:["","Im Gegenteil: Grace has never given up her hobby.","Es ist ihr Hobby. Mehr sagt der Text nicht."]},
+{id:"r:r-b1-9:2",q:"What is true today?",o:["She still listens to the radio early in the morning.","She has stopped because of the internet.","She works for the coastguard and helps fishermen."],w:["","Im Gegenteil: Grace has never given up her hobby.","Es ist ihr Hobby. Mehr sagt der Text nicht."]},
 {id:"r:r-b1-9:3",q:"What does Grace like about the radio?",o:["You never know who will answer.","It is faster than the internet.","You don't have to listen carefully."],w:["","Über Schnelligkeit sagt sie nichts.","Im Gegenteil: You have to listen carefully."]}
 ]},
 {id:"r-b1-10", lv:"B1", rub:"smalltalk", listen:1, title:"You're breaking up!",
@@ -91,10 +91,10 @@ text:`I stayed at the Lighthouse Inn for three nights in October. The location i
 However, I was disappointed with my room. It was clean, but surprisingly small, and the shower was hardly warm. I told the receptionist politely, and she moved me to a bigger room immediately. She even gave me a free dinner.
 The path to the beach is steep and badly lit, so bring a torch. The only really annoying thing was the Wi-Fi, which worked slowly or not at all. But honestly, I was much more relaxed without it. I would definitely come back.`,
 q:[
-{id:"r:r-b1-11:0",q:"What was wrong with the first room?",o:["It was small and the water wasn't warm.","It was dirty.","It was noisy."],w:["","Im Gegenteil: It was clean.","Die Wellen hört man, aber das gefällt der Person."]},
-{id:"r:r-b1-11:1",q:"What did the receptionist do?",o:["She offered a bigger room and a free dinner.","She gave the money back.","She said she couldn't help."],w:["","Von Geld zurück steht nichts da.","Sie half sofort: immediately."]},
+{id:"r:r-b1-11:0",q:"What was wrong with the first room?",o:["It was small and the water wasn't warm.","It was dirty.","It was noisy because of the waves."],w:["","Im Gegenteil: It was clean.","Die Wellen hört man, aber das gefällt der Person."]},
+{id:"r:r-b1-11:1",q:"What did the receptionist do?",o:["She offered a bigger room and a free dinner.","She gave the money back immediately.","She said she couldn't help."],w:["","Von Geld zurück steht nichts da.","Sie half sofort: immediately."]},
 {id:"r:r-b1-11:2",q:"Why should you bring a torch?",o:["The path to the beach is dark.","There is no light in the rooms.","The breakfast room is dark."],w:["","Über Licht im Zimmer steht nichts da.","Zum Frühstück gibt es nur Lob."]},
-{id:"r:r-b1-11:3",q:"What does the writer think of the hotel overall?",o:["Good, in spite of some problems","Terrible","Perfect in every way"],w:["","Die Person würde wiederkommen.","Es gab Kritik am Zimmer und am WLAN."]}
+{id:"r:r-b1-11:3",q:"What does the writer think of the hotel overall?",o:["Good, in spite of some problems","Terrible","Perfect in every possible way"],w:["","Die Person würde wiederkommen.","Es gab Kritik am Zimmer und am WLAN."]}
 ]},
 {id:"r-b1-12", lv:"B1", rub:"alltag", listen:1, title:"Have you seen this man?",
 text:`Officer: Can you describe the man you saw?
@@ -120,8 +120,8 @@ Host: And yet you're still here.
 Marta: Yes, because one client complained so honestly that we changed everything. If he hadn't written that email, we wouldn't be talking now.`,
 q:[
 {id:"r:r-b2-4:0",q:"What did the company spend too much on?",o:["An office","Advertising","Staff"],w:["","Werbung kommt nicht vor.","Personal kommt nicht vor."]},
-{id:"r:r-b2-4:1",q:"What does Marta think she should have done?",o:["Spoken to customers earlier","Started a year later","Found a cheaper office"],w:["","Sie hätte ein Jahr gespart, nicht gewartet.","Das Büro war ein Fehler, aber gefragt nennt sie die Kunden."]},
-{id:"r:r-b2-4:2",q:"What saved the company?",o:["An honest complaint","A loan","A new partner"],w:["","Von einem Kredit ist keine Rede.","Es war ein Kunde (client), kein Partner."]},
+{id:"r:r-b2-4:1",q:"What does Marta think she should have done?",o:["Spoken to customers earlier","Started a year later","Found a much cheaper office"],w:["","Sie hätte ein Jahr gespart, nicht gewartet.","Das Büro war ein Fehler, aber gefragt nennt sie die Kunden."]},
+{id:"r:r-b2-4:2",q:"What saved the company?",o:["An honest complaint","A loan from a client","A new partner"],w:["","Von einem Kredit ist keine Rede.","Es war ein Kunde (client), kein Partner."]},
 {id:"r:r-b2-4:3",q:"Would Marta start a company again?",o:["Yes, but differently","No, never","Yes, in exactly the same way"],w:["","Sie sagt: Probably.","Sie sagt: not in the same way."]}
 ]},
 {id:"r-b2-5", lv:"B2", rub:"business", listen:1, title:"Local news",
@@ -129,7 +129,7 @@ text:`And now the local news. The city council has announced that the old harbou
 q:[
 {id:"r:r-b2-5:0",q:"How long will the bridge probably be closed?",o:["Eight months or longer","Until March","Exactly eight weeks"],w:["","Im März beginnt die Sperrung.","Es sind Monate: at least eight months."]},
 {id:"r:r-b2-5:1",q:"What do the shop owners say?",o:["Nobody told them about it.","They got a letter in November.","They welcome the repairs."],w:["","Das behauptet die Stadt.","Sie fürchten um ihr Einkommen."]},
-{id:"r:r-b2-5:2",q:"How does the council react?",o:["It disagrees with the shop owners.","It apologises.","It offers them money."],w:["","Sie bestreitet den Vorwurf: denied this.","Geld wird nicht erwähnt."]},
+{id:"r:r-b2-5:2",q:"How does the council react?",o:["It disagrees with the shop owners.","It apologises.","It offers them money for the losses."],w:["","Sie bestreitet den Vorwurf: denied this.","Geld wird nicht erwähnt."]},
 {id:"r:r-b2-5:3",q:"What should cyclists do?",o:["Use the tunnel","Take the free ferry","Use the bridge at night"],w:["","Die Fähre ist für Fußgänger: for pedestrians.","Die Brücke ist gesperrt."]}
 ]},
 {id:"r-b2-6", lv:"B2", rub:"business", listen:1, title:"Moving the deadline",
@@ -141,9 +141,9 @@ Priya: I'd appreciate it if you could try. We could leave out the last section.
 Oliver: All right. If we drop that part, Thursday afternoon should work. Would you mind telling the others?
 Priya: Not at all. I'll do it right away.`,
 q:[
-{id:"r:r-b2-6:0",q:"Why does Priya want to change the date?",o:["The client is travelling on Friday.","The slides aren't ready.","She is flying to Oslo."],w:["","Die Folien sind am Mittwoch fertig.","Es fliegt der Kunde: The client will be flying."]},
-{id:"r:r-b2-6:1",q:"What is Oliver's problem with Thursday?",o:["The figures are still being checked.","He is on holiday.","The room is booked."],w:["","Von Urlaub ist keine Rede.","Von einem Raum ist keine Rede."]},
-{id:"r:r-b2-6:2",q:"How do they solve it?",o:["They shorten the presentation.","They hold it online.","They ask for more staff."],w:["","online kommt nicht vor.","Mehr Personal kommt nicht vor."]},
+{id:"r:r-b2-6:0",q:"Why does Priya want to change the date?",o:["The client is travelling on Friday.","The slides won't be ready by Friday.","She is flying to Oslo."],w:["","Die Folien sind am Mittwoch fertig.","Es fliegt der Kunde: The client will be flying."]},
+{id:"r:r-b2-6:1",q:"What is Oliver's problem with Thursday?",o:["The figures are still being checked.","He is on holiday.","The room is already booked that day."],w:["","Von Urlaub ist keine Rede.","Von einem Raum ist keine Rede."]},
+{id:"r:r-b2-6:2",q:"How do they solve it?",o:["They shorten the presentation.","They hold it online.","They ask for two more people."],w:["","online kommt nicht vor.","Mehr Personal kommt nicht vor."]},
 {id:"r:r-b2-6:3",q:"What will Priya do now?",o:["Inform the others","Check the figures","Call the client"],w:["","Die Zahlen lässt Oliver prüfen.","Er bittet sie: Would you mind telling the others?"]}
 ]},
 {id:"r-b2-7", lv:"B2", rub:"smalltalk", title:"The headline I regret",
@@ -151,10 +151,10 @@ text:`I have been a journalist for thirty years, and there is one headline which
 Nobody had confirmed it. The police, whose report arrived the next morning, only said that he was missing. Two weeks later he walked into our office. He had been ill in a village without a telephone, where his family couldn't reach him. His mother, meanwhile, had read my article.
 We printed a correction, which hardly anyone noticed. He forgave me; I'm not sure that she did. Since then, I have had a card on my desk that says: "Who told you that?"`,
 q:[
-{id:"r:r-b2-7:0",q:"What mistake did the journalist make?",o:["Reporting a death that nobody had confirmed","Missing the deadline","Publishing a secret police report"],w:["","Der Druck war da, aber der Text erschien.","Der Polizeibericht kam erst am nächsten Morgen."]},
-{id:"r:r-b2-7:1",q:"What had really happened to the sailor?",o:["He had been ill in a remote village.","He had drowned.","He had left his family."],w:["","Er kam zwei Wochen später ins Büro.","Seine Familie konnte ihn nur nicht erreichen."]},
+{id:"r:r-b2-7:0",q:"What mistake did the journalist make?",o:["Reporting a death that nobody had confirmed","Missing the deadline","Publishing a police report that was secret"],w:["","Der Druck war da, aber der Text erschien.","Der Polizeibericht kam erst am nächsten Morgen."]},
+{id:"r:r-b2-7:1",q:"What had really happened to the sailor?",o:["He had been ill in a remote village.","He had drowned.","He had left his family for good."],w:["","Er kam zwei Wochen später ins Büro.","Seine Familie konnte ihn nur nicht erreichen."]},
 {id:"r:r-b2-7:2",q:"What do we learn about the correction?",o:["Few people noticed it.","It was on the front page.","It was never printed."],w:["","Das steht nicht im Text.","Sie wurde gedruckt: We printed a correction."]},
-{id:"r:r-b2-7:3",q:"What is the card on the desk for?",o:["It reminds the journalist to check sources.","It shows the sailor's name.","It is a gift from the police."],w:["","Darauf steht eine Frage.","Woher die Karte kommt, steht nicht da."]}
+{id:"r:r-b2-7:3",q:"What is the card on the desk for?",o:["It reminds the journalist to check sources.","It shows the name of the missing sailor.","It is a gift from the police."],w:["","Darauf steht eine Frage.","Woher die Karte kommt, steht nicht da."]}
 ]},
 {id:"r-b2-8", lv:"B2", rub:"smalltalk", listen:1, title:"Is it true?",
 text:`Host: Today I'm talking to Dr Evans, who teaches students how to recognise false news. Dr Evans, is there a simple rule?
@@ -164,10 +164,10 @@ Evans: Photos, which many people trust more than text, are actually the bigger p
 Host: So what should I do?
 Evans: Wait. Stories which make you angry are designed to be shared quickly. If you wait for ten minutes and look for a second source, you've already done more than most people.`,
 q:[
-{id:"r:r-b2-8:0",q:"Which question does Dr Evans recommend?",o:["Who gains something if I believe it?","Who wrote it?","When was it published?"],w:["","Danach fragt man oft, Dr Evans nennt aber eine andere Frage.","Alte Fotos kommen vor, aber nicht als Frage."]},
-{id:"r:r-b2-8:1",q:"What is the main problem with photos?",o:["Real pictures are used in the wrong context.","Most of them are fake.","People don't trust them."],w:["","Im Gegenteil: Most of them aren't fake at all.","Im Gegenteil: many people trust them more than text."]},
+{id:"r:r-b2-8:0",q:"Which question does Dr Evans recommend?",o:["Who gains something if I believe it?","Who wrote it?","When exactly was the story published?"],w:["","Danach fragt man oft, Dr Evans nennt aber eine andere Frage.","Alte Fotos kommen vor, aber nicht als Frage."]},
+{id:"r:r-b2-8:1",q:"What is the main problem with photos?",o:["Real pictures are used in the wrong context.","Most of them are fake.","People don't trust them as much as text."],w:["","Im Gegenteil: Most of them aren't fake at all.","Im Gegenteil: many people trust them more than text."]},
 {id:"r:r-b2-8:2",q:"Why are some stories written to make you angry?",o:["So that people share them quickly","So that people read them slowly","So that people check the source"],w:["","Es geht um Tempo: shared quickly.","Genau das soll nicht passieren."]},
-{id:"r:r-b2-8:3",q:"What should you do before sharing a story?",o:["Wait and find a second source","Ask a friend","Look at the photo again"],w:["","Freunde kommen nicht vor.","Fotos helfen laut Dr Evans gerade nicht."]}
+{id:"r:r-b2-8:3",q:"What should you do before sharing a story?",o:["Wait and find a second source","Ask a friend","Look at the photo again carefully"],w:["","Freunde kommen nicht vor.","Fotos helfen laut Dr Evans gerade nicht."]}
 ]},
 {id:"r-b2-9", lv:"B2", rub:"technik", title:"The island that runs on wind",
 text:`The people of Samsø, a Danish island with fewer than four thousand inhabitants, have been producing more electricity than they need for many years. In the late 1990s, almost all of the island's energy came from oil and coal. Today, wind turbines stand on the hills and in the sea, and many homes are heated with straw.
@@ -176,10 +176,10 @@ Visitors from all over the world have been coming to find out how it works. The 
 q:[
 {id:"r:r-b2-9:0",q:"What was the situation in the late 1990s?",o:["The island depended on oil and coal.","The island produced too much electricity.","The island had no electricity."],w:["","Das ist erst heute so.","Strom gab es, aber aus Öl und Kohle."]},
 {id:"r:r-b2-9:1",q:"What is special about the project?",o:["Many turbines belong to local people.","The technology is completely new.","A large company paid for everything."],w:["","Im Text steht: not the technology but the ownership.","Genau das wollte man nicht: Instead of selling the land."]},
-{id:"r:r-b2-9:2",q:"Why were there few complaints?",o:["The residents profit from the turbines.","The turbines are silent.","Nobody can see the turbines."],w:["","Man hört sie, es stört nur weniger.","Sie stehen gut sichtbar auf den Hügeln."]},
+{id:"r:r-b2-9:2",q:"Why were there few complaints?",o:["The residents profit from the turbines.","The turbines are almost completely silent.","Nobody can see the turbines."],w:["","Man hört sie, es stört nur weniger.","Sie stehen gut sichtbar auf den Hügeln."]},
 {id:"r:r-b2-9:3",q:"What does the last sentence suggest?",o:["Talking to each other was the key.","The islanders drink too much coffee.","Good engineers are hard to find."],w:["","Der Kaffee steht für die vielen Gespräche.","Über Personalmangel sagt der Text nichts."]}
 ]},
-{id:"r-b2-10", lv:"B2", rub:"gesundheit", listen:1, title:"How long have you been waiting?",
+{id:"r-b2-10", lv:"B2", rub:"gesundheit", listen:1, title:"I've been trying to sleep",
 text:`Sofia: You look exhausted. Have you been working all night?
 Daniel: No, I've been trying to sleep. I've had the same problem for months.
 Sofia: Have you been looking at your phone in bed?
@@ -189,8 +189,8 @@ Daniel: But my phone is my alarm clock.
 Sofia: Then buy a real one. They cost ten pounds.`,
 q:[
 {id:"r:r-b2-10:0",q:"Why is Daniel so tired?",o:["He can't fall asleep.","He works at night.","He gets up too early."],w:["","Das vermutet Sofia, aber er verneint.","Vom Aufstehen spricht er nicht."]},
-{id:"r:r-b2-10:1",q:"What is ironic about Daniel's behaviour?",o:["He reads about sleep on his phone in bed.","He sleeps in the kitchen.","He gives Sofia advice."],w:["","In die Küche soll nur das Handy.","Den Rat gibt Sofia."]},
-{id:"r:r-b2-10:2",q:"What has Sofia been doing since January?",o:["Leaving her phone in the kitchen","Taking pills","Going to bed earlier"],w:["","Tabletten kommen nicht vor.","Eine andere Uhrzeit erwähnt sie nicht."]},
+{id:"r:r-b2-10:1",q:"What is ironic about Daniel's behaviour?",o:["He reads about sleep on his phone in bed.","He sleeps in the kitchen.","He gives Sofia advice about sleeping."],w:["","In die Küche soll nur das Handy.","Den Rat gibt Sofia."]},
+{id:"r:r-b2-10:2",q:"What has Sofia been doing since January?",o:["Leaving her phone in the kitchen","Taking pills","Going to bed much earlier"],w:["","Tabletten kommen nicht vor.","Eine andere Uhrzeit erwähnt sie nicht."]},
 {id:"r:r-b2-10:3",q:"What does Sofia suggest in the end?",o:["Buying an alarm clock","Seeing a doctor","Buying a new phone"],w:["","Sie erzählt nur, was ihr eigener Arzt oder ihre Ärztin gesagt hat.","Ein neues Handy löst das Problem nicht."]}
 ]},
 {id:"r-b2-11", lv:"B2", rub:"reisen", title:"Should visitors pay to enter a city?",
@@ -198,9 +198,9 @@ text:`More and more popular cities are considering charging day visitors an entr
 Opponents object to the idea for two reasons. On the one hand, they doubt that a few euros would put anyone off after an expensive flight. On the other hand, they insist that a city is not a museum: it depends on being open to everybody.
 Both sides have a point. In my view, however, a fee only makes sense if the income is spent on the people who live there. Otherwise, it is simply one more ticket, and it deals with the symptoms rather than the cause.`,
 q:[
-{id:"r:r-b2-11:0",q:"What do supporters of the fee say?",o:["Visitors cause costs but don't pay for them.","Cities should have fewer residents.","Museums are too cheap."],w:["","Davon ist keine Rede.","Das Museum ist nur ein Vergleich der Gegner."]},
-{id:"r:r-b2-11:1",q:"What do opponents doubt?",o:["That a small fee would keep people away","That flights are expensive","That tourists use the toilets"],w:["","Teure Flüge setzen sie gerade voraus.","Das ist ein Argument der Befürworter, bezweifelt wird es nicht."]},
-{id:"r:r-b2-11:2",q:"What does \"a city is not a museum\" mean here?",o:["Everyone should be allowed to enter freely.","Cities have no culture.","Museums should be free."],w:["","Um Kultur geht es nicht.","Es geht um die Stadt, nicht um Museen."]},
+{id:"r:r-b2-11:0",q:"What do supporters of the fee say?",o:["Visitors cause costs but don't pay for them.","Popular cities should have fewer residents.","Museums are too cheap."],w:["","Davon ist keine Rede.","Das Museum ist nur ein Vergleich der Gegner."]},
+{id:"r:r-b2-11:1",q:"What do opponents doubt?",o:["That a small fee would keep people away","That flights are expensive","That tourists use the streets and toilets"],w:["","Teure Flüge setzen sie gerade voraus.","Das ist ein Argument der Befürworter, bezweifelt wird es nicht."]},
+{id:"r:r-b2-11:2",q:"What does \"a city is not a museum\" mean here?",o:["Everyone should be allowed to enter freely.","Cities have no culture.","Museums should be free for all visitors."],w:["","Um Kultur geht es nicht.","Es geht um die Stadt, nicht um Museen."]},
 {id:"r:r-b2-11:3",q:"What is the writer's opinion?",o:["A fee is acceptable if residents benefit.","A fee is always wrong.","A fee should be as high as possible."],w:["","Unter einer Bedingung ist die Person dafür: only makes sense if.","Zur Höhe wird nichts gesagt."]}
 ]},
 {id:"r-b2-12", lv:"B2", rub:"smalltalk", listen:1, title:"A short debate",
@@ -211,10 +211,10 @@ Robert: I take that point seriously. But a helicopter would solve it at a tenth 
 Helen: Rents are going up anyway. Young people are leaving because there's no work.
 Robert: That's where we agree. I'm just not convinced that a bridge would bring them back. It might make it easier to leave.`,
 q:[
-{id:"r:r-b2-12:0",q:"What is Helen's main argument?",o:["The ferry isn't reliable enough.","The bridge would be cheap.","Tourists want a bridge."],w:["","Über den Preis spricht Robert.","Touristen erwähnt sie nicht."]},
+{id:"r:r-b2-12:0",q:"What is Helen's main argument?",o:["The ferry isn't reliable enough.","The bridge would be cheap.","Tourists have asked for a bridge."],w:["","Über den Preis spricht Robert.","Touristen erwähnt sie nicht."]},
 {id:"r:r-b2-12:1",q:"What does Robert suggest instead?",o:["A helicopter","A bigger ferry","A tunnel"],w:["","Eine größere Fähre schlägt niemand vor.","Ein Tunnel kommt nicht vor."]},
 {id:"r:r-b2-12:2",q:"What do both of them agree on?",o:["Young people are leaving the island.","The bridge is too expensive.","The ferry is good enough."],w:["","Das ist nur Roberts Meinung.","Helen sieht das anders."]},
-{id:"r:r-b2-12:3",q:"What is Robert afraid of?",o:["A bridge could make people leave more easily.","A bridge would be closed in winter.","A bridge would destroy the harbour."],w:["","Im Winter fällt die Fähre aus.","Vom Hafen ist keine Rede."]}
+{id:"r:r-b2-12:3",q:"What is Robert afraid of?",o:["A bridge could make people leave more easily.","A bridge would be closed in winter.","A bridge would destroy the old harbour."],w:["","Im Winter fällt die Fähre aus.","Vom Hafen ist keine Rede."]}
 ]}
 ]
 });

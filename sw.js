@@ -28,6 +28,7 @@ const SHELL = [
   "js/util.js",
   "js/content.js",
   "js/store.js",
+  "js/feel.js",
   "js/league.js",
   "js/check.js",
   "js/session.js",
