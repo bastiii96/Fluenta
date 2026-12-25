@@ -6,7 +6,7 @@ reads: [
 {id:"r-a1-1", lv:"A1", rub:"alltag", title:"My new neighbour",
 text:`Hi, I'm Lisa. I'm 34 and I live in a small flat in Leeds. I'm a nurse, so I often work at night. My new neighbour is called Ben. He's from Ireland and he's got a dog. The dog's name is Max. Max is very friendly, but he is loud in the morning. That's a problem for me, because I sleep in the morning!`,
 q:[
-{id:"r:r-a1-1:0",q:"What is Lisa's job?",o:["She is a nurse.","She is a teacher.","She works with dogs."],w:["","Im Text steht: I'm a nurse.","Der Hund gehört Ben, nicht Lisa."]},
+{id:"r:r-a1-1:0",q:"What is Lisa's job?",o:["She works as a nurse.","She is a teacher.","She works with dogs."],w:["","Im Text steht: I'm a nurse.","Der Hund gehört Ben, nicht Lisa."]},
 {id:"r:r-a1-1:1",q:"Where is Ben from?",o:["Ireland","Leeds","England"],w:["","Lisa wohnt in Leeds, Ben kommt aus Irland.","Das steht nicht im Text: He's from Ireland."]},
 {id:"r:r-a1-1:2",q:"Why is Max a problem for Lisa?",o:["He is loud when she sleeps.","He is not friendly.","He eats her food."],w:["","Im Text: Max is very friendly.","Davon steht nichts im Text."]}
 ]},

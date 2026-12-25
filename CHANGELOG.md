@@ -10,6 +10,7 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 ### Behoben
 - Lange Bossnamen werden im Kampf nicht mehr abgeschnitten, der Trefferzähler steht im Lebensbalken (B-124).
 - Fundstück-Schild wächst mit dem Namen und verdeckt kein Gesicht mehr (B-125), abgelaufene Revanchen verdrängen keine gültigen, drei Erklärungen klarer.
+- 22 Lesefragen, bei denen die kürzeste Antwort immer stimmte, haben jetzt ausgeglichene Antworten.
 ### Tests
 - Rauchtest „3D-Szene“ und „B-124 Bossname“, „B-125 Fundstück“ (am alten Stand rot). Bildrate und Akku auf echten Handys nicht geprüft.
 
