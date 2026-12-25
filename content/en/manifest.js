@@ -24,10 +24,13 @@ Fluenta.manifest([
   "vocab-verwechslung.js",
   "vocab-a1.js",
   "vocab-a2.js",
+  "vocab-b1.js",
+  "vocab-b2.js",
   "dialogs.js",
   "dialogs-2.js",
   "reading.js",
   "reading-2.js",
+  "reading-3.js",
   "curriculum.js",
   "story.js",
   "accept.js"

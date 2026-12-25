@@ -4,6 +4,19 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.9.0] – 25.12.2026
+### Neu
+- **B1 und B2 sind gefüllt:** 432 neue Wörter in 24 Themensets (`vocab-b1.js`, `vocab-b2.js`), jede Insel hat jetzt 7 oder 8 Pflicht-Einheiten.
+- 18 Texte (`reading-3.js`), davon zwölf zum Hören. Jede Insel in B1 und B2 hat mindestens einen Lese- und einen Hörtext.
+- Weitere richtige Antworten für die neuen Wörter (`accept.js`).
+### Geändert
+- Wiederholungen ab acht Karten enden mit einem Dialog.
+- Wortschatz-Runden füllen mit fälligen Karten auf, Leseeinheiten hängen bis zu vier an (B-117).
+### Behoben
+- Lange Dialoge, Lücken und Hörfragen aus B1 bis C1 passen ohne Scrollen auf kleine Handys (B-113, Rest). Lange Titel in der Startleiste werden getrennt.
+### Tests
+- Neu „B-117 Rückstau“, am Stand 2.8.1 rot. B-113 prüft alle Niveaus, B-115 alle Einheiten. Fingerabdruck bewusst neu gesetzt (neue Inhalte, Lernlogik).
+
 ## [2.8.1] – 24.12.2026
 ### Geändert
 - Nach einem verlorenen Bosskampf schlägt „Lernen“ zuerst die bis zu drei schwächsten Einheiten vor, danach die Revanche. „Revanche“ bleibt als eigener Knopf direkt erreichbar, auch beim Endboss (B-115).

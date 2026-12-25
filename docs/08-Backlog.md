@@ -203,4 +203,5 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | B-114 | **Erledigt 2.7.1** (24.12.2026). „Auch richtig“ wiederholte bei „Weiß ich nicht“ die gezeigte Lösung. | – | – | – | – | – | – |
 | B-115 | **Erledigt 2.8.1** (24.12.2026). Startleiste bei Boss und Endboss unlesbar; nach verlorenem Boss führte der Hauptknopf direkt wieder in den Kampf. | – | – | – | – | – | – |
 | B-116 | **Erledigt 2.8.1** (24.12.2026). Zu viele Wiederholungsrunden am Stück, jetzt höchstens zwei. | – | – | – | – | – | – |
+| B-117 | **Erledigt 2.9.0** (25.12.2026). Nach B-116 blieben fällige Karten liegen; Wortschatz- und Leseeinheiten nehmen jetzt fällige Karten mit. | – | – | – | – | – | – |
 

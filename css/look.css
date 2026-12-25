@@ -1420,6 +1420,41 @@ p.warn {
     line-height: 1.2;
   }
 }
+@media (max-height: 740px) {
+  .ls-body .bubble.long {
+    font-size: 15.5px;
+    padding: 5px 11px 7px;
+    line-height: 1.22;
+  }
+  .ls-body .bubble.long small {
+    font-size: 13px;
+    line-height: 1.1;
+    margin-bottom: 0;
+  }
+  .ls-body .prompt.long {
+    padding: 5px 12px 7px;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+  .prompt.long + .de {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .prompt.long ~ .choices .opt {
+    min-height: 44px;
+    padding-block: 2px;
+    font-size: 15.5px;
+  }
+  .bubble.long + .lbl {
+    display: none;
+  }
+  .bubble.long ~ .choices .opt {
+    min-height: 45px;
+    padding: 4px 10px;
+    font-size: 15px;
+    line-height: 1.18;
+  }
+}
 /* iPhone SE im Browser: Lücken-Aufgaben mit Übersetzung brauchen den Platz der Figuren */
 @media (max-height: 600px) {
   .ls-body {

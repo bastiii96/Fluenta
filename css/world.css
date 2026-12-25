@@ -441,6 +441,9 @@
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 4;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
 }
 .docktxt small {

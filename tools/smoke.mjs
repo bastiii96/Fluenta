@@ -465,7 +465,7 @@ const PATHS = {
         await c.size(w, h, true);
         // lange Grammatik-Lücken, Dialoge und Hörtexte (R1), in der Lektion und im Bosskampf
         for (const boss of [false, true]) {
-          const n = await c.ev(`(async()=>{let max=-999,w="";const len=i=>(i.m||i.c||i.q)+(i.de||"")+(i.q?i.o.join():""),top=(f,n)=>F.C.items.filter(f).sort((a,b)=>len(b).length-len(a).length).slice(0,n);const its=[...top(i=>i.kind==="m"&&i.lv<"B1",60).filter((x,i)=>i%6===0),...top(i=>i.kind==="dlg"&&i.lv<"B1",4),...top(i=>i.read&&F.C.rb[i.read].listen,5)];
+          const n = await c.ev(`(async()=>{let max=-999,w="";const len=i=>(i.m||i.c||i.q)+(i.de||"")+(i.q||i.c?i.o.join():""),top=(f,n)=>F.C.items.filter(f).sort((a,b)=>len(b).length-len(a).length).slice(0,n);const its=[...top(i=>i.kind==="m",60).filter((x,i)=>i%6===0),...top(i=>i.kind==="dlg",10),...top(i=>i.read&&F.C.rb[i.read].listen,6)];
             for(const it of its){F.runSession({mode:"${boss ? "boss" : "practice"}",title:"G",queue:[it.kind==="m"?F.qFor(it,{type:"m"}):F.qFor(it)],${boss ? 'boss:{name:"Hank",key:"A1.1"},':""}});await new Promise(r=>setTimeout(r,300));const o=[...document.querySelectorAll("#opts .opt")].pop(),f=document.querySelector("#lsFoot");if(o){const d=Math.round(o.getBoundingClientRect().bottom-f.getBoundingClientRect().top);if(d>max){max=d;w=it.id}}const pl=document.querySelector(".player");if(pl&&[...pl.querySelectorAll("button")].some(b=>b.scrollWidth>b.clientWidth+1||b.getBoundingClientRect().right>pl.getBoundingClientRect().right)){max=999;w="Player zu breit"}F.closeSession()}return [max,w]})()`);
           if (n[0] === -999) bad.push(`Aufgabe@${w}x${h}: keine Antworten`);
           else if (n[0] > 0) bad.push(`Aufgabe${boss ? " im Boss" : ""}@${w}x${h}: ${n[1]} ${n[0]} px verdeckt`);
@@ -512,7 +512,7 @@ const PATHS = {
       for (const [w, h] of [[360, 640], [390, 797], [412, 839]]) {
         await c.size(w, h, true);
         r.push(...(await c.ev(`(()=>{const out=[],ns0=F.nextStep,rf0=F.reviewFirst;try{F.closeSheet();F.reviewFirst=()=>false;
-          const st=[...F.C.stages.map(s=>({kind:"boss",stage:s})),...F.LV.map(lv=>({kind:"endboss",lv})),...Object.values(F.C.units).filter((u,i)=>i%4===0).map(u=>({kind:"unit",unit:u,stage:F.stageById(u.stage),rematch:{kind:"boss",stage:F.stageById(u.stage)},left:3})),null];
+          const st=[...F.C.stages.map(s=>({kind:"boss",stage:s})),...F.LV.map(lv=>({kind:"endboss",lv})),...Object.values(F.C.units).map(u=>({kind:"unit",unit:u,stage:F.stageById(u.stage),rematch:{kind:"boss",stage:F.stageById(u.stage)},left:3})),null];
           for(const n of st){F.nextStep=()=>n;F.render();const t=document.querySelector(".docktxt");
             for(const e of t.children){if(!e.offsetWidth)continue;if(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2)out.push("${w}: abgeschnitten: "+e.textContent.slice(0,40))}
             if(t.clientWidth<120)out.push("${w}: Text nur "+t.clientWidth+" px breit, Knopf "+document.querySelector("#goNext").offsetWidth)}
@@ -532,6 +532,15 @@ const PATHS = {
     }
     return r.length ? r.join("; ") : "ok";
   },
+  // B-117: Wortschatz-Runde mit neuen Wörtern holt fällige Karten statt gerade erst geübter
+  "B-117 Rückstau": async c =>
+    c.ev(`(()=>{const S=F.S,snap=JSON.stringify({s:S.srs,d:S.day});try{
+      const us=Object.values(F.C.units).filter(u=>u.kind==="v"&&F.wordsOfUnit(u).length>=12),u=us[0],w=F.wordsOfUnit(u),later=F.addDays(F.today(),20);
+      S.srs={};w.slice(2).forEach(x=>S.srs[x.id]={s:4,d:later,ok:3,ko:0});
+      F.wordsOfUnit(us[1]).slice(0,12).forEach(x=>S.srs[x.id]={s:2,d:F.addDays(F.today(),-1),ok:2,ko:0});
+      F.startVocabUnit(u);const q=F.session().queue,due=q.filter(x=>x.it&&x.type!=="pairs"&&S.srs[x.it.id]&&F.isDue(x.it.id)).length,idle=q.filter(x=>x.it&&x.type!=="pairs"&&S.srs[x.it.id]&&!F.isDue(x.it.id)).length;
+      F.closeSession();return due>=8&&!idle?"ok":"fällig "+due+", nicht fällig "+idle
+    }finally{const o=JSON.parse(snap);S.srs=o.s;S.day=o.d}})()`),
   // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
   "B-060 Push+Profilwechsel": async c => {
     const r = await c.ev(`(async()=>{const out=[];const of=window.fetch;const cfg0=localStorage.getItem("fluenta.liga");

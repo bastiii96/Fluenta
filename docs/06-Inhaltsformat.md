@@ -133,8 +133,8 @@ Fortschritt (Leitner-Stand, Fehlerheft, Sterne) hängt an IDs. Damit Inhaltsarbe
 2. In `content/languages.js` die Zeile für Spanisch aktivieren: `{ code: "es", name: "Spanisch", native: "Español", speech: "es-ES", folder: "es" }`.
 3. Beim Anlegen eines Profils erscheint dann die Sprachauswahl. Ein Profil = eine Sprache.
 
-## Inhaltsstand Englisch (24.12.2026, 2.8.0)
-1.772 Vokabeln (A1 742, A2 630, B1 182, B2 143, C1 75), 67 Grammatikthemen, 25 Lese- und Hörtexte (davon 7 Hörtexte). A1 und A2 sind gefüllt, B1 bis C1 folgen.
+## Inhaltsstand Englisch (25.12.2026, 2.9.0)
+2.204 Vokabeln (A1 742, A2 630, B1 398, B2 359, C1 75), 67 Grammatikthemen, 43 Lese- und Hörtexte (davon 19 Hörtexte). In B1 und B2 hat jede Insel 7 oder 8 Pflicht-Einheiten, darunter mindestens einen Lese- und einen Hörtext. C1 folgt.
 
 ### Stand vor dem Ausbau (29.11.2026, 2.4.0)
 59 Grammatikthemen mit 525 Aufgaben (davon 257 Auswahl-Lücken auch tippbar), 746 Vokabeln, 65 Dialoge, 15 Lesetexte mit 50 Fragen, 15 Stufen mit 129 Einheiten. Neu: `vocab-verwechslung.js` (Sets `b1-wortpaare`, `b1-falsefriends`, `b2-falsefriends`).
