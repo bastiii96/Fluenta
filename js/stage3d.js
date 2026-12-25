@@ -661,8 +661,8 @@
     };
     const poster = F.sceneBg(kind === "act" ? id + ".1" : kind === "out" ? "end:" + id : id);
     F.sheet(
-      `<div class="s3"><div class="s3-view" id="s3View"><div class="s3-poster">${poster}</div></div>
-      <button class="s3-skip" id="scSkip">Überspringen</button>
+      `<div class="s3"><div class="s3-view" id="s3View"><div class="s3-poster">${poster}</div></div><div class="s3-art" aria-hidden="true"></div>
+      <button class="sc-skip" id="scSkip" aria-label="Szene überspringen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z" fill="currentColor"/></svg></button>
       ${title[1] ? `<div class="s3-sign"><small>${esc(title[0])}</small><b>${esc(title[1])}</b></div>` : ""}
       ${item ? `<div class="s3-found"><small>Fundstück</small><b>${esc(item[1])}</b></div>` : ""}
       <div class="s3-talk" id="s3Talk"></div></div>`,
@@ -670,14 +670,19 @@
     );
     const sheet = F.$("#sheet"),
       root = sheet.querySelector(".s3"),
-      box = root.querySelector("#s3Talk");
+      box = root.querySelector("#s3Talk"),
+      art = root.querySelector(".s3-art");
     sheet.classList.add("s3on");
     const name = who => (who === "ich" ? F.S.name : (story.people[who] || {}).name || "");
     const show = () => {
       const c = cards[i],
         last = i >= cards.length - 1;
-      box.innerHTML = `<div class="talk"><span class="who">${esc(name(c[0]))}</span><p class="scene-t">${esc(c[1])}</p>${c[2] ? `<p class="scene-de small mute" id="scDe" hidden>${esc(c[2])}</p>` : ""}${c[2] ? `<div class="s3-row">${F.canSpeak() ? `<button class="btn ghost" id="scSay">${IC.sound} Anhören</button>` : ""}<button class="btn ghost" id="scTr">Übersetzung</button></div>` : ""}</div>
-        <button class="btn primary wide" id="scNext">${last ? (item ? "Eingepackt" : "Los geht's") : "Weiter"} ${IC.arrow}</button>`;
+      const pic = i > 0 && F.pictureFor && F.pictureFor(key, i); // Bild aus der Geschichte über die 3D-Bühne, die erste Karte gehört der Bewegung
+      art.innerHTML = pic || art.innerHTML;
+      art.classList.toggle("on", !!pic);
+      box.innerHTML = `<div class="talk ${pic ? "onpic" : ""}"><span class="who">${esc(name(c[0]))}</span><p class="scene-t"${c[2] ? ' lang="en"' : ""}>${esc(F.sceneText(c[1]))}</p>${c[2] ? `<p class="scene-de small mute" id="scDe" hidden>${esc(F.sceneText(c[2]))}</p>` : ""}</div>
+        <div class="scene-act">${c[2] ? `${F.canSpeak() ? `<button class="btn ghost" id="scSay" aria-label="Anhören">${IC.sound}</button>` : ""}<button class="btn ghost" id="scTr" aria-label="Übersetzung zeigen">Deutsch</button>` : ""}<button class="btn primary" id="scNext">${last ? (item ? "Eingepackt" : "Los geht's") : "Weiter"} ${IC.arrow}</button></div>`;
+      art.style.bottom = Math.max(0, box.offsetHeight - 34) + "px";
       const say = box.querySelector("#scSay"),
         tr = box.querySelector("#scTr"),
         nx = box.querySelector("#scNext");
@@ -688,11 +693,11 @@
         i++;
         show();
       };
-      if (say) say.onclick = () => F.speakLong(c[1]);
+      if (say) say.onclick = () => F.speakLong(F.sceneText(c[1]));
       if (tr)
         tr.onclick = () => {
           box.querySelector("#scDe").hidden = false;
-          tr.hidden = true;
+          tr.disabled = true;
         };
       nx.focus({ preventScroll: true });
     };

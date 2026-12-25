@@ -155,6 +155,25 @@ const PATHS = {
         document.querySelector("#fGo").click();await w(50);F.closeSession();if(!await wait(()=>b.dead))return "Bühne nach dem Kampf nicht frei";
         return "ok";
       }finally{D.force=false;F.closeSheet();F.closeSession();const k=JSON.parse(keep);S.story=k[0];S.settings=k[1];}})()`),
+  // E-061: jede Insel hat Zwischenszene und Boss-Sätze, Antworten führen weiter, alle Bilder zeichnen sauber,
+  // die letzte Seite wird gespeichert und nur als Text gezeigt
+  "Story-Szenen": async c =>
+    c.ev(`(()=>{F.closeSheet();F.closeSession();const S=F.S,A=F.C.story,keep=JSON.stringify([S.story,S.boss,S.endboss]);
+      try{S.story={seen:{}};
+        for(const n of F.PICTURES)if(/NaN|undefined/.test(F.picture(n)))return "Bild "+n+": NaN/undefined";
+        for(const k in A.pictures)for(const n of A.pictures[k])if(n&&!F.PICTURES.includes(n))return "Bild fehlt: "+n;
+        for(const k of Object.keys(F.CAST))for(const m of ["calm","grim","happy","sad","wow","think"])if(/NaN|undefined/.test(F.castFigure(k,m,100)))return "Figur "+k+" "+m+": NaN/undefined";
+        for(const st of F.C.stages){const s=A.stages[st.id];if(!s.mid||s.mid.length!==3||!s.say||s.say.length!==2)return st.id+": mid oder say fehlt";
+          let done=0;F.playScene("mid:"+st.id,s.mid,()=>done++);
+          for(let i=0;i<6&&!done;i++){const r=document.querySelectorAll(".reply"),b=r[1]||document.querySelector("#scNext");if(!b)return st.id+": Szene ohne Knopf";
+            b.click();}
+          if(!done)return st.id+": Szene endet nicht";if(S.story.pick[st.id]!==1)return st.id+": Antwort nicht gemerkt";}
+        F.playScene("epi",A.epilogue,()=>0);document.querySelector("#scNext").click();
+        if(!/coffee/.test(document.querySelector(".scene-t").textContent))return "Antwort aus Molly's Quay fehlt im Epilog";F.closeSheet();
+        S.endboss={C1:F.today()};F.lastPage(F.logbookSheet);document.querySelector("#lpText").value="<b>My page</b>";document.querySelector("#lpSave").click();
+        const mp=document.querySelector(".mypage p");if(!mp||mp.textContent!=="<b>My page</b>")return "letzte Seite nicht als Text im Logbuch";
+        return "ok";
+      }finally{F.closeSheet();const k=JSON.parse(keep);S.story=k[0];S.boss=k[1];S.endboss=k[2];}})()`),
   // E-049: Stufe steigt nur bei Fälligkeit, nicht mehrfach am selben Tag; Fehler setzt zurück
   "Wiederholung": async c =>
     c.ev(`(()=>{const S=F.S,id="v:regress-e049",err=JSON.stringify(S.err);try{
