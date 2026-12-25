@@ -31,6 +31,7 @@ const SHELL = [
   "js/check.js",
   "js/session.js",
   "js/art.js",
+  "js/figures.js",
   "js/chart.js",
   "js/world.js",
   "js/games.js",
