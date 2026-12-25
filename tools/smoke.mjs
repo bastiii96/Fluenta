@@ -140,6 +140,21 @@ const PATHS = {
         if(F.logPages().filter(p=>p.open).length<=before)return "keine neue Logbuchseite nach dem Boss";
         F.logbookSheet();if(!document.querySelector(".logpage"))return "Logbuch leer";return "ok";
       }finally{F.closeSheet();const k=JSON.parse(keep);S.story=k[0];S.boss=k[1];}})()`),
+  // E-062: 3D-Szene zeichnet, gibt die Grafik danach frei, übersteht Grafikverlust; ausgeschaltet kommt die 2D-Szene
+  "3D-Szene": async c =>
+    c.ev(`(async()=>{F.closeSheet();F.closeSession();const S=F.S,keep=JSON.stringify([S.story,S.settings]),D=F.stage3d,w=ms=>new Promise(r=>setTimeout(r,ms)),st=F.C.story.stages["A1.2"];
+      const wait=async f=>{for(let i=0;i<400&&!f();i++)await w(25);return f();};
+      try{D.set(false);D.force=false;F.playScene("arr:A1.2",st.arrive,()=>{});if(!document.querySelector(".scene")||document.querySelector(".s3"))return "ausgeschaltet: keine 2D-Szene";F.closeSheet();
+        D.force=true;let n=0;F.playScene("arr:A1.2",st.arrive,()=>n++);const g=D.live;if(!g)return "kein WebGL in diesem Browser";
+        if(!await wait(()=>g.shown))return "3D-Bild kommt nicht";
+        document.querySelector("#scSkip").click();if(n!==1||!g.dead||document.querySelector(".gl3d"))return "Grafik nach der Szene nicht frei";if(document.querySelector("#sheet").className)return "Fenster bleibt im Vollbild";
+        F.playScene("win:A1.2",st.win,()=>n++,st.item);const h=D.live;if(!await wait(()=>h.shown))return "Schatzfund kommt nicht";
+        h.canvas.dispatchEvent(new Event("webglcontextlost",{cancelable:true}));if(!h.dead||!document.querySelector(".s3.talking"))return "Grafikverlust hält die Szene auf";
+        for(let i=0;i<9&&n<2;i++)document.querySelector("#scNext").click();if(n!==2)return "nach Grafikverlust geht es nicht weiter";
+        F.startBoss("A1.2",true);if(!await wait(()=>D.live&&D.live.shown))return "Bosskampf ohne 3D-Bühne";const b=D.live;
+        document.querySelector("#fGo").click();await w(50);F.closeSession();if(!await wait(()=>b.dead))return "Bühne nach dem Kampf nicht frei";
+        return "ok";
+      }finally{D.force=false;F.closeSheet();F.closeSession();const k=JSON.parse(keep);S.story=k[0];S.settings=k[1];}})()`),
   // E-061: jede Insel hat Zwischenszene und Boss-Sätze, Antworten führen weiter, alle Bilder zeichnen sauber,
   // die letzte Seite wird gespeichert und nur als Text gezeigt
   "Story-Szenen": async c =>

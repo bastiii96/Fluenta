@@ -41,3 +41,7 @@ Jede Insel beantwortet eine Frage und öffnet eine neue. Die zweite Geschichte l
 - `pictures`: großes Bild je Szene und Karte aus `js/scenes.js`, sonst die Insel als Kulisse.
 - `recap`: ein Satz je geschafftem Akt im Logbuch. Dort lassen sich alle gesehenen Szenen nachlesen.
 - Die letzte Seite (`S.story.page`, höchstens 600 Zeichen) wird nur als Text angezeigt.
+
+## Szenen in 3D (E-062)
+- Überfahrt: Das eigene Schiff (Farbe und Größe wie im Spielstand) läuft die Insel an, danach spricht die Figur an Land. Schatzfund: Truhe ruckt, springt auf, das Fundstück steigt auf. Endboss: Er verneigt sich, am Steg liegt das nächste Schiff.
+- Neue Figur in `F.CAST`, neuer Ort oder neues Fundstück: 3D-Fassung in `people3d.js` bzw. `world3d.js` (`PLACES`, `ITEMS`) ergänzen. Fehlt der Ort, läuft die Szene in 2D.

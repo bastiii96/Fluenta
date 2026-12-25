@@ -345,6 +345,7 @@
 
   /* Platzhalter {A1.2|a|b}: Text je nachdem, was man auf dieser Insel geantwortet hat */
   const fill = t => String(t).replace(/\{([\w.]+)\|([^|}]*)\|([^}]*)\}/g, (_, id, a, b) => ((F.storyState().pick || {})[id] ? b : a));
+  F.sceneText = fill;
   /* Szene zeigen: kurze Karten, jederzeit überspringbar. Danach done(). */
   F.playScene = function (key, cards, done, item) {
     let i = 0,
