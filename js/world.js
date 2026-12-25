@@ -309,6 +309,7 @@
   F.$("#lesson").addEventListener("focusin", e => e.target.id === "ans" && matchMedia("(pointer: coarse)").matches && F.kbd(true));
   if (window.visualViewport) ["resize", "scroll"].forEach(ev => window.visualViewport.addEventListener(ev, fitKbd));
   const BURST = "M50 2L60 14L76 5L77 21L97 20L87 32L99 42L84 47L92 62L74 60L70 74L56 64L44 76L38 63L20 70L22 55L3 54L15 42L2 30L20 27L16 11L33 17Z";
+  let cheer = 0;
   F.sceneReact = function (kind, xp) {
     const me = F.$("#scMe"),
       you = F.$("#scYou"),
@@ -316,7 +317,8 @@
     if (!me) return;
     F.kbd(false);
     const txt = kind === "ok" ? (FOE ? "Treffer!" : xp ? `+${xp} XP` : "Sitzt.") : kind === "neu" ? "Neu" : FOE ? "Pariert!" : "Daneben";
-    me.innerHTML = F.hero(kind === "ok" ? "happy" : kind === "neu" ? "wow" : "think", 150);
+    // Jubel wechselt ab, damit dieselbe Reaktion nicht jedes Mal gleich aussieht
+    me.innerHTML = F.hero(kind === "ok" ? "happy" : kind === "neu" ? "wow" : "think", 150, kind === "ok" ? ["wave", "fist", "point"][cheer++ % 3] : "");
     me.className = "actor me " + (kind === "ok" ? "jump" : kind === "no" ? "duck" : "");
     if (FOE) {
       you.innerHTML = F.castFigure(FOE, kind === "ok" ? "wow" : "happy", 170);
@@ -369,6 +371,7 @@
       F.sheet(
         `<div class="scene"><div class="scene-top ${pic ? "haspic" : "close"}">${top}${item && i === 0 ? `<div class="found">${F.itemSvg(item[0], 64)}<span><small>Fundstück</small><b>${esc(item[1])}</b></span></div>` : ""}${last ? "" : '<button class="sc-skip" id="scSkip">Überspringen</button>'}</div>${text}</div>`,
         el => {
+          if (item && i === 0 && F.sfx) F.sfx("find");
           const on = (id, f) => {
             const b = el.querySelector(id);
             if (b) b.onclick = f;

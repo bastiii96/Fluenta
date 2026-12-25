@@ -60,6 +60,7 @@ Start im Handy-Durchlauf, Lerner bis die Runde schließt (höchstens 400 Schritt
 Die Schrittzahlen sind mit Seed fest; ändert sich eine, ändert sich auch der Fingerabdruck.
 
 ### Gezielte Pfade (Ende des Handy-Durchlaufs, `PATHS`)
+- Seit E-061: „Story-Szenen“ (jede Insel mit Zwischenszene und Boss-Sätzen, alle Bilder und Figuren in allen Stimmungen, Antwort wird gemerkt, letzte Seite nur als Text).
 - Seit 2.10.0: „B-120 Spielgefühl“ (Animation, Serien-Hinweis, Ergebnis); `check-content` prüft Antwortlängen (B-118).
 - Seit 2.9.0: „B-117 Rückstau“ (Wortschatz-Runde holt fällige Karten); „B-113“ mit Aufgaben aller Niveaus, „B-115“ mit allen Einheiten.
 - Seit 2.8.1: „B-115 Startleiste“ (alle Zustände lesbar, Üben vor Revanche, höchstens zwei Wiederholungsrunden); „B-113“ um Lücken, Dialoge, Hörtexte und Bosskampf erweitert.
