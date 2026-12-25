@@ -1,6 +1,6 @@
 # 05 – Design
 
-Stand: 24.12.2026 (2.7.1), Entscheidung E-057. Umsetzung: `css/look.css` (Oberfläche), `css/world.css` (Karte, Kulissen, Kampf), `js/art.js` (Figuren, Logo), `js/chart.js` (Welt, Symbole), Farben in `css/app.css` (`:root`).
+Stand: 25.12.2026, Entscheidungen E-057 und E-061. Umsetzung: `css/look.css` (Oberfläche), `css/world.css` (Karte, Kulissen, Kampf), `js/art.js` (Zeichenkasten, Logo), `js/figures.js` (Figuren), `js/scenes.js` (große Szenenbilder), `js/chart.js` (Welt, Symbole), Farben in `css/app.css` (`:root`).
 
 ## Leitidee: ein Comic-Abenteuerspiel für Erwachsene
 Jeder Bildschirm sieht aus wie ein Spiel, das zur Story gehört: rund, dick, bunt, mit Bewegung. **Verspielt, aber nicht kindlich:** erwachsene Figuren (Kopf höchstens ein Viertel der Körperhöhe, schmale Augen, Falten, Bärte), trockener Humor, Stimmung je Akt, kein überschwängliches Lob, keine Babysprache.
@@ -16,7 +16,10 @@ Jeder Bildschirm sieht aus wie ein Spiel, das zur Story gehört: rund, dick, bun
 - Alles selbst gezeichneter SVG-Code. Keine Bilddateien, keine fremden Vorlagen, keine externen Schriften.
 - Schrift: runde Systemschriften (`--f`), 800 bis 900 für Titel und Knöpfe. Kleinste Größe 12 px (Reiter, Level), sonst 13 px und mehr. Weiße Schrift auf Farbe immer mit dunkler Kontur (`-webkit-text-stroke` mit `paint-order`).
 - Ecken 12 bis 28 px. Keine SVG-Filter und keine großen Weichzeichner (ruckelt auf älteren iPhones).
-- Neue Figur: Eintrag in `F.CAST`. Dabei immer Statur (`b`), Miene (`look`) und linken Arm (`armL`) setzen, damit keine Figur wie die andere aussieht. Neue Insel: `SHAPE` und `LM`. Neues Symbol: `SYM`.
+- Neue Figur: Eintrag in `F.CAST` (`js/figures.js`). Statur (`b`), Zug um den Mund (`look`), Kiefer (`jaw`), Nase (`nose`), Stand (`legs`) und Arme (`armL`, `armR`) so setzen, dass keine Figur wie die andere aussieht. Gegenstände bekommen in `GRIP` eine Haltung, damit nichts schwebt.
+- Figuren haben Gelenke: neue Haltungen in `ARM_L`, `ARM_R`, `LEGS` ergänzen, nicht einzelne Figuren nachzeichnen.
+- Neues Szenenbild: ein Blickfang, drei Ebenen, eine Lichtquelle im Bild, flache Farbbänder statt Verläufe. Es muss genau diesen Moment zeigen. Vor dem Einbau groß und als Vorschau ansehen.
+- Neue Insel: `SHAPE` und `LM`. Neues Symbol: `SYM`.
 - Bewegung kurz und nur als Antwort oder leise im Hintergrund; bei „Bewegung reduzieren“ ist alles aus.
 - Texte: konkret und kurz, keine Werbesprache, keine Ausrufezeichen-Ketten.
 - Nichts darf breiter sein als das Gerät (B-106). Sichtprüfung immer mit Handy-Emulation, auch bei 390 × 664, 360 × 640 und 375 × 553: Alle Antworten müssen ohne Scrollen passen (B-113).
