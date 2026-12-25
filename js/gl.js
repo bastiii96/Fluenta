@@ -187,7 +187,7 @@
 
   /* ---------- Modell: sammelt Formen in einem Puffer ----------
      o = { m: Lage, line: Konturstärke (0 = keine), crease: Kantenwinkel in Grad, glow: leuchtet, gloss: glänzt }
-     Farbe: "#rrggbb" oder Funktion(Mitte des Dreiecks, Richtung) → "#rrggbb" */
+     Farbe: "#rrggbb" oder Funktion(Mitte des Dreiecks, Richtung, Nummer) → "#rrggbb" */
   class Mesh {
     constructor() {
       this.f = [];
@@ -239,7 +239,7 @@
       const flat = typeof color === "function" ? null : rgb(color),
         mat = o.glow ? 255 : o.gloss ? 128 : 0;
       T.forEach((t, i) => {
-        const c = flat || rgb(color(mid(src[i]), FN[i].u));
+        const c = flat || rgb(color(mid(src[i]), FN[i].u, src[i]));
         for (const k of t) {
           let n = [0, 0, 0];
           for (const j of near.get(key[k])) if (V.dot(FN[j].u, FN[i].u) >= lim) n = V.add(n, FN[j].n);

@@ -1,0 +1,217 @@
+/* Fluenta – 3D-Szenen (E-061): Vollbild-Szene und Bühne im Bosskampf */
+.gl3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.live3d > .gl3d {
+  opacity: 1;
+}
+#sheet.s3on {
+  align-items: stretch;
+  background: #0b2a3c;
+}
+#sheet.s3on > div {
+  max-width: none;
+  max-height: none;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  animation: none;
+  display: block;
+  outline: none;
+}
+.s3 {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #0b2a3c;
+}
+.s3-view,
+.s3-poster {
+  position: absolute;
+  inset: 0;
+}
+/* Bis das 3D-Bild steht (und ohne Grafik), zeigt die gezeichnete Kulisse den Ort */
+.s3-poster {
+  bottom: 30%;
+  transition: opacity 0.4s ease;
+}
+.live3d > .s3-poster {
+  opacity: 0;
+}
+.s3-skip {
+  position: absolute;
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2.5px solid var(--k);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 800 15px/1 var(--f);
+  z-index: 2;
+}
+/* Ortsschild: fällt bei der Ankunft ins Bild und weicht dann dem Gespräch */
+.s3-sign {
+  position: absolute;
+  left: 50%;
+  top: calc(74px + env(safe-area-inset-top, 0px));
+  width: max-content;
+  max-width: min(86%, 420px);
+  padding: 9px 24px 12px;
+  text-align: center;
+  border: 3px solid var(--k);
+  border-radius: 16px;
+  background: var(--wood);
+  color: #fff;
+  opacity: 0;
+  transform: translate(-50%, -20px);
+  pointer-events: none;
+}
+.s3-sign small {
+  display: block;
+  color: #ffe9c4;
+  font: 800 14px/1.3 var(--f);
+}
+.s3-sign b {
+  display: block;
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1.15;
+  -webkit-text-stroke: 5px var(--k);
+  paint-order: stroke fill;
+}
+.s3.go .s3-sign {
+  opacity: 1;
+  transform: translate(-50%, 0) rotate(-1.5deg);
+  transition:
+    transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) 0.5s,
+    opacity 0.2s ease 0.5s;
+}
+.s3.talking .s3-sign {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.s3-found {
+  position: absolute;
+  left: 50%;
+  top: calc(74px + env(safe-area-inset-top, 0px));
+  width: max-content;
+  max-width: 86%;
+  padding: 7px 22px 9px;
+  text-align: center;
+  border: 3px solid var(--k);
+  border-radius: 16px;
+  background: linear-gradient(#fff3a8, #ffc524);
+  color: var(--ink);
+  opacity: 0;
+  transform: translate(-50%, 14px) scale(0.8);
+  pointer-events: none;
+}
+.s3-found small {
+  display: block;
+  font: 800 13px/1.3 var(--f);
+}
+.s3-found b {
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.s3.talking .s3-found {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition:
+    transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 0.2s ease;
+}
+/* Gespräch: schiebt sich erst nach der Bewegung ins Bild */
+.s3-talk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 640px;
+  max-height: 72%;
+  overflow-y: auto;
+  margin: 0 auto;
+  padding: 18px max(14px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  display: grid;
+  gap: 12px;
+  transform: translateY(105%);
+}
+.s3.talking .s3-talk {
+  transform: none;
+  transition: transform 0.45s cubic-bezier(0.25, 1.25, 0.45, 1);
+}
+.s3-talk .talk::before {
+  right: calc(50% - 12px);
+}
+.s3-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.s3-row .btn {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 10px;
+  font-size: 16px;
+}
+@media (max-height: 600px) {
+  .s3-sign,
+  .s3-found {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    max-width: calc(100% - 170px);
+    padding: 5px 14px 7px;
+    transform: translate(0, -20px);
+  }
+  .s3.go .s3-sign,
+  .s3.talking .s3-found {
+    transform: none;
+  }
+  .s3-sign b,
+  .s3-found b {
+    font-size: 19px;
+  }
+  .s3-talk .scene-t {
+    font-size: 17px;
+  }
+}
+
+/* Bosskampf: Die 3D-Bühne ersetzt Kulisse und Figuren, Lebensbalken und Trefferwort bleiben */
+.ls-scene .gl3d {
+  z-index: 0;
+}
+.ls-scene.live3d > .scbg,
+.ls-scene.live3d > .actor {
+  visibility: hidden;
+}
+.ls-scene.live3d > #scFx,
+.ls-scene.live3d > .bossbar {
+  position: absolute;
+  z-index: 1;
+}
+.ls-scene.live3d > #scFx {
+  inset: 0;
+}
+.ls-scene.live3d .burst.onfoe {
+  margin-left: -52px;
+  bottom: auto;
+  top: 46px;
+}
+#lesson.finished .gl3d {
+  display: none;
+}
+#lesson.finished .ls-scene.live3d > .scbg {
+  visibility: visible;
+}

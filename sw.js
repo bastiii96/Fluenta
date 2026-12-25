@@ -19,6 +19,7 @@ const SHELL = [
   "manifest.webmanifest",
   "css/app.css",
   "css/world.css",
+  "css/stage3d.css",
   "css/look.css",
   "img/icon.svg",
   "img/icon-192.png",
@@ -33,6 +34,10 @@ const SHELL = [
   "js/art.js",
   "js/chart.js",
   "js/world.js",
+  "js/gl.js",
+  "js/world3d.js",
+  "js/people3d.js",
+  "js/stage3d.js",
   "js/games.js",
   "js/views.js",
   "js/main.js"

@@ -810,10 +810,11 @@
       wl = o.old ? shade(hullC, -0.25) : lvl === 1 ? "#e8472e" : shade(hullC, -0.3);
     k.add(
       G.sheet(26, 16, (u, v) => sec(u, v), 0.1),
-      p => {
-        const u = p[0] / L + 0.5,
-          q = (p[1] - keel(F.clamp(u, 0, 1))) / (rail(F.clamp(u, 0, 1)) - keel(F.clamp(u, 0, 1)));
-        return q < 0.34 ? wl : plank[Math.floor(q * 9) % 2];
+      (p, u, i) => {
+        // Reihe quer zum Rumpf: Planken folgen so genau dem Schwung
+        const j = Math.floor(Math.floor(i / 4) / 26),
+          q = Math.min(j, 15 - j);
+        return i >= 26 * 16 * 4 ? plank[1] : q > 5 ? wl : plank[q % 2];
       },
       { crease: 50 }
     );
@@ -853,9 +854,9 @@
             const b = Math.pow(Math.sin(u * PI), 0.75) * Math.sin(Math.min(1, v * 0.86 + 0.08) * PI) * w * 0.27;
             return [0.12 + b, -v * h * (1 - (torn ? 0.28 * Math.abs(Math.sin(u * 9)) : 0.07 * Math.sin(u * PI))) - 0.02, (u - 0.5) * w * (0.94 + v * 0.1)];
           }, 0.045),
-          p => {
-            const q = -p[1] / h;
-            return q > 0.36 && q < 0.68 && !torn ? color : sailC;
+          (p, u, i) => {
+            const j = Math.floor(Math.floor(i / 4) / 12);
+            return i < 576 && j > 3 && j < 8 && !torn ? color : sailC;
           },
           { crease: 60 }
         );
@@ -881,7 +882,7 @@
           b = V.mix([mx - 0.12, dy + 4.2, 0], [X(0.07), dy + 1, 0.2], v),
           p = V.mix(a, b, u);
         return [p[0], p[1], p[2] + Math.sin(u * PI) * v * 0.42];
-      }, 0.045), p => (p[1] > dy + 1.7 && p[1] < dy + 2.5 ? color : sailC), { crease: 60 });
+      }, 0.045), (p, u, i) => (i < 320 && [5, 6, 7].includes(Math.floor(Math.floor(i / 4) / 8)) ? color : sailC), { crease: 60 });
       k.add(G.sheet(6, 9, (u, v) => {
         const a = V.mix([mx + 0.1, dy + 3.7, 0], [mx + 0.25, dy + 0.75, 0], v),
           b = V.mix([mx + 0.12, dy + 3.7, 0], [bow[0] - 0.08, bow[1] + 0.12, 0], v),
@@ -1118,7 +1119,7 @@
     map: k => {
       k.add(G.sheet(12, 6, (u, v) => [(u - 0.5) * 1.15, (0.5 - v) * 0.8, 0.07 * Math.sin(u * PI * 3)], 0.035), "#ffe9b0", { crease: 20 });
       k.tube([[-0.42, -0.15], [-0.25, 0.1], [-0.05, -0.08], [0.12, 0.08], [0.24, 0.12]].map(([x, y]) => [x, y, 0.07 * Math.sin((x / 1.15 + 0.5) * PI * 3) + 0.03]), 0.022, "#e8372c", { line: 0 });
-      for (const r of [0.78, -0.78]) k.box(0.3, 0.055, 0.03, "#e8372c", 0.36, 0.12, 0.05, 0, { rz: r, line: 0, b: 0 });
+      for (const r of [0.78, -0.78]) k.box(0.3, 0.055, 0.03, "#e8372c", 0.36 - r * 0.12, 0.0, 0.1, 0, { rz: r, line: 0, b: 0 });
     },
     compass: k => {
       k.add(G.lathe([[0.42, 0], [0.5, 0.05], [0.5, 0.16], [0.42, 0.2]], 28), GOLD, { m: tf(0, 0, -0.1, 0, 1, PI / 2), gloss: 1 });
