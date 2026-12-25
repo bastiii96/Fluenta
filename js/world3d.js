@@ -1,4 +1,4 @@
-/* Fluenta – 3D-Modelle: Inseln, Natur, Bauwerke, Schiffe, Fundstücke (E-061). Alles eigene Formen aus js/gl.js.
+/* Fluenta – 3D-Modelle: Inseln, Natur, Bauwerke, Schiffe, Fundstücke (E-062). Alles eigene Formen aus js/gl.js.
    Maße in Metern, Ursprung = Fußpunkt, Vorderseite zeigt nach +z, Schiffe fahren nach +x. Figuren: js/people3d.js. */
 "use strict";
 (function (F) {

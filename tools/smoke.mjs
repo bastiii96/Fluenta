@@ -140,7 +140,7 @@ const PATHS = {
         if(F.logPages().filter(p=>p.open).length<=before)return "keine neue Logbuchseite nach dem Boss";
         F.logbookSheet();if(!document.querySelector(".logpage"))return "Logbuch leer";return "ok";
       }finally{F.closeSheet();const k=JSON.parse(keep);S.story=k[0];S.boss=k[1];}})()`),
-  // E-061: 3D-Szene zeichnet, gibt die Grafik danach frei, übersteht Grafikverlust; ausgeschaltet kommt die 2D-Szene
+  // E-062: 3D-Szene zeichnet, gibt die Grafik danach frei, übersteht Grafikverlust; ausgeschaltet kommt die 2D-Szene
   "3D-Szene": async c =>
     c.ev(`(async()=>{F.closeSheet();F.closeSession();const S=F.S,keep=JSON.stringify([S.story,S.settings]),D=F.stage3d,w=ms=>new Promise(r=>setTimeout(r,ms)),st=F.C.story.stages["A1.2"];
       const wait=async f=>{for(let i=0;i<400&&!f();i++)await w(25);return f();};

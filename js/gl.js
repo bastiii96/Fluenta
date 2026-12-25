@@ -1,4 +1,4 @@
-/* Fluenta – 3D-Grundlage: eigener kleiner WebGL-Zeichner im Comicstil (E-061).
+/* Fluenta – 3D-Grundlage: eigener kleiner WebGL-Zeichner im Comicstil (E-062).
    Ohne Bibliothek, ohne Dateien, läuft auch unter file://. Zwei Lichtstufen, dunkle Kontur, Schattenwurf, Comic-Meer.
    Hier steht nur Technik. Modelle: js/world3d.js. Szenen in der App: js/stage3d.js. */
 "use strict";

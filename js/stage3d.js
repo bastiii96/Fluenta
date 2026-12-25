@@ -1,4 +1,4 @@
-/* Fluenta – 3D-Szenen in der App (E-061): Überfahrt, Aufbruch, Schatzfund, besiegter Endboss und die Bühne im Bosskampf.
+/* Fluenta – 3D-Szenen in der App (E-062): Überfahrt, Aufbruch, Schatzfund, besiegter Endboss und die Bühne im Bosskampf.
    Legt sich von außen um F.playScene, F.lessonScene, F.sceneAsk und F.sceneReact (js/world.js). Ohne WebGL, bei „Bewegung
    reduzieren“, ausgeschaltet oder auf zu langsamen Geräten läuft unverändert die 2D-Fassung.
    Während einer Aufgabe steht das Bild still und braucht keine Rechenzeit; bewegt wird nur bei Reaktionen. */

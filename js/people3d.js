@@ -1,4 +1,4 @@
-/* Fluenta – 3D-Figuren (E-061). Bauen sich aus denselben Angaben wie die 2D-Figuren (F.CAST, F.heroX in js/art.js):
+/* Fluenta – 3D-Figuren (E-062). Bauen sich aus denselben Angaben wie die 2D-Figuren (F.CAST, F.heroX in js/art.js):
    Hautton, Frisur, Bart, Brille, Hut, Kleidung, Gegenstand und Statur stehen nur dort. Blick nach +z, Füße bei y = 0. */
 "use strict";
 (function (F) {

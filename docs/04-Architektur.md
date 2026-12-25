@@ -26,7 +26,7 @@ Alle Skripte sind klassische Skripte (kein `defer`, kein `async`, keine Module) 
 | 8 y | `js/art.js` | – | Zeichenkasten, Figuren, Besetzung der Story (`F.CAST`), Logo (E-057); braucht `util.js` |
 | 8 z | `js/chart.js` | – | Zeichnungen: Inselformen, Bauwerke, Schiffe, Meer, Symbole (E-057); braucht `art.js` |
 | 8a | `js/world.js` | `F.esc`, `F.IC` (beim Laden kopiert) | Inselkarte, Schiff, Szenen, Logbuch; liest Lernstand, schreibt nur `S.story` |
-| 8b | `js/gl.js`, `js/world3d.js`, `js/people3d.js` | `util.js`, `art.js` (`F.CAST`) | Eigener 3D-Zeichner und Modelle als Code (E-061); bauen beim Laden nichts |
+| 8b | `js/gl.js`, `js/world3d.js`, `js/people3d.js` | `util.js`, `art.js` (`F.CAST`) | Eigener 3D-Zeichner und Modelle als Code (E-062); bauen beim Laden nichts |
 | 8c | `js/stage3d.js` | **nach** `js/views.js` (umschließt dessen `F.closeSheet`), `js/world.js`, `js/feel.js`, 8b | 3D-Szenen und Bosskampf; legt sich um `F.playScene`, `F.lessonScene`, `F.sceneAsk`, `F.sceneReact`, `F.closeSheet` |
 | 8b | `js/games.js` | `F.esc`, `F.IC` | Minispiele (F-084) |
 | 9 | `js/views.js` | `F.$`, `F.esc`, `F.IC` (beim Laden kopiert) | Oberflächen, Sheets, Einrichtung |
@@ -52,7 +52,7 @@ Cache-Bust der Inhalte: über http(s) hängt `content.js` `?v=<Version>` an; unt
 | `js/content.js` | 542 | Inhalte laden (Script-Tags), eigene Pakete (Sandbox-Import), Prüfung und Aufbau von `F.C`, Auto-Sets à ~15, Lernpfad (`F.C.stages`, `F.C.units`), Vokabel-Hilfen | `F.loadContent`, `F.importPackText`, `F.removeCustomPack`, `F.stagesOf`, `F.stageById`, `F.find`, `F.vCores`, `F.vAccept`, `F.gapFor`, `F.isPhrase` |
 | `js/store.js` | 550 | localStorage-Zugriff (`F.ls`), Spielstand (`F.defState`, `F.mergeState`), Profile, Speichern, Liga-Einstellungen, PIN-Hash, Leitner, Fehlerheft, XP/Tagesziel/Serie, Spielerlevel, Kristalle, Shop, Tagesaufgaben, Abzeichen, Freischaltung, nächster Schritt, Migration, Sprachausgabe | `F.save`, `F.grade`, `F.noteError`, `F.dueList`, `F.addXP`, `F.goalXP`, `F.checkQuests`, `F.checkBadges`, `F.stageUnlocked`, `F.unitOpen`, `F.bossReady`, `F.endbossReady`, `F.nextStep`, `F.migrate`, `F.speak` |
 | `js/feel.js` | 150 | Klänge, Vibration, gestaffeltes Ergebnis (E-058); lädt nach `store.js` | `F.sfx`, `F.beep`, `F.buzz`, `F.revealResult` |
-| `js/gl.js` | 670 | WebGL-1-Zeichner: Comic-Licht, Konturen, Schatten, Meer, Himmel (E-061) | `F.gl` |
+| `js/gl.js` | 670 | WebGL-1-Zeichner: Comic-Licht, Konturen, Schatten, Meer, Himmel (E-062) | `F.gl` |
 | `js/world3d.js` | 1.200 | 35 Orte, Inseln, 5 Schiffe, Truhe, Fundstücke | `F.world3d` |
 | `js/people3d.js` | 740 | Figuren aus `F.CAST` in 3D: Mienen, Gesten, Bewegung | `F.world3d.person` |
 | `js/stage3d.js` | 960 | Szenen, Kamera, Bosskampf, Tempo-Stufen, Rückfall auf 2D | `F.stage3d` |
@@ -79,7 +79,7 @@ Cache-Bust der Inhalte: über http(s) hängt `content.js` `?v=<Version>` an; unt
 
 Toter Code und ungenutzte Felder: B-044.
 
-### 3D-Szenen (E-061)
+### 3D-Szenen (E-062)
 - **Wo:** Überfahrt (`arr:`), Aufbruch in einen Akt (`act:`), Schatzfund (`win:`), besiegter Endboss (`out:`), Bosskampf. Prolog, Halbzeit-, Zielszene, Logbuch und normale Lektionen bleiben 2D.
 - **Rückfall auf 2D:** kein WebGL, „Bewegung reduzieren“, Schalter „3D-Szenen“ im Profil aus (`S.settings.d3`), Gerät zu langsam. Geht die Grafik mitten in der Szene verloren, läuft das Gespräch vor der gezeichneten Kulisse weiter.
 - **Tempo:** Braucht ein Bild im Mittel über 30 ms, sinkt erst die Auflösung (2 → 1,5 → 1,1), dann fallen die Schatten weg, zuletzt gilt das Gerät für diese Version als zu langsam (`localStorage` `fluenta.3d` = Versionsnummer; Geräteeigenschaft, nicht im Spielstand).
