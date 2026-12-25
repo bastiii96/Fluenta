@@ -1096,15 +1096,20 @@
 
   /* ================= Schatztruhe und Fundstücke ================= */
   W.chest = k => {
-    const wood = p => (Math.floor(p[1] * 5.2) % 2 ? "#b8662e" : "#a85a26");
-    k.add(ext([[-0.62, 0], [0.62, 0], [0.7, 0.62], [-0.7, 0.62]], 0.86, 0.03), wood);
+    // drei Bohlen übereinander
+    for (let i = 0; i < 3; i++) {
+      const y = i * 0.207,
+        a = 0.62 + y * 0.13,
+        b = a + 0.027;
+      k.add(ext([[-a, y], [a, y], [b, y + 0.205], [-b, y + 0.205]], 0.86, 0.022), i % 2 ? "#a4561f" : "#bb692f", { line: 0.6 });
+    }
     for (const x of [-0.52, 0, 0.52]) k.box(0.13, 0.66, 0.94, GOLD, x, 0, 0, 0, { b: 0.025, gloss: 1 });
     k.box(1.46, 0.11, 0.95, GOLD, 0, 0.56, 0, 0, { b: 0.025, gloss: 1 });
     k.box(1.2, 0.06, 0.68, "#3a1a0a", 0, 0.62, 0, 0, { b: 0, line: 0 });
     const R = F.rng(9);
-    for (let i = 0; i < 34; i++) k.cyl(0.095, 0.095, 0.035, i % 4 ? "#ffd12e" : "#ffe88a", (R() - 0.5) * 1.05, 0.63 + R() * 0.1 + 0.1 * (1 - Math.abs(R() - 0.5)), (R() - 0.5) * 0.52, { seg: 10, gloss: 1, rx: (R() - 0.5) * 1.1, rz: (R() - 0.5) * 1.1, line: 0.6 });
-    k.ball(0.09, "#ff4f6e", -0.3, 0.8, 0.12, { seg: 6, gloss: 1, crease: 10 });
-    k.ball(0.08, "#25b7ff", 0.34, 0.79, 0.16, { seg: 6, gloss: 1, crease: 10 });
+    for (let i = 0; i < 34; i++) k.cyl(0.095, 0.095, 0.035, i % 4 ? "#ffd12e" : "#ffe88a", (R() - 0.5) * 1.0, 0.64 + i * 0.0045, (R() - 0.5) * 0.5, { seg: 14, gloss: 1, rx: 0.25 + (R() - 0.5) * 0.5, rz: (R() - 0.5) * 0.5, line: 0.7 });
+    k.ball(0.09, "#ff4f6e", -0.3, 0.84, 0.12, { seg: 6, gloss: 1, crease: 10 });
+    k.ball(0.08, "#25b7ff", 0.34, 0.83, 0.16, { seg: 6, gloss: 1, crease: 10 });
   };
   /* Deckel: Drehpunkt = Scharnier hinten */
   W.chestLid = k =>

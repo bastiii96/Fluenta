@@ -24,3 +24,7 @@ Auflösung: Marlen lebt. Sie hat ihren Tod vorgetäuscht, um ein Archiv der Stim
 ## Ton und Figuren (seit 2.7.0, E-057)
 - Für Erwachsene: trockener Humor, knappe Sätze, keine Babysprache, kein übertriebenes Lob.
 - Aussehen aller Figuren in `F.CAST` (`js/art.js`). Tomás (Seemannsmütze, weißer Bart, Stock) führt durch die Einrichtung. Jeder Boss hat eigene Kleidung und einen Gegenstand, der zu seiner Insel passt.
+
+## Szenen in 3D (E-061)
+- Überfahrt: Das eigene Schiff (Farbe und Größe wie im Spielstand) läuft die Insel an, danach spricht die Figur an Land. Schatzfund: Truhe ruckt, springt auf, das Fundstück steigt auf. Endboss: Er verneigt sich, am Steg liegt das nächste Schiff.
+- Neue Figur in `F.CAST`, neuer Ort oder neues Fundstück: 3D-Fassung in `people3d.js` bzw. `world3d.js` (`PLACES`, `ITEMS`) ergänzen. Fehlt der Ort, läuft die Szene in 2D.

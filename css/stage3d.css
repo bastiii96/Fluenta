@@ -103,18 +103,18 @@
 }
 .s3-found {
   position: absolute;
-  left: 50%;
-  top: calc(74px + env(safe-area-inset-top, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  top: calc(10px + env(safe-area-inset-top, 0px));
   width: max-content;
-  max-width: 86%;
-  padding: 7px 22px 9px;
+  max-width: min(420px, calc(100% - 172px));
+  padding: 5px 16px 7px;
   text-align: center;
   border: 3px solid var(--k);
   border-radius: 16px;
   background: linear-gradient(#fff3a8, #ffc524);
   color: var(--ink);
   opacity: 0;
-  transform: translate(-50%, 14px) scale(0.8);
+  transform: translateY(14px) scale(0.8);
   pointer-events: none;
 }
 .s3-found small {
@@ -122,13 +122,13 @@
   font: 800 13px/1.3 var(--f);
 }
 .s3-found b {
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 900;
   line-height: 1.15;
 }
 .s3.talking .s3-found {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: none;
   transition:
     transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1),
     opacity 0.2s ease;
@@ -167,16 +167,14 @@
   font-size: 16px;
 }
 @media (max-height: 600px) {
-  .s3-sign,
-  .s3-found {
+  .s3-sign {
     top: calc(12px + env(safe-area-inset-top, 0px));
     left: 12px;
     max-width: calc(100% - 170px);
     padding: 5px 14px 7px;
     transform: translate(0, -20px);
   }
-  .s3.go .s3-sign,
-  .s3.talking .s3-found {
+  .s3.go .s3-sign {
     transform: none;
   }
   .s3-sign b,

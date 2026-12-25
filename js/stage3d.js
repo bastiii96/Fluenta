@@ -14,7 +14,7 @@
   const St = () => F.C.story || { acts: {}, stages: {}, people: {} };
   const S3 = (F.stage3d = { force: false, live: null });
   const KEY = "fluenta.3d"; // Geräteeigenschaft, kein Spielstand: Version, in der sich 3D als zu langsam erwies
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const VER = self.FLUENTA_VERSION || "dev";
   let cap = null;
   const read = () => {
     try {
@@ -23,10 +23,20 @@
       return null;
     }
   };
-  /* Kann und darf dieses Gerät 3D zeigen? */
+  /* Schalter „3D-Szenen“ im Profil. Einschalten gibt auch einem zu langsam gemessenen Gerät eine neue Chance */
+  S3.on = () => F.S.settings.d3 !== false && read() !== VER;
+  S3.set = function (on) {
+    F.S.settings.d3 = on;
+    try {
+      if (on) localStorage.removeItem(KEY);
+    } catch (e) {}
+  };
+  /* Darf und kann dieses Gerät 3D zeigen? */
   S3.ok = function () {
     if (S3.force) return true;
-    if (calm.matches || (F.S && F.S.settings.d3 === false) || read() === F.VERSION3D()) return false;
+    return !F.calm() && !!F.S && S3.on() && S3.can();
+  };
+  S3.can = function () {
     if (cap === null) {
       cap = false;
       try {
@@ -41,24 +51,22 @@
     }
     return cap;
   };
-  F.VERSION3D = () => self.FLUENTA_VERSION || "dev";
   const tooSlow = () => {
     try {
-      localStorage.setItem(KEY, F.VERSION3D());
+      localStorage.setItem(KEY, VER);
     } catch (e) {}
   };
 
   /* ================= Bühne: Leinwand, Takt, Qualität ================= */
   class Stage {
-    constructor(host, opt = {}) {
+    constructor(host) {
       this.host = host;
       this.t = 0;
       this.level = 0;
       this.until = 0;
       this.frame = null;
       this.slow = 0;
-      this.shift = opt.shift || (() => 0);
-      const c = (this.canvas = document.createElement("canvas"));
+            const c = (this.canvas = document.createElement("canvas"));
       c.className = "gl3d";
       c.setAttribute("aria-hidden", "true");
       host.appendChild(c);
@@ -113,7 +121,6 @@
       // Hochkant: Blickwinkel öffnen, damit die Breite reicht
       const f = c.fov || 0.7;
       c.fov = a < 1 ? 2 * Math.atan(Math.tan(f / 2) * Math.min(1.75, Math.pow(1 / a, 0.8))) : f;
-      c.shift = c.shift ?? this.shift(a);
       s.cam = c;
       s.t = this.t;
       s.dpr = this.dpr;
@@ -136,9 +143,14 @@
         if (this.dead) return;
         const dt = this.last ? (now - this.last) / 1000 : 0;
         this.last = now;
-        this.t += Math.min(dt, 0.05) * (this.speed || 1);
-        this.watch(dt);
-        this.paint();
+        this.t += Math.min(dt, 0.1) * (this.speed || 1);
+        try {
+          this.watch(dt);
+          this.paint();
+        } catch (e) {
+          console.warn("3D: " + e.message);
+          return this.free();
+        }
         if (this.t < this.until && !document.hidden) this.raf = requestAnimationFrame(step);
       };
       this.raf = requestAnimationFrame(step);
@@ -155,8 +167,8 @@
         if (this.level < 3) this.level++;
         else if (dt > 0.05) {
           tooSlow();
-          this.gaveUp = true;
           this.until = 0;
+          this.onstop && this.onstop();
         }
       }
     }
@@ -172,6 +184,7 @@
       this.host.classList.remove("live3d");
       this.frame = null;
       if (S3.live === this) S3.live = null;
+      this.onstop && this.onstop();
     }
   }
   S3.Stage = Stage;
@@ -401,7 +414,7 @@
       const T = 5.4;
       return {
         talk: T,
-        end: T + 1.3,
+        cues: [[0.1, "sail"], [3.4, "sail"]],
         build: [
           () => (S = new Scene(lv, place)),
           () => S.ship(F.LV.indexOf(lv)),
@@ -431,13 +444,14 @@
             s = -Math.sin(a);
           const h = S.I ? (W.LMH[place] || 4) * 0.36 : 2;
           // 1: neben dem Schiff knapp über dem Wasser, 2: höher, Insel und Schiff im Bild, 3: zur Figur
-          const c1 = { eye: [p[0] - c * L * 1.15 - s * L * 1.0, 1.6 + L * 0.2, p[1] - s * L * 1.15 + c * L * 1.0], at: [p[0] + c * 4, 1.5 + L * 0.13, p[1] + s * 4], fov: 0.86 },
-            c2 = { eye: [12.5, 5.8, 25], at: [2.6, 0.9 + h, 1.5], fov: 0.74 },
+          const far = 2.2 + L * 1.15,
+            c1 = { eye: [p[0] - c * far - s * far * 0.42, 1.5 + L * 0.32, p[1] - s * far + c * far * 0.42], at: [p[0] + c * 1.5 - s * 0.3, 1.1 + L * 0.2, p[1] + s * 1.5 + c * 0.3], fov: 0.8 },
+            c2 = { eye: [13.5 + L * 0.2, 5.4 + L * 0.15, 24 + L * 0.7], at: [4 + L * 0.2, 1.9 + h * 0.8, 3], fov: 0.74 },
             c3 = face(S, who);
           let cam = mixCam(c1, c2, io((t - 1.1) / 3.2));
           cam = mixCam(cam, c3, io((t - T + 0.25) / 1.5));
           cam.eye[0] += Math.sin(t * 0.35) * 0.12;
-          return S.frame(t, cam, { focus: t < T - 0.4 ? [p[0] * 0.6, 1, p[1] * 0.6] : [who.st.x, 1, who.st.z - 2], reach: lerp(17, 8.5, sst(T - 0.4, T + 1, t)) });
+          return S.frame(t, cam, { focus: V.mix(V.mix([p[0], 1, p[1]], [p[0] * 0.45, 1, p[1] * 0.45], sst(1.6, 3.4, t)), [who.st.x, 1, who.st.z - 2], sst(T - 0.3, T + 1, t)), reach: t < T - 0.3 ? lerp(5 + L * 0.8, 15, sst(1.6, 3.4, t)) : lerp(15, 8.5, sst(T - 0.3, T + 1, t)) });
         }
       };
     },
@@ -449,8 +463,7 @@
       const T = 3.4;
       return {
         talk: T,
-        end: T + 1,
-        sea: true,
+        cues: [[0.1, "sail"]],
         build: [
           () => (S = new Scene(lv, null)),
           () => S.ship(lvl),
@@ -468,7 +481,7 @@
           for (const [P] of S.boat.crew) P.set({ talk: P === w && t > T ? 1 : 0 });
           S.sail(x, 4, 0.1, 0.85, t);
           const a = -0.95 + io(t / (T + 1)) * 1.25 + Math.max(0, t - T - 1) * 0.02,
-            d = lerp(L * 2.4 + 5, L * 0.95 + 4.2, io(t / (T + 0.6)));
+            d = lerp(L * 2.4 + 5, L * 1.1 + 4.4, io(t / (T + 0.6)));
           const cam = { eye: [x + Math.sin(a) * d, lerp(2 + L * 0.5, 1.7 + L * 0.22, io(t / T)), 4 + Math.cos(a) * d], at: [x + L * 0.04, 0.9 + L * 0.17, 4], fov: 0.74 };
           return S.frame(t, cam, { focus: [x, 2, 4], reach: 5 + L * 0.8 });
         }
@@ -483,7 +496,7 @@
         C = [0.4, 4.1];
       return {
         talk: T,
-        end: T + 0.9,
+        cues: [[0.3, "tap"], [0.52, "tap"], [0.78, "find"], [1.5, "coin"]],
         build: [
           () => (S = new Scene(lv, place)),
           () => {
@@ -517,8 +530,8 @@
           it.hide = t < 0.9;
           it.m = tf(x, iy, z + 0.05, -0.2 + spin + Math.sin(t * 0.9) * 0.3 * sst(2.2, 3, t), 0.74 * (0.3 + 0.7 * show));
           rays.hide = t < 0.8;
-          rays.a = 0.4 * sst(0.8, 1.3, t) * (1 - 0.5 * sst(T, T + 1, t));
-          rays.m = tf(x, iy, z - 0.45, -0.18, 0.95, 0, t * 0.22);
+          rays.a = (S.env.night ? 0.34 : 0.26) * sst(0.8, 1.3, t) * (1 - 0.5 * sst(T, T + 1, t));
+          rays.m = tf(x, iy, z - 1.15, -0.18, 1.1, 0, t * 0.22);
           for (const c of coins) {
             const q = t - 0.82 - c.d,
               land = (2 * c.u) / 9.8 + 0.12;
@@ -545,7 +558,7 @@
               P.pose(t, { look: t < 2.2 ? -0.4 : 0 });
               for (const n of P.nodes) n.hide = w !== who && who !== "ich";
             }
-          const a = { eye: [x - 0.7, base + 1.35, z + 3.3], at: [x, base + 0.75, z], fov: 0.66 },
+          const a = { eye: [x - 0.7, base + 1.4, z + 3.9], at: [x, base + 0.78, z], fov: 0.66 },
             b = { eye: [x + 0.3, base + 1.75, z + 5.4], at: [x, base + 1.35, z], fov: 0.7 };
           const cam = mixCam(a, b, io((t - 0.75) / 1.1)),
             hit = t > 0.75 && t < 1 ? (1 - (t - 0.75) / 0.25) * 0.035 : 0;
@@ -564,7 +577,7 @@
       const T = 3;
       return {
         talk: T,
-        end: T + 1.4,
+        cues: [[2, "level"]],
         build: [
           () => (S = new Scene(lv, place)),
           () => (boss = S.person(place, "calm")),
@@ -600,6 +613,9 @@
             for (const n of q.nodes) n.hide = w !== who || t < T - 0.9;
             if (w === who) P = q;
           }
+          // Ist die Kamera am Steg, stehen die beiden nicht mehr im Weg
+          if (P !== hero) for (const n of [...hero.nodes, ...boss.nodes]) n.hide = t > T + 0.45;
+          else for (const n of [...hero.nodes, ...boss.nodes]) n.hide = false;
           const c1 = { eye: [x - 0.6, S.I.Y(x, z) + 1.75, z + 5], at: [x - 0.35, S.I.Y(x, z) + 1.15, z - 0.4], fov: 0.68 };
           // Blick vom Land zum Steg: Figur vorn, neues Schiff dahinter
           const y = P.st.y + P.h * 0.66,
@@ -686,7 +702,7 @@
       talking = true;
       root.classList.add("talking");
       if (jump && stg && !stg.dead) {
-        stg.t = Math.max(stg.t, S.talk + 0.0);
+        stg.t = Math.max(stg.t, S.talk);
         stg.paint();
       }
     };
@@ -696,9 +712,18 @@
     };
     root.onclick = e => !e.target.closest("button") && talk(true);
     show();
-    stg = new Stage(root.querySelector("#s3View"), { shift: a => (a < 0.8 ? 0.34 : 0.2) });
+    stg = new Stage(root.querySelector("#s3View"));
     if (stg.dead) return talk(false);
-    S3.now = { stg, S, talk: () => talk(true) };
+    S3.now = { stg, S };
+    // Grafik verloren oder Gerät zu langsam: gleich zum Gespräch, als Standbild der Schlussstellung oder gezeichnete Kulisse
+    stg.onstop = () => {
+      if (ended) return;
+      if (!stg.dead) {
+        stg.t = S.talk + 2;
+        stg.paint();
+      }
+      talk(false);
+    };
     stg
       .load(S.build.map(f => () => f(stg)))
       .then(ok => {
@@ -706,8 +731,16 @@
         if (talking) stg.t = S.talk;
         root.classList.add("go");
         stg.frame = t => {
+          for (const c of S.cues || [])
+            if (t >= c[0] && !c.on) {
+              c.on = true;
+              F.sfx(c[1]);
+            }
           if (t >= S.talk) talk(false);
-          return S.frame(t, stg, i);
+          const s = S.frame(t, stg, i);
+          // Solange noch niemand spricht, gehört dem Bild die ganze Fläche
+          s.cam.shift = (stg.w < stg.h * 0.8 ? 0.34 : 0.2) * io((t - S.talk + 0.35) / 1.1);
+          return s;
         };
         // Danach leise weiter, solange die Szene offen ist; nach einer Minute ruht das Bild
         stg.run(60);
@@ -731,13 +764,14 @@
   };
 
   /* ================= Bosskampf ================= */
-  let duel = null;
+  let duel = null,
+    turn = 0; // Zähler der Lektionen: verspätete Starts gehören nicht zur nächsten
   const HX = -1.12,
     BX = 1.12,
     DZ = 4.1;
   class Duel {
     constructor(host, place) {
-      this.stg = new Stage(host, { shift: () => 0 });
+      this.stg = new Stage(host);
       if (this.stg.dead) return;
       this.act = null;
       this.camFrom = 0;
@@ -765,6 +799,7 @@
           console.warn("3D-Kampf: " + e.message);
           stg.free();
         });
+      stg.onstop = () => stg.dead || stg.free(); // zu langsam: gezeichnete Figuren übernehmen
     }
     /* Aktion abspielen, danach steht das Bild wieder */
     play(kind, d, o = {}) {
@@ -777,6 +812,16 @@
       this.camFrom = this.stg.t;
       this.play("ready", 1.1);
     }
+    /* Kampfbild: Je flacher die Bühne, desto näher an die Gesichter; oben bleibt Platz für den Lebensbalken */
+    strip(wide, y) {
+      const h = this.stg.h,
+        bar = Math.min(0.56, 56 / h),
+        top = Math.max(this.hero.h, this.boss.h) + 0.08,
+        low = lerp(0.98, -0.12, F.clamp((h - 56 - 60) / 120, 0, 1)),
+        v = Math.max((top - low) / (1 - bar), 3.9 / wide),
+        c = y + top + bar * v - v / 2;
+      return { eye: [0, c + 0.25, DZ + 6], at: [0, c, DZ], fov: 2 * Math.atan(v / 12) };
+    }
     frame(t) {
       const S = this.S,
         A = this.act || { kind: "", t0: -9, d: 1, v: 0 },
@@ -784,6 +829,8 @@
         H = this.hero,
         B = this.boss;
       S.stand(H, HX, DZ, [BX * 0.9, DZ + 1.5]);
+      const inn = this.mode === "fight" ? out((t - this.camFrom) / 0.6) : 0; // Die Spielfigur läuft erst zum Kampf ein
+      H.st.x -= (1 - inn) * 2.6;
       S.stand(B, BX, DZ, [HX * 0.9, DZ + 1.7]);
       const h = {},
         b = {};
@@ -793,8 +840,9 @@
       if (this.weak) b.lean = 0.07;
       for (const s of this.stars) s.hide = true;
       if (A.kind === "ready") {
-        h.hop = hop(q, 0.35, 0.34, 0.2);
-        h.squash = squash(q, 0.35, 0.34);
+        h.walk = inn < 0.97 ? q * 11 : 0;
+        h.hop = hop(q, 0.62, 0.3, 0.16);
+        h.squash = squash(q, 0.62, 0.3);
         b.lean = 0.12 * Math.sin(F.clamp((q - 0.2) / 0.7, 0, 1) * PI);
       } else if (A.kind === "hit" || A.kind === "last") {
         // Anlauf, Vorstoß, Treffer, zurück
@@ -849,16 +897,17 @@
         if (A.kind !== "last") b.bow = 0.5;
       }
       H.set({ mood: hm }).pose(t, h);
+      for (const n of H.nodes) n.hide = !inn;
       B.set({ mood: bm }).pose(t, b);
       const y = B.st.y,
         wide = this.stg.w / this.stg.h;
       // Auftritt: von unten am Bauwerk hoch, dann vor den Boss. Kampf: beide im Bild.
       const c0 = { eye: [BX + 2.2, y + 0.45, DZ + 3.2], at: [BX - 0.5, y + 2.6, DZ - 3], fov: 0.8 },
-        c1 = { eye: [BX - 1.5, y + 1.15, DZ + 4.4], at: [BX - 0.42, y + B.h * 0.62, DZ], fov: 0.62 },
-        c2 = { eye: [0, y + 1.65, DZ + 5.4], at: [0, y + 1.14, DZ], fov: F.clamp(0.95 / Math.sqrt(wide), 0.5, 0.8) };
+        c1 = { eye: [BX - 1.5, y + 1.15, DZ + 4.4], at: [BX - 0.42, y + B.h * 0.62 + 26 / this.stg.h, DZ], fov: 0.62 },
+        c2 = this.strip(wide, y);
       let cam = mixCam(c0, c1, io(t / 2.1));
       if (this.mode === "fight") cam = mixCam(cam, c2, io((t - this.camFrom) / 0.85));
-      if (A.kind === "last") cam = mixCam(cam, { eye: [0.4, y + 1.35, DZ + 4.2], at: [0.3, y + 1.15, DZ], fov: cam.fov }, sst(0.1, 0.5, q) * (1 - sst(1.4, 2, q)));
+      if (A.kind === "last") cam = mixCam(cam, { eye: V.add(V.mix(cam.eye, cam.at, 0.16), [0.25, 0, 0]), at: V.add(cam.at, [0.25, 0, 0]), fov: cam.fov }, sst(0.1, 0.5, q) * (1 - sst(1.4, 2, q)));
       const imp = (A.kind === "hit" || A.kind === "last") && q > 0.34 && q < 0.56 ? (1 - (q - 0.34) / 0.22) * 0.05 : 0;
       cam.eye[0] += Math.sin(q * 95) * imp;
       cam.eye[1] += Math.cos(q * 80) * imp * 0.7;
@@ -868,18 +917,21 @@
   const lesson = F.lessonScene;
   F.lessonScene = function (place, bossHtml) {
     duel = null;
-    const h = lesson(place, bossHtml);
+    const token = ++turn,
+      h = lesson(place, bossHtml);
     if (bossHtml && W.PLACES.includes(place) && S3.ok())
-      Promise.resolve().then(() => {
+      // Erst wenn die Bühne ihre Höhe hat; ohne Vorspann später, damit die erste Aufgabe ruhig aufgeht
+      setTimeout(() => begin(F.$("#fGo") ? 60 : 700), 0);
+    const begin = wait =>
+      setTimeout(() => {
         const host = F.$("#lsScene");
-        if (!host || duel) return;
+        if (!host || duel || token !== turn) return;
         const d = new Duel(host, place);
         if (!d.stg.dead) {
           duel = S3.duel = d;
-          const go = F.$("#fGo");
-          if (!go) d.mode = "fight";
+          if (!F.$("#fGo")) d.mode = "fight";
         }
-      });
+      }, wait);
     return h;
   };
   const alive = () => duel && !duel.stg.dead;
