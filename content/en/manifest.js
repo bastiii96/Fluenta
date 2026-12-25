@@ -30,7 +30,7 @@ Fluenta.manifest([
   "vocab-c1.js",
   "dialogs.js",
   "dialogs-2.js",
-  "dialogs-3.js",
+  "dialogs-3.js", "dialogs-4.js",
   "reading.js",
   "reading-2.js",
   "reading-3.js",
