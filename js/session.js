@@ -716,7 +716,7 @@
     switch (q.type) {
       case "m": {
         q.order = F.shuffle(it.o.map((_, i) => i));
-        h += `<p class="prompt">${blank(it.m)}</p>${it.de && SES.mode !== "placement" && SES.mode !== "duel" ? `<p class="de">${esc(it.de)}</p>` : ""}${optsHtml(q.order.map(i => it.o[i]))}`;
+        h += `<p class="prompt${(it.m + (it.de || "")).length > 110 ? " long" : ""}">${blank(it.m)}</p>${it.de && SES.mode !== "placement" && SES.mode !== "duel" ? `<p class="de">${esc(it.de)}</p>` : ""}${optsHtml(q.order.map(i => it.o[i]))}`;
         break;
       }
       case "dlg": {
@@ -724,7 +724,7 @@
         const ci = it.c.indexOf(": ");
         const sp = ci > 0 && ci < 30 ? it.c.slice(0, ci) : "";
         const line = sp ? it.c.slice(ci + 2) : it.c;
-        h += `<div class="bubble"><small>${esc(sp || "Gegenüber")}</small>${esc(line)} ${say(line, "sm")}</div><p class="lbl">Was antwortest du am besten?</p>${optsHtml(q.order.map(i => it.o[i]))}`;
+        h += `<div class="bubble${(line + it.o.join("")).length > 170 ? " long" : ""}"><small>${esc(sp || "Gegenüber")}</small>${esc(line)} ${say(line, "sm")}</div><p class="lbl">Was antwortest du am besten?</p>${optsHtml(q.order.map(i => it.o[i]))}`;
         break;
       }
       case "rd": {
@@ -735,7 +735,7 @@
           hear
             ? `<div class="player" role="group" aria-label="Hörtext: ${esc(r.title)}"><div class="prow2"><button class="btn ghost" id="lpBack" aria-label="Einen Satz zurück">${IC.back}</button><button class="play" id="lpPlay" aria-label="Abspielen">${IC.sound}</button><button class="btn ghost" id="lpSlow" aria-pressed="false">langsam</button><button class="btn ghost" id="lpShow" aria-label="Kann gerade nicht hören: Text zeigen">Text</button></div><div class="bar thin"><i id="lpBar" style="width:0"></i></div></div>`
             : `<details class="passage" open><summary><b>${esc(r.title)}</b>${say(r.text.replace(/\n/g, " "), "sm")}</summary><div class="ptext">${esc(r.text)}</div></details>`
-        }<p class="prompt q">${esc(it.q)}</p>${optsHtml(q.order.map(i => it.o[i]))}`;
+        }<p class="prompt q${(it.q + it.o.join("")).length > 110 ? " long" : ""}">${esc(it.q)}</p>${optsHtml(q.order.map(i => it.o[i]))}`;
         break;
       }
       case "sw":
@@ -1919,9 +1919,11 @@
     const seen = words
       .filter(w => S.srs[w.id])
       .sort((a, b) => S.srs[a.id].s - S.srs[b.id].s || S.srs[a.id].d.localeCompare(S.srs[b.id].d));
-    const old = seen.slice(0, Math.max(3, 9 - fresh.length));
-    const used = new Set([...fresh, ...old].map(x => x.id));
-    const rv = F.dueList(used).slice(0, 2);
+    // Bei neuen Wörtern füllen fällige Karten die Runde, nicht gerade erst geübte: sonst bleibt Fälliges liegen (B-117)
+    const want = Math.max(3, 9 - fresh.length);
+    const old = (fresh.length ? seen.filter(w => F.isDue(w.id)) : seen).slice(0, want);
+    const rv = F.dueList(new Set([...fresh, ...old].map(x => x.id))).slice(0, want - old.length + 6);
+    if (old.length + rv.length < 3) old.push(...seen.filter(w => !old.includes(w)).slice(0, 3 - old.length - rv.length));
     // Neue Wörter direkt abrufen (Deutsch → Englisch). Was sofort sitzt, kommt in dieser Runde nicht nochmal.
     const first = fresh.map(v => F.qFirst(v));
     const mid = F.shuffle([...old.map(v => F.qFor(v)), ...rv.map(r => F.qFor(r, { rev: true }))]);
@@ -1971,6 +1973,10 @@
       queue: [
         ...r.qs.map(x => ({ it: x, type: "rd" })),
         ...F.shuffle([...(r.listen ? dls.slice(0, 2) : dls).map(d => F.qFor(d)), ...vs]),
+        ...F.dueList()
+          .filter(i => i.kind === "v")
+          .slice(0, 4)
+          .map(i => F.qFor(i, { rev: true })),
         ...(r.listen ? speakPool(2).map(v => ({ it: v, type: "speak" })) : [])
       ],
       onFinish: s => unitDone(u.key, s, true)
@@ -2203,7 +2209,10 @@
       F.toast("Noch nichts zu wiederholen. Starte eine Lektion.");
       return;
     }
-    F.runSession({ mode: "review", title: "Wiederholung", queue: F.shuffle(items).map(i => F.qFor(i, { rev: true })) });
+    // Zum Schluss ein Dialog: Wiederholung in einem Gespräch statt nur Einzelwörter
+    const queue = F.shuffle(items).map(i => F.qFor(i, { rev: true }));
+    const dlg = items.length < 8 || items.some(i => i.kind === "dlg") ? [] : F.pickFrom(F.C.items.filter(i => i.kind === "dlg" && F.LV.indexOf(i.lv) <= F.S.maxLevel), 1);
+    F.runSession({ mode: "review", title: "Wiederholung", queue: queue.concat(dlg.map(d => F.qFor(d))) });
   };
   F.startErrors = function () {
     const ids = Object.keys(F.S.err).filter(F.find);

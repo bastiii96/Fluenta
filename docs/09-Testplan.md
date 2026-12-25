@@ -60,6 +60,7 @@ Start im Handy-Durchlauf, Lerner bis die Runde schließt (höchstens 400 Schritt
 Die Schrittzahlen sind mit Seed fest; ändert sich eine, ändert sich auch der Fingerabdruck.
 
 ### Gezielte Pfade (Ende des Handy-Durchlaufs, `PATHS`)
+- Seit 2.9.0: „B-117 Rückstau“ (Wortschatz-Runde holt fällige Karten); „B-113“ mit Aufgaben aller Niveaus, „B-115“ mit allen Einheiten.
 - Seit 2.8.1: „B-115 Startleiste“ (alle Zustände lesbar, Üben vor Revanche, höchstens zwei Wiederholungsrunden); „B-113“ um Lücken, Dialoge, Hörtexte und Bosskampf erweitert.
 - Seit 2.5.0: Karte, Story, Wiederholung, Hörtext, Sprechen, Minispiele (F-083 bis F-088, E-049). Seit 2.5.1: Anfänger (B-102: Stern trotz unbekannter Wörter, keine Wörter aus geschlossenen Einheiten). Seit 2.6.0: Antworten (B-103, B-104), Erstbegegnung (B-105). Seit 2.6.1: Seitenbreite (B-106), nur mit Handy-Emulation sichtbar; Sichtprüfungen deshalb immer mit `isMobile` machen. Seit 2.7.0: B-107 Update (alte und neue Version mischen sich nicht, Übernahme ohne laufende Runde), Antworten auch mit Einzahl/Mehrzahl und Nudeln (B-110, B-111). Seit 2.7.1: B-113 Wenig Höhe (Antworten über der Fußleiste bei drei Handy-Größen, Eingabefeld, Inselname), B-114 Auch richtig.
 Je Pfad ein Ablauf mit festem Ergebnis; jeder Pfad ≠ „ok“ ist rot.

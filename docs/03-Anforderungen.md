@@ -140,7 +140,7 @@ Verhalten (`F.startLesson`, `F.buildLesson`): Erst Erklärung: beim ersten Mal S
 - AK2: Lektion enthält höchstens 6 Themenaufgaben + 4 Wörter + 1 Dialog + 2 Wiederholungen + 1 Paare (ohne zweite Versuche).
 
 ### F-023 Wortschatz-Einheit
-Verhalten (`F.startVocabUnit`): Bis zu 7 noch nie gesehene Wörter des Sets als neues Wort (F-003), dazu schwächste bekannte Wörter des Sets (mindestens 3, zusammen ca. 9) und bis zu 2 fällige Wiederholungen; Paare finden in der Mitte. Stern erst, wenn alle Wörter des Sets einmal dran waren.
+Verhalten (`F.startVocabUnit`): Bis zu 7 noch nie gesehene Wörter des Sets als neues Wort (F-003), dazu fällige Wörter des Sets und fällige Karten aus anderen Einheiten (füllen auf ca. 9 auf, plus bis zu 6 weitere; nicht Fälliges nur, wenn sonst weniger als 3 bekannte Karten da sind, B-117). Ohne neue Wörter: die schwächsten des Sets; Paare finden in der Mitte. Stern erst, wenn alle Wörter des Sets einmal dran waren.
 - AK1: Set mit 15 neuen Wörtern braucht mindestens 3 Runden bis zum ersten Stern; Hinweis „n von 15 Wörtern kennengelernt“.
 
 ### F-024 Lesen-&-Dialoge-Einheit
