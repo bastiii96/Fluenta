@@ -9,8 +9,9 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 - **3D-Szenen** (E-062): Überfahrt mit dem Boot, Ankunft, Schatzfund und Bosskampf in selbst gebautem 3D ohne fremde Bibliothek. Ältere Geräte und „Bewegung reduzieren“ bekommen die gezeichneten Bilder, im Profil abschaltbar.
 ### Behoben
 - Lange Bossnamen werden im Kampf nicht mehr abgeschnitten, der Trefferzähler steht im Lebensbalken (B-124).
+- Fundstück-Schild wächst mit dem Namen und verdeckt kein Gesicht mehr (B-125), abgelaufene Revanchen verdrängen keine gültigen, drei Erklärungen klarer.
 ### Tests
-- Rauchtest „3D-Szene“ und „B-124 Bossname“ (am alten Stand rot). Bildrate und Akku auf echten Handys nicht geprüft.
+- Rauchtest „3D-Szene“ und „B-124 Bossname“, „B-125 Fundstück“ (am alten Stand rot). Bildrate und Akku auf echten Handys nicht geprüft.
 
 ## [2.12.0] – 25.12.2026
 ### Neu

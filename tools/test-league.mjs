@@ -388,6 +388,8 @@ T("B-123 Zusammenführen: Serie, Niveau, Tagesaufgaben, Revanche, alte Tage", as
     must(r.level === 1 && r.maxLevel === 1 && !r.bossRe["end:A1"], "Niveau/Revanche nach Sieg: " + JSON.stringify([r.level, r.maxLevel, r.bossRe]));
   for (const r of J({ bossRe: { "A1.1": { h: 14, n: 18, q: [], d: t } }, bossFail: { "A1.1": ["u"] } }, { day: { date: t, done: ["a"], lessons: 1 } }))
     must(r.bossRe["A1.1"].h === 14 && r.bossFail["A1.1"].length === 1, "Treffer der Revanche verloren");
+  for (const r of J({ bossRe: { "A1.1": { h: 14, n: 18, q: [], d: D(-20) } } }, { bossRe: { "A1.1": { h: 8, n: 18, q: [], d: t } } }))
+    must(r.bossRe["A1.1"].h === 8, "abgelaufene Revanche verdrängt die gültige");
   const r = J({ day: { date: t, done: ["a", "b"], lessons: 2 } }, { day: { date: t, done: ["a", "c"], lessons: 1 } })[0];
   must(r.day.done.length === 3 && r.day.lessons === 2, "Tagesaufgaben: " + JSON.stringify(r.day));
   const viele = Array.from({ length: 400 }, (_, i) => -i);

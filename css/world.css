@@ -627,10 +627,23 @@
   gap: 10px;
 }
 .scene-act .btn {
-  padding-inline: 14px;
+  padding-inline: 12px;
+  white-space: nowrap;
 }
 .scene-act .primary {
   flex: 1;
+}
+@media (max-width: 359px) {
+  .scene-act {
+    gap: 7px;
+  }
+  .scene-act .btn {
+    padding-inline: 9px;
+    font-size: 15px;
+  }
+  .scene-act .primary svg {
+    display: none;
+  }
 }
 /* Kleines Schild auf dem Bild, Trefferfläche mindestens 44 px */
 .sc-skip {
@@ -783,15 +796,17 @@
   justify-content: center;
   flex-wrap: wrap;
 }
+/* unten im Bild: verdeckt kein Gesicht, wächst mit dem Namen (B-125) */
 .found {
   position: absolute;
-  left: 12px;
-  top: 12px;
+  left: 10px;
+  bottom: 14px;
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 58%;
-  padding: 6px 14px 6px 6px;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  padding: 4px 14px 4px 6px;
   border-radius: 16px;
   border: 3px solid var(--k);
   background: linear-gradient(#fff3a8, #ffc524);
@@ -805,6 +820,12 @@
 .found small {
   font-weight: 800;
   font-size: 13px;
+}
+@media (max-width: 359px) {
+  .found {
+    padding-right: 10px;
+    font-size: 14px;
+  }
 }
 
 /* Kopf der Lektion */
