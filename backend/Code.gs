@@ -1,5 +1,6 @@
 /**
  * Fluenta – Liga-Server (Google Apps Script)
+ * @OnlyCurrentDoc  (Google fragt dann nur nach Zugriff auf diese eine Tabelle, nicht auf alle)
  * ------------------------------------------------------------
  * Einrichtung (einmalig, ca. 15 Minuten):
  *  1. Neue Google-Tabelle anlegen (z. B. "Fluenta Liga").
