@@ -6,10 +6,11 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [2.12.0] – 25.12.2026
 ### Neu
-- **Story ausgebaut** (E-061): Figuren neu gezeichnet, 22 Szenenbilder, kurze Szene mit eigener Antwort auf jeder Insel, Bosse sprechen im Kampf, neues Ende nach C1 mit eigener letzter Logbuchseite, Logbuch mit Rückblick und Szenen zum Wiederansehen.
+- **Story ausgebaut** (E-061): Figuren neu gezeichnet, 22 Szenenbilder, kurze Szene mit eigener Antwort auf jeder Insel, Bosse sprechen im Kampf, neues Ende nach C1 mit eigener letzter Logbuchseite, Logbuch mit Rückblick und Szenen zum Wiederansehen. Eigene Haltungen für alle Figuren, Bosse begrüßen dich zur Revanche.
 - 60 Dialoge für A1 bis B1 (`dialogs-4.js`), damit sich auf den ersten Inseln weniger wiederholt.
 ### Behoben
 - Zusammenführen zweier Geräte (B-123): Serie, erreichtes Niveau, belohnte Tagesaufgaben und Treffer der Revanche gehen nicht mehr verloren.
+- Bedienhilfen: Profilkopf nennt den Namen, Bosseinstieg per Tastatur scrollbar.
 ### Tests
 - `test-league` „B-123“, am Stand 2.11.0 rot. Neu „Story-Szenen“. Fingerabdruck bewusst neu gesetzt (neue Dialoge).
 
