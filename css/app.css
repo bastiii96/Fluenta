@@ -891,7 +891,11 @@ main {
   box-shadow: none;
 }
 .bdg:not(.got) {
-  opacity: 0.6;
+  background: #f1e2c4;
+  border-style: dashed;
+}
+.bdg:not(.got) i {
+  filter: grayscale(1);
 }
 .stat3 {
   display: grid;

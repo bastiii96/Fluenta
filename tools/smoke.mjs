@@ -148,7 +148,7 @@ const PATHS = {
         for(const n of F.PICTURES)if(/NaN|undefined/.test(F.picture(n)))return "Bild "+n+": NaN/undefined";
         for(const k in A.pictures)for(const n of A.pictures[k])if(n&&!F.PICTURES.includes(n))return "Bild fehlt: "+n;
         for(const k of Object.keys(F.CAST))for(const m of ["calm","grim","happy","sad","wow","think"])if(/NaN|undefined/.test(F.castFigure(k,m,100)))return "Figur "+k+" "+m+": NaN/undefined";
-        for(const st of F.C.stages){const s=A.stages[st.id];if(!s.mid||s.mid.length!==3||!s.say||s.say.length!==2)return st.id+": mid oder say fehlt";
+        for(const st of F.C.stages){const s=A.stages[st.id];if(!s.mid||s.mid.length!==3||!s.say||s.say.length!==3)return st.id+": mid oder say fehlt";
           let done=0;F.playScene("mid:"+st.id,s.mid,()=>done++);
           for(let i=0;i<6&&!done;i++){const r=document.querySelectorAll(".reply"),b=r[1]||document.querySelector("#scNext");if(!b)return st.id+": Szene ohne Knopf";
             b.click();}
@@ -342,7 +342,7 @@ const PATHS = {
       document.dispatchEvent(new Event("visibilitychange"));
       if(F.S.xp.total!==777)out.push("b: sichtbar übernimmt neueren Stand nicht ("+F.S.xp.total+")");
       // c) normales Speichern zählt die Revision hoch
-      const rv=F.S.rev;if(!F.save(true)||disk().rev!==rv+1)out.push("c: Revision nicht hochgezählt");
+      const rv=F.S.rev;F.S.xp.total++;if(!F.save(true)||disk().rev!==rv+1)out.push("c: Revision nicht hochgezählt");
       // d) Import (adoptState) überschreibt bewusst, mit Revision des Geräts als Basis
       d=disk();d.rev=40;localStorage.setItem(K,JSON.stringify(d));
       const imp=JSON.parse(keep);imp.rev=3;imp.xp.total=42;F.adoptState(imp);F.registerProfile();
@@ -557,7 +557,7 @@ const PATHS = {
       const us=Object.values(F.C.units).filter(u=>u.kind==="v"&&F.wordsOfUnit(u).length>=12),u=us[0],w=F.wordsOfUnit(u),later=F.addDays(F.today(),20);
       S.srs={};w.slice(2).forEach(x=>S.srs[x.id]={s:4,d:later,ok:3,ko:0});
       F.wordsOfUnit(us[1]).slice(0,12).forEach(x=>S.srs[x.id]={s:2,d:F.addDays(F.today(),-1),ok:2,ko:0});
-      F.startVocabUnit(u);const q=F.session().queue,due=q.filter(x=>x.it&&x.type!=="pairs"&&S.srs[x.it.id]&&F.isDue(x.it.id)).length,idle=q.filter(x=>x.it&&x.type!=="pairs"&&S.srs[x.it.id]&&!F.isDue(x.it.id)).length;
+      F.startVocabUnit(u);const q=F.session().queue,due=q.filter(x=>x.it&&x.type!=="pairs"&&S.srs[x.it.id]&&F.isDue(x.it.id)).length,idle=q.filter(x=>x.it&&x.type!=="pairs"&&x.type!=="speak"&&S.srs[x.it.id]&&!F.isDue(x.it.id)).length;
       F.closeSession();return due>=8&&!idle?"ok":"fällig "+due+", nicht fällig "+idle
     }finally{const o=JSON.parse(snap);S.srs=o.s;S.day=o.d}})()`),
   // B-120: richtige Antwort wächst höchstens auf 104 %, Serien-Hinweis einzeilig in der Szene, Belohnung bremst nicht
@@ -592,6 +592,41 @@ const PATHS = {
     }
     return bad.length ? [...new Set(bad)].join("; ") : "ok";
   },
+  // B-121: Namen für Vorlesehilfen, Kontrast der Abzeichen, schmale Handys, Liga ohne XP, Einladungslink zum Einfügen
+  "B-121 Lesbarkeit": async c => {
+    const bad = [];
+    try {
+      await c.size(320, 568, true);
+      bad.push(...(await c.ev(`(()=>{const out=[],S=F.S,snap=JSON.stringify(S.xp);
+        F.closeSheet();F.closeSession();F.setTab("lernen");
+        for(const e of document.querySelectorAll(".lvt small,.mapbtns .btn"))if(e.scrollWidth>e.clientWidth+1)out.push("320: abgeschnitten: "+e.textContent.trim());
+        for(const e of document.querySelectorAll(".dchip")){const n=e.getAttribute("aria-label"),t=e.innerText.trim();if(n&&!n.includes(t))out.push("Name ohne sichtbaren Text: "+t+" / "+n)}
+        F.logbookSheet();if(!/Logbuch/.test(document.querySelector("#sheet [role=dialog]").getAttribute("aria-label")||""))out.push("Fenster Logbuch ohne Namen");F.closeSheet();
+        S.xp.days={};F.setTab("liga");if(/Aufstiegszone\\. Halte/.test(document.querySelector(".league-head").innerText))out.push("0 XP in der Aufstiegszone");
+        const lum=s=>{const v=s.match(/[\\d.]+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+        const b=document.querySelector(".bdg:not(.got)");if(b){const g=getComputedStyle(b),t=getComputedStyle(b.querySelector("span"));let a=lum(t.color),d=lum(g.backgroundColor);const r=(Math.max(a,d)+.05)/(Math.min(a,d)+.05);if(r<4.5||+g.opacity<1)out.push("Abzeichen Kontrast "+r.toFixed(1)+", Deckkraft "+g.opacity)}
+        for(const e of document.querySelectorAll(".bdg b"))if(e.scrollWidth>e.clientWidth+1)out.push("Abzeichen abgeschnitten: "+e.textContent);
+        const i=F.League.readInvite("Komm mit: https://x.de/#join="+btoa(JSON.stringify({u:"https://script.google.com/macros/s/abc/exec",g:"Familie"})));if(!i||i.g!=="familie")out.push("eingefügter Einladungslink nicht erkannt");
+        S.xp=JSON.parse(snap);return out})()`)));
+    } finally {
+      await c.size(390, 844, true);
+      await c.ev(`F.closeSheet();F.setTab("lernen");0`);
+    }
+    return bad.length ? bad.slice(0, 6).join("; ") : "ok";
+  },
+  // B-122: Revanche fragt nur, was gefehlt hat, Treffer zählen weiter; 80 % vom ganzen Kampf bleiben nötig
+  "B-122 Revanche": async c =>
+    c.ev(`(async()=>{const S=F.S,out=[],snap=JSON.stringify({b:S.boss,f:S.bossFail,r:S.bossRe,u:S.units,e:S.err,s:S.srs,g:S.gems,x:S.xp,re:S.records,d:S.day,t:S.time,sr:S.streak,ba:S.badges,ef:S.errFixed});
+      const run=()=>{let g=0;while(!document.querySelector("#lesson").hidden&&!document.querySelector("#fDone")&&g++<200){const b=["#fNext","#fGo","#fDunno"].map(x=>document.querySelector(x)).find(x=>x&&!x.disabled);if(!b)break;b.click()}};
+      try{const st=F.stagesOf("A1")[0];delete S.boss[st.id];S.bossRe={};
+        F.startBoss(st.id);const total=F.session().queue.length;run();F.closeSession();
+        const r=S.bossRe[st.id];if(!r||r.h!==0||r.n!==total||r.q.length!==total)return "nach Niederlage nichts gemerkt: "+JSON.stringify(r&&[r.h,r.n,r.q.length]);
+        r.h=total-5;r.q=r.q.slice(0,5);F.startBoss(st.id);const s=F.session();
+        if(s.queue.length!==5||s.boss.need!==Math.ceil(total*.8)-(total-5))out.push("Revanche: "+s.queue.length+" Fragen, "+s.boss.need+" nötig von "+total);
+        const say=F.C.story.stages[st.id].say[2];if(!document.querySelector(".bossintro").textContent.includes(say))out.push("Begrüßung zur Revanche fehlt");
+        F.closeSession();r.d=F.addDays(F.today(),-20);F.startBoss(st.id);if(F.session().queue.length!==total)out.push("alte Treffer gelten noch");F.closeSession();
+      }finally{const o=JSON.parse(snap);S.boss=o.b;S.bossFail=o.f;S.bossRe=o.r;S.units=o.u;S.err=o.e;S.srs=o.s;S.gems=o.g;S.xp=o.x;S.records=o.re;S.day=o.d;S.time=o.t;S.streak=o.sr;S.badges=o.ba;S.errFixed=o.ef;F.closeSession();F.render()}
+      return out.join("; ")||"ok"})()`),
   // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
   "B-060 Push+Profilwechsel": async c => {
     const r = await c.ev(`(async()=>{const out=[];const of=window.fetch;const cfg0=localStorage.getItem("fluenta.liga");

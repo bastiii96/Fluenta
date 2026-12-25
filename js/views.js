@@ -63,6 +63,8 @@
     const s = $("#sheet");
     if (s.hidden) sheetReturn = document.activeElement;
     s.innerHTML = `<div role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
+    const h = s.querySelector("h2"); // Name des Fensters für Vorlesehilfen (Q6)
+    if (h) s.firstChild.setAttribute("aria-label", h.textContent);
     s.hidden = false;
     F.syncInert();
     s.onclick = e => {
@@ -272,14 +274,14 @@
             const bad = F.checkState(st);
             if (bad) throw new Error("Spielstand beschädigt (" + bad + ")");
             st.id = got.id;
-            F.confirmLoad(st, "Aus der Liga", () => {
-              F.adoptState(st); // bewusst übernehmen, Revision des Geräts als Basis (B-003)
-              F.League.remember(got);
-              F.registerProfile();
-              F.closeSheet();
-              F.toast("Profil geladen");
-              F.afterLogin();
-            });
+            const here = F.peekState(st.id);
+            const use = here && !F.checkState(here) ? F.joinStates(st, here) : st; // schon auf dem Gerät: zusammenführen (B-083)
+            F.adoptState(use);
+            F.League.remember(got);
+            F.registerProfile();
+            F.closeSheet();
+            F.toast("Profil geladen");
+            F.afterLogin();
           } catch (e) {
             msg.textContent =
               e.code === "LOCKED" ? "Zu viele Fehlversuche. Bitte 15 Minuten warten." : e.code === "AUTH" ? "PIN falsch." : "Fehler: " + e.message;
@@ -553,7 +555,7 @@
     if (F.dayDone() && !revFirst) sub = "Genug für heute, Tagesziel geschafft. Weiterlernen geht trotzdem.";
     return `<section class="dock" id="dock"><div class="dockrow">${face ? `<span class="dockface">${face}</span>` : ""}<div class="docktxt"><span class="lbl">${esc(lbl)}</span><b>${esc(title)}</b><small>${esc(sub)}</small></div>
       <button class="btn sun" id="goNext">${btn}</button></div>
-      <div class="dockbar"><button class="dchip day ${p >= 100 ? "done" : ""}" id="goDay" style="--p:${p}" aria-label="Tagesziel: ${min} von ${goal} Minuten"><i></i><span class="num">${min}/${goal} Min</span></button><button class="dchip" id="goQuests" aria-label="Tagesaufgaben">${IC.trophy}<span>${qd}/${qs.length}</span></button><button class="dchip ${due ? "hot" : ""}" id="goRev" aria-label="Wiederholen" ${due ? "" : "disabled"}>${IC.rep}<span>${due}</span></button>${revFirst && ns ? `<button class="dchip skip" id="goNew">Neues</button>` : ns && ns.rematch ? `<button class="dchip skip" id="goRe">Revanche</button>` : ""}</div></section>`;
+      <div class="dockbar"><button class="dchip day ${p >= 100 ? "done" : ""}" id="goDay" style="--p:${p}" aria-label="${min}/${goal} Min, Tagesziel"><i></i><span class="num">${min}/${goal} Min</span></button><button class="dchip" id="goQuests" aria-label="${qd}/${qs.length} Tagesaufgaben">${IC.trophy}<span>${qd}/${qs.length}</span></button><button class="dchip ${due ? "hot" : ""}" id="goRev" aria-label="${due} Karten wiederholen" ${due ? "" : "disabled"}>${IC.rep}<span>${due}</span></button>${revFirst && ns ? `<button class="dchip skip" id="goNew">Neues</button>` : ns && ns.rematch ? `<button class="dchip skip" id="goRe">Revanche</button>` : ""}</div></section>`;
   }
   function viewLearn(v) {
     const S = F.S;
@@ -570,7 +572,7 @@
       ${S.league.msg ? `<div class="card banner"><b>Wochenabschluss</b><p>${esc(S.league.msg)}</p><button class="link" id="msgOk">OK</button></div>` : ""}
       <div class="maptools"><div class="lvtabs" id="lvTabs">${F.LV.map((l, i) => {
         const pc = Math.round(F.levelProgress2(l) * 100);
-        return `<button class="lvt ${i === vl ? "on" : ""} ${i > S.maxLevel ? "lock" : ""} ${F.levelDone(l) ? "fin" : ""}" data-i="${i}" style="--p:${i > S.maxLevel ? 0 : pc}"><b>${i > S.maxLevel ? IC.lock : ""}${l}</b><small>${i > S.maxLevel ? "gesperrt" : F.levelDone(l) ? "fertig" : pc + " %"}</small></button>`;
+        return `<button class="lvt ${i === vl ? "on" : ""} ${i > S.maxLevel ? "lock" : ""} ${F.levelDone(l) ? "fin" : ""}" data-i="${i}" style="--p:${i > S.maxLevel ? 0 : pc}"><b>${i > S.maxLevel ? IC.lock : ""}${l}</b><small>${i > S.maxLevel ? "zu" : F.levelDone(l) ? "fertig" : pc + " %"}</small></button>`;
       }).join("")}</div>
       <div class="mapbtns"><button class="btn ghost" id="goMap">${IC.map} Seekarte</button><button class="btn ghost" id="goLog">${IC.scroll} Logbuch${pages ? `<em class="newdot">${pages}</em>` : ""}</button><button class="btn ghost" id="pathHelp" aria-label="So funktioniert's">${IC.bulb}</button></div></div>
       ${S.level > 0 && F.checkPool().length >= 12 ? `<section class="card flat checkcard"><div class="spread"><div><b>Wortschatz-Lücken prüfen</b><p class="small mute">${F.checkPool().length} Wörter unter ${F.LV[S.level]} hattest du in Fluenta noch nicht. 12 pro Runde, was sitzt, ist sofort erledigt.</p></div><button class="btn ghost" id="goCheck">Prüfen</button></div></section>` : ""}
@@ -955,7 +957,7 @@
       anmelden: "Gerät nicht angemeldet – im Profil mit PIN anmelden"
     }[L.status] || "";
     v.innerHTML = `<section class="card league"><div class="league-head">${F.pennant(tc, 78)}<div><span class="lbl">Regatta der Woche · noch ${left} Tag${left > 1 ? "e" : ""}</span><h2>Liga ${esc(tn)}</h2>
-        <p class="small mute">${me < L.ZONES.UP ? "Du bist in der Aufstiegszone. Halte den Platz bis Sonntag." : `Bis Platz ${L.ZONES.UP} fehlen dir ca. <b>${gap} XP</b>.`} Top ${L.ZONES.UP} steigen auf, die letzten ${L.ZONES.DOWN} steigen ab.</p></div></div>
+        <p class="small mute">${!rows[me].xp ? "Diese Woche hast du noch keine XP. Mit der ersten Lektion legst du ab." : me < L.ZONES.UP ? "Du bist in der Aufstiegszone. Halte den Platz bis Sonntag." : `Bis Platz ${L.ZONES.UP} fehlen dir ca. <b>${gap} XP</b>.`} Top ${L.ZONES.UP} steigen auf, die letzten ${L.ZONES.DOWN} steigen ab.</p></div></div>
       <div class="ranks">${rows
         .map(
           (
@@ -1239,17 +1241,23 @@
   /* ================= Profil ================= */
   function ligaForm() {
     const c = F.ligaCfg();
-    return `<label class="lbl" for="lgUrl">Liga-Adresse (Apps-Script-URL)</label><input id="lgUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(c.url)}" autocomplete="off">
+    return `<label class="lbl" for="lgUrl">Einladungslink oder Liga-Adresse</label><input id="lgUrl" placeholder="Link hier einfügen" value="${esc(c.url)}" autocomplete="off">
       <label class="lbl" for="lgCode">Liga-Code</label><input id="lgCode" placeholder="z. B. familie" value="${esc(c.code)}" autocomplete="off" maxlength="30">
       <button class="btn wide" id="lgSave">Speichern & testen</button><p class="small" id="lgMsg" aria-live="polite"></p>`;
   }
   function mountLigaForm(el, after) {
     el.querySelector("#lgSave").onclick = async () => {
-      const url = el.querySelector("#lgUrl").value.trim(),
+      let url = el.querySelector("#lgUrl").value.trim(),
         code = el.querySelector("#lgCode").value.trim() || "familie";
+      // Auf dem iPhone öffnen Links Safari statt der App vom Home-Bildschirm: Einladungslink lässt sich deshalb einfügen (B-094)
+      const inv = F.League.readInvite(url);
+      if (inv) {
+        url = el.querySelector("#lgUrl").value = inv.u;
+        code = el.querySelector("#lgCode").value = inv.g;
+      }
       const msg = el.querySelector("#lgMsg");
       if (url && !F.League.URL_RE.test(url)) {
-        msg.textContent = "Die Adresse muss die Form https://script.google.com/macros/s/…/exec haben.";
+        msg.textContent = "Das ist kein gültiger Einladungslink. Eine Liga-Adresse beginnt mit https://script.google.com/macros/s/ und endet mit /exec.";
         return;
       }
       if (url) {
@@ -1336,10 +1344,10 @@
           .map(([r, n]) => `<option value="${r}" ${S.settings.rate == r ? "selected" : ""}>${n}</option>`)
           .join("")}</select></label>
         ${F.League.enabled() ? `<div class="li row"><span>Liga-PIN ${F.devRec(S.id).ok ? "gesetzt" : "nicht gesetzt"}</span><button class="link" id="prPin">${F.devRec(S.id).ok ? "Ändern" : "Festlegen"}</button></div>` : ""}</div></section>
-      <section class="card" id="ligaSec"><h3>Liga</h3><p class="small mute">Status: ${esc({ aus: "nur Bots", ok: "verbunden", offline: "offline", fehler: "Fehler: " + F.League.lastError, pin: "PIN fehlt – ohne PIN wird nichts übertragen", anmelden: "Dieses Gerät ist noch nicht angemeldet" }[F.League.status] || "")}${S.sync.last ? ` · zuletzt synchronisiert ${new Date(S.sync.last).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}` : ""}</p>${F.League.status === "pin" || F.League.status === "anmelden" ? `<button class="btn primary wide" id="lgPin">${F.League.status === "pin" ? "PIN festlegen" : "Mit PIN anmelden"}</button>` : ""}${ligaForm()}</section>
+      <section class="card" id="ligaSec"><h3>Online-Spielstand und Liga</h3><p class="small mute">Mit einer Liga lernst du auf mehreren Geräten am selben Spielstand weiter.</p><p class="small mute">Status: ${esc({ aus: "nur Bots", ok: "verbunden", offline: "offline", fehler: "Fehler: " + F.League.lastError, pin: "PIN fehlt – ohne PIN wird nichts übertragen", anmelden: "Dieses Gerät ist noch nicht angemeldet" }[F.League.status] || "")}${S.sync.last ? ` · zuletzt synchronisiert ${new Date(S.sync.last).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}` : ""}</p>${F.League.status === "pin" || F.League.status === "anmelden" ? `<button class="btn primary wide" id="lgPin">${F.League.status === "pin" ? "PIN festlegen" : "Mit PIN anmelden"}</button>` : ""}${ligaForm()}</section>
       ${installed() ? "" : `<button class="card shopcard" id="prInst"><span class="ic gemic">${IC.home}</span><span><b>Als App auf das Handy</b><span class="small mute">In zwei Schritten auf den Home-Bildschirm</span></span>${IC.arrow}</button>`}
       ${S.reports.length ? `<section class="card"><h3>Gemeldete Fehler (${S.reports.length})</h3><p class="small mute">Teile sie, damit sie in der nächsten Version korrigiert werden.</p><div class="row"><button class="btn ghost" id="prShare">${IC.share} Teilen</button><button class="btn ghost" id="prClear">Leeren</button></div></section>` : ""}
-      <section class="card"><h3>Daten</h3><p class="small mute">Dein Fortschritt liegt auf diesem Gerät${F.League.enabled() ? " und als Sicherung in der Liga-Tabelle" : ""}. Zusätzlich kannst du eine Sicherungsdatei speichern.</p>
+      <section class="card"><h3>Daten</h3><p class="small mute">Dein Fortschritt liegt auf diesem Gerät${F.League.enabled() ? " und in der Liga-Tabelle. Andere Geräte mit deinem Profil gleichen sich beim Öffnen ab" : ""}. Zusätzlich kannst du eine Sicherungsdatei speichern.</p>
         <details><summary class="small">Welche Daten werden wo gespeichert?</summary><p class="small mute">Auf dem Gerät: Name, Gesicht, Lernstand und Antworten. ${F.League.enabled() ? "In der Google-Tabelle der Gruppe: Name, Gesicht, XP und der Lernstand, damit du auf einem neuen Handy weitermachen kannst. Die Tabelle gehört der Person, die sie eingerichtet hat." : "Es wird nichts übertragen, solange keine Liga eingerichtet ist."} Sprachaufnahmen werden nie gespeichert oder gesendet. Es gibt keine Werbung und keine Auswertung durch Dritte. Beim Abruf der App sieht GitHub als Anbieter der Seite deine IP-Adresse, bei der Liga Google.</p></details>
         <div class="row"><button class="btn ghost" id="prExp">Sicherung speichern</button><button class="btn ghost" id="prImp">Sicherung laden</button></div>
         <div class="row"><button class="btn ghost" id="prRe">Einstufung wiederholen</button><button class="btn ghost" id="prOut">${IC.logout} Abmelden</button></div>

@@ -66,6 +66,7 @@
     boss: {},
     endboss: {},
     bossFail: {},
+    bossRe: {}, // Revanche: { h: Treffer, n: Fragen insgesamt, q: [[Aufgaben-ID, Art]], d } je Boss (U2, E-060)
     reports: [], // gemeldete Aufgaben (F-087), bleiben auf dem Gerät, bis sie geteilt werden
     story: { seen: {} }, // gesehene Szenen und Logbuchseiten (js/world.js)
     open: {},
@@ -165,6 +166,50 @@
     if (st.srs && Object.values(st.srs).some(r => !obj(r))) return "Wiederholungsdaten beschädigt";
     return "";
   };
+  /* Zwei Stände desselben Profils zusammenführen (B-083): Handy und Tablet haben unabhängig weitergelernt.
+     Regel: Fortschritt geht nie verloren, Einstellungen gelten vom zuletzt benutzten Gerät. Je Karte zählt der Stand
+     mit mehr Antworten. Am selben Tag auf beiden Geräten gesammelte XP zählen nur einmal (der höhere Wert). */
+  F.joinStates = function (a, b) {
+    const copy = x => JSON.parse(JSON.stringify(x));
+    const [N, O] = (a.updatedAt || 0) >= (b.updatedAt || 0) ? [merge(copy(a)), merge(copy(b))] : [merge(copy(b)), merge(copy(a))];
+    const obj = x => x && typeof x === "object" && !Array.isArray(x);
+    const uni = (n, o) => {
+      if (n === undefined || n === null || n === "") return o;
+      if (typeof n === "number" && typeof o === "number") return Math.max(n, o);
+      if (typeof n === "boolean" && typeof o === "boolean") return n || o;
+      if (obj(n) && obj(o)) for (const k in o) n[k] = uni(n[k], o[k]);
+      return n;
+    };
+    const cnt = r => (r.ok || 0) + (r.ko || 0);
+    for (const id in O.srs) {
+      if (N.srs[id] && cnt(N.srs[id]) >= cnt(O.srs[id])) continue;
+      N.srs[id] = O.srs[id];
+      if (O.err[id]) N.err[id] = O.err[id]; // Fehlerheft folgt der Karte
+      else delete N.err[id];
+    }
+    for (const id in O.err) if (!N.err[id] && !N.srs[id]) N.err[id] = O.err[id];
+    let plus = 0;
+    for (const d in O.xp.days) {
+      const more = O.xp.days[d] - (N.xp.days[d] || 0);
+      if (more > 0) {
+        plus += more;
+        N.xp.days[d] = O.xp.days[d];
+      }
+    }
+    N.xp.total = Math.max(N.xp.total + plus, O.xp.total);
+    for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open"]) N[k] = uni(N[k], O[k]);
+    for (const k of ["boss", "endboss"]) for (const id in O[k]) if (!N[k][id] || (N[k][id] === "frei" && O[k][id] !== "frei")) N[k][id] = O[k][id];
+    for (const k of ["maxLevel", "gems", "boost", "plevel", "errFixed"]) N[k] = Math.max(N[k] || 0, O[k] || 0);
+    if (N.day.date && N.day.date === O.day.date) N.day = uni(N.day, O.day);
+    const best = Math.max(N.streak.best || 0, O.streak.best || 0);
+    if (O.streak.last > N.streak.last || (O.streak.last === N.streak.last && O.streak.count > N.streak.count)) N.streak = O.streak;
+    N.streak.best = best;
+    const rep = new Set(N.reports.map(r => JSON.stringify(r)));
+    N.reports.push(...O.reports.filter(r => !rep.has(JSON.stringify(r))));
+    N.onb = N.onb || O.onb;
+    if (O.created < N.created) N.created = O.created;
+    return N;
+  };
   /* Kurzbeschreibung für den Vergleich vor dem Überschreiben */
   F.stateSummary = st => ({
     name: String(st.name || "Ohne Namen"),
@@ -227,9 +272,15 @@
       onConflict(st, d);
       return false;
     }
-    st.rev = base + 1;
-    st.updatedAt = Date.now();
-    if (!ls.set(KS(st.id), st)) {
+    // Ohne Änderung keine neue Revision, sonst gilt jedes Verlassen der App als neuer Stand (B-091)
+    const bare = o => JSON.stringify(Object.assign({}, o, { rev: 0, updatedAt: 0, sync: 0 }));
+    const same = !!d.st && bare(d.st) === bare(st);
+    if (!same) {
+      st.rev = base + 1;
+      st.updatedAt = Date.now();
+    }
+    const quietSame = same && JSON.stringify(d.st.sync) === JSON.stringify(st.sync);
+    if (!quietSame && !ls.set(KS(st.id), st)) {
       st.rev = base; // Schreiben fehlgeschlagen (Speicher voll o. Ä., B-065): Revision nicht verbrauchen
       if (!F.saveWarned && F.toast) F.toast("Achtung: Dein Fortschritt konnte nicht gespeichert werden. Ist der Speicher voll?");
       F.saveWarned = true;
@@ -273,7 +324,8 @@
      k   = Geräteschlüssel (zufällig, 128 Bit), meldet dieses Gerät bei dieser Liga an
      p   = PIN-Prüfsumme, die beim Anlegen des Profils noch übertragen werden muss (danach gelöscht)
      ok  = Server kennt Profil und Schlüssel (ersetzt das frühere S.pinSet im Spielstand)
-     pub = öffentliche Kennung in der Rangliste (vom Server), srv = Server-Revision (Vorbereitung B-083)
+     pub = öffentliche Kennung in der Rangliste (vom Server), srv = Server-Revision, auf der dieses Gerät aufbaut (B-083)
+     sent = eigene Revision (S.rev) beim letzten vollständigen Übertragen: gleich = nichts Neues auf diesem Gerät
      Liegt nur hier, nicht im Spielstand und nicht in der Sicherungsdatei. */
   const devAll = id => {
     const o = ls.get(KD(id));

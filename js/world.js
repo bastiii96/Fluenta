@@ -334,6 +334,8 @@
   };
 
   const voice = key => ((key.startsWith("end:") ? St().acts[key.slice(4)] : St().stages[key]) || {}).say || [];
+  /* Begrüßung zur Revanche, wenn Treffer aus dem letzten Kampf weiterzählen (E-060) */
+  F.bossAgain = key => voice(key)[2] || "";
   function bossSays() {
     const s = F.session && F.session();
     if (!s || !s.boss) return "";

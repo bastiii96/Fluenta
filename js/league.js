@@ -97,7 +97,8 @@
       }
       if (!j.ok) {
         const err = new Error(j.error || "Fehler vom Server");
-        err.code = j.code || ""; // NEED_PIN | AUTH | EXISTS | FULL | BIG | LOCKED | BAD | ERR (Code.gs)
+        err.code = j.code || ""; // NEED_PIN | AUTH | EXISTS | FULL | BIG | LOCKED | CONFLICT | BAD | ERR (Code.gs)
+        err.data = j; // bei CONFLICT: Stand vom Server
         throw err;
       }
       return j;
@@ -122,6 +123,7 @@
       totalXP: S.xp.total,
       streak: F.streakNow(),
       goal: F.goalXP(),
+      av: S.av ? JSON.stringify(S.av) : "",
       duelDate: F.today(),
       duelScore: (S.duel[F.today()] || {}).score ?? -1,
       duelMs: (S.duel[F.today()] || {}).ms ?? 0
@@ -143,6 +145,63 @@
   }
   const qPending = () => !!(F.S && qGet()[F.S.id]);
 
+  /* Während einer Lektion oder eines offenen Fensters wird kein fremder Stand übernommen, das holt L.resume nach */
+  const busy = () => !document.getElementById("lesson").hidden || !document.getElementById("sheet").hidden;
+  /* Stand vom Server übernehmen (B-083). Hat dieses Gerät nichts Neues, gilt er ganz, sonst werden beide zusammengeführt.
+     Liefert true, wenn es danach noch etwas zu übertragen gibt. */
+  function take(json, srvRev, scope) {
+    const st = JSON.parse(json);
+    const bad = F.checkState(st) || (st.id !== F.S.id ? "falsches Profil" : "");
+    if (bad) throw new Error("Spielstand vom Server beschädigt (" + bad + ")");
+    F.save(true);
+    const clean = F.devRec(F.S.id, scope).sent === F.S.rev;
+    F.adoptState(clean ? st : F.joinStates(st, F.S));
+    F.S.sync.last = Date.now();
+    F.save(true);
+    F.devSet(F.S.id, { srv: srvRev, sent: clean ? F.S.rev : undefined }, scope);
+    F.toast("Fortschritt von deinem anderen Gerät übernommen.");
+    F.migrate && F.C && F.C.topics && F.C.topics.length && F.migrate();
+    F.render && F.render();
+    return !clean;
+  }
+  L.wait = false; // Abgleich steht noch aus
+  /* Nach einer Lektion: aufgeschobenen Abgleich nachholen */
+  L.resume = function () {
+    if (!L.wait || busy()) return;
+    L.wait = false;
+    L.push(true);
+  };
+  /* Hat ein anderes Gerät weitergelernt? Beim Start und beim Zurückkehren in die App. */
+  let lastSync = 0;
+  L.sync = async function (force) {
+    const S = F.S;
+    if (!S || !S.onb || !L.enabled() || pushing || !F.devRec(S.id).ok) return false;
+    if (!force && Date.now() - lastSync < 60000) return false;
+    lastSync = Date.now();
+    const cfg = F.ligaCfg(),
+      scope = F.ligaScope(),
+      key = F.devKey(S.id, scope);
+    try {
+      const c = await call({ a: "check", g: cfg.code, id: S.id, key }, "POST", cfg);
+      if (!c.srvRev || c.srvRev === F.devRec(S.id, scope).srv) return false;
+      if (busy()) {
+        L.wait = true;
+        return false;
+      }
+      const j = await call({ a: "pull", g: cfg.code, id: S.id, key }, "POST", cfg);
+      if (S !== F.S || F.ligaScope() !== scope || !j.state) return false;
+      if (busy()) {
+        L.wait = true;
+        return false;
+      }
+      if (take(j.state, j.srvRev, scope)) await L.push(true);
+      return true;
+    } catch (e) {
+      if (e.code === "AUTH" || e.code === "NEED_PIN") await L.push(true); // setzt Status und Meldung
+      return false;
+    }
+  };
+
   let pushing = false,
     again = false,
     lastPush = 0;
@@ -150,7 +209,7 @@
      Kennt dieses Gerät seinen Anmeldestand für diese Liga nicht, fragt es zuerst ohne Daten nach ("check").
      Status "pin" = PIN festlegen, "anmelden" = Profil gibt es schon, dieses Gerät mit PIN anmelden. */
   L.push = async function (force) {
-    const S = F.S; // Profil und Liga beim Start festhalten: nach dem await kann beides anders sein (B-060)
+    let S = F.S; // Profil und Liga beim Start festhalten: nach dem await kann beides anders sein (B-060)
     if (!S || !S.onb || !L.enabled()) return false;
     if (pushing) {
       // läuft schon (evtl. für ein anderes Profil): vormerken und danach nachholen, nicht verwerfen
@@ -181,22 +240,45 @@
         const c = await call({ a: "check", g: cfg.code, id: S.id, key }, "POST", cfg);
         rec = F.devSet(S.id, { ok: true, pub: c.pub }, scope);
       }
-      const payload = Object.assign({ a: "push", g: cfg.code, key, state: JSON.stringify(S) }, summary());
+      // ohne Zeitpunkt der letzten Übertragung: gleicher Stand = gleiche Server-Revision
+      const stand = () => JSON.stringify(Object.assign({}, S, { sync: { last: 0 } }));
+      const pack = () => Object.assign({ a: "push", g: cfg.code, key, state: stand(), baseRev: rec.srv || 0 }, summary());
+      let payload = pack();
       if (rec.p && !rec.ok) payload.pin = rec.p; // nur beim Anlegen des Profils in der Liga
       let j;
+      /* Übertragen; bei CONFLICT beide Stände zusammenführen und noch einmal (höchstens dreimal) */
+      const send = async () => {
+        for (let n = 0; ; n++) {
+          try {
+            return await call(payload, "POST", cfg);
+          } catch (e) {
+            if (e.code !== "CONFLICT" || !active() || n > 2) throw e;
+            if (busy()) {
+              L.wait = true;
+              throw e;
+            }
+            const more = take(e.data.state, e.data.srvRev, scope);
+            S = F.S;
+            rec = F.devRec(S.id, scope);
+            if (!more) return { ok: true, srvRev: rec.srv, pub: rec.pub };
+            payload = pack();
+          }
+        }
+      };
       try {
-        j = await call(payload, "POST", cfg);
+        j = await send();
       } catch (e) {
         if (e.code !== "EXISTS" || !payload.pin) throw e;
         // Profil gibt es schon und dieses Gerät ist angemeldet (z. B. nach Gruppenwechsel): die neue PIN gilt wirklich
         await call({ a: "setpin", g: cfg.code, id: S.id, key, newpin: payload.pin }, "POST", cfg);
         delete payload.pin;
-        j = await call(payload, "POST", cfg);
+        j = await send();
       }
+      const whole = stand() === payload.state; // während der Antwort nichts Neues dazugekommen?
       F.devSet(S.id, { ok: true, p: undefined, pub: j.pub || rec.pub, srv: Number.isInteger(j.srvRev) ? j.srvRev : rec.srv }, scope);
       setStatus("ok");
       S.sync.last = Date.now();
-      F.save(true, S);
+      if (F.save(true, S) && whole) F.devSet(S.id, { sent: S.rev }, scope);
       if (j.board) storeBoard(j.board, scope);
       qSet(S.id, false);
       return true;
@@ -216,6 +298,8 @@
       } else if (e.code === "FULL" || e.code === "BIG" || e.code === "BAD") {
         setStatus("fehler", msg, e.code); // Wiederholen hilft nicht
         qSet(S.id, false);
+      } else if (e.code === "CONFLICT") {
+        qSet(S.id, true); // Lektion läuft: L.resume führt danach zusammen
       } else {
         setStatus(navigator.onLine === false ? "offline" : "fehler", msg, e.code);
         qSet(S.id, true);
@@ -264,14 +348,18 @@
     const j = await call(Object.assign({ a: "login", g: F.ligaCfg().code, pin: ph, key }, who));
     return { id: j.id, pub: j.pub, key, state: j.state ? JSON.parse(j.state) : null, srvRev: j.srvRev || 0 };
   };
-  L.remember = got => F.devSet(got.id, { k: got.key, ok: true, p: undefined, pub: got.pub, srv: got.srvRev });
+  L.remember = got => F.devSet(got.id, { k: got.key, ok: true, p: undefined, pub: got.pub, srv: got.srvRev, sent: undefined });
   /* Dieses Gerät für das aktive Profil anmelden (z. B. nach dem Laden einer Sicherung) und danach übertragen.
-     Der Stand auf diesem Gerät bleibt (Konflikte löst erst B-083). */
+     Liegt auf dem Server ein Stand, werden beide zusammengeführt (B-083). */
   L.connect = async function (ph) {
     const S = F.S;
     const got = await L.login({ id: S.id }, ph);
     L.remember(got);
     L.status = "ok";
+    if (got.state && S === F.S && !F.checkState(got.state)) {
+      F.adoptState(F.joinStates(got.state, S));
+      F.save(true);
+    }
     return L.push(true);
   };
 
@@ -298,7 +386,7 @@
       if (S && S.onb && !F.devRec(S.id, scope).ok) await L.push(true); // klärt den Status (pin/anmelden) ohne Daten zu senden
       else {
         L.status = "ok";
-        if (qPending()) L.push(true);
+        if (!(await L.sync(true)) && qPending()) L.push(true);
       }
       return true;
     } catch (e) {
@@ -469,8 +557,8 @@
   /* Nur echte Web-App-Adressen (/macros/s/<ID>/exec). Eine fremde Adresse dieser Form ist trotzdem möglich,
      deshalb übernimmt die App eine Einladung erst nach Rückfrage (B-053, F.handleInvite). */
   L.URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
-  L.readInvite = function () {
-    const m = location.hash.match(/#join=([A-Za-z0-9+/=]+)/);
+  L.readInvite = function (text = location.hash) {
+    const m = String(text).match(/#join=([A-Za-z0-9+/=]+)/);
     if (!m) return null;
     try {
       const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
