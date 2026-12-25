@@ -301,7 +301,7 @@
   const HEAD = "precision highp float;\n";
   const VS = HEAD + `attribute vec3 aP,aN;attribute vec4 aC;uniform mat4 uVP,uM,uSM;uniform float uT,uFlap;uniform vec3 uEye;
 varying vec3 vN,vW,vS;varying vec4 vC;varying float vD;
-void main(){vec3 p=aP;p.z+=sin(p.x*2.6-uT*7.)*uFlap*p.x;vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*aN;vC=aC;vD=distance(w.xyz,uEye);vec4 s=uSM*vec4(w.xyz+normalize(vN)*.05,1.);vS=s.xyz*.5+.5;gl_Position=uVP*w;}`;
+void main(){vec3 p=aP;p.z+=sin(p.x*2.6-uT*7.)*uFlap*p.x;vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*aN;vC=aC;vD=distance(w.xyz,uEye);vec4 s=uSM*vec4(w.xyz+normalize(vN)*.065,1.);vS=s.xyz*.5+.5;gl_Position=uVP*w;}`;
   const SHADOW = `uniform sampler2D uSh;uniform float uShOn;
 float un(vec4 c){return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.));}
 float sh(vec3 s){if(uShOn<.5||s.x<.01||s.x>.99||s.y<.01||s.y>.99||s.z>1.)return 1.;float r=0.,e=.7/1024.;
@@ -600,7 +600,10 @@ gl_FragColor=vec4(c,1.);}`;
         u = lit(P.main);
         f1(u.uA, 1);
         gl.cullFace(gl.BACK);
-        each(P.main, solid, n => f4(u.uTint, n.tint || [0, 0, 0, 0]));
+        each(P.main, solid, n => {
+          f4(u.uTint, n.tint || [0, 0, 0, 0]);
+          f1(u.uShOn, R.shadows && !n.bare ? 1 : 0); // bare: wirft Schatten, bekommt aber keine ab (Gesichter)
+        });
         // Kontur: Rückseiten, ein paar Pixel nach außen geschoben
         const ul = use(P.line);
         m4(ul.uVP, VP);

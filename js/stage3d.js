@@ -431,7 +431,7 @@
           }
         ],
         frame(t, st, i) {
-          const k = out(Math.min(1, t / T) * 0.86) / out(0.86),
+          const k = 1 - Math.pow(1 - Math.min(1, t / T), 1.9),
             p = bez(...path, k),
             q = bez(...path, Math.min(1, k + 0.012)),
             r = bez(...path, k - 0.012),
@@ -503,7 +503,7 @@
             base = S.I.Y(...C);
             chest = { mesh: mesh("chest", k => W.chest(k)) };
             lid = { mesh: mesh("lid", k => W.chestLid(k)) };
-            it = { mesh: mesh("it" + ((item && item[0]) || "coin"), k => W.item(k, (item && item[0]) || "coin")) };
+            it = { mesh: mesh("it" + W.itemFor(place, item && item[0]), k => W.item(k, W.itemFor(place, item && item[0]))) };
             rays = { mesh: mesh("rays", k => {
               for (let i = 0; i < 9; i++) k.add(W.ext([[-0.05, 0.25], [0.05, 0.25], [0.3, 2.5], [-0.3, 2.5]], 0.01), "#ffe48a", { m: tf(0, 0, 0, 0, 1, 0, (i / 9) * 2 * PI), glow: 1, line: 0 });
             }), fx: "add", a: 0, line: 0, cast: false };
@@ -530,7 +530,7 @@
           it.hide = t < 0.9;
           it.m = tf(x, iy, z + 0.05, -0.2 + spin + Math.sin(t * 0.9) * 0.3 * sst(2.2, 3, t), 0.74 * (0.3 + 0.7 * show));
           rays.hide = t < 0.8;
-          rays.a = (S.env.night ? 0.34 : 0.26) * sst(0.8, 1.3, t) * (1 - 0.5 * sst(T, T + 1, t));
+          rays.a = (S.env.night ? 0.3 : 0.16) * sst(0.8, 1.3, t) * (1 - 0.5 * sst(T, T + 1, t));
           rays.m = tf(x, iy, z - 1.15, -0.18, 1.1, 0, t * 0.22);
           for (const c of coins) {
             const q = t - 0.82 - c.d,
