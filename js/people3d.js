@@ -536,6 +536,29 @@
     });
   /* Gegenstände: Ursprung = Hand, y nach oben */
   const PROP = {
+    torch: k => k.at(tf(0, 0, 0, 0, 1, PI / 2 - 0.2), k => {
+      k.cyl(0.04, 0.04, 0.26, "#ffd12e", 0, -0.13, 0, { seg: 12, gloss: 1 });
+      k.lathe([[0.04, 0], [0.075, 0.06], [0.075, 0.11]], "#33415f", 0, 0.12, 0, { seg: 14 });
+      k.cyl(0.062, 0.062, 0.012, "#eafffb", 0, 0.225, 0, { seg: 14, glow: 1, line: 0 });
+    }),
+    oil: k => k.at(tf(0.03, -0.12, 0.04, 0.5), k => {
+      k.lathe([[0.1, -0.1], [0.115, 0], [0.09, 0.07], [0.03, 0.1]], GOLD, 0, 0, 0, { seg: 16, gloss: 1 });
+      k.tube([[0.08, 0, 0], [0.17, 0.03, 0], [0.24, 0.14, 0]], t => 0.022 - t * 0.012, "#e8b83a", { seg: 7 });
+      k.add(G.ring(0.06, 0.013, 14, 6), GOLD, { m: tf(0, 0.13, 0, 0, 1, PI / 2) });
+    }),
+    scroll: k => k.at(tf(0.01, 0, 0.05, 0.15), k => {
+      k.add(G.sheet(3, 12, (u, v) => [(u - 0.5) * 0.24, 0.12 - v * 0.58, 0.05 * Math.sin(v * 5)], 0.012), "#fff6e2", { crease: 30 });
+      k.cyl(0.024, 0.024, 0.32, "#c97b3c", 0.16, 0.13, 0, { seg: 10, rz: PI / 2 });
+      for (let i = 0; i < 6; i++) k.box(i % 2 ? 0.12 : 0.16, 0.012, 0.01, "#8a6a50", 0, 0.05 - i * 0.055, 0.02 + 0.05 * Math.sin(((0.07 + i * 0.055) / 0.58) * 5), 0, { b: 0, line: 0 });
+      k.ball([0.035, 0.035, 0.014], "#ff4f3c", 0.05, -0.36, 0.0, { seg: 10 });
+    }),
+    openbook: k => k.at(tf(0, 0.05, 0.05, 0.15, 1, -0.7), k => {
+      for (const s of [-1, 1]) {
+        k.box(0.23, 0.31, 0.02, "#c8302a", s * 0.115, -0.155, -0.02, s * -0.18, { b: 0.008 });
+        k.box(0.21, 0.28, 0.03, "#fff6e2", s * 0.11, -0.14, 0.008, s * -0.18, { b: 0.008, line: 0.6 });
+        for (let i = 0; i < 5; i++) k.box(0.14, 0.01, 0.01, "#8a6a50", s * 0.11, 0.08 - i * 0.045, 0.026, s * -0.18, { b: 0, line: 0 });
+      }
+    }),
     tea: k => k.at(tf(0.02, -0.02, 0.04, 0.7, 0.95), k => {
       k.lathe([[0.06, -0.09], [0.12, -0.05], [0.135, 0.02], [0.1, 0.09], [0.05, 0.11]], p => (p[1] > -0.01 && p[1] < 0.03 ? "#fff" : "#ff5a7a"), 0, 0, 0, { seg: 16, gloss: 1 });
       k.ball([0.055, 0.02, 0.055], "#e8406a", 0, 0.115, 0, { seg: 10 });
@@ -641,14 +664,40 @@
       for (const r of [0.78, -0.78]) k.box(0.07, 0.014, 0.01, "#e8372c", 0.13, 0.035, 0.02, 0, { rz: r, line: 0, b: 0 });
     })
   };
-  /* Arm: Ursprung = Schulter. s = Seite (−1 links im Bild), pose: down, hip, hold, wave, point */
+  /* Armhaltungen: Ellbogen und Hand, gemessen ab der Schulter (x nach außen, y hoch, z nach vorn). Namen wie in F.CAST (js/figures.js) */
+  const ARM = {
+    down: [[0.075, -0.25, -0.01], [0.085, -0.49, 0.06]],
+    hip: [[0.25, -0.22, -0.05], [0.035, -0.43, 0.12]],
+    hold: [[0.1, -0.25, 0.0], [0.12, -0.26, 0.27]],
+    wave: [[0.24, -0.03, 0.02], [0.37, 0.27, 0.06]],
+    point: [[0.12, -0.13, 0.17], [0.09, -0.02, 0.44]],
+    high: [[0.17, -0.17, 0.03], [0.24, 0.04, 0.24]],
+    low: [[0.11, -0.25, 0.0], [0.15, -0.42, 0.18]],
+    out: [[0.2, -0.17, 0.04], [0.4, -0.14, 0.24]],
+    front: [[0.17, -0.23, 0.05], [-0.14, -0.3, 0.27]],
+    both: [[0.13, -0.25, 0.04], [-0.02, -0.27, 0.29]],
+    chest: [[0.18, -0.21, 0.04], [-0.1, -0.15, 0.24]],
+    cross: [[0.12, -0.22, 0.1], [-0.2, -0.17, 0.25]],
+    back: [[0.17, -0.22, -0.12], [0.02, -0.34, -0.22]],
+    open: [[0.2, -0.18, 0.02], [0.43, -0.12, 0.17]],
+    raise: [[0.23, -0.15, 0.06], [0.27, 0.13, 0.2]],
+    chin: [[0.1, -0.24, 0.14], [-0.1, 0.04, 0.33]],
+    ear: [[0.31, -0.04, 0.04], [0.16, 0.3, 0.05]],
+    brow: [[0.31, 0.02, 0.12], [0.1, 0.42, 0.28]],
+    hat: [[0.34, 0.08, 0.04], [0.2, 0.52, 0.06]]
+  };
+  const L_ARM = { shy: "chest", palm: "open" },
+    R_ARM = { chinp: "chin", palm: "hold", near: "hold" };
+  /* Beine: Drehung links und rechts zur Seite, dann vor und zurück */
+  const STANCE = { wide: [-0.17, 0.17, 0, 0], stride: [-0.07, 0.09, 0.2, -0.24], cross: [-0.03, -0.2, 0.0, -0.16], rest: [-0.02, 0.13, 0, -0.08], up: [-0.05, 0.12, 0.05, -0.3], firm: [-0.08, 0.08, 0, 0], lean: [0.02, -0.16, 0.05, -0.14] };
+  /* Arm: Ursprung = Schulter. s = Seite (−1 links im Bild) */
   const armMesh = (a, x, s, pose, prop) =>
     W.build(k => {
       const fit = FIT[x.fit] ? x.fit : "ringel",
         c = /^#[0-9a-f]{6}$/i.test(x.shirt || "") ? x.shirt : "#ff4f3c",
         skin = F.AV.skin[a.s % 6];
       const sl = fit === "weste" ? CREAM : fit === "ringel" || fit === "overall" ? "#ffffff" : shade(c, 0.07);
-      const [e, h] = { down: [[0.075, -0.25, -0.01], [0.085, -0.49, 0.06]], hip: [[0.25, -0.22, -0.05], [0.035, -0.43, 0.12]], hold: [[0.1, -0.25, 0.0], [0.12, -0.26, 0.27]], wave: [[0.24, -0.03, 0.02], [0.37, 0.27, 0.06]], point: [[0.12, -0.13, 0.17], [0.09, -0.02, 0.44]] }[pose];
+      const [e, h] = ARM[pose];
       const S = p => [p[0] * s, p[1], p[2]],
         w = V.mix(e, h, 0.86);
       const P = [...Array(11)].map((_, i) => {
@@ -666,8 +715,9 @@
       const H = S(h);
       k.ball([0.058, 0.06, 0.058], skin, ...H, { seg: 12 });
       k.ball([0.022, 0.036, 0.022], skin, H[0] - s * 0.045, H[1] + 0.03, H[2] + 0.025, { seg: 8, line: 0.8, rz: s * 0.5 });
-      if (pose === "wave") for (let i = 0; i < 4; i++) k.tube([V.add(H, [s * (-0.03 + i * 0.022), 0.04, 0]), V.add(H, [s * (-0.04 + i * 0.03), 0.105 - Math.abs(i - 1.5) * 0.012, 0])], 0.016, skin, { seg: 7, line: 0.8 });
-      else if (pose === "hold") for (let i = 0; i < 4; i++) k.ball([0.024, 0.017, 0.022], skin, H[0] - s * 0.012, H[1] + 0.036 - i * 0.026, H[2] + 0.052, { seg: 7, line: 0.7 });
+      if (pose === "wave" || pose === "open") for (let i = 0; i < 4; i++) k.tube([V.add(H, [s * (-0.03 + i * 0.022), 0.04, 0]), V.add(H, [s * (-0.04 + i * 0.03), 0.105 - Math.abs(i - 1.5) * 0.012, 0])], 0.016, skin, { seg: 7, line: 0.8 });
+      else if (pose === "raise") k.tube([V.add(H, [-s * 0.032, 0, 0.01]), V.add(H, [-s * 0.05, 0.13, 0.015])], 0.018, skin, { seg: 7, line: 0.8 });
+      else if (prop || pose === "hold") for (let i = 0; i < 4; i++) k.ball([0.024, 0.017, 0.022], skin, H[0] - s * 0.012, H[1] + 0.036 - i * 0.026, H[2] + 0.052, { seg: 7, line: 0.7 });
       else if (pose === "point") k.tube([H, V.add(H, [-s * 0.01, 0.01, 0.12])], 0.019, skin, { seg: 7, line: 0.8 });
       if (prop && PROP[prop]) k.at(tf(...H), k => PROP[prop](k));
     });
@@ -683,11 +733,14 @@
       b = x.b || [1, 1, 1, 0],
       arms = {},
       faces = {};
-    const right = x.prop ? "hold" : key === "ich" ? "down" : "wave";
-    const arm = (s, pose) => arms[s + pose] || (arms[s + pose] = armMesh(a, x, s, pose, s > 0 && pose !== "wave" && pose !== "point" ? x.prop : null));
+    const pick = (map, v, d) => (ARM[map[v] || v] ? map[v] || v : d);
+    const right = x.pose === "cross" ? "cross" : key === "ich" ? "down" : pick(R_ARM, x.armR, x.prop ? "hold" : "down");
+    const legs = STANCE[key === "ich" ? "firm" : x.legs] || [0, 0, 0, 0],
+      sway = ((x.tilt || 0) * PI) / 180; // Gewichtsverlagerung: Körper kippt, Kopf gleicht aus
+    const arm = (s, pose) => arms[s + pose] || (arms[s + pose] = armMesh(a, x, s, pose, s > 0 && !["wave", "point", "down", "cross"].includes(pose) ? x.prop : null));
     const face = m => faces[m] || (faces[m] = faceMesh(a, x, m));
     const N = { body: { mesh: bodyMesh(a, x) }, head: { mesh: headMesh(a, x), bare: 1 }, face: { bare: 1 }, armL: {}, armR: {}, legL: { mesh: legMesh(a, x, -1) }, legR: { mesh: legMesh(a, x, 1) } };
-    const st = { mood: o.mood || "calm", talk: 0, x: 0, y: 0, z: 0, ry: 0, s: o.s || 1, armR: right, armL: { down: "down", hip: "hip" }[x.armL] || "hip", kick: 0, seed: F.hash("p" + key) % 97 };
+    const st = { mood: o.mood || "calm", talk: 0, x: 0, y: 0, z: 0, ry: 0, s: o.s || 1, armR: right, armL: pick(L_ARM, x.armL, "hip"), kick: 0, seed: F.hash("p" + key) % 97 };
     const sc = [b[0], b[1], (b[0] + 1) / 2],
       hk = 1.1 * b[2];
     const P = {
@@ -708,11 +761,11 @@
         const up = M4.mul(root, tf(0, 0, 0, 0, sc)),
           wk = q.walk ? Math.sin(q.walk) : 0;
         const slouch = ((b[3] || 0) * PI) / 180;
-        const chest = M4.mul(up, tf(0, 0.72, 0, wk * 0.06, [1, 1 + br * 0.012, 1 + br * 0.014], slouch * 0.7 + (q.bow || 0), Math.sin(T * 0.8) * 0.012));
+        const chest = M4.mul(up, tf(0, 0.72, 0, wk * 0.06, [1, 1 + br * 0.012, 1 + br * 0.014], slouch * 0.7 + (q.bow || 0), Math.sin(T * 0.8) * 0.012 - sway * 0.45));
         const mid = M4.mul(chest, tf(0, -0.72, 0));
         N.body.m = mid;
-        N.legL.m = M4.mul(up, tf(-0.105, 0.72, 0, 0, 1, wk * 0.55));
-        N.legR.m = M4.mul(up, tf(0.105, 0.72, 0, 0, 1, -wk * 0.55));
+        N.legL.m = M4.mul(up, tf(-0.105, 0.72, 0, 0, 1, q.walk ? wk * 0.55 : legs[2], legs[0]));
+        N.legR.m = M4.mul(up, tf(0.105, 0.72, 0, 0, 1, q.walk ? -wk * 0.55 : legs[3], legs[1]));
         N.armL.mesh = arm(-1, q.armL || st.armL);
         N.armR.mesh = arm(1, q.armR || st.armR);
         const wave = (q.armR || st.armR) === "wave" ? Math.sin(T * 7) * 0.16 : 0;
@@ -722,7 +775,7 @@
         const nk = M4.pt(mid, [0, 1.36, 0.012]),
           talk = st.talk ? Math.sin(T * 9.5) * 0.5 + Math.sin(T * 14.3) * 0.5 : 0;
         const k = st.s * hk;
-        const H = M4.mul(tf(nk[0], nk[1], nk[2], st.ry + (q.turn || 0) + (q.look || 0) + Math.sin(T * 0.6) * 0.05, k, (q.lean || 0) + (q.bow || 0) * 0.7 + (q.nod || 0) + talk * 0.03, Math.sin(T * 0.9) * 0.02 + talk * 0.018), tf(0, 0.285 * (1 - sq), 0, 0, [1 + sq * 0.4, 1 - sq * 0.6, 1 + sq * 0.4]));
+        const H = M4.mul(tf(nk[0], nk[1], nk[2], st.ry + (q.turn || 0) + (q.look || 0) + Math.sin(T * 0.6) * 0.05, k, (q.lean || 0) + (q.bow || 0) * 0.7 + (q.nod || 0) + talk * 0.03, Math.sin(T * 0.9) * 0.02 + talk * 0.018 - sway * 0.8), tf(0, 0.285 * (1 - sq), 0, 0, [1 + sq * 0.4, 1 - sq * 0.6, 1 + sq * 0.4]));
         N.head.m = N.face.m = H;
         const bl = T % 3.7 < 0.13 && st.mood !== "wow";
         N.face.mesh = face(bl ? "blink" : st.talk && talk > 0.05 ? "talk" : st.mood);

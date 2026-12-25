@@ -2073,7 +2073,7 @@
       had = re ? re.h : 0;
     if (re) {
       cfg.queue = re.q;
-      cfg.line = "Du schon wieder? Gut. Ich frage nur, was letztes Mal gefehlt hat.";
+      cfg.line = F.bossAgain(cfg.key) || "Du schon wieder? Gut. Ich frage nur, was letztes Mal gefehlt hat.";
       cfg.label = "Revanche · " + cfg.label.replace(/^Boss-Kampf · /, "");
     }
     const need = Math.ceil(total * 0.8) - had;

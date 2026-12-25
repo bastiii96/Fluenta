@@ -163,7 +163,7 @@ const PATHS = {
         for(const n of F.PICTURES)if(/NaN|undefined/.test(F.picture(n)))return "Bild "+n+": NaN/undefined";
         for(const k in A.pictures)for(const n of A.pictures[k])if(n&&!F.PICTURES.includes(n))return "Bild fehlt: "+n;
         for(const k of Object.keys(F.CAST))for(const m of ["calm","grim","happy","sad","wow","think"])if(/NaN|undefined/.test(F.castFigure(k,m,100)))return "Figur "+k+" "+m+": NaN/undefined";
-        for(const st of F.C.stages){const s=A.stages[st.id];if(!s.mid||s.mid.length!==3||!s.say||s.say.length!==2)return st.id+": mid oder say fehlt";
+        for(const st of F.C.stages){const s=A.stages[st.id];if(!s.mid||s.mid.length!==3||!s.say||s.say.length!==3)return st.id+": mid oder say fehlt";
           let done=0;F.playScene("mid:"+st.id,s.mid,()=>done++);
           for(let i=0;i<6&&!done;i++){const r=document.querySelectorAll(".reply"),b=r[1]||document.querySelector("#scNext");if(!b)return st.id+": Szene ohne Knopf";
             b.click();}
@@ -638,6 +638,7 @@ const PATHS = {
         const r=S.bossRe[st.id];if(!r||r.h!==0||r.n!==total||r.q.length!==total)return "nach Niederlage nichts gemerkt: "+JSON.stringify(r&&[r.h,r.n,r.q.length]);
         r.h=total-5;r.q=r.q.slice(0,5);F.startBoss(st.id);const s=F.session();
         if(s.queue.length!==5||s.boss.need!==Math.ceil(total*.8)-(total-5))out.push("Revanche: "+s.queue.length+" Fragen, "+s.boss.need+" nötig von "+total);
+        const say=F.C.story.stages[st.id].say[2];if(!document.querySelector(".bossintro").textContent.includes(say))out.push("Begrüßung zur Revanche fehlt");
         F.closeSession();r.d=F.addDays(F.today(),-20);F.startBoss(st.id);if(F.session().queue.length!==total)out.push("alte Treffer gelten noch");F.closeSession();
       }finally{const o=JSON.parse(snap);S.boss=o.b;S.bossFail=o.f;S.bossRe=o.r;S.units=o.u;S.err=o.e;S.srs=o.s;S.gems=o.g;S.xp=o.x;S.records=o.re;S.day=o.d;S.time=o.t;S.streak=o.sr;S.badges=o.ba;S.errFixed=o.ef;F.closeSession();F.render()}
       return out.join("; ")||"ok"})()`),

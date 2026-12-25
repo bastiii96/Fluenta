@@ -42,7 +42,7 @@
       }[h] || (() => "")
     )();
   };
-  /* Kopfbedeckungen: 1–5 zum Freischalten (F.HATS), 6–15 nur für Figuren der Story */
+  /* Kopfbedeckungen: 1–5 zum Freischalten (F.HATS), 6–16 nur für Figuren der Story */
   const hatSvg = (n, c) =>
     ({
       1: () => vol("M-46-38C-50-74 50-78 48-38Z", "#2f6fc2", sh("M16-78C34-60 40-48 38-34H60V-78Z"), hi("M-36-44C-32-60-18-68-4-69C-18-60-24-52-26-42Z", 0.4)) + p("M-46-42Q2-54 48-42V-32Q2-44-46-32Z", "#1d4488") + p("M-34-34Q2-46 38-34Q28-22 2-24Q-24-22-34-34Z", "#16305f"),
@@ -56,6 +56,7 @@
       9: () => vol("M-32-44C-34-80 36-80 34-44Z", "#ffd97a", sh("M10-80C24-62 28-50 26-40H46V-80Z", 0.15)) + p("M-33-50Q1-60 35-50V-41Q1-51-33-41Z", c) + vol("M-66-36C-44-52 46-52 68-36C48-28 26-38 1-38C-24-38-46-28-66-36Z", "#ffd97a", sh("M22-52H72V-26H40Z", 0.14)),
       10: () => vol("M-34-40L-38-96Q1-106 40-96L36-40Z", c, sh("M12-104H50V-36H16Z", 0.22), hi("M-28-46L-31-90L-20-93L-18-48Z", 0.3)) + p("M-35-54Q1-62 37-54V-42Q1-50-35-42Z", "#ff5a3c") + p("M-56-38Q1-54 58-38Q54-28 1-36Q-52-28-56-38Z", c),
       11: () => p("M-44-46Q1-62 46-46V-38Q1-52-44-38Z", K) + vol("M-32-62Q1-72 34-62Q40-42 26-38Q10-36 1-44Q-8-36-24-38Q-38-42-32-62Z", "#7fe3f2", "", hi("M-24-60Q-8-65 0-65L-10-46Q-18-42-24-44Z", 0.7), 5),
+      16: () => ln("M-40-14H-46M42-14H48", K, 11) + `<path d="M-33-27Q1-35 35-27Q41-6 27 3Q12 5 1-5Q-10 5-25 3Q-39-6-33-27Z" fill="#7fe3f2" fill-opacity=".34"/>` + p("M-33-27Q1-35 35-27Q41-6 27 3Q12 5 1-5Q-10 5-25 3Q-39-6-33-27Z", "none", K, 9) + p("M-33-27Q1-35 35-27Q41-6 27 3Q12 5 1-5Q-10 5-25 3Q-39-6-33-27Z", "none", "#ffb01e", 4.4) + ln("M12 20Q40 24 52 44", K, 9) + ln("M12 20Q40 24 52 44", "#4a5570", 4.6) + vol("M-13 12H15Q19 20 15 28H-13Q-17 20-13 12Z", "#4a5570", hi("M-9 15H11V18H-9Z", 0.4)) + p(el(1, 20, 4.5), "#ffb01e", K, 1.8), // Taucherbrille und Atemregler
       12: () => [[-38, -40, "#ff7ab0"], [-24, -52, "#ffd12e"], [-6, -59, "#fff"], [13, -59, "#ff7ab0"], [30, -51, "#ffd12e"], [42, -39, "#fff"]].map(([x, y, f]) => p(el(x, y - 7, 5) + el(x + 7, y - 1, 5) + el(x + 4, y + 7, 5) + el(x - 4, y + 7, 5) + el(x - 7, y - 1, 5), f, K, 2) + p(el(x, y, 3.6), "#ff9a1e", K, 1.6)).join(""),
       13: () => ln("M-44-14C-52-88 54-88 46-14", K, 13) + ln("M-44-14C-52-88 54-88 46-14", "#ff5a3c", 6.5) + vol("M-54-28Q-38-32-38-14Q-38 4-54 0Q-60-14-54-28Z", "#33415f") + vol("M56-28Q40-32 40-14Q40 4 56 0Q62-14 56-28Z", "#33415f"),
       14: () => p("M-56 34C-66-40-44-88 1-88C46-88 68-40 58 34C50 10 48-6 44-22C36-54-34-54-42-22C-46-6-48 10-56 34Z", c) + hi("M-44-34C-38-62-20-76-4-79C-22-66-32-52-36-34Z", 0.25),
@@ -236,7 +237,14 @@
     up: [-47, 6, "open", 1],
     cross: [16, 66, "rest", -1, 1],
     back: [-14, 90, "", -1],
-    chest: [6, 56, "rest", -1, 1]
+    chest: [6, 56, "rest", -1, 1],
+    both: [24, 76, "rest", -1, 1], // zweite Hand am Gegenstand
+    front: [-1, 74, "fist", -1, 1], // beide Hände auf dem Stock vor dem Bauch
+    brow: [-20, -7, "rest", 1, 1], // Hand über den Augen
+    ear: [-23, 4, "open", 1],
+    hat: [-25, -14, "rest", 1, 1],
+    open: [-55, 52, "open", -1], // einladend zur Seite
+    raise: [-54, 6, "point", 1] // Zeigefinger hoch
   };
   const ARM_R = {
     hold: [47, 70, "fist", -1],
@@ -250,17 +258,27 @@
     chin: [10, 34, "fist", 1, 1],
     point: [57, 40, "point", -1],
     cross: [-13, 63, "rest", 1, 1],
-    stick: [44, 72, "fist", -1]
+    stick: [44, 72, "fist", -1],
+    near: [35, 74, "rest", -1],
+    front: [4, 73, "fist", 1, 1],
+    out: [58, 44, "fist", -1],
+    chinp: [22, 46, "fist", 1, 1]
   };
   const LIFT = 10; // Rumpf sitzt höher als gezeichnet: erwachsene Beinlänge
-  /* Beine: Hüftversatz, linker Fuß, rechter Fuß */
+  /* Beine: Hüftversatz, linker Fuß, rechter Fuß; dazu je Bein [Fußhöhe, Knie nach außen] und Zehenrichtung */
   const LEGS = {
     easy: [-2, -14, 17],
     firm: [0, -19, 21],
     lean: [-5, -10, 20],
     step: [3, -26, 14],
-    shy: [2, -9, 13]
+    shy: [2, -9, 13],
+    wide: [0, -27, 29, [0, 4], [0, 4]],
+    stride: [-3, -27, 24, [0, -4], [0, 7]],
+    cross: [-5, -4, -15, [0, 0], [0, 5], -1, -1],
+    rest: [4, -19, 7, [0, 5], [0, 0]],
+    up: [-3, -14, 25, [0, 0], [31, 12]] // rechter Fuß auf einer Kiste, nur mit Hose
   };
+  const crate = x => at(x, 163, 1, vol("M-19-29H21V1H-19Z", "#c78a4a", sh("M8-30H22V2H8Z", 0.2) + ln("M-19-19H21M-19-9H21", "#7a4a22", 2) + ln("M-13-29V1M15-29V1", "#7a4a22", 2.6), hi("M-17-27H19V-24H-17Z", 0.35), 2.8));
   const BOOTS = ["#7a3f18", "#4a3428", "#33415f", "#8a4a20", "#5a2b12"];
   const PANTS = { ringel: "#6b4a2c", hemd: "#2f4a78", weste: "#4a3a5a", mantel: "#3a4560" };
   const boot = (x, y, dir, c, tall) =>
@@ -369,6 +387,10 @@
     tea: () => ln("M18-14Q38-14 33 4Q28 14 16 6", K, 8) + ln("M18-14Q38-14 33 4Q28 14 16 6", "#ff5a7a", 3.6) + p("M-18-8L-34-22L-36-13L-20 6Z", "#ff5a7a") + vol("M-22-2Q-22-24 0-24Q22-24 22-2Q22 14 0 14Q-22 14-22-2Z", "#ff5a7a", sh("M6-26V18H26V-26Z", 0.18) + `<path d="M-24-8Q0 0 24-8V0Q0 8-24 0Z" fill="#fff"/>`, hi("M-16-4Q-16-18-4-20Q-11-12-11-2Z", 0.6)) + p("M-12-22Q0-34 12-22Z", "#ffd12e") + p(el(0, -32, 4), "#ffd12e", K, 2.2),
     glass: () => `<g transform="rotate(-38)">${vol("M-10-8H18V8H-10Z", "#8a4a20", sh("M-10 1H18V9H-10Z"))}${vol("M18-10H40V10H18Z", "url(#gGold)", sh("M18 2H40V12H18Z"))}${p("M40-13H47V13H40Z", "#ffd12e")}</g>`,
     lamp: () => ln("M0 0V10M-9 18Q0 2 9 18", K, 3.4) + vol("M-13 18H13L16 48H-16Z", "#fff3a0", `<path d="M0 26C7 34 6 44 0 45C-6 44-7 36 0 26Z" fill="#ff8a1e"/>`) + p("M-15 14H15V20H-15ZM-18 46H18V53H-18Z", "#33415f"),
+    torch: () => `<g transform="rotate(12)">${vol("M-12-7H14V7H-12Z", "#ffd12e", sh("M-14 1H16V9H-14Z"))}${vol("M14-11H24Q27 0 24 11H14Z", "#33415f", sh("M14 2H28V13H14Z"))}${p("M25-9Q31 0 25 9Z", "#eafffb", K, 2)}</g>`,
+    oil: () => vol("M-15-4Q-15-14 0-15Q15-14 15-4L17 16H-17Z", "url(#gGold)", sh("M4-17V18H20V-17Z", 0.18), hi("M-11-3Q-10-10-4-11L-8 12H-13Z", 0.5)) + ln("M13 6Q26 4 34-20", K, 6.5) + ln("M13 6Q26 4 34-20", "#e8b83a", 3) + ln("M-9-14Q0-32 9-14", K, 3.4),
+    scroll: () => vol("M-17-30H17V62Q19 74 8 72Q4 66 8 62H-12Q-17 62-17 56Z", "#fff6e2", sh("M8-32V66H20V-32Z", 0.12)) + ln("M-10-18H10M-10-9H7M-10 0H10M-10 9H4M-10 18H10M-10 27H8M-10 36H10", "#8a6a50", 2.4) + p(el(5, 49, 6), "#ff4f3c", K, 2) + p("M-21-36H21V-28H-21Z", "#c97b3c", K, 2.4),
+    openbook: () => vol("M0-8Q-14-20-32-13V13Q-14 6 0 16Q14 6 32 13V-13Q14-20 0-8Z", "#fff6e2", sh("M0-8Q14-20 32-13V13Q14 6 0 16Z", 0.12)) + ln("M0-8V16", K, 2.2) + ln("M-26-6Q-15-10-6-4M-26 1Q-15-3-6 3M6-4Q15-10 26-6M6 3Q15-3 26 1", "#8a6a50", 2) + p("M-34-13V17Q-14 10 0 20Q14 10 34 17V-13", "none", "#c8302a", 3.4),
     keys: () => p("M-9 4a10 10 0 1 0 18 0a10 10 0 1 0-18 0Z", "none", "#5a5570", 4) + [[-8, 14, 20], [2, 18, 0], [10, 13, -24]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})">${p("M-4 0a4 4 0 1 1 8 0a4 4 0 0 1-2 3V18H4V22H-2V3A4 4 0 0 1-4 0Z", "#ffd12e", K, 2)}</g>`).join(""),
     coins: () => vol("M-10-14Q-22 4-14 16Q0 22 14 16Q22 4 10-14Q0-10-10-14Z", "#c4743a", sh("M4-16V24H22V-16Z")) + p("M-14-20Q0-14 14-20L9-12Q0-8-9-12Z", "#e39a58") + `<circle cx="0" cy="4" r="7" fill="#ffd12e" stroke="${K}" stroke-width="2.200"/>` + ln("M0 0v8", K, 2),
     oar: () => ln("M4 74L-4-62", K, 9) + ln("M4 74L-4-62", "#c97b3c", 4.6) + vol("M-13-64Q-16-98-6-104Q6-98 5-64Q-4-58-13-64Z", "#ff5a3c", sh("M-3-106V-58H10V-106Z")),
@@ -394,7 +416,8 @@
   /* Wie ein Gegenstand gehalten wird: Armhaltung, Versatz [x, y, Spiegelung], Hand davor (1) oder dahinter (0) */
   const GRIP = {
     tea: ["hold", 27, 6, -1, 1], glass: ["hold", 0, 0, 1, 1], lamp: ["high", 0, 4, 1, 1], keys: ["low", 0, 5, 1, 1], coins: ["palm", 7, -16, 1, 1], oar: ["stick", 0, 0, 1, 1], staff: ["stick", 0, 0, 1, 1], cane: ["low", 0, 2, 1, 1],
-    book: ["hold", 6, -6, 1, 0], paper: ["hold", 6, -4, 1, 0], quill: ["hold", 2, -2, 1, 1], wrench: ["hold", 2, 0, 1, 1], mic: ["high", 0, -4, 1, 1], radio: ["hold", 0, -6, 1, 1], honey: ["palm", 9, -17, 1, 1], apple: ["palm", 10, -13, 1, 1], flower: ["hold", 2, -4, 1, 1], vane: ["stick", 0, -4, 1, 1], gavel: ["high", 0, 0, 1, 1], map: ["hold", 10, -4, 1, 0], fish: ["stick", 0, 0, 1, 1]
+    book: ["hold", 6, -6, 1, 0], paper: ["hold", 6, -4, 1, 0], quill: ["hold", 2, -2, 1, 1], wrench: ["hold", 2, 0, 1, 1], mic: ["high", 0, -4, 1, 1], radio: ["hold", 0, -6, 1, 1], honey: ["palm", 9, -17, 1, 1], apple: ["palm", 10, -13, 1, 1], flower: ["hold", 2, -4, 1, 1], vane: ["stick", 0, -4, 1, 1], gavel: ["high", 0, 0, 1, 1], map: ["hold", 10, -4, 1, 0], fish: ["stick", 0, 0, 1, 1],
+    torch: ["hold", 4, 0, 1, 1], oil: ["low", 2, 14, 1, 1], scroll: ["high", 0, 6, 1, 1], openbook: ["near", -6, -8, 1, 0]
   };
   const MOOD = {
     // ohne Gegenstand: Haltung folgt der Stimmung
@@ -436,17 +459,18 @@
       bc = x.boots || BOOTS[F.hash(fit + c + a.hc) % BOOTS.length];
     const hipY = Y(97 - LIFT),
       fw = 0.5 + bw * 0.5;
-    const leg = (hx, fx, side) => {
-      const foot = [fx * fw * (wear.bare ? 0.72 : 1), 156],
-        kn = [(hx + foot[0]) / 2 + side * 2.5, (hipY + 156) / 2 - 2];
+    const leg = (hx, fx, side, o, dir) => {
+      const dy = (o && o[0]) || 0,
+        foot = [fx * fw * (wear.bare ? 0.72 : 1), 156 - dy],
+        kn = [(hx + foot[0]) / 2 + side * (2.5 + ((o && o[1]) || 0)), (hipY + 156) / 2 - 2 - dy * 0.85];
       const r = wear.bare ? [7, 6.5, 5.5] : [m.h * 0.56, m.h * 0.45, m.h * 0.4 + 0.8];
-      return limb([hx, hipY], kn, [foot[0], 146], r, wear.bare ? F.shade(pants === "#3a4560" ? "#4a3a5a" : pants, 0) : pants, { fold: !wear.bare }) + boot(foot[0], 161, side, bc, !wear.bare && F.hash(c + fit) % 2);
+      return limb([hx, hipY], kn, [foot[0], 146 - dy], r, wear.bare ? F.shade(pants === "#3a4560" ? "#4a3a5a" : pants, 0) : pants, { fold: !wear.bare }) + boot(foot[0], 161 - dy, dir || side, bc, !wear.bare && F.hash(c + fit) % 2);
     };
-    const legs = wear.long ? boot(-11, 161, -1, bc) + boot(13, 161, 1, bc) : leg(-m.h * 0.48, lg[1], -1) + leg(m.h * 0.48 + 2, lg[2], 1);
+    const legs = wear.long ? boot(-11, 161, -1, bc) + boot(13, 161, 1, bc) : leg(-m.h * 0.48, lg[1], -1, lg[3], lg[5]) + (lg === LEGS.up ? crate(lg[2] * fw + 4) : "") + leg(m.h * 0.48 + 2, lg[2], 1, lg[4], lg[6]);
     /* Arme */
     const arm = (def, side) => {
       const s = [side < 0 ? -m.s + 5 : m.s - 3, 39];
-      const tx = side * def[0] > 0 ? (Math.abs(def[0]) > 30 ? def[0] * k : side * Math.max(Math.abs(def[0]), m.w + m.b + 2)) : def[0];
+      const tx = side * def[0] > 0 && !def[4] ? (Math.abs(def[0]) > 30 ? def[0] * k : side * Math.max(Math.abs(def[0]), m.w + m.b + 2)) : def[0];
       const { e, h } = joint(s, [tx, def[1]], 28, 26, def[3]);
       const wide = wear.cut === "w",
         r = fem ? [8.6, 7.2, 6.2] : [10, 8.4, 7.2],
@@ -478,10 +502,11 @@
     const cape = x.cape ? skirt(m.s - 2, m.s + 15, 32, 144, x.cape) : "";
     const neck = vol("M-8 14H10V31Q1 38-8 31Z", P.skin, sh("M-14 12H16V27Q1 34-14 25Z", 0.28));
     const scarf = x.scarf ? p("M10 34L23 56L13 60L3 38Z", x.scarf) + vol("M-13 23Q1 36 15 23L16 32Q1 46-14 32Z", x.scarf, sh("M4 22H20V44H2Z", 0.16)) : "";
+    const tank = x.tank ? vol("M-15 30Q-15 20-6 20Q3 20 3 30V84H-15Z", "#ffb01e", sh("M-5 18V86H5V18Z", 0.2), hi("M-12 30V78H-9V28Z", 0.5)) + p("M-10 12H-2V21H-10Z", "#b9c4d6", K, 2.2) : "";
     const T = gg => `<g transform="${bodyT}">${gg}</g>`;
     const armFrontL = al[4],
       armFrontR = ar[4];
-    return `<ellipse cx="4" cy="163" rx="${f1(40 * (0.4 + bw * 0.6))}" ry="7" fill="#2a1a30" opacity=".28"/><g transform="rotate(${lean} 0 164)">${T(cape + head(P.back) + (armFrontL ? "" : A.o + A.hnd))}${legs}${T((wear.skirt || "") + neck + wear.top + scarf + (x.pet ? at(f1(-m.s + 25), 2, 0.92, parrot()) : "") + head(P.head) + (armFrontL ? A.o + A.hnd : "") + (g && !g[4] ? R.o + R.hnd + pr + handThumb(R.h, P.skin) : R.o + pr + R.hnd))}</g>`;
+    return `<ellipse cx="4" cy="163" rx="${f1(40 * (0.4 + bw * 0.6))}" ry="7" fill="#2a1a30" opacity=".28"/><g transform="rotate(${lean} 0 164)">${T(cape + (tank && at(f1(-m.s + 2), 4, 1, tank)) + head(P.back) + (armFrontL ? "" : A.o + A.hnd))}${legs}${T((wear.skirt || "") + neck + wear.top + scarf + (x.pet ? at(f1(-m.s + 25), 2, 0.92, parrot()) : "") + head(P.head) + (armFrontL ? A.o + A.hnd : "") + (g && !g[4] ? R.o + R.hnd + pr + handThumb(R.h, P.skin) : R.o + pr + R.hnd))}</g>`;
   };
   const handThumb = (h, skin) => `<g transform="translate(${f1(h[0])} ${f1(h[1])})">${p("M-6 5Q-6-2 1-4Q8-5 8-1Q7 2 2 3Q1 8-3 9Z", skin, K, 2.2)}</g>`;
   F.figure = (a, x = {}, h = 160) =>
@@ -506,45 +531,45 @@
      Aussehen je Boss und Figur: av = Gesicht, b = Statur, look = Zug um den Mund, armL/armR = Arme, jaw = Kiefer, nose = Nase, legs = Stand, übrige Felder wie F.figureG */
   const A = (s, h, hc, g = 0, b = 0, e = 0) => ({ s, h, hc, g, b, e });
   F.CAST = {
-    "A1.1": { av: A(1, 0, 4, 0, 2, 1), b: [1.12, 0.98, 1, 0], look: "smirk", armL: "down", hat: 1, fit: "mantel", shirt: "#2f6fc2", prop: "keys", legs: "firm" },
-    "A1.2": { av: A(4, 2, 5), b: [1.16, 0.9, 1.02, 0], armL: "hip", old: 1, lash: 1, hat: 6, hatC: "#ff9a1e", fit: "schuerze", shirt: "#18a79b", prop: "tea", earring: 1, nose: 3, jaw: 3 },
-    "A1.3": { av: A(2, 1, 0, 0, 3), b: [0.92, 1.06, 0.96, 0], look: "smirk", armL: "hip", hat: 9, hatC: "#e8372c", fit: "weste", shirt: "#8f4fc9", prop: "coins", nose: 2 },
-    "A1.4": { av: A(0, 4, 6, 1, 0, 1), b: [0.92, 0.88, 1, 4], look: "flat", old: 1, lash: 1, fit: "kleid", shirt: "#e8372c", prop: "lamp", scarf: "#ffc524", nose: 1, legs: "shy", armR: "high" },
-    "A1.5": { av: A(1, 9, 3, 0, 1, 1), b: [1.1, 1.08, 0.94, 0], armL: "down", hat: 8, hatC: "#2fa84f", fit: "ringel", shirt: "#2f6fc2", prop: "oar", pants: "#8a5a2c", nose: 0, legs: "lean" },
-    "A1.6": { av: A(3, 6, 0), b: [0.94, 1.06, 0.94, 0], look: "flat", armL: "down", lash: 1, hat: 3, fit: "mantel", shirt: "#1d3a72", prop: "map", nose: 0, legs: "firm" },
-    "A2.1": { av: A(0, 6, 3, 2, 0, 2), b: [0.92, 1, 0.96, 0], look: "smirk", armL: "hip", lash: 1, hat: 4, fit: "weste", shirt: "#6a8f3a", prop: "glass", pet: 1, nose: 1 },
-    "A2.2": { av: A(1, 8, 2, 0, 2), b: [1.2, 1, 0.98, 0], armL: "hip", hat: 9, hatC: "#2fa84f", fit: "overall", shirt: "#2f6fc2", prop: "apple", nose: 3 },
-    "A2.3": { av: A(3, 5, 0), b: [1.02, 0.96, 0.98, 0], look: "smirk", armL: "hip", lash: 1, hat: 6, hatC: "#25b7ff", fit: "kleid", shirt: "#8f4fc9", prop: "coins", earring: 1, nose: 0, jaw: 3 },
-    "A2.4": { av: A(0, 7, 6, 0, 3), b: [1.06, 0.88, 1.02, 4], look: "flat", armL: "down", old: 1, hat: 8, hatC: "#fff6e2", fit: "overall", shirt: "#c98a40", prop: "vane", nose: 2, jaw: 3 },
-    "A2.5": { av: A(1, 3, 4), b: [0.92, 1.04, 0.95, 0], armL: "down", lash: 1, hat: 9, hatC: "#ffb01e", fit: "schuerze", shirt: "#f2a900", prop: "honey", nose: 1 },
-    "A2.6": { av: A(2, 1, 5, 1, 2), b: [0.9, 1.08, 0.96, 3], look: "flat", old: 1, fit: "weste", shirt: "#7a3fb0", prop: "lamp", scarf: "#ff5a3c", nose: 2, jaw: 2, legs: "shy" },
-    "B1.1": { av: A(1, 7, 5, 0, 2, 1), b: [1.1, 0.96, 1, 3], look: "frown", armL: "down", old: 1, hat: 2, fit: "mantel", shirt: "#ffb01e", prop: "vane", nose: 3 },
-    "B1.2": { av: A(2, 5, 1), b: [0.94, 1.06, 0.94, 0], look: "flat", armL: "hip", lash: 1, hat: 3, fit: "mantel", shirt: "#16827a", prop: "paper", nose: 2 },
-    "B1.3": { av: A(0, 0, 1, 0, 2), b: [1.24, 1.04, 0.94, 0], look: "frown", armL: "hip", hat: 15, fit: "overall", shirt: "#e8372c", prop: "wrench", nose: 3, legs: "firm" },
-    "B1.4": { av: A(3, 3, 4), b: [0.96, 1.1, 0.92, 0], look: "smirk", armL: "down", lash: 1, hat: 11, fit: "hemd", shirt: "#1b6f8f", prop: "lamp", pants: "#13506a", nose: 3, legs: "lean" },
-    "B1.5": { av: A(1, 1, 4, 1, 1), b: [0.92, 0.96, 1, 0], armL: "down", hat: 13, fit: "ringel", shirt: "#2fa84f", prop: "radio", nose: 1, jaw: 0 },
-    "B1.6": { av: A(0, 6, 6, 0, 0, 1), b: [0.98, 1.08, 0.92, 0], look: "frown", armL: "down", old: 1, lash: 1, hat: 7, hatC: "#1d3a72", fit: "mantel", shirt: "#1d3a72", prop: "glass", nose: 2, legs: "firm" },
-    "B2.1": { av: A(4, 4, 0), b: [0.88, 1.12, 0.9, 0], look: "flat", armL: "hip", lash: 1, fit: "mantel", shirt: "#b3264a", prop: "paper", earring: 1, nose: 0, legs: "lean" },
-    "B2.2": { av: A(1, 7, 5, 0, 3), b: [1.2, 0.98, 0.98, 0], look: "frown", armL: "down", old: 1, fit: "robe", shirt: "#8a1f3c", prop: "gavel", nose: 3, jaw: 3 },
-    "B2.3": { av: A(2, 5, 0, 2), b: [1.04, 0.98, 0.96, 0], look: "smirk", armL: "hip", lash: 1, hat: 15, fit: "overall", shirt: "#ff8a1e", prop: "wrench", nose: 1, jaw: 1 },
-    "B2.4": { av: A(5, 0, 0, 2, 3), b: [0.94, 1.12, 0.9, 0], look: "smirk", armL: "down", fit: "weste", shirt: "#33415f", prop: "quill", nose: 3, jaw: 2 },
-    "B2.5": { av: A(0, 3, 0, 1, 0, 1), b: [0.86, 1.1, 0.92, 0], look: "flat", armL: "down", lash: 1, fit: "robe", shirt: "#2b3a8f", prop: "glass", nose: 2 },
-    "B2.6": { av: A(1, 1, 5, 2), b: [0.88, 1.08, 0.92, 2], look: "frown", armL: "down", old: 1, hat: 10, hatC: "#33415f", fit: "mantel", shirt: "#33415f", prop: "book", nose: 2, jaw: 2, legs: "shy" },
-    "C1.1": { av: A(0, 0, 5, 0, 2, 1), b: [0.92, 1.08, 0.95, 5], look: "flat", armL: "down", old: 1, hat: 14, hatC: "#6a74a8", fit: "robe", shirt: "#6a74a8", prop: "lamp", nose: 2 },
-    "C1.2": { av: A(4, 3, 0), b: [0.94, 1.1, 0.9, 0], armL: "hip", lash: 1, hat: 12, fit: "kleid", shirt: "#d6348a", prop: "mic", earring: 1, nose: 3 },
-    "C1.3": { av: A(1, 7, 6, 1, 2), b: [1.16, 0.94, 1, 3], look: "flat", armL: "down", old: 1, fit: "robe", shirt: "#6b3f1e", prop: "book", nose: 3, jaw: 3 },
-    "C1.4": { av: A(3, 2, 4), b: [1.02, 1, 0.95, 0], look: "smirk", armL: "hip", lash: 1, hat: 12, fit: "schuerze", shirt: "#2fa84f", prop: "flower", nose: 3, jaw: 3 },
-    "C1.5": { av: A(5, 8, 5, 0, 2), b: [1.12, 1.12, 0.9, 0], look: "frown", armL: "down", old: 1, hat: 3, fit: "mantel", shirt: "#4a4470", prop: "lamp", nose: 3, legs: "firm" },
-    "C1.6": { av: A(2, 4, 6), b: [0.86, 1, 0.96, 4], look: "smirk", armL: "down", old: 1, lash: 1, fit: "robe", shirt: "#16827a", prop: "staff", earring: 1, nose: 2 },
-    "end:A1": { av: A(1, 7, 5, 0, 3, 1), b: [1.32, 0.94, 1.02, -2], look: "smirk", armL: "hip", old: 1, hat: 3, fit: "mantel", shirt: "#c8302a", prop: "cane", pet: 1, nose: 3, jaw: 3 },
-    "end:A2": { av: A(0, 5, 0, 2), b: [0.8, 1.2, 0.86, 0], look: "flat", armL: "down", lash: 1, hat: 10, hatC: "#4a4458", fit: "mantel", shirt: "#4a4458", prop: "paper", scarf: "#8f4fc9", nose: 2, legs: "shy" },
-    "end:B1": { av: A(2, 3, 0, 0, 2), b: [1.36, 1.16, 0.92, 0], look: "frown", armL: "hip", hat: 7, hatC: "#5a1f2c", fit: "mantel", shirt: "#8a1f2c", prop: "glass", pet: 1, nose: 2, legs: "firm" },
-    "end:B2": { av: A(0, 2, 6, 1, 3), b: [0.82, 1.1, 0.94, 6], look: "smirk", armL: "down", old: 1, hat: 10, hatC: "#1f5a4a", fit: "mantel", shirt: "#1f5a4a", prop: "book", nose: 2, jaw: 2 },
-    "end:C1": { av: A(0, 5, 5), b: [0.86, 1.2, 0.84, 0], look: "smirk", armL: "down", old: 1, lash: 1, fit: "mantel", shirt: "#2a2440", prop: "cane", cape: "#8f1f5a", scarf: "#ff4f8a", earring: 1, nose: 2, legs: "lean" },
-    tomas: { av: A(2, 7, 6, 0, 2, 1), b: [1.12, 0.94, 1.02, 4], look: "smirk", armL: "down", old: 1, hat: 1, fit: "ringel", shirt: "#2f6fc2", prop: "staff", pants: "#6b4a2c", nose: 3, legs: "lean" },
-    marlen: { av: A(1, 6, 4, 1, 0, 2), b: [0.9, 1.08, 0.92, 0], look: "smirk", armL: "hip", lash: 1, hat: 4, fit: "weste", shirt: "#18a79b", prop: "map", nose: 0, legs: "lean" },
-    crane: { av: A(0, 5, 5), b: [0.86, 1.2, 0.84, 0], look: "smirk", armL: "down", old: 1, lash: 1, fit: "mantel", shirt: "#2a2440", prop: "cane", cape: "#8f1f5a", scarf: "#ff4f8a", earring: 1, nose: 2, legs: "lean" },
-    bo: { av: A(4, 2, 0, 1), b: [0.98, 0.98, 0.96, 0], armL: "down", lash: 1, hat: 13, fit: "hemd", shirt: "#ff9a1e", prop: "radio", nose: 3, jaw: 0 }
+    "A1.1": { av: A(1, 0, 4, 0, 2, 1), b: [1.12, 0.98, 1, 0], look: "smirk", hat: 1, fit: "mantel", shirt: "#2f6fc2", prop: "keys", armL: "hip", armR: "high", legs: "wide", tilt: -4 },
+    "A1.2": { av: A(4, 2, 5), b: [1.16, 0.9, 1.02, 0], old: 1, lash: 1, hat: 6, hatC: "#ff9a1e", fit: "schuerze", shirt: "#18a79b", prop: "tea", earring: 1, nose: 3, jaw: 3, armL: "hip", legs: "rest", tilt: -6 },
+    "A1.3": { av: A(2, 1, 0, 0, 3), b: [0.92, 1.06, 0.96, 0], look: "smirk", hat: 9, hatC: "#e8372c", fit: "weste", shirt: "#8f4fc9", prop: "coins", nose: 2, armL: "open", legs: "stride", pet: 1, tilt: 5 },
+    "A1.4": { av: A(0, 4, 6, 1, 0, 1), b: [0.92, 0.88, 1, 4], look: "flat", old: 1, lash: 1, fit: "kleid", shirt: "#e8372c", prop: "lamp", scarf: "#ffc524", nose: 1, legs: "shy", armR: "high", armL: "chest" },
+    "A1.5": { av: A(1, 9, 3, 0, 1, 1), b: [1.1, 1.08, 0.94, 0], hat: 8, hatC: "#2fa84f", fit: "ringel", shirt: "#2f6fc2", prop: "oar", pants: "#8a5a2c", nose: 0, armL: "hip", legs: "cross", tilt: -5 },
+    "A1.6": { av: A(3, 6, 0), b: [0.94, 1.06, 0.94, 0], look: "flat", lash: 1, hat: 3, fit: "mantel", shirt: "#1d3a72", prop: "map", nose: 0, armL: "both", legs: "firm", tilt: 4 },
+    "A2.1": { av: A(0, 6, 3, 2, 0, 2), b: [0.92, 1, 0.96, 0], look: "smirk", lash: 1, hat: 4, fit: "weste", shirt: "#6a8f3a", prop: "glass", nose: 1, armL: "brow", legs: "up", tilt: -3 },
+    "A2.2": { av: A(1, 8, 2, 0, 2), b: [1.2, 1, 0.98, 0], hat: 9, hatC: "#2fa84f", fit: "overall", shirt: "#2f6fc2", prop: "apple", nose: 3, armL: "hip", armR: "palm", legs: "wide" },
+    "A2.3": { av: A(3, 5, 0), b: [1.02, 0.96, 0.98, 0], look: "smirk", lash: 1, hat: 6, hatC: "#25b7ff", fit: "kleid", shirt: "#8f4fc9", prop: "coins", earring: 1, nose: 0, jaw: 3, armL: "chest", legs: "cross", tilt: 6 },
+    "A2.4": { av: A(0, 7, 6, 0, 3), b: [1.06, 0.88, 1.02, 4], look: "flat", old: 1, hat: 8, hatC: "#fff6e2", fit: "overall", shirt: "#c98a40", prop: "vane", nose: 2, jaw: 3, armL: "hat", legs: "stride" },
+    "A2.5": { av: A(1, 3, 4), b: [0.92, 1.04, 0.95, 0], lash: 1, hat: 9, hatC: "#ffb01e", fit: "schuerze", shirt: "#f2a900", prop: "honey", nose: 1, armL: "both", legs: "rest", tilt: -6 },
+    "A2.6": { av: A(2, 1, 5, 1, 2), b: [0.9, 1.08, 0.96, 3], look: "flat", old: 1, fit: "weste", shirt: "#7a3fb0", prop: "lamp", scarf: "#ff5a3c", nose: 2, jaw: 2, legs: "shy", armL: "back", tilt: 5 },
+    "B1.1": { av: A(1, 7, 5, 0, 2, 1), b: [1.1, 0.96, 1, 3], look: "frown", old: 1, hat: 2, fit: "mantel", shirt: "#ffb01e", prop: "vane", nose: 3, armL: "raise", legs: "stride" },
+    "B1.2": { av: A(2, 5, 1), b: [0.94, 1.06, 0.94, 0], look: "flat", lash: 1, hat: 3, fit: "mantel", shirt: "#16827a", prop: "paper", nose: 2, armL: "both", legs: "rest", tilt: 5 },
+    "B1.3": { av: A(0, 0, 1, 0, 2), b: [1.24, 1.04, 0.94, 0], look: "frown", hat: 15, fit: "overall", shirt: "#e8372c", nose: 3, armL: "cross", pose: "cross", legs: "wide", tilt: 3 },
+    "B1.4": { av: A(3, 3, 4), b: [0.96, 1.1, 0.92, 0], look: "smirk", lash: 1, hat: 11, fit: "hemd", shirt: "#1b6f8f", pants: "#13506a", nose: 3, armL: "hip", prop: "torch", tank: 1, legs: "stride" },
+    "B1.5": { av: A(1, 1, 4, 1, 1), b: [0.92, 0.96, 1, 0], hat: 13, fit: "ringel", shirt: "#2fa84f", prop: "radio", nose: 1, jaw: 0, armL: "ear", legs: "rest", tilt: -6 },
+    "B1.6": { av: A(0, 6, 6, 0, 0, 1), b: [0.98, 1.08, 0.92, 0], look: "frown", old: 1, lash: 1, hat: 7, hatC: "#1d3a72", fit: "mantel", shirt: "#1d3a72", prop: "glass", nose: 2, armL: "back", legs: "up" },
+    "B2.1": { av: A(4, 4, 0), b: [0.88, 1.12, 0.9, 0], look: "flat", lash: 1, fit: "mantel", shirt: "#b3264a", prop: "paper", earring: 1, nose: 0, armL: "hip", legs: "cross", tilt: -5 },
+    "B2.2": { av: A(1, 7, 5, 0, 3), b: [1.2, 0.98, 0.98, 0], look: "frown", old: 1, fit: "robe", shirt: "#8a1f3c", prop: "gavel", nose: 3, jaw: 3, armL: "chest" },
+    "B2.3": { av: A(2, 5, 0, 2), b: [1.04, 0.98, 0.96, 0], look: "smirk", lash: 1, hat: 15, fit: "overall", shirt: "#ff8a1e", prop: "wrench", nose: 1, jaw: 1, armL: "hip", legs: "up", tilt: -4 },
+    "B2.4": { av: A(5, 0, 0, 2, 3), b: [0.94, 1.12, 0.9, 0], look: "smirk", fit: "weste", shirt: "#33415f", prop: "quill", nose: 3, jaw: 2, armL: "cross", armR: "chinp", legs: "lean", tilt: 7 },
+    "B2.5": { av: A(0, 3, 0, 1, 0, 1), b: [0.86, 1.1, 0.92, 0], look: "flat", lash: 1, fit: "robe", shirt: "#2b3a8f", prop: "glass", nose: 2, armL: "raise", tilt: -6 },
+    "B2.6": { av: A(1, 1, 5, 2), b: [0.88, 1.08, 0.92, 2], look: "frown", old: 1, hat: 10, hatC: "#33415f", fit: "mantel", shirt: "#33415f", prop: "book", nose: 2, jaw: 2, legs: "shy", armL: "both", tilt: 4 },
+    "C1.1": { av: A(0, 0, 5, 0, 2, 1), b: [0.92, 1.08, 0.95, 5], look: "flat", old: 1, hat: 14, hatC: "#6a74a8", fit: "robe", shirt: "#6a74a8", nose: 2, armL: "down", prop: "oar", tilt: 4 },
+    "C1.2": { av: A(4, 3, 0), b: [0.94, 1.1, 0.9, 0], lash: 1, hat: 12, fit: "kleid", shirt: "#d6348a", prop: "mic", earring: 1, nose: 3, armL: "open", legs: "stride", tilt: -7 },
+    "C1.3": { av: A(1, 7, 6, 1, 2), b: [1.16, 0.94, 1, 3], look: "flat", old: 1, fit: "robe", shirt: "#6b3f1e", nose: 3, jaw: 3, armL: "raise", prop: "openbook", tilt: 6 },
+    "C1.4": { av: A(3, 2, 4), b: [1.02, 1, 0.95, 0], look: "smirk", lash: 1, hat: 12, fit: "schuerze", shirt: "#2fa84f", prop: "flower", nose: 3, jaw: 3, armL: "back", legs: "rest", tilt: -7 },
+    "C1.5": { av: A(5, 8, 5, 0, 2), b: [1.12, 1.12, 0.9, 0], look: "frown", old: 1, hat: 3, fit: "mantel", shirt: "#4a4470", nose: 3, armL: "hip", prop: "oil", legs: "wide" },
+    "C1.6": { av: A(2, 4, 6), b: [0.86, 1, 0.96, 4], look: "smirk", old: 1, lash: 1, fit: "robe", shirt: "#16827a", prop: "staff", earring: 1, nose: 2, armL: "open", tilt: -3 },
+    "end:A1": { av: A(1, 7, 5, 0, 3, 1), b: [1.32, 0.94, 1.02, -2], look: "smirk", old: 1, hat: 3, fit: "mantel", shirt: "#c8302a", prop: "cane", nose: 3, jaw: 3, armL: "front", armR: "front", legs: "wide" },
+    "end:A2": { av: A(0, 5, 0, 2), b: [0.8, 1.2, 0.86, 0], look: "flat", lash: 1, hat: 10, hatC: "#4a4458", fit: "mantel", shirt: "#4a4458", scarf: "#8f4fc9", nose: 2, legs: "shy", armL: "raise", prop: "scroll", tilt: -4 },
+    "end:B1": { av: A(2, 3, 0, 0, 2), b: [1.36, 1.16, 0.92, 0], look: "frown", hat: 7, hatC: "#5a1f2c", fit: "mantel", shirt: "#8a1f2c", prop: "glass", nose: 2, armL: "hip", armR: "out", legs: "up", tilt: -3 },
+    "end:B2": { av: A(0, 2, 6, 1, 3), b: [0.82, 1.1, 0.94, 6], look: "smirk", old: 1, hat: 10, hatC: "#1f5a4a", fit: "mantel", shirt: "#1f5a4a", nose: 2, jaw: 2, armL: "raise", prop: "openbook", legs: "stride", tilt: 6 },
+    "end:C1": { av: A(0, 5, 5), b: [0.86, 1.2, 0.84, 0], look: "smirk", old: 1, lash: 1, fit: "mantel", shirt: "#2a2440", prop: "cane", cape: "#8f1f5a", scarf: "#ff4f8a", earring: 1, nose: 2, armL: "chest", armR: "low", legs: "stride", tilt: -5 },
+    tomas: { av: A(2, 7, 6, 0, 2, 1), b: [1.12, 0.94, 1.02, 4], look: "smirk", old: 1, hat: 1, fit: "ringel", shirt: "#2f6fc2", prop: "staff", pants: "#6b4a2c", nose: 3, armL: "hip", legs: "cross" },
+    marlen: { av: A(1, 6, 4, 1, 0, 2), b: [0.9, 1.08, 0.92, 0], look: "smirk", lash: 1, hat: 4, fit: "weste", shirt: "#18a79b", prop: "map", nose: 0, armL: "hip", legs: "up", tilt: -4 },
+    crane: { av: A(0, 5, 5), b: [0.86, 1.2, 0.84, 0], look: "smirk", old: 1, lash: 1, fit: "mantel", shirt: "#2a2440", prop: "cane", cape: "#8f1f5a", scarf: "#ff4f8a", earring: 1, nose: 2, armL: "chest", armR: "low", legs: "stride", tilt: -5 },
+    bo: { av: A(4, 2, 0, 1), b: [0.98, 0.98, 0.96, 0], lash: 1, hat: 13, fit: "hemd", shirt: "#ff9a1e", prop: "radio", nose: 3, jaw: 0, armL: "ear", legs: "rest", tilt: -5 }
   };
   const NPC = [["weste", "#2f6fc2"], ["hemd", "#2fa84f"], ["ringel", "#8f4fc9"], ["mantel", "#16827a"], ["hemd", "#ff8a1e"], ["overall", "#e8372c"]];
   const castOf = key => {
@@ -560,7 +585,9 @@
   /* Figur der Story als Gruppe für Szenenbilder; x überschreibt Haltung, Gegenstand usw. */
   F.castG = (key, mood, x) => {
     const c = castOf(key);
-    return F.figureG((x && x.av) || c.av, Object.assign({}, c, { mood }, x));
+    // Im Bild steht die Figur auf ihrem eigenen Boden: keine Kiste mitbringen
+    const legs = c.legs === "up" ? "stride" : c.legs;
+    return F.figureG((x && x.av) || c.av, Object.assign({}, c, { mood, legs }, x));
   };
   F.castFigure = (key, mood, h) => {
     const c = castOf(key);

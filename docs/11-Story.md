@@ -37,7 +37,7 @@ Jede Insel beantwortet eine Frage und öffnet eine neue. Die zweite Geschichte l
 
 ## Technik (E-061)
 - `mid`: Zwischenszene. Eine Karte mit viertem Feld ist eine Antwortauswahl: `[Englisch, Deutsch, Reaktion, Deutsch]`. Beide Antworten sind richtig, nichts wird gewertet. Die Wahl steht in `S.story.pick[Stufe]`; `{A1.2|tea|coffee}` greift später darauf zurück.
-- `say`: Satz des Bosses bei halber Kraft und beim letzten Treffer, höchstens etwa 40 Zeichen.
+- `say`: Satz des Bosses bei halber Kraft, beim letzten Treffer (je höchstens etwa 40 Zeichen) und zur Begrüßung in der Revanche.
 - `pictures`: großes Bild je Szene und Karte aus `js/scenes.js`, sonst die Insel als Kulisse.
 - `recap`: ein Satz je geschafftem Akt im Logbuch. Dort lassen sich alle gesehenen Szenen nachlesen.
 - Die letzte Seite (`S.story.page`, höchstens 600 Zeichen) wird nur als Text angezeigt.
