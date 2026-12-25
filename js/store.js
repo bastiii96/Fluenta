@@ -239,6 +239,7 @@
       N.goal.level = Math.max(N.goal.level, O.goal.level);
     }
     // Revanche: je Boss der Stand mit mehr Treffern, nach einem Sieg keiner
+    for (const m of [N.bossRe, O.bossRe]) for (const k in m) if (F.addDays(m[k].d, 14) < F.today()) delete m[k]; // abgelaufen
     for (const k in O.bossRe) if (!N.bossRe[k] || O.bossRe[k].h > N.bossRe[k].h) N.bossRe[k] = O.bossRe[k];
     for (const k in O.bossFail) if (!N.bossFail[k]) N.bossFail[k] = O.bossFail[k];
     const won = k => (k.startsWith("end:") ? N.endboss[k.slice(4)] : N.boss[k]);
