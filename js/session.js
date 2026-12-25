@@ -274,7 +274,7 @@
     Fo.className = "ls-foot";
     $("#lsBar").style.width = "0%";
     $("#lsBody").innerHTML =
-      `<div class="bossintro"><span class="lbl">${esc(b.label)}</span><h2>${esc(b.name)}</h2><p class="mute">${esc(b.line)}</p>
+      `<div class="bossintro" tabindex="0"><span class="lbl">${esc(b.label)}</span><h2>${esc(b.name)}</h2><p class="mute">${esc(b.line)}</p>
       <div class="bossrules"><div><b>${cfg.queue.length}</b><span>Fragen</span></div><div><b>${b.had ? b.had : "80 %"}</b><span>${b.had ? "Treffer hast du schon" : "zum Sieg"}</span></div><div><b>${cfg.queue.length - b.need}</b><span>Fehler erlaubt</span></div></div>
       <div class="card flat left"><span class="lbl">Das wird abgefragt</span><div class="small">${b.topics.map(esc).join(" · ")}</div></div>
       <p class="small mute">Nach jeder Frage siehst du die Erklärung. Verlierst du, bleiben deine Treffer 14 Tage gültig: In der Revanche kommt nur, was gefehlt hat.</p></div>`;
@@ -2073,7 +2073,7 @@
       had = re ? re.h : 0;
     if (re) {
       cfg.queue = re.q;
-      cfg.line = "Du schon wieder? Gut. Ich frage nur, was letztes Mal gefehlt hat.";
+      cfg.line = F.bossAgain(cfg.key) || "Du schon wieder? Gut. Ich frage nur, was letztes Mal gefehlt hat.";
       cfg.label = "Revanche · " + cfg.label.replace(/^Boss-Kampf · /, "");
     }
     const need = Math.ceil(total * 0.8) - had;

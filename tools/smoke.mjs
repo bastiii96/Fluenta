@@ -140,6 +140,25 @@ const PATHS = {
         if(F.logPages().filter(p=>p.open).length<=before)return "keine neue Logbuchseite nach dem Boss";
         F.logbookSheet();if(!document.querySelector(".logpage"))return "Logbuch leer";return "ok";
       }finally{F.closeSheet();const k=JSON.parse(keep);S.story=k[0];S.boss=k[1];}})()`),
+  // E-061: jede Insel hat Zwischenszene und Boss-Sätze, Antworten führen weiter, alle Bilder zeichnen sauber,
+  // die letzte Seite wird gespeichert und nur als Text gezeigt
+  "Story-Szenen": async c =>
+    c.ev(`(()=>{F.closeSheet();F.closeSession();const S=F.S,A=F.C.story,keep=JSON.stringify([S.story,S.boss,S.endboss]);
+      try{S.story={seen:{}};
+        for(const n of F.PICTURES)if(/NaN|undefined/.test(F.picture(n)))return "Bild "+n+": NaN/undefined";
+        for(const k in A.pictures)for(const n of A.pictures[k])if(n&&!F.PICTURES.includes(n))return "Bild fehlt: "+n;
+        for(const k of Object.keys(F.CAST))for(const m of ["calm","grim","happy","sad","wow","think"])if(/NaN|undefined/.test(F.castFigure(k,m,100)))return "Figur "+k+" "+m+": NaN/undefined";
+        for(const st of F.C.stages){const s=A.stages[st.id];if(!s.mid||s.mid.length!==3||!s.say||s.say.length!==3)return st.id+": mid oder say fehlt";
+          let done=0;F.playScene("mid:"+st.id,s.mid,()=>done++);
+          for(let i=0;i<6&&!done;i++){const r=document.querySelectorAll(".reply"),b=r[1]||document.querySelector("#scNext");if(!b)return st.id+": Szene ohne Knopf";
+            b.click();}
+          if(!done)return st.id+": Szene endet nicht";if(S.story.pick[st.id]!==1)return st.id+": Antwort nicht gemerkt";}
+        F.playScene("epi",A.epilogue,()=>0);document.querySelector("#scNext").click();
+        if(!/coffee/.test(document.querySelector(".scene-t").textContent))return "Antwort aus Molly's Quay fehlt im Epilog";F.closeSheet();
+        S.endboss={C1:F.today()};F.lastPage(F.logbookSheet);document.querySelector("#lpText").value="<b>My page</b>";document.querySelector("#lpSave").click();
+        const mp=document.querySelector(".mypage p");if(!mp||mp.textContent!=="<b>My page</b>")return "letzte Seite nicht als Text im Logbuch";
+        return "ok";
+      }finally{F.closeSheet();const k=JSON.parse(keep);S.story=k[0];S.boss=k[1];S.endboss=k[2];}})()`),
   // E-049: Stufe steigt nur bei Fälligkeit, nicht mehrfach am selben Tag; Fehler setzt zurück
   "Wiederholung": async c =>
     c.ev(`(()=>{const S=F.S,id="v:regress-e049",err=JSON.stringify(S.err);try{
@@ -583,6 +602,7 @@ const PATHS = {
         for(const e of document.querySelectorAll(".lvt small,.mapbtns .btn"))if(e.scrollWidth>e.clientWidth+1)out.push("320: abgeschnitten: "+e.textContent.trim());
         for(const e of document.querySelectorAll(".dchip")){const n=e.getAttribute("aria-label"),t=e.innerText.trim();if(n&&!n.includes(t))out.push("Name ohne sichtbaren Text: "+t+" / "+n)}
         F.logbookSheet();if(!/Logbuch/.test(document.querySelector("#sheet [role=dialog]").getAttribute("aria-label")||""))out.push("Fenster Logbuch ohne Namen");F.closeSheet();
+        F.setTab("profil");const ph=document.querySelector("#prHead");if(!ph||ph.hasAttribute("aria-label"))out.push("Profilkopf: Name verdeckt den Inhalt");
         S.xp.days={};F.setTab("liga");if(/Aufstiegszone\\. Halte/.test(document.querySelector(".league-head").innerText))out.push("0 XP in der Aufstiegszone");
         const lum=s=>{const v=s.match(/[\\d.]+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
         const b=document.querySelector(".bdg:not(.got)");if(b){const g=getComputedStyle(b),t=getComputedStyle(b.querySelector("span"));let a=lum(t.color),d=lum(g.backgroundColor);const r=(Math.max(a,d)+.05)/(Math.min(a,d)+.05);if(r<4.5||+g.opacity<1)out.push("Abzeichen Kontrast "+r.toFixed(1)+", Deckkraft "+g.opacity)}
@@ -604,6 +624,7 @@ const PATHS = {
         const r=S.bossRe[st.id];if(!r||r.h!==0||r.n!==total||r.q.length!==total)return "nach Niederlage nichts gemerkt: "+JSON.stringify(r&&[r.h,r.n,r.q.length]);
         r.h=total-5;r.q=r.q.slice(0,5);F.startBoss(st.id);const s=F.session();
         if(s.queue.length!==5||s.boss.need!==Math.ceil(total*.8)-(total-5))out.push("Revanche: "+s.queue.length+" Fragen, "+s.boss.need+" nötig von "+total);
+        if(document.querySelector(".bossintro").tabIndex!==0)out.push("Bosseinstieg nicht per Tastatur scrollbar");const say=F.C.story.stages[st.id].say[2];if(!document.querySelector(".bossintro").textContent.includes(say))out.push("Begrüßung zur Revanche fehlt");
         F.closeSession();r.d=F.addDays(F.today(),-20);F.startBoss(st.id);if(F.session().queue.length!==total)out.push("alte Treffer gelten noch");F.closeSession();
       }finally{const o=JSON.parse(snap);S.boss=o.b;S.bossFail=o.f;S.bossRe=o.r;S.units=o.u;S.err=o.e;S.srs=o.s;S.gems=o.g;S.xp=o.x;S.records=o.re;S.day=o.d;S.time=o.t;S.streak=o.sr;S.badges=o.ba;S.errFixed=o.ef;F.closeSession();F.render()}
       return out.join("; ")||"ok"})()`),
