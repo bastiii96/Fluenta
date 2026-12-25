@@ -4,6 +4,14 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.13.0] – 25.12.2026
+### Neu
+- **3D-Szenen** (E-062): Überfahrt mit dem Boot, Ankunft, Schatzfund und Bosskampf in selbst gebautem 3D ohne fremde Bibliothek. Ältere Geräte und „Bewegung reduzieren“ bekommen die gezeichneten Bilder, im Profil abschaltbar.
+### Behoben
+- Lange Bossnamen werden im Kampf nicht mehr abgeschnitten, der Trefferzähler steht im Lebensbalken (B-124).
+### Tests
+- Rauchtest „3D-Szene“ und „B-124 Bossname“ (am alten Stand rot). Bildrate und Akku auf echten Handys nicht geprüft.
+
 ## [2.12.0] – 25.12.2026
 ### Neu
 - **Story ausgebaut** (E-061): Figuren neu gezeichnet, 22 Szenenbilder, kurze Szene mit eigener Antwort auf jeder Insel, Bosse sprechen im Kampf, neues Ende nach C1 mit eigener letzter Logbuchseite, Logbuch mit Rückblick und Szenen zum Wiederansehen. Eigene Haltungen für alle Figuren, Bosse begrüßen dich zur Revanche.

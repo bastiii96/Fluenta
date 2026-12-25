@@ -615,6 +615,23 @@ const PATHS = {
     }
     return bad.length ? bad.slice(0, 6).join("; ") : "ok";
   },
+  // B-124: Bossname und Zähler im Kampf ganz lesbar, auch auf schmalen Handys
+  "B-124 Bossname": async c => {
+    const bad = [];
+    try {
+      for (const w of [320, 360, 390]) {
+        await c.size(w, 640, true);
+        bad.push(...(await c.ev(`(()=>{const out=[],names=F.LV.flatMap(lv=>[...F.stagesOf(lv).map(F.bossName),F.C.story.acts[lv].boss[0]]);F.startBoss(F.stagesOf("A1")[0].id);document.querySelector("#fGo").click();
+          const b=document.querySelector(".hpname b"),s=document.querySelector("#bossHpN");
+          for(const n of names){b.textContent=n;if(b.scrollWidth>b.clientWidth+1)out.push("${w}: "+n+" abgeschnitten")}
+          s.textContent="noch 24 Treffer · 10 Fehler erlaubt";if(s.scrollWidth>s.clientWidth+1)out.push("${w}: Zähler abgeschnitten");F.closeSession();return [...new Set(out)]})()`)));
+      }
+    } finally {
+      await c.size(390, 844, true);
+      await c.ev(`F.closeSession();0`);
+    }
+    return bad.length ? bad.slice(0, 6).join("; ") : "ok";
+  },
   // B-122: Revanche fragt nur, was gefehlt hat, Treffer zählen weiter; 80 % vom ganzen Kampf bleiben nötig
   "B-122 Revanche": async c =>
     c.ev(`(async()=>{const S=F.S,out=[],snap=JSON.stringify({b:S.boss,f:S.bossFail,r:S.bossRe,u:S.units,e:S.err,s:S.srs,g:S.gems,x:S.xp,re:S.records,d:S.day,t:S.time,sr:S.streak,ba:S.badges,ef:S.errFixed});
