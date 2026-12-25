@@ -964,11 +964,19 @@
   -webkit-text-stroke: 4px var(--k);
   paint-order: stroke fill;
 }
-.hpname span {
-  flex: none;
+/* Zähler im Lebensbalken, damit lange Bossnamen ganz lesbar bleiben (B-124) */
+.hp span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   color: #fff;
   font-weight: 900;
   font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-stroke: 3px var(--k);
+  paint-order: stroke fill;
 }
 .hpname b {
   overflow: hidden;
@@ -979,7 +987,8 @@
   font-weight: 900;
 }
 .hp {
-  height: 20px;
+  position: relative;
+  height: 24px;
   border-radius: 11px;
   border: 3px solid var(--k);
   background: #5a1a18;
