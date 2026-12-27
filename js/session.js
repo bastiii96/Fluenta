@@ -2185,7 +2185,7 @@
      g = bevorzugte Grammatik-Aufgaben, v = Wort-Aufgaben im Wechsel */
   const FIGHTS = {
     talk: { n: "Gespräch", d: "Viele Dialoge: Du musst passend reagieren.", g: "mgt", v: ["vgap", "vmcr"] },
-    hear: { n: "Gutes Ohr", d: "Wörter und Sätze kommen nur als Ton.", g: "mge", v: ["vlisten", "dict"] },
+    hear: { n: "Gutes Ohr", d: "Wörter hörst du hier nur, statt sie zu lesen.", g: "mge", v: ["vlisten", "dict"] },
     write: { n: "Klare Worte", d: "Hier schreibst du fast alles selbst.", g: "tgs", v: ["vtype", "vtype"] },
     fix: { n: "Scharfer Blick", d: "Finde die Fehler und das passende Wort.", g: "emg", v: ["vgap", "vmcr"] },
     mix: { n: "Alles auf einmal", d: "Jede Aufgabenart kann kommen.", g: "", v: ["vmcr", "vtype"] }
