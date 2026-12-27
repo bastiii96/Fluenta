@@ -659,8 +659,8 @@
       : left <= 0
         ? "Proviantkiste kommt nach der nächsten Runde."
         : left > free
-          ? `${n ? tage(n) + " gelernt. " : ""}Die nächste Proviantkiste gibt es ab Montag.`
-          : `Noch ${left} ${left === 1 ? "Lerntag" : "Lerntage"} bis zur Proviantkiste.`;
+          ? `Ab Montag: ${F.WEEK_BOX} Lerntage in einer Woche bringen eine Proviantkiste mit Kristallen.`
+          : `Noch ${left} ${left === 1 ? "Lerntag" : "Lerntage"} ${F.boxes() ? "bis zur Proviantkiste" : "diese Woche bis zur Proviantkiste mit Kristallen"}.`;
   }
   const backText = b => `Noch ${b.left} ${b.left === 1 ? "Lerntag" : "Lerntage"} am Stück, dann zählen deine ${tage(b.n)} von vorher wieder mit.`;
   function weekCard(min, goal) {
@@ -673,14 +673,14 @@
   }
   /* Eigenes Gesicht mit einem bestimmten Hut oder Rahmen */
   const gearFace = (g, size) => F.face(F.S.av, F.S.color, "happy", size, Object.assign(F.heroX(F.S), { [g.k]: g.i }));
-  /* Block auf dem Ergebnisbildschirm: nur nach der ersten Runde des Tages */
+  /* Eigener Schritt nach dem Ergebnis, nur nach der ersten Runde des Tages (js/session.js, dayStep) */
   F.dayWin = function (d) {
     const back = F.streakBack();
     return `<div class="daywin"><div class="dw-top"><span class="dw-flame">${IC.fire}<b>${d.n}</b></span><div><b>${d.n > 1 ? `${tage(d.n)} in Folge` : F.learnDays().length > 1 ? "Schön, dass du wieder da bist" : "Dein erster Tag"}</b><span class="small">Lerntag gesichert, +${d.gems} Kristalle</span></div></div>
       ${weekDots()}
       <p class="boxline">${crate(38)}<span>${d.box ? `<b>Proviantkiste verdient, +${d.box} Kristalle</b><br>${F.WEEK_BOX} Lerntage in einer Woche.` : boxLine()}</span></p>
       ${d.back ? `<p class="small"><b>Deine ${tage(d.back)} von vorher zählen wieder mit.</b></p>` : back ? `<p class="small">${backText(back)}</p>` : ""}
-      ${d.say.map(t => `<p class="small">${t}</p>`).join("")}${d.gear.map(g => `<div class="dw-gear">${gearFace(g, 76)}<div><span class="lbl">${esc(g.why)}</span><b>${esc(g.n)}</b>${g.gems ? `<span class="small">+${g.gems} Kristalle</span>` : ""}</div><button class="btn ghost" data-wear="${g.k}:${g.i}">Anlegen</button></div>`).join("")}</div>`;
+      ${d.say.map(t => `<p class="small">${t}</p>`).join("")}${d.gear.slice(-1).map(g => `<div class="dw-gear">${gearFace(g, 76)}<div><span class="lbl">${esc(g.why)}</span><b>${esc(g.n)}</b>${g.gems ? `<span class="small">+${g.gems} Kristalle</span>` : ""}</div><button class="btn ghost" data-wear="${g.k}:${g.i}">Anlegen</button></div>`).join("")}${d.gear.length > 1 ? `<p class="small">Dazu ${d.gear.length - 1} ${d.gear.length === 2 ? "weitere Belohnung" : "weitere Belohnungen"}, zu sehen unter „Dein Kurs“.</p>` : ""}</div>`;
   };
   F.wireWear = box =>
     box.querySelectorAll("[data-wear]").forEach(
@@ -915,7 +915,7 @@
     let off = 0;
     F.sheet(
       `<div class="spread"><h2>Dein Kurs</h2>${closeBtn}</div>
-      <div class="stat3"><div class="stat"><b>${F.streakNow()}</b><span>Tage in Folge</span></div><div class="stat"><b>${F.learnDays().length}</b><span>Lerntage gesamt</span></div><div class="stat"><b>${S.streak.freezes}</b><span>Serienschutz</span></div></div>
+      <div class="stat3"><div class="stat"><b>${F.streakNow()}</b><span>Tage in Folge</span></div><div class="stat"><b>${F.learnDays().length}</b><span>Lerntage gesamt</span></div><div class="stat"><b>${S.streak.freezes}</b><span>Serien&shy;schutz</span></div></div>
       ${b ? `<p class="note">${backText(b)}</p>` : ""}
       <p class="small mute">Eine fertige Runde genügt für einen Lerntag. Heute: ${F.minToday()} von ${S.goal.minutes} Minuten. Mehr am Stück bringt weniger als jeden Tag ein bisschen.</p>
       <div id="calBox">${monthHtml(0)}</div>

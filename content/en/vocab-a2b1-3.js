@@ -75,7 +75,7 @@ vocab: [
 ["to seem","scheinen (wirken)","He seems very nice."],
 ["to belong to","gehören","This hat belongs to my uncle."],
 ["to sound","klingen","Your plan sounds good."],
-["to care about","wichtig nehmen","He cares about his friends."],
+["to care about","jemandem wichtig sein (Freunde, Umwelt)","He cares about his friends."],
 ["to mind","etwas dagegen haben","Do you mind if I open the window?","Yes heißt hier: Ja, es stört mich."],
 ["to prefer to","lieber tun","I prefer to walk."],
 ["to recognise","erkennen (wieder)","I didn't recognise you with that hat."],
@@ -167,7 +167,7 @@ vocab: [
 ["main","Haupt-","The main road is closed."],
 ["similar","ähnlich","Our jackets are very similar."],
 ["the opposite","das Gegenteil","The opposite of heavy is light."],
-["asleep","am Schlafen","The baby is asleep."],
+["asleep","schlafend (gerade)","The baby is asleep."],
 ["awake","wach","Are you still awake?"],
 ["alive","lebendig / am Leben","The old man is still alive."],
 ["dead","tot","The battery is dead."],
@@ -304,7 +304,7 @@ vocab: [
 ["no longer","nicht mehr","He no longer works here."],
 ["not at all","überhaupt nicht","I'm not at all tired."]
 ]},
-{lv:"B1", rub:"alltag", set:"b1-eigenschaft", title:"Eigenschaften von Dingen", words:[
+{lv:"B1", rub:"alltag", set:"b1-eigenschaft", title:"Dinge und ihre Eigenschaften", words:[
 ["electric","elektrisch","She drives an electric car."],
 ["digital","digital","The library has digital books too."],
 ["wooden","aus Holz","We crossed a wooden bridge."],

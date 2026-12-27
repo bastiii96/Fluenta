@@ -11,6 +11,7 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 - **Kalender „Dein Kurs“:** Lerntage je Monat, Tagesziel, Minuten, geschützte Tage, Lerntage gesamt, sichere Wörter je Woche.
 - **294 Wörter für A2 und B1** (`vocab-a2b1-3.js`), vor allem häufige Alltagswörter, die gefehlt haben (everything, ago, to seem, unfortunately …). Bis B1 jetzt 2.220 Wörter.
 ### Geändert
+- Lernpfad A2 und B1: neue häufige Wörter ersetzen seltenere als Pflicht, diese sind jetzt Extras (z. B. Küste, Aussehen, Tierwelt). Der Weg zu den Bossen bleibt so lang wie vorher.
 - Shop: Rahmen statt Doppel-XP (E-067). Meldungen zum Serienschutz stehen im Block zum Lerntag statt in einem eigenen Fenster.
 ### Tests
 - Rauchtest „Belohnungen“. Fingerabdruck neu gesetzt: neue Wörter im Lernpfad, Kristalle für Lerntage, neue Felder `rew`, `own`, `track`.

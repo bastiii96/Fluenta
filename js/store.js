@@ -517,17 +517,21 @@
     if (g - 1 <= st.freezes) return st.count;
     return 0;
   };
-  /* Rückweg nach einer Pause (F-094): drei Lerntage am Stück, dann zählt die alte Serie wieder mit. Höchstens 14 Tage Pause
-     und 14 Tage Zeit dafür, sonst beginnt die Serie neu. Kostet nichts und lässt sich nicht kaufen. */
+  /* Rückweg nach einer Pause (F-094): drei Lerntage am Stück, dann zählt die alte Serie wieder mit. Höchstens 7 Tage Pause,
+     14 Tage Zeit dafür und einmal je 30 Tage, sonst beginnt die Serie neu. Kostet nichts und lässt sich nicht kaufen. */
   const BACK = 3,
-    BACK_MAX = 14;
-  const lostOpen = st => !!st.lost && F.dayDiff(st.lost.d, F.today()) <= BACK_MAX;
+    BACK_PAUSE = 7,
+    BACK_TIME = 14,
+    BACK_EVERY = 30;
+  const lostOpen = st => !!st.lost && F.dayDiff(st.lost.d, F.today()) <= BACK_TIME;
+  // Lässt sich eine heute abgerissene Serie noch zurückholen?
+  const canBack = st => !!st.last && st.count >= BACK && F.dayDiff(st.last, F.today()) - 1 <= BACK_PAUSE && !(st.backAt && F.dayDiff(st.backAt, F.today()) < BACK_EVERY);
   F.streakBack = function () {
     const st = F.S.streak,
       now = F.streakNow(),
       open = lostOpen(st) ? st.lost.n : 0;
     if (now) return open ? { n: open, left: Math.max(1, BACK - now) } : null;
-    const n = Math.max(open, st.last && st.count >= BACK && F.dayDiff(st.last, F.today()) - 1 <= BACK_MAX ? st.count : 0);
+    const n = Math.max(open, canBack(st) ? st.count : 0);
     return n ? { n, left: BACK } : null;
   };
   let news = []; // Meldungen zur Serie, erscheinen im Block zum Lerntag statt als eigenes Fenster
@@ -535,6 +539,7 @@
     const st = F.S.streak,
       t = F.today();
     if (st.last === t) return;
+    let was = st.count; // für den Serienschutz: Vielfaches von 7 überschritten?
     const g = st.last ? F.dayDiff(st.last, t) : 99;
     if (g === 1) st.count++;
     else if (g > 1 && g - 1 <= st.freezes) {
@@ -545,18 +550,20 @@
       news.push(`Serienschutz eingesetzt: ${g > 2 ? "Zwei verpasste Tage sind" : "Ein verpasster Tag ist"} abgefangen.`);
     } else {
       // Serie gerissen: merken, damit sie sich durch Lernen zurückholen lässt. Eine noch offene längere bleibt vorgemerkt.
-      if (st.count >= BACK && g - 1 <= BACK_MAX && !(lostOpen(st) && st.lost.n > st.count)) st.lost = { n: st.count, d: t };
+      if (canBack(st) && !(lostOpen(st) && st.lost.n > st.count)) st.lost = { n: st.count, d: t };
       st.count = 1;
+      was = 0;
     }
     st.last = t;
     if (st.lost && !lostOpen(st)) delete st.lost;
     if (st.lost && st.count >= BACK) {
       st.count += st.lost.n;
       F.streakGot = st.lost.n;
+      st.backAt = t;
       delete st.lost;
     }
     st.best = Math.max(st.best, st.count);
-    if (st.count % 7 === 0 && st.freezes < 2) {
+    if (Math.floor(st.count / 7) > Math.floor(was / 7) && st.freezes < 2) {
       st.freezes++;
       news.push("Serienschutz verdient: Der nächste verpasste Tag wird abgefangen.");
     }

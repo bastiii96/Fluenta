@@ -2555,6 +2555,48 @@ select {
 }
 .dw-gear .btn {
   min-height: 44px;
+  flex: none;
+}
+.dw-gear > div {
+  min-width: 96px;
+}
+.daystep {
+  padding-top: 0;
+  gap: 8px;
+}
+@media (max-height: 700px) {
+  .daystep .daywin {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .daystep .dw-flame,
+  .daystep .dw-flame svg {
+    width: 48px;
+    height: 48px;
+  }
+  .daystep .dw-flame b {
+    margin-top: 16px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .dw-gear {
+    gap: 8px;
+    padding: 8px;
+  }
+  .dw-gear > .face {
+    width: 60px;
+    height: 60px;
+  }
+  .dw-gear > div {
+    min-width: 88px;
+  }
+  .dw-gear > div > b {
+    font-size: 18px;
+  }
+  .dw-gear .btn {
+    padding: 8px 12px;
+  }
 }
 .calhead {
   display: flex;
