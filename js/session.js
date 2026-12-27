@@ -1946,7 +1946,7 @@
       u.st = Math.min(3, before + 1);
       if (u.st > before) u.ls = F.today();
     }
-    const missed = acc < 70 && cond && !onlyNew && before < 1 && s.i >= s.queue.length; // abgebrochen zählt nicht
+    const missed = acc < 70 && cond && !onlyNew && before < 1 && !(s.queue && s.i < s.queue.length); // abgebrochen zählt nicht
     if (missed) F.unitMissed(u);
     else if (u.st >= 1) {
       delete u.miss;
