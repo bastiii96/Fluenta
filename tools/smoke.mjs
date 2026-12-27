@@ -575,13 +575,14 @@ const PATHS = {
   "B-115 Startleiste": async c => {
     const r = [];
     try {
+      // Reiter nur einmal wechseln, dann neu zeichnen: Chrome ignoriert Adresswechsel ab rund 200 in 10 s, das ließ B-053 zufällig scheitern
       for (const [w, h] of [[360, 640], [390, 797], [412, 839]]) {
         await c.size(w, h, true);
         r.push(...(await c.ev(`(()=>{const out=[],ns0=F.nextStep,rf0=F.reviewFirst;try{F.closeSheet();F.reviewFirst=()=>false;
           const st=[...F.C.stages.map(s=>({kind:"boss",stage:s})),...F.LV.map(lv=>({kind:"endboss",lv})),...Object.values(F.C.units).map(u=>({kind:"unit",unit:u,stage:F.stageById(u.stage),rematch:{kind:"boss",stage:F.stageById(u.stage)},left:3})),null];
-          for(const tab of ["start","lernen"])for(const n of st){F.nextStep=()=>n;F.setTab(tab);const t=document.querySelector(".docktxt");
+          for(const tab of ["start","lernen"]){F.setTab(tab);for(const n of st){F.nextStep=()=>n;F.render();const t=document.querySelector(".docktxt");
             for(const e of t.children){if(!e.offsetWidth)continue;if(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2)out.push("${w}: abgeschnitten: "+e.textContent.slice(0,40))}
-            if(t.clientWidth<120)out.push("${w}: Text nur "+t.clientWidth+" px breit, Knopf "+document.querySelector("#goNext").offsetWidth)}
+            if(t.clientWidth<120)out.push("${w}: Text nur "+t.clientWidth+" px breit, Knopf "+document.querySelector("#goNext").offsetWidth)}}
           }finally{F.nextStep=ns0;F.reviewFirst=rf0;F.render()}return [...new Set(out)].slice(0,4)})()`)));
       }
       r.push(...(await c.ev(`(()=>{const out=[],S=F.S,snap=JSON.stringify({b:S.boss,f:S.bossFail,u:S.units,d:S.day}),rf=F.dueList;try{
@@ -926,7 +927,7 @@ const PATHS = {
         location.hash="#join="+enc({u:"https://script.google.com/macros/s/neuID_1/exec",g:"neu"});
         F.handleInvite();
         const sh=document.querySelector("#sheet");
-        if(sh.hidden||!/neu/.test(sh.textContent)||!/ersetzt|ersetzen/i.test(sh.textContent))out.push("Rückfrage fehlt oder ohne Liga-Code/Ersetzen-Hinweis");
+        if(sh.hidden||!/neu/.test(sh.textContent)||!/ersetzt|ersetzen/i.test(sh.textContent))out.push("Rückfrage fehlt oder ohne Liga-Code/Ersetzen-Hinweis [hash="+location.hash.slice(0,12)+" verdeckt="+sh.hidden+" Text="+sh.textContent.slice(0,80)+"]");
         if(F.ligaCfg().code!=="alt")out.push("Liga vor Bestätigung umgestellt");
         if(/join=/.test(location.hash))out.push("Einladung bleibt in der Adresse");
         sh.querySelector("[data-close]").click();

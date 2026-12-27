@@ -12,6 +12,7 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 - Die App beginnt beim Öffnen immer auf der Übersicht. Wochenabschluss und Wortschatz-Lücken stehen jetzt dort statt auf der Karte. Auch an einem neuen Tag geht es wieder auf der Übersicht los.
 ### Tests
 - Rauchtest „Übersicht“, „B-115 Startleiste“ prüft Übersicht und Karte in allen Zuständen. Lernverhalten unverändert.
+- „B-115 Startleiste“ wechselt die Adresse nicht mehr hunderte Male. Chrome sperrte danach kurz jeden Adresswechsel, dadurch war „B-053 Einladung“ zufällig rot. Kein Fehler in der App.
 
 ## [2.16.0] – 27.12.2026
 ### Neu
