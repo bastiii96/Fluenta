@@ -1581,6 +1581,13 @@ mark {
   justify-content: flex-end;
   align-items: center;
 }
+.foot-btns .side.one {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.foot-btns .side.one .link {
+  min-width: 44px;
+}
 
 /* Ergebnis */
 .result {
@@ -2657,4 +2664,66 @@ button.pill::after,
   width: max(100%, 44px);
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
+}
+/* Lernstand und „Das kannst du“ im Profil (F-090) */
+.arealist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0 20px;
+}
+.arow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  background: none;
+  text-align: left;
+}
+.arow .bar {
+  display: block;
+  grid-column: 1/-1;
+}
+.cando {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cando li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  align-items: start;
+  color: var(--mute);
+}
+.cando li p {
+  margin: 0;
+}
+.cando li > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sunk);
+  font-weight: 700;
+}
+.cando .got,
+.cando .now {
+  color: inherit;
+}
+.cando .got > span {
+  background: var(--good-soft);
+  color: var(--good-d);
+}
+.cando .now > span {
+  background: var(--sun);
+}
+.cando em {
+  font-style: normal;
+  font-weight: 700;
 }

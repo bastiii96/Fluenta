@@ -489,6 +489,13 @@ const PATHS = {
           if (n[0] === -999) bad.push(`Aufgabe@${w}x${h}: keine Antworten`);
           else if (n[0] > 0) bad.push(`Aufgabe${boss ? " im Boss" : ""}@${w}x${h}: ${n[1]} ${n[0]} px verdeckt`);
         }
+        // Hilfsrunde mit Regel-Link und aufgedeckte Sprechaufgabe (E-064, F-091)
+        const x = await c.ev(`(async()=>{let max=-999,w="";const f=()=>document.querySelector("#lsFoot").getBoundingClientRect().top,m=(e,n)=>{const d=Math.round(e.getBoundingClientRect().bottom-f());if(d>max){max=d;w=n}},z=()=>new Promise(r=>setTimeout(r,300));
+          const len=i=>(i.m||"")+(i.de||"")+(i.o||[]).join(),L=(k,n)=>F.C.items.filter(i=>i.kind===k).sort((a,b)=>len(b).length-len(a).length).slice(0,n);
+          for(const it of L("m",24).filter((_,i)=>i%4===0)){F.S.seenRule[it.topic]=F.today();F.runSession({mode:"lesson",title:"H",help:true,intro:F.C.tb[it.topic],queue:[{it,type:"m"}]});for(let g=0;g<9&&!document.querySelector("#opts");g++)document.querySelector("#fGo").click();await z();m([...document.querySelectorAll("#opts .opt")].pop(),"Hilfe "+it.id);F.closeSession()}
+          for(const it of F.C.items.filter(i=>i.id==="b2-nondef:7"||(i.kind==="t"&&i.a.length>1)).filter(i=>F.itemSolution(i).split(" ").length<=10).sort((a,b)=>F.itemSolution(b).length-F.itemSolution(a).length).slice(0,5)){F.runSession({mode:"practice",title:"S",queue:[{it,type:"speak",say:true}]});document.querySelector("#spShow").click();await z();m(document.querySelector("#spRate"),"Sagen "+it.id);F.closeSession()}
+          return [max,w]})()`);
+        if (x[0] > 0) bad.push(`@${w}x${h}: ${x[1]} ${x[0]} px verdeckt`);
         for (const type of ["vmc", "vmcr", "vlisten"]) {
           await c.ev(`F.runSession({mode:"practice",title:"Wortschatz",queue:F.C.v.slice(0,40).filter((v,i)=>i%5===0).map(v=>({it:v,type:"${type}"}))});0`);
           await c.sleep(350);
@@ -662,6 +669,47 @@ const PATHS = {
         if(document.querySelector(".bossintro").tabIndex!==0)out.push("Bosseinstieg nicht per Tastatur scrollbar");const say=F.C.story.stages[st.id].say[2];if(!document.querySelector(".bossintro").textContent.includes(say))out.push("Begrüßung zur Revanche fehlt");
         F.closeSession();r.d=F.addDays(F.today(),-20);F.startBoss(st.id);if(F.session().queue.length!==total)out.push("alte Treffer gelten noch");F.closeSession();
       }finally{const o=JSON.parse(snap);S.boss=o.b;S.bossFail=o.f;S.bossRe=o.r;S.units=o.u;S.err=o.e;S.srs=o.s;S.gems=o.g;S.xp=o.x;S.records=o.re;S.day=o.d;S.time=o.t;S.streak=o.sr;S.badges=o.ba;S.errFixed=o.ef;F.closeSession();F.render()}
+      return out.join("; ")||"ok"})()`),
+  // E-064: Niemand hängt fest. Zwei Fehlrunden → Hilfsrunde, dritte → zurückgestellt, nächste Einheit offen, später wieder dran
+  "Festsitzen": async c =>
+    c.ev(`(async()=>{F.closeSheet();F.closeSession();const S=F.S,out=[],snap=JSON.stringify(S),lvl=S.maxLevel;
+      const fail=()=>{let g=0;while(!document.querySelector("#lesson").hidden&&g++<300){const b=["#fNext","#fGo","#fDone","#fDunno"].map(x=>document.querySelector(x)).find(x=>x&&!x.disabled);if(!b)break;b.click()}};
+      try{S.maxLevel=0;S.boss={};S.units={};S.bossFail={};S.bossRe={};const st=F.stagesOf("A1")[0],i=st.units.findIndex(u=>u.kind==="g"),u=st.units[i],nx=st.units[i+1];
+        st.units.slice(0,i).forEach(x=>S.units[x.key]={st:1,ls:F.today()});
+        for(let k=1;k<=3;k++){F.startUnit(u);const s=F.session();if(!!s.help!==(k===3))out.push("Runde "+k+": Hilfe "+!!s.help);
+          if(k===3){if(!document.querySelector(".rule.paged"))out.push("Hilfsrunde ohne ganze Erklärung");if(s.queue.length<7||s.queue.some(q=>q.it.topic!==u.key)||s.queue[0].type==="g"||s.queue[0].type==="t")out.push("Hilfsrunde falsch aufgebaut");
+            for(let g=0;g<9&&!document.querySelector("#fDunno");g++)document.querySelector("#fGo").click();if(!document.querySelector("#fHelpRule"))out.push("Regel in der Hilfsrunde nicht erreichbar")}
+          if(k<3&&F.unitOpen(nx))out.push("nach "+(k-1)+" Fehlrunden schon weiter");fail()}
+        if(!F.unitParked(u.key)||S.units[u.key].st)out.push("nicht zurückgestellt");
+        let n=F.nextStep();if(!n.unit||n.unit.key!==nx.key)out.push("nächster Schritt ist nicht die nächste Einheit");
+        S.units[u.key].park=F.today();n=F.nextStep();if(!n.again||n.unit.key!==u.key)out.push("kommt nicht wieder");
+        S.units[u.key].park=F.addDays(F.today(),3);st.units.forEach(x=>x!==u&&(S.units[x.key]={st:1,ls:F.today()}));
+        if(F.nextStep().kind!=="boss")out.push("Boss nicht offen");
+        F.startBoss(st.id);if(!F.session().queue.some(q=>q.it.topic===u.key))out.push("Boss fragt Zurückgestelltes nicht");F.closeSession();
+        S.boss[st.id]=F.today();S.units[u.key].park=F.today();if(!F.nextStep().again)out.push("nach dem Boss vergessen");
+        F.setTab("lernen");if(!document.querySelector("#dock").textContent.includes("Wieder dran"))out.push("Startleiste zeigt es nicht");
+      }finally{F.closeSession();const o=JSON.parse(snap);for(const k in o)if(k!=="rev"&&k!=="updatedAt")S[k]=o[k];S.maxLevel=lvl;F.render()}
+      return out.join("; ")||"ok"})()`),
+  // F-090, F-091: Lernstand je Bereich, „Das kannst du“, selbst sagen vor der Lösung
+  "Lernstand": async c =>
+    c.ev(`(async()=>{F.closeSheet();F.closeSession();const S=F.S,out=[],snap=JSON.stringify(S),can=F.canRecord;F.canRecord=()=>false;
+      try{S.area={};S.maxLevel=0;const v=F.C.v.find(x=>x.lv==="A1"&&!F.isPhrase(x)),t=F.C.items.find(x=>x.kind==="t"&&x.lv==="A1");
+        for(let i=0;i<9;i++)F.countArea({it:v,type:"vtype"},true);if(F.areaState("A1")[0].p!==null)out.push("Wert schon nach 9 Antworten");
+        F.countArea({it:v,type:"vtype"},false);if(F.areaState("A1")[0].p!==90)out.push("Wortschatz "+F.areaState("A1")[0].p);
+        for(let i=0;i<80;i++)F.countArea({it:v,type:"vtype"},false);if(F.areaState("A1")[0].p>12)out.push("alte Antworten zählen zu lange");
+        F.runSession({mode:"practice",title:"Regress",noRetry:true,queue:[{it:t,type:"speak",say:true}]});await new Promise(r=>setTimeout(r,150));
+        const sol=document.querySelector("#spSol"),rate=document.querySelector("#spRate");if(!sol.hidden||!rate.hidden)out.push("Lösung steht schon da");
+        if(document.querySelector("#lsBody .bubble").textContent.trim()!==t.t.trim())out.push("deutscher Satz fehlt");
+        document.querySelector("#spShow").click();if(sol.hidden||rate.hidden)out.push("Lösung bleibt verdeckt");document.querySelector('[data-rate="good"]').click();
+        if(F.areaState("A1")[5].c!==1)out.push("Sprechen nicht gezählt");F.closeSession();
+        S.srs={};F.itemsOfTopic(t.topic).forEach(i=>F.grade(i.id,false));F.C.v.slice(0,20).forEach(w=>F.grade(w.id,true));
+        F.startArea("w");if(!F.session()||F.session().queue.some(q=>q.it.kind!=="v"))out.push("Wortschatz übt keine Wörter");F.closeSession();
+        F.startArea("s");if(!F.session()||F.session().queue.some(q=>F.areaOf(q)!=="s"))out.push("Schreiben übt anderes");F.closeSession();
+        if(getComputedStyle(document.querySelector("#lsBody .bubble")||document.body.appendChild(Object.assign(document.createElement("div"),{className:"bubble",id:"tb"})),"::before").zIndex!=="-1")out.push("Sprechblase deckt Text ab (B-126)");document.querySelector("#tb")?.remove();
+        S.boss={"A1.1":F.today()};F.setTab("profil");if(document.querySelectorAll("#areas .arow").length!==6)out.push("Bereiche im Profil fehlen");
+        if(document.querySelectorAll("#cando .got").length!==1||document.querySelectorAll("#cando .now").length!==1)out.push("Das kannst du: falsch abgehakt");
+        if([...document.querySelectorAll("#areas .arow")].some(b=>b.offsetHeight<44))out.push("Zeile unter 44 px");
+      }finally{F.canRecord=can;F.closeSession();const o=JSON.parse(snap);for(const k in o)if(k!=="rev"&&k!=="updatedAt")S[k]=o[k];F.setTab("lernen")}
       return out.join("; ")||"ok"})()`),
   // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
   "B-060 Push+Profilwechsel": async c => {

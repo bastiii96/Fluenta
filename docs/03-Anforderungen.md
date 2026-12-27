@@ -20,7 +20,7 @@ Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-090**.
 | I. Offline und Betrieb | F-070 – F-072 |
 | J. Import und Export | F-075 – F-077 |
 | K. Querschnitt | F-080 – F-082 |
-| L. Spielwelt | F-083 – F-089 |
+| L. Spielwelt | F-083 – F-091 |
 
 ---
 
@@ -381,3 +381,13 @@ Verhalten: Satz anhören, aufnehmen (max. 15 s), beides vergleichen, sich selbst
 Verhalten: Mit eingerichteter Liga und PIN gleicht die App den Spielstand beim Öffnen und nach jeder Runde mit der Google-Tabelle ab (`L.sync`, `L.push`, B-083). Hat dieses Gerät nichts Neues, gilt der Stand vom Server; sonst werden beide zusammengeführt (`F.joinStates`, E-059). Während einer Lektion oder eines offenen Fensters wird nichts ausgetauscht, das folgt danach (`L.resume`). Neues Gerät: Einladungslink öffnen oder einfügen, Profil wählen, PIN eingeben.
 - AK1: Lernen zwei Geräte ohne Netz, haben danach beide alle Karten, Einheiten und Bosse.
 - AK2: Ohne Liga oder ohne Netz funktioniert alles wie bisher.
+
+### F-090 Lernstand und „Das kannst du“
+Wozu: Man sieht, wo man steht und was als Nächstes hilft. Verhalten: Das Profil zeigt für das aktuelle Niveau sechs Bereiche. Gezählt wird der erste Versuch (`F.countArea`, `S.area`), neue Wörter nicht; ab 60 Antworten zählen ältere nur noch halb. Unter 10 Antworten steht kein Wert da. Schreiben sind ganze Sätze (`t`, `sw`, `ew`), Sprechen ist nur die Zahl der Sätze. Darunter die Ziele der Inseln (`can` in `curriculum.js`), abgehakt nach dem Boss.
+- AK1: Tippen auf einen Bereich startet passende Übungen.
+- AK2: Kein Wert für Aussprache, die App kann sie nicht prüfen.
+
+### F-091 Selbst sagen
+Wozu: Sprechen heißt abrufen, nicht nur nachsprechen. Verhalten: Aufgabe `speak` mit `say`: deutscher Satz, laut auf Englisch sagen, dann Lösung, eigene Aufnahme und Vorlesen vergleichen, selbst einschätzen. Nur Sätze aus Aufgaben, die schon dran waren. Jede Lern- und Wiederholungsrunde endet mit zwei Sprechaufgaben (`speakPair`).
+- AK1: Die Lösung ist vor dem Aufdecken nicht sichtbar. Ohne Mikrofon geht es auch.
+- AK2: „Gerade nicht sprechen“ entfernt alle weiteren Sprechaufgaben der Runde. Die Selbsteinschätzung ändert nichts an der Wiederholung.
