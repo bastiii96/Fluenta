@@ -29,7 +29,6 @@ const SHELL = [
   "fonts/figtree-latin-600-normal.woff2",
   "fonts/fraunces-latin-700-normal.woff2",
   "grafik/liste.js",
-  "img/icon.svg",
   "img/icon-192.png",
   "img/icon-512.png",
   "js/version.js",

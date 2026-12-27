@@ -527,16 +527,18 @@
     crystal: () => vol("M32 4L48 24L32 60L16 24Z", "#5fe0d8", sh("M32 4L48 24L32 60Z", 0.18), hi("M30 10L20 24L28 26Z", 0.7)) + ln("M16 24H48", K, 2.2)
   };
   F.itemSvg = (k, s = 56) => `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${(ITEM[k] || ITEM.map)()}</svg>`;
-  F.logbookSheet = function () {
+  /* Logbuch als eigener Bereich im Menü (E-063) */
+  F.openLogbook = () => F.setTab("logbuch");
+  F.viewLogbook = function (el) {
     const items = F.storyItems(),
       pages = F.logPages();
     const open = pages.filter(p => p.open);
     const recap = F.LV.filter(lv => F.S.endboss[lv] && (St().recap || {})[lv]),
       scenes = F.seenScenes(),
       mine = !!F.S.endboss[F.LV[F.LV.length - 1]];
-    F.sheet(
-      `<div class="spread"><h2>Marlens Logbuch</h2><button class="x-btn" data-close aria-label="Schließen">${IC.x}</button></div>
-      <p class="small mute">${open.length} von ${pages.length} Seiten gefunden. Marlen schrieb auf Englisch: Lies oder hör zuerst und schau erst danach auf die Übersetzung.</p>
+    el.innerHTML = `<h1>Marlens Logbuch</h1><section class="card logbook">
+      <div class="spread"><b>Gefundene Seiten</b><b>${open.length} / ${pages.length}</b></div><div class="bar"><i style="width:${pages.length ? Math.round((open.length / pages.length) * 100) : 0}%"></i></div>
+      <p class="small mute">Marlen schrieb auf Englisch: Lies oder hör zuerst und schau erst danach auf die Übersetzung.</p>
       ${mine ? `<div class="mypage"><b>Die letzte Seite</b><p lang="en">${esc(F.storyState().page || "Noch leer.")}</p><button class="btn ghost" id="lbPage">${F.storyState().page ? "Ändern" : "Schreiben"}</button></div>` : ""}
       ${recap.length ? `<details class="logpage recap"><summary><b>Was bisher geschah</b><small>${recap.length === 1 ? "1 Akt" : recap.length + " Akte"}</small></summary>${recap.map(lv => `<p><b>${esc((St().acts[lv] || {}).title || lv)}.</b> ${esc(St().recap[lv])}</p>`).join("")}</details>` : ""}
       ${scenes.length ? `<details class="logpage"><summary><b>Szenen noch einmal ansehen</b><small>${scenes.length}</small></summary><div class="replay">${scenes.map((x, i) => `<button class="link" data-scene="${i}">${esc(x.label)}</button>`).join("")}</div></details>` : ""}
@@ -550,18 +552,20 @@
               `<details class="logpage" data-log="${esc(p.key)}"><summary>${seen(p.key) ? "" : '<em class="newdot">neu</em>'}<b>${esc((St().stages[p.st.id] || {}).island || p.st.id)}</b><small>Stufe ${esc(p.st.id)} · Seite ${p.i + 1}</small></summary><p class="log-en">${esc(p.en)}</p><div class="row">${F.canSpeak() ? `<button class="btn ghost" data-play="${esc(p.key)}">${IC.sound} Anhören</button>` : ""}<button class="btn ghost" data-tr>Übersetzung</button></div><p class="log-de small mute" hidden>${esc(p.de)}</p></details>`
           )
           .join("") || '<div class="card flat"><p>Die erste Seite findest du auf halbem Weg über die Insel.</p></div>'
-      }</div>`,
-      el => {
-        el.querySelectorAll("details[data-log]").forEach(d => (d.ontoggle = () => d.open && !seen(d.dataset.log) && mark(d.dataset.log)));
-        el.querySelectorAll("[data-scene]").forEach(b => {
-          const x = scenes[+b.dataset.scene];
-          b.onclick = () => F.playScene(x.key, x.cards, F.logbookSheet, x.item);
-        });
-        const lb = el.querySelector("#lbPage");
-        if (lb) lb.onclick = () => F.lastPage(F.logbookSheet);
-        el.querySelectorAll("[data-tr]").forEach(b => (b.onclick = () => (b.closest("details").querySelector(".log-de").hidden = false)));
-        el.querySelectorAll("[data-play]").forEach(b => (b.onclick = () => F.speakLong(pages.find(p => p.key === b.dataset.play).en)));
-      }
-    );
+      }</div></section>`;
+    el.querySelectorAll("details[data-log]").forEach(d => (d.ontoggle = () => {
+      if (!d.open || seen(d.dataset.log)) return;
+      mark(d.dataset.log);
+      d.querySelector(".newdot")?.remove();
+      if (!F.newLogPages()) document.querySelector('[data-tab="logbuch"] .tdot')?.remove();
+    }));
+    el.querySelectorAll("[data-scene]").forEach(b => {
+      const x = scenes[+b.dataset.scene];
+      b.onclick = () => F.playScene(x.key, x.cards, F.openLogbook, x.item);
+    });
+    const lb = el.querySelector("#lbPage");
+    if (lb) lb.onclick = () => F.lastPage(F.openLogbook);
+    el.querySelectorAll("[data-tr]").forEach(b => (b.onclick = () => (b.closest("details").querySelector(".log-de").hidden = false)));
+    el.querySelectorAll("[data-play]").forEach(b => (b.onclick = () => F.speakLong(pages.find(p => p.key === b.dataset.play).en)));
   };
 })(window.F);

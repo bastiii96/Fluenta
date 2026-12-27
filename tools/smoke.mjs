@@ -138,7 +138,7 @@ const PATHS = {
         F.beforeStep(st,go);if(went!==2)return "Szene kommt doppelt";
         const before=F.logPages().filter(p=>p.open).length;S.boss[st.id]=F.today();
         if(F.logPages().filter(p=>p.open).length<=before)return "keine neue Logbuchseite nach dem Boss";
-        F.logbookSheet();if(!document.querySelector(".logpage"))return "Logbuch leer";return "ok";
+        F.openLogbook();if(!document.querySelector(".logpage"))return "Logbuch leer";return "ok";
       }finally{F.closeSheet();const k=JSON.parse(keep);S.story=k[0];S.boss=k[1];}})()`),
   // E-063: jeder Boss ist eine eigene Figur, die sich auch laden lässt
   "Bossfiguren": async c =>
@@ -170,7 +170,7 @@ const PATHS = {
           if(!done)return st.id+": Szene endet nicht";if(S.story.pick[st.id]!==1)return st.id+": Antwort nicht gemerkt";}
         F.playScene("epi",A.epilogue,()=>0);document.querySelector("#scNext").click();
         if(!/coffee/.test(document.querySelector(".scene-t").textContent))return "Antwort aus Molly's Quay fehlt im Epilog";F.closeSheet();
-        S.endboss={C1:F.today()};F.lastPage(F.logbookSheet);document.querySelector("#lpText").value="<b>My page</b>";document.querySelector("#lpSave").click();
+        S.endboss={C1:F.today()};F.lastPage(F.openLogbook);document.querySelector("#lpText").value="<b>My page</b>";document.querySelector("#lpSave").click();
         const mp=document.querySelector(".mypage p");if(!mp||mp.textContent!=="<b>My page</b>")return "letzte Seite nicht als Text im Logbuch";
         return "ok";
       }finally{F.closeSheet();const k=JSON.parse(keep);S.story=k[0];S.boss=k[1];S.endboss=k[2];}})()`),
@@ -442,7 +442,7 @@ const PATHS = {
           if(!h||!(h===el||el.contains(h))){bad.add((el.id?"#"+el.id:(el.className||el.tagName)+"")+"→"+(h?(h.id||h.className||h.tagName):"null")+"@"+Math.round(Math.max(0,el.getBoundingClientRect().height)));break;}}}
       return [...bad];})()`;
     const all = new Set();
-    for (const tab of ["lernen", "ueben", "liga", "profil"]) {
+    for (const tab of ["lernen", "ueben", "logbuch", "liga", "profil"]) {
       await c.ev(`F.closeSheet();F.closeSession();F.setTab("${tab}");window.scrollTo(0,0)`);
       await c.sleep(700);
       (await c.ev(probe)).forEach(x => all.add(tab + ":" + x));
@@ -474,7 +474,7 @@ const PATHS = {
       for (const [w, h] of [[360, 640], [390, 844], [820, 1180]]) {
         await c.size(w, h, true);
         await c.ev(`F.closeSheet();F.closeSession();0`);
-        for (const tab of ["lernen", "ueben", "liga", "profil"]) {
+        for (const tab of ["lernen", "ueben", "logbuch", "liga", "profil"]) {
           await c.ev(`F.setTab("${tab}");0`);
           await c.sleep(250);
           await at(w, tab);
@@ -623,7 +623,7 @@ const PATHS = {
         F.closeSheet();F.closeSession();F.setTab("lernen");
         for(const e of document.querySelectorAll(".lvt small,.mapbtns .btn"))if(e.scrollWidth>e.clientWidth+1)out.push("320: abgeschnitten: "+e.textContent.trim());
         for(const e of document.querySelectorAll(".dchip")){const n=e.getAttribute("aria-label"),t=e.innerText.trim();if(n&&!n.includes(t))out.push("Name ohne sichtbaren Text: "+t+" / "+n)}
-        F.logbookSheet();if(!/Logbuch/.test(document.querySelector("#sheet [role=dialog]").getAttribute("aria-label")||""))out.push("Fenster Logbuch ohne Namen");F.closeSheet();
+        F.openLogbook();if(!/Logbuch/.test(document.querySelector("#view h1").textContent)||document.querySelector(".tab.on").dataset.tab!=="logbuch")out.push("Logbuch nicht als eigener Bereich");F.closeSheet();
         F.setTab("profil");const ph=document.querySelector("#prHead");if(!ph||ph.hasAttribute("aria-label"))out.push("Profilkopf: Name verdeckt den Inhalt");
         S.xp.days={};F.setTab("liga");if(/Aufstiegszone\\. Halte/.test(document.querySelector(".league-head").innerText))out.push("0 XP in der Aufstiegszone");
         const lum=s=>{const v=s.match(/[\\d.]+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
@@ -1136,7 +1136,7 @@ for (const [tag, w, h, m] of [["mobil", 390, 844, true], ["pc", 1440, 900, false
   const info = await c.ev(`JSON.stringify({load:Math.round(performance.getEntriesByType("navigation")[0].loadEventEnd),
     probleme:F.C.problems.length, version:window.FLUENTA_VERSION, seed:!!window.__determinism})`);
   console.log(tag, info);
-  for (const tab of ["lernen", "ueben", "liga", "profil"]) {
+  for (const tab of ["lernen", "ueben", "logbuch", "liga", "profil"]) {
     await c.ev(`F.setTab("${tab}")`);
     await c.sleep(250);
     await c.shot(`${out}/${tag}-${tab}.png`);
