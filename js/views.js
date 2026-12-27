@@ -515,7 +515,7 @@
     let lbl, title, sub, btn, face;
     if (revFirst) {
       lbl = "Zuerst wiederholen";
-      title = `${due} Karten sind fällig`;
+      title = `${due} Wiederholungen fällig`;
       sub = "Danach kommt Neues.";
       btn = `Los ${IC.arrow}`;
       face = "";
@@ -601,9 +601,9 @@
         <div class="docktxt"><span class="lbl">${esc(n.lbl)}</span><b>${esc(n.title)}</b><small>${esc(n.sub)}</small></div>
         <button class="btn primary wide" id="goNext">${n.btn}</button>${altBtn(ns, n.revFirst, true)}</section>
       ${fresh ? "" : weekCard(min, goal)}${pathCard(st)}
-      ${n.due && !n.revFirst ? `<button class="card link-card" id="goRev"><span class="ic">${F.flag("R")}</span><span><b>${n.due} ${n.due === 1 ? "Karte" : "Karten"} wiederholen</b><small>Kurz auffrischen, bevor es verblasst</small></span>${IC.arrow}</button>` : ""}
+      ${n.due && !n.revFirst ? `<button class="card link-card" id="goRev"><span class="ic">${F.flag("R")}</span><span><b>${n.due} ${n.due === 1 ? "Wiederholung" : "Wiederholungen"} fällig</b><small>Kurz auffrischen, bevor es verblasst</small></span>${IC.arrow}</button>` : ""}
       ${S.level > 0 && F.checkPool().length >= 12 ? `<section class="card flat checkcard"><div class="spread"><div><b>Wortschatz-Lücken prüfen</b><p class="small mute">${F.checkPool().length} Wörter unter ${F.LV[S.level]} hattest du in Fluenta noch nicht. 12 pro Runde, was sitzt, ist sofort erledigt.</p></div><button class="btn ghost" id="goCheck">Prüfen</button></div></section>` : ""}
-      ${fresh ? "" : `<section class="card" id="stQuests"><h3>Tagesaufgaben</h3>${questRows()}</section>${skillCard()}`}${storyCard()}${fresh ? "" : leagueCard()}</div>`;
+      ${fresh ? "" : `<section class="card" id="stQuests"><h3>Tagesaufgaben</h3>${questRows()}</section>${skillCard()}`}${storyCard()}${fresh ? "" : leagueCard()}<button class="card link-card" id="stProf"><span class="ic">${F.mascot("calm", 40)}</span><span><b>Profil und Einstellungen</b><small>Ziel, Töne, Spielstand sichern, Liga-PIN</small></span>${IC.arrow}</button></div>`;
     wireNext(ns);
     const on = (id, f) => {
       const b = $(id);
@@ -617,6 +617,7 @@
     });
     on("#stLog", F.openLogbook);
     on("#stLiga", () => F.setTab("liga"));
+    on("#stProf", () => F.setTab("profil"));
     on("#stAreas", () => {
       F.setTab("profil");
       const el = $("#areas");
@@ -655,7 +656,7 @@
     const pr = F.stageProgress(st),
       list = F.stagesOf(st.lv),
       won = list.filter(F.stageWon).length;
-    return `<button class="card pathcard" id="stPath"><span class="bossface">${F.bossFace(st.id, st.lv, "calm", 64)}</span><span class="pathtxt"><span class="lbl">${esc(((F.C.story.stages || {})[st.id] || {}).island || st.title)} · Insel ${list.indexOf(st) + 1} von ${list.length}</span><b>${F.bossReady(st) ? `${esc(F.bossName(st))} wartet auf dich` : `Noch ${pr.n - pr.d} ${pr.n - pr.d === 1 ? "Lektion" : "Lektionen"} bis ${esc(F.bossName(st))}`}</b><span class="bar"><i style="width:${Math.round((pr.d / pr.n) * 100)}%"></i></span></span>
+    return `<button class="card pathcard" id="stPath"><span class="bossface">${F.bossFace(st.id, st.lv, "calm", 64)}</span><span class="pathtxt"><span class="lbl">${esc(((F.C.story.stages || {})[st.id] || {}).island || st.title)} · Insel ${list.indexOf(st) + 1} von ${list.length}</span><b>${F.bossReady(st) ? `${esc(F.bossName(st))} wartet auf dich` : `Noch ${pr.n - pr.d} ${pr.n - pr.d === 1 ? "Einheit" : "Einheiten"} bis ${esc(F.bossName(st))}`}</b><span class="bar"><i style="width:${Math.round((pr.d / pr.n) * 100)}%"></i></span></span>
       ${st.can ? `<span class="goalline"><b>Dein Ziel:</b> ${esc(st.can)}${won ? ` <em>${won} ${won === 1 ? "Ziel" : "Ziele"} auf ${st.lv} schon geschafft.</em>` : ""}</span>` : ""}</button>`;
   }
   /* Lernstand kurz: sechs Balken und der schwächste Bereich als Knopf. Ohne Daten bleibt die Karte weg. */
@@ -950,7 +951,7 @@
     const due = F.dueList().length;
     const ne = Object.keys(S.err).filter(F.find).length;
     v.innerHTML = `<h1>Üben</h1><div class="grid2">
-      <button class="tile hot" id="pRev"><span class="ic">${F.flag("R")}</span><b>Wiederholung</b><span>${due ? due + " Karten fällig" : "Schwache Karten auffrischen"}</span>${due ? `<span class="badge-n">${due}</span>` : ""}</button>
+      <button class="tile hot" id="pRev"><span class="ic">${F.flag("R")}</span><b>Wiederholung</b><span>${due ? due + (due === 1 ? " Wiederholung" : " Wiederholungen") + " fällig" : "Schwache Karten auffrischen"}</span>${due ? `<span class="badge-n">${due}</span>` : ""}</button>
       <button class="tile coral" id="pErr"><span class="ic">${F.flag("F")}</span><b>Fehlerheft</b><span>${ne ? `${ne} offen · je 2× richtig = erledigt` : "Leer. Sehr gut."}</span></button>
       ${S.level > 0 ? `<button class="tile" id="pCheck"><span class="ic">${F.flag("W")}</span><b>Wortschatz-Check</b><span>${F.checkPool().length ? F.checkPool().length + " Wörter unter deinem Niveau ungeprüft · 12 pro Runde" : "Alles geprüft"}</span></button>` : ""}
       <button class="tile sun" id="pBlitz"><span class="ic">${F.flag("Z")}</span><b>Blitzrunde</b><span>60 Sekunden, so viele Treffer wie möglich · Rekord ${S.records.blitz}</span></button>

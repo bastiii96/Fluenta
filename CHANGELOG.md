@@ -9,7 +9,7 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 - **Übersicht als erste Seite** (F-093): heutige Aufgabe als großer Knopf, Woche mit Serie und Tagesziel, Weg zum nächsten Boss mit dem Ziel der Insel, Tagesaufgaben, Lernstand, Logbuch und Liga. Wer neu ist, sieht nur Startknopf, erstes Ziel und Geschichte.
 ### Geändert
 - Menü: Start, Karte, Üben, Logbuch, Liga. Das Profil öffnet sich über das eigene Gesicht oben links, „Profil wechseln“ steht dort unter Einstellungen.
-- Die App beginnt beim Öffnen immer auf der Übersicht. Wochenabschluss und Wortschatz-Lücken stehen jetzt dort statt auf der Karte.
+- Die App beginnt beim Öffnen immer auf der Übersicht. Wochenabschluss und Wortschatz-Lücken stehen jetzt dort statt auf der Karte. Auch an einem neuen Tag geht es wieder auf der Übersicht los.
 ### Tests
 - Rauchtest „Übersicht“, „B-115 Startleiste“ prüft Übersicht und Karte in allen Zuständen. Lernverhalten unverändert.
 

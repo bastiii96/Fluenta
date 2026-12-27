@@ -565,6 +565,8 @@ const PATHS = {
     await c.goto("about:blank", 100);
     await c.goto(url + "#lernen", 900);
     if (!(await c.ev(`!!document.querySelector(".start")`))) r.push("frisch geöffnet nicht auf der Übersicht");
+    if ((await c.ev(`location.hash`)) !== "#start") r.push("Adresse passt nicht zur Übersicht");
+    if ((await c.ev(`(()=>{const d=F.S.day.date;F.setTab("ueben");F.S.day.date="2000-01-01";document.dispatchEvent(new Event("visibilitychange"));const ok=!!document.querySelector(".start");F.S.day.date=F.today();return ok})()`)) !== true) r.push("neuer Tag beginnt nicht auf der Übersicht");
     await c.ev(`F.setTab("lernen");0`);
     return r.length ? r.join("; ") : "ok";
   },

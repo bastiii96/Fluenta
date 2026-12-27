@@ -2445,3 +2445,12 @@ select {
     right: 16px;
   }
 }
+#areas {
+  scroll-margin-top: 84px;
+}
+.start .small,
+.start small,
+.start .lbl,
+.start .quest .num {
+  font-size: 14px;
+}
