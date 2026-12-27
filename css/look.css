@@ -2235,3 +2235,222 @@ select {
   -webkit-hyphens: manual;
   overflow-wrap: break-word;
 }
+
+/* ---------- Start: Übersicht (F-093) ---------- */
+.start {
+  display: grid;
+  gap: 14px;
+}
+.start > * {
+  margin: 0;
+}
+.hello h1 {
+  margin: 0;
+  color: #fff;
+}
+.hello p {
+  margin: 2px 0 0;
+  color: #fff;
+  font-weight: 600;
+}
+.today {
+  overflow: hidden;
+}
+.todaypic {
+  position: relative;
+  height: 168px;
+  margin: -16px -16px 0;
+  overflow: hidden;
+  border-bottom: 2px solid var(--rim);
+}
+.todaypic .actor.me {
+  left: 12%;
+}
+.todaypic .actor.you {
+  right: 10%;
+}
+.today .docktxt {
+  display: grid;
+  gap: 2px;
+}
+.today .docktxt b {
+  font-size: 24px;
+  line-height: 1.2;
+  white-space: normal;
+  overflow: visible;
+}
+.today .docktxt small {
+  font-size: 15px;
+  white-space: normal;
+}
+.today .btn.primary {
+  min-height: 56px;
+  font-size: 20px;
+}
+.today .dchip.skip {
+  justify-self: center;
+  min-height: 44px;
+  padding-inline: 20px;
+  background: none;
+  box-shadow: none;
+  color: #0b57a4;
+  text-decoration: underline;
+}
+.start button.card {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  display: grid;
+  gap: 10px;
+}
+.start .weekcard b,
+.start .pathtxt b,
+.start .storycard b,
+.start .link-card b {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 18px;
+}
+.wdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  font-size: 14px;
+  color: var(--mute);
+}
+.wdays > span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.wdays i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ecdcbc;
+  color: #fff;
+}
+.wdays i svg {
+  width: 18px;
+  height: 18px;
+}
+.wdays .some i {
+  background: #ffcf6b;
+}
+.wdays .full i {
+  background: #3fae3a;
+}
+.wdays .now {
+  color: inherit;
+  font-weight: 600;
+}
+.wdays .now i {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--go);
+}
+.start .pathcard {
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+}
+.pathtxt {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pathcard .goalline {
+  grid-column: 1 / -1;
+}
+.pathcard .goalline b {
+  font: inherit;
+  font-weight: 600;
+}
+.pathcard .goalline em {
+  font-style: normal;
+  color: var(--mute);
+}
+.start .link-card {
+  grid-template-columns: 44px 1fr 24px;
+  align-items: center;
+}
+.link-card .ic svg {
+  width: 40px;
+  height: 40px;
+}
+.link-card > svg {
+  width: 22px;
+  height: 22px;
+}
+.link-card span {
+  display: grid;
+}
+.link-card small {
+  font-size: 14px;
+  color: var(--mute);
+}
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 12px 18px;
+}
+.skills > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  font-size: 15px;
+}
+.skills .bar {
+  grid-column: 1 / -1;
+  height: 10px;
+}
+.storycard q {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-style: italic;
+  line-height: 1.45;
+}
+@media (min-width: 900px) {
+  .start {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .start .hello,
+  .start .banner {
+    grid-column: 1 / -1;
+  }
+  .start .today {
+    grid-row: span 2;
+  }
+}
+.start .today {
+  padding-top: 0;
+}
+.start .todaypic {
+  margin-top: 0;
+}
+/* Niedrige Handys: Hauptknopf ohne Scrollen sichtbar */
+@media (max-height: 620px) and (max-width: 899px) {
+  .todaypic {
+    height: 112px;
+  }
+  .todaypic .actor .fig {
+    height: 100px;
+    width: auto;
+  }
+}
+@media (min-width: 1024px) {
+  .tab .tdot {
+    top: calc(50% - 8px);
+    right: 16px;
+  }
+}
+#areas {
+  scroll-margin-top: 84px;
+}
+.start .small,
+.start small,
+.start .lbl,
+.start .quest .num {
+  font-size: 14px;
+}

@@ -36,7 +36,10 @@
       F.render();
     }
     const h = location.hash.replace("#", "");
-    if (["lernen", "ueben", "logbuch", "liga", "profil"].includes(h) && F.S && F.S.onb) F.setTab(h);
+    // Frisch geöffnet beginnt die App immer auf der Übersicht, nur beim Neuladen (auch nach einem Update) bleibt der Bereich
+    const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "reload" && ["start", "lernen", "ueben", "logbuch", "liga", "profil"].includes(h) && F.S && F.S.onb) F.setTab(h);
+    else if (h && !hasInvite && F.S && F.S.onb) F.setTab("start"); // Adresse passend, sonst landet ein späteres Neuladen im alten Bereich
     if (hasInvite) setTimeout(() => F.handleInvite(), 300);
 
     registerOffline();
@@ -56,7 +59,8 @@
         if (F.S.day.date !== F.today()) {
           F.dayRec();
           F.League.rollover();
-          if (F.$("#lesson").hidden) F.render();
+          // Neuer Tag: wieder auf der Übersicht beginnen, außer mitten in einer Runde oder in einem offenen Fenster
+          if (F.$("#lesson").hidden) F.$("#sheet").hidden ? F.setTab("start") : F.render();
         }
         F.League.sync(); // anderes Gerät weitergelernt? (B-083)
       }

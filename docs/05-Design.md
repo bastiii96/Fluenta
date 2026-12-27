@@ -14,7 +14,7 @@ Jeder Bildschirm sieht aus wie ein Spiel, das zur Story gehört: rund, dick, bun
 - **Geschichte ab dem ersten Bildschirm:** Tomás führt durch die Einrichtung.
 - **Akte** (`body[data-act]`, `F.setAct`): A1 sonniges Türkis, A2 sattes Grün, B1 stürmisches Schieferblau mit Regen, B2 goldener Abend, C1 violette Nacht.
 - **Logo:** Boot, dessen Segel eine Sprechblase ist, daneben der Name in der Titelschrift (`F.logo`). App-Symbol: Schatzsucher mit goldenem F am Hut (`img/icon-192.png`, `img/icon-512.png`), Quelle in `quelle-6/` (`icon2d.py`, `icon2.mjs`).
-- **Menü:** fünf Bereiche: Lernen, Üben, Logbuch, Liga, Profil. Roter Punkt am Logbuch, solange eine neue Seite ungelesen ist.
+- **Menü:** fünf Bereiche: Start (Übersicht), Karte, Üben, Logbuch, Liga. Profil über das eigene Gesicht oben links. Roter Punkt am Logbuch, solange eine neue Seite ungelesen ist.
 
 ## Regeln
 - Alles selbst gemacht: keine fremden Vorlagen oder Modelle, kein Bildgenerator. Grafiken sind WebP-Dateien in `grafik/`, Szenen, Symbole und Logo SVG-Code. Nichts wird von fremden Servern geladen.

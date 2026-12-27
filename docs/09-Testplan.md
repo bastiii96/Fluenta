@@ -60,6 +60,7 @@ Start im Handy-Durchlauf, Lerner bis die Runde schließt (höchstens 400 Schritt
 Die Schrittzahlen sind mit Seed fest; ändert sich eine, ändert sich auch der Fingerabdruck.
 
 ### Gezielte Pfade (Ende des Handy-Durchlaufs, `PATHS`)
+- Seit 2.17.0: „Übersicht“ (F-093).
 - Seit E-063: „Bossfiguren“ (jede Stufe und jeder Endboss hat eine eigene Figur mit eigener, ladbarer Bilddatei); `check-shell` prüft Grafikliste und Schriften.
 - Seit E-061: „Story-Szenen“ (jede Insel mit Zwischenszene und Boss-Sätzen, alle Bilder und Figuren in allen Stimmungen, Antwort wird gemerkt, letzte Seite nur als Text).
 - Seit 2.11.0: „B-121 Lesbarkeit“, „B-122 Revanche“; `test-league` und `test-backend` mit Online-Spielstand (B-083).

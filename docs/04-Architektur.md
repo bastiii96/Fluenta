@@ -37,7 +37,7 @@ Alle Skripte sind klassische Skripte (kein `defer`, kein `async`, keine Module) 
 2. Einladungslink im Hash (`#join=…`) übernehmen (F-058), Hash entfernen.
 3. Aktives Profil (`fluenta.current`) laden → `F.afterLogin()`; sonst Profilauswahl.
 4. `F.afterLogin()`: `F.loadContent(lang)` lädt `content/<folder>/manifest.js`, dann alle Dateien daraus parallel per Script-Tag (`async = false`, Ausführung in Manifest-Reihenfolge), dann eigene Pakete aus localStorage, dann `build()` (Themen, Aufgaben, Vokabeln, Lesetexte, Dialoge, Auto-Sets, Lernpfad). Danach `F.dayRec()`, `F.migrate()`, Liga-Wochenwechsel, `F.save(true)`, `F.render()`, Liga-Tabelle im Hintergrund holen.
-5. Hash `#lernen|ueben|logbuch|liga|profil` wählt den Reiter. Service Worker registrieren, `visibilitychange`-Listener setzen (Speichern + Liga-Push beim Verlassen; neuer Tag beim Zurückkommen).
+5. Hash `#start|lernen|ueben|logbuch|liga|profil` wählt den Bereich nur beim Neuladen, sonst beginnt die App auf der Übersicht (F-093). Service Worker registrieren, `visibilitychange`-Listener setzen (Speichern + Liga-Push beim Verlassen; neuer Tag beim Zurückkommen).
 
 Cache-Bust der Inhalte: über http(s) hängt `content.js` `?v=<Version>` an; unter `file://` nicht. App-Skripte in `index.html` haben keinen Query-Parameter, ihre Aktualität sichert der versionierte Cache des Service Workers.
 
