@@ -3,11 +3,14 @@
 Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich aus der alten Arbeitsanweisung zusammengestellt, nur aus vorhandenen Angaben. Ob ein Punkt neu oder geändert war, ist dort meist nicht unterschieden; Behebungen sind für diese Versionen nicht dokumentiert. Zuordnungsfragen: `docs/00-Ausgangslage.md`, D-16 und D-17.
 
 ## [Unveröffentlicht]
+
+## [2.15.0] – 27.12.2026
 ### Neu
 - **Logbuch als eigener Bereich** im Menü mit Fortschritt der gefundenen Seiten und rotem Punkt bei neuen Seiten.
 - Neues App-Symbol: der Schatzsucher mit goldenem F am Hut.
 ### Geändert
-- Kleine Schriften auf der Karte und in Szenen mindestens 14 px.
+- Kleine Schriften auf der Karte und in Szenen mindestens 14 px. Titel auf der Karte werden nicht mehr mitten im Wort getrennt.
+- Farbe der Statusleiste und des Startbildschirms passt zum blauen Kopf der App.
 
 ## [2.14.0] – 27.12.2026
 ### Neu
