@@ -442,7 +442,7 @@ const PATHS = {
           if(!h||!(h===el||el.contains(h))){bad.add((el.id?"#"+el.id:(el.className||el.tagName)+"")+"→"+(h?(h.id||h.className||h.tagName):"null")+"@"+Math.round(Math.max(0,el.getBoundingClientRect().height)));break;}}}
       return [...bad];})()`;
     const all = new Set();
-    for (const tab of ["lernen", "ueben", "logbuch", "liga", "profil"]) {
+    for (const tab of ["start", "lernen", "ueben", "logbuch", "liga", "profil"]) {
       await c.ev(`F.closeSheet();F.closeSession();F.setTab("${tab}");window.scrollTo(0,0)`);
       await c.sleep(700);
       (await c.ev(probe)).forEach(x => all.add(tab + ":" + x));
@@ -474,7 +474,7 @@ const PATHS = {
       for (const [w, h] of [[360, 640], [390, 844], [820, 1180]]) {
         await c.size(w, h, true);
         await c.ev(`F.closeSheet();F.closeSession();0`);
-        for (const tab of ["lernen", "ueben", "logbuch", "liga", "profil"]) {
+        for (const tab of ["start", "lernen", "ueben", "logbuch", "liga", "profil"]) {
           await c.ev(`F.setTab("${tab}");0`);
           await c.sleep(250);
           await at(w, tab);
@@ -549,6 +549,25 @@ const PATHS = {
     await c.ev(`F.closeSession();0`);
     return r;
   },
+  // F-093: Die App beginnt auf der Übersicht; ohne Lerndaten keine leeren Werte; Hauptknopf wie auf der Karte
+  "Übersicht": async c => {
+    const r = await c.ev(`(()=>{const out=[],S=F.S,snap=JSON.stringify({s:S.srs,a:S.area}),v=()=>document.querySelector("#view");F.closeSheet();F.closeSession();try{
+        const tabs=[...document.querySelectorAll("#tabs [data-tab]")].map(b=>b.dataset.tab);if(tabs[0]!=="start"||tabs[1]!=="lernen")out.push("Reihenfolge im Menü: "+tabs);
+        S.srs={};S.area={};F.setTab("start");if(document.querySelector("#stWeek,#stQuests,#stSkills,#stLiga")||/\\b0 %/.test(v().textContent))out.push("leere Werte bei neuem Spieler");
+        if(!document.querySelector("#goNext"))out.push("kein Startknopf");
+        const o=JSON.parse(snap);S.srs=o.s;if(!Object.keys(S.srs).length)S.srs={x:{s:1,ok:1,ko:0,due:F.today()}};S.area={[F.LV[S.maxLevel]]:{w:[18,20],g:[8,20]}};
+        F.setTab("start");for(const id of ["stWeek","stQuests","stSkills","stLiga","stLog"])if(!document.getElementById(id))out.push(id+" fehlt");
+        if(document.querySelector("#stSkills [data-area]").dataset.area!=="g")out.push("nicht der schwächste Bereich");
+        const a=document.querySelector(".docktxt b").textContent;F.setTab("lernen");if(document.querySelector(".docktxt b").textContent!==a)out.push("Start und Karte zeigen Verschiedenes");
+        document.querySelector("#topAv").click();if(!document.querySelector("#prHead"))out.push("Gesicht öffnet das Profil nicht");
+      }finally{const o=JSON.parse(snap);S.srs=o.s;S.area=o.a;F.setTab("lernen");F.save(true)}return out})()`);
+    const url = await c.ev(`location.href.split("#")[0]`);
+    await c.goto("about:blank", 100);
+    await c.goto(url + "#lernen", 900);
+    if (!(await c.ev(`!!document.querySelector(".start")`))) r.push("frisch geöffnet nicht auf der Übersicht");
+    await c.ev(`F.setTab("lernen");0`);
+    return r.length ? r.join("; ") : "ok";
+  },
   // B-115: Startleiste in jedem Zustand lesbar, nach verlorenem Boss zuerst üben, dann Revanche
   // B-116: höchstens zwei Wiederholungsrunden am Stück
   "B-115 Startleiste": async c => {
@@ -558,7 +577,7 @@ const PATHS = {
         await c.size(w, h, true);
         r.push(...(await c.ev(`(()=>{const out=[],ns0=F.nextStep,rf0=F.reviewFirst;try{F.closeSheet();F.reviewFirst=()=>false;
           const st=[...F.C.stages.map(s=>({kind:"boss",stage:s})),...F.LV.map(lv=>({kind:"endboss",lv})),...Object.values(F.C.units).map(u=>({kind:"unit",unit:u,stage:F.stageById(u.stage),rematch:{kind:"boss",stage:F.stageById(u.stage)},left:3})),null];
-          for(const n of st){F.nextStep=()=>n;F.render();const t=document.querySelector(".docktxt");
+          for(const tab of ["start","lernen"])for(const n of st){F.nextStep=()=>n;F.setTab(tab);const t=document.querySelector(".docktxt");
             for(const e of t.children){if(!e.offsetWidth)continue;if(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2)out.push("${w}: abgeschnitten: "+e.textContent.slice(0,40))}
             if(t.clientWidth<120)out.push("${w}: Text nur "+t.clientWidth+" px breit, Knopf "+document.querySelector("#goNext").offsetWidth)}
           }finally{F.nextStep=ns0;F.reviewFirst=rf0;F.render()}return [...new Set(out)].slice(0,4)})()`)));
@@ -1198,7 +1217,7 @@ for (const [tag, w, h, m] of [["mobil", 390, 844, true], ["pc", 1440, 900, false
   const info = await c.ev(`JSON.stringify({load:Math.round(performance.getEntriesByType("navigation")[0].loadEventEnd),
     probleme:F.C.problems.length, version:window.FLUENTA_VERSION, seed:!!window.__determinism})`);
   console.log(tag, info);
-  for (const tab of ["lernen", "ueben", "logbuch", "liga", "profil"]) {
+  for (const tab of ["start", "lernen", "ueben", "logbuch", "liga", "profil"]) {
     await c.ev(`F.setTab("${tab}")`);
     await c.sleep(250);
     await c.shot(`${out}/${tag}-${tab}.png`);

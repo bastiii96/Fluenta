@@ -4,6 +4,15 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.17.0] – 27.12.2026
+### Neu
+- **Übersicht als erste Seite** (F-093): heutige Aufgabe als großer Knopf, Woche mit Serie und Tagesziel, Weg zum nächsten Boss mit dem Ziel der Insel, Tagesaufgaben, Lernstand, Logbuch und Liga. Wer neu ist, sieht nur Startknopf, erstes Ziel und Geschichte.
+### Geändert
+- Menü: Start, Karte, Üben, Logbuch, Liga. Das Profil öffnet sich über das eigene Gesicht oben links, „Profil wechseln“ steht dort unter Einstellungen.
+- Die App beginnt beim Öffnen immer auf der Übersicht. Wochenabschluss und Wortschatz-Lücken stehen jetzt dort statt auf der Karte.
+### Tests
+- Rauchtest „Übersicht“, „B-115 Startleiste“ prüft Übersicht und Karte in allen Zuständen. Lernverhalten unverändert.
+
 ## [2.16.0] – 27.12.2026
 ### Neu
 - **Fünf Kampfarten** (E-065): Gespräch, Gutes Ohr, Klare Worte, Scharfer Blick, Alles auf einmal. Jeder Boss prüft weiter alle Einheiten seiner Insel mit 80 %, aber mit anderen Aufgaben, passend zur Figur. Ohne Ton geht jede Kampfart auch.

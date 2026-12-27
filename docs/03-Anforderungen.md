@@ -4,7 +4,7 @@ Stand: 29.11.2026, Aufräum-Schritt 4. **Quelle ist der Code** (Commit `28bb4c1`
 Technischer Aufbau, Spielstand und Schnittstellen: `04-Architektur.md`. Inhaltsformat der Aufgaben: `06-Inhaltsformat.md`.
 
 **Lesart:** Je Funktion eine ID (F-xxx), kurzes Verhalten, Akzeptanzkriterien (AK). Ein AK ist so formuliert, dass man es in der App oder im Rauchtest prüfen kann. Zahlen sind die Werte im Code. „Test“ sagt, ob `tools/smoke.mjs` die Funktion heute berührt (nur Start und Ende, keine fachliche Prüfung, siehe A-05).
-Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-090**.
+Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-094**.
 
 ## Übersicht
 | Bereich | IDs |
@@ -20,7 +20,7 @@ Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-090**.
 | I. Offline und Betrieb | F-070 – F-072 |
 | J. Import und Export | F-075 – F-077 |
 | K. Querschnitt | F-080 – F-082 |
-| L. Spielwelt | F-083 – F-092 |
+| L. Spielwelt | F-083 – F-093 |
 
 ---
 
@@ -396,3 +396,10 @@ Wozu: Sprechen heißt abrufen, nicht nur nachsprechen. Verhalten: Aufgabe `speak
 Wozu: eigene Gedanken auf Englisch formulieren, nicht nur Lücken füllen. Verhalten: Je Insel ein Auftrag mit Satzanfängen und Mindestlänge (15 bis 70 Wörter), einmal am Ende einer Leserunde, jederzeit unter „Üben“. Danach zeigt die App typische Fehler (`F.textHints`, feste Muster), drei Prüffragen und einen Mustertext. Entwürfe sichert `F.setDraft` laufend auf dem Gerät. XP gibt es je Auftrag einmal am Tag. Der letzte Text je Insel steht in `S.texts` und wird mit dem Spielstand abgeglichen.
 - AK1: Kein Urteil und kein Einfluss auf Sterne oder Wiederholung. Die App sagt, dass sie nicht alle Fehler erkennt.
 - AK2: „Später“ überspringt, der Auftrag kommt in einer späteren Leserunde wieder.
+
+### F-093 Übersicht
+Verhalten (`viewStart`): Erste Seite der App und erster Menüpunkt. Hauptknopf, Text und zweite Wahl („Lieber etwas Neues“, „Direkt zur Revanche“) kommen aus derselben Funktion wie die Startleiste der Karte (`nextInfo`, `wireNext`). Darunter Woche (`weekCard`), Weg zum Boss mit „Ich kann …“-Ziel (`pathCard`), fällige Karten, Tagesaufgaben, Lernstand mit schwächstem Bereich als Knopf (`skillCard`), Logbuch und Liga.
+- AK1: Frisch geöffnet beginnt die App auf der Übersicht, auch mit `#lernen` in der Adresse. Nur beim Neuladen bleibt der Bereich.
+- AK2: Ohne Lerndaten erscheinen nur Startknopf, erstes Ziel und Geschichte, keine leeren Werte.
+- AK3: Übersicht und Karte schlagen immer dasselbe vor.
+

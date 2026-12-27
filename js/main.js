@@ -36,7 +36,9 @@
       F.render();
     }
     const h = location.hash.replace("#", "");
-    if (["lernen", "ueben", "logbuch", "liga", "profil"].includes(h) && F.S && F.S.onb) F.setTab(h);
+    // Frisch geöffnet beginnt die App immer auf der Übersicht, nur beim Neuladen (auch nach einem Update) bleibt der Bereich
+    const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "reload" && ["start", "lernen", "ueben", "logbuch", "liga", "profil"].includes(h) && F.S && F.S.onb) F.setTab(h);
     if (hasInvite) setTimeout(() => F.handleInvite(), 300);
 
     registerOffline();

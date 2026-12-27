@@ -4,7 +4,7 @@
   const $ = F.$,
     esc = F.esc,
     IC = F.IC;
-  let TAB = "lernen";
+  let TAB = "start";
 
   F.setTab = function (t) {
     TAB = t;
@@ -16,15 +16,15 @@
   const tabPic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   function renderTabs() {
     const tabs = [
-      ["lernen", "Lernen", tabPic('<path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500z"/><path fill="none" d="M9 3.500v14.500M15 6v14.500"/>')],
+      ["start", "Start", tabPic('<path d="M3.500 11.500 12 4l8.500 7.500V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path fill="none" d="M9.500 21v-6.500h5V21"/>')],
+      ["lernen", "Karte", tabPic('<path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500z"/><path fill="none" d="M9 3.500v14.500M15 6v14.500"/>')],
       ["ueben", "Üben", tabPic('<rect x="4" y="6" width="4" height="12" rx="1.500"/><rect x="16" y="6" width="4" height="12" rx="1.500"/><path fill="none" d="M8 12h8M1.500 9.500v5M22.500 9.500v5"/>')],
       ["logbuch", "Logbuch", tabPic('<path d="M5 3.500h12.500a2 2 0 0 1 2 2v15H7a2.500 2.500 0 0 1-2.500-2.500V4z"/><path fill="none" d="M4.500 18A2.500 2.500 0 0 1 7 15.500h12.500M9 7.500h6.500M9 11h4.500"/>')],
-      ["liga", "Liga", tabPic('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path fill="none" d="M7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v3.500M8 20.500h8"/>')],
-      ["profil", "Profil", tabPic('<circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c.5-5 4-7 8.500-7s8 2 8.500 7z"/>')]
+      ["liga", "Liga", tabPic('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path fill="none" d="M7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v3.500M8 20.500h8"/>')]
     ];
     const dot = { liga: !F.S.duel[F.today()] && "Tagesduell offen", logbuch: F.newLogPages() && "Neue Seite gefunden" };
     $("#tabs").innerHTML =
-      `<span class="side-logo">${F.logo(44)}</span><div>${tabs.map(([k, n, ic]) => `<button class="tab ${TAB === k ? "on" : ""}" data-tab="${k}"${TAB === k ? ' aria-current="page"' : ""}>${ic}<span>${n}</span>${dot[k] ? '<i class="tdot" title="${dot[k]}"></i>' : ""}</button>`).join("")}</div>`;
+      `<span class="side-logo">${F.logo(44)}</span><div>${tabs.map(([k, n, ic]) => `<button class="tab ${TAB === k ? "on" : ""}" data-tab="${k}"${TAB === k ? ' aria-current="page"' : ""}>${ic}<span>${n}</span>${dot[k] ? `<i class="tdot" title="${dot[k]}"></i>` : ""}</button>`).join("")}</div>`;
     $("#tabs").onclick = e => {
       const b = e.target.closest("[data-tab]");
       if (b) F.setTab(b.dataset.tab);
@@ -33,11 +33,11 @@
   function renderTop() {
     const s = F.streakNow();
     const lp = F.levelProgress();
-    $("#top").innerHTML = `<button class="avbtn" id="topAv" title="Profil wechseln" aria-label="Level ${F.playerLevel()}, Profil wechseln">${F.mascot("calm", 46)}<em class="plv" style="--p:${lp.p}%"><i></i><span>Level ${F.playerLevel()}</span></em></button>${F.logo(36)}<div class="pills">
+    $("#top").innerHTML = `<button class="avbtn" id="topAv" title="Dein Profil" aria-label="Dein Profil, Level ${F.playerLevel()}"${TAB === "profil" ? ' aria-current="page"' : ""}>${F.mascot("calm", 46)}<em class="plv" style="--p:${lp.p}%"><i></i><span>Level ${F.playerLevel()}</span></em></button>${F.logo(36)}<div class="pills">
       <span class="pill ${s ? "fire" : "cold"}" title="Tage in Folge">${IC.fire}${s}</span>
       <button class="pill gem" id="topGem" title="Kristalle">${IC.gem}${F.S.gems || 0}</button></div>`;
     $("#topGem").onclick = shopSheet;
-    $("#topAv").onclick = profileSwitchSheet;
+    $("#topAv").onclick = () => F.setTab("profil");
   }
   F.render = function () {
     if (!F.S) return renderPicker();
@@ -51,7 +51,7 @@
     v.classList.remove("view-enter");
     void v.offsetWidth;
     v.classList.add("view-enter");
-    (({ lernen: viewLearn, ueben: viewPractice, logbuch: F.viewLogbook, liga: viewLeague, profil: viewProfile })[TAB] || viewLearn)(v);
+    (({ start: viewStart, lernen: viewLearn, ueben: viewPractice, logbuch: F.viewLogbook, liga: viewLeague, profil: viewProfile })[TAB] || viewStart)(v);
     window.scrollTo(0, 0);
     if (TAB === "lernen") centerMap();
   };
@@ -462,7 +462,7 @@
         F.League.rollover();
         F.registerProfile();
         F.League.push(true);
-        TAB = "lernen";
+        TAB = "start";
         F.render();
       };
       return;
@@ -507,15 +507,10 @@
   let OPENST = {};
   let CENTER = true; // nach dem Zeichnen zur aktuellen Stelle der Karte scrollen
   /* Untere Leiste: was als Nächstes dran ist. Fällige Wiederholungen gehen vor neuem Stoff (E-049). */
-  function dockHtml(ns) {
+  /* Was jetzt dran ist: eine Quelle für die Übersicht und die Startleiste der Karte */
+  function nextInfo(ns, size = 58) {
     const S = F.S;
     const due = F.dueList().length;
-    const min = F.minToday(),
-      goal = S.goal.minutes;
-    const p = Math.min(100, Math.round((min / goal) * 100));
-    const d = F.dayRec();
-    const qs = F.questsToday();
-    const qd = qs.filter(q => d.done.includes(q.id) || q.v(d) >= q.goal()).length;
     const revFirst = F.reviewFirst();
     let lbl, title, sub, btn, face;
     if (revFirst) {
@@ -535,13 +530,13 @@
       title = F.bossName(ns.stage);
       sub = F.bossRole(ns.stage.id);
       btn = `${IC.swords} Kampf`;
-      face = F.bossFace(ns.stage.id, ns.stage.lv, "grim", 58);
+      face = F.bossFace(ns.stage.id, ns.stage.lv, "grim", size);
     } else if (ns.kind === "endboss") {
       lbl = `Endboss ${ns.lv}`;
       title = F.endName(ns.lv);
       sub = F.bossRole("end:" + ns.lv);
       btn = `${IC.swords} Kampf`;
-      face = F.bossFace("end:" + ns.lv, ns.lv, "grim", 58);
+      face = F.bossFace("end:" + ns.lv, ns.lv, "grim", size);
     } else {
       const u = ns.unit,
         us = F.uState(u.key);
@@ -554,31 +549,9 @@
       face = "";
     }
     if (F.dayDone() && !revFirst) sub = "Genug für heute, Tagesziel geschafft. Weiterlernen geht trotzdem.";
-    return `<section class="dock" id="dock"><div class="dockrow">${face ? `<span class="dockface">${face}</span>` : ""}<div class="docktxt"><span class="lbl">${esc(lbl)}</span><b>${esc(title)}</b><small>${esc(sub)}</small></div>
-      <button class="btn sun" id="goNext">${btn}</button></div>
-      <div class="dockbar"><button class="dchip day ${p >= 100 ? "done" : ""}" id="goDay" style="--p:${p}" aria-label="${min}/${goal} Min, Tagesziel"><i></i><span class="num">${min}/${goal} Min</span></button><button class="dchip" id="goQuests" aria-label="${qd}/${qs.length} Tagesaufgaben">${IC.trophy}<span>${qd}/${qs.length}</span></button><button class="dchip ${due ? "hot" : ""}" id="goRev" aria-label="${due} Karten wiederholen" ${due ? "" : "disabled"}>${IC.rep}<span>${due}</span></button>${revFirst && ns ? `<button class="dchip skip" id="goNew">Neues</button>` : ns && ns.rematch ? `<button class="dchip skip" id="goRe">Revanche</button>` : ""}</div></section>`;
+    return { lbl, title, sub, btn, face, due, revFirst };
   }
-  function viewLearn(v) {
-    const S = F.S;
-    const vl = F.clamp(S.viewLevel ?? S.maxLevel, 0, 4);
-    const lv = F.LV[vl];
-    const ns = F.nextStep();
-    const sts = F.stagesOf(lv);
-    const locked = vl > S.maxLevel;
-    const cur = ns && ns.stage ? ns.stage.id : null;
-    const open = {};
-    for (const st of sts) open[st.id] = OPENST[st.id] ?? (st.id === cur || (!cur && F.stageUnlocked(st) && !F.stageWon(st)));
-    v.innerHTML = `
-      ${S.league.msg ? `<div class="card banner"><b>Wochenabschluss</b><p>${esc(S.league.msg)}</p><button class="link" id="msgOk">OK</button></div>` : ""}
-      <div class="maptools"><div class="lvtabs" id="lvTabs">${F.LV.map((l, i) => {
-        const pc = Math.round(F.levelProgress2(l) * 100);
-        return `<button class="lvt ${i === vl ? "on" : ""} ${i > S.maxLevel ? "lock" : ""} ${F.levelDone(l) ? "fin" : ""}" data-i="${i}" style="--p:${i > S.maxLevel ? 0 : pc}"><b>${i > S.maxLevel ? IC.lock : ""}${l}</b><small>${i > S.maxLevel ? "zu" : F.levelDone(l) ? "fertig" : pc + " %"}</small></button>`;
-      }).join("")}</div>
-      <div class="mapbtns"><button class="btn ghost" id="goMap">${IC.map} Seekarte</button><button class="btn ghost" id="pathHelp" aria-label="So funktioniert's">${IC.bulb}</button></div></div>
-      ${S.level > 0 && F.checkPool().length >= 12 ? `<section class="card flat checkcard"><div class="spread"><div><b>Wortschatz-Lücken prüfen</b><p class="small mute">${F.checkPool().length} Wörter unter ${F.LV[S.level]} hattest du in Fluenta noch nicht. 12 pro Runde, was sitzt, ist sofort erledigt.</p></div><button class="btn ghost" id="goCheck">Prüfen</button></div></section>` : ""}
-      ${locked ? `<div class="card flat"><b>${lv} ist noch nicht vermessen</b><p class="small mute">Besiege erst alle Bosse von ${F.LV[S.maxLevel]}, dann segelst du weiter.</p>${vl === S.maxLevel + 1 ? `<button class="btn ghost wide" id="lvSkip">Ich kann ${F.LV[S.maxLevel]} schon: Endboss direkt herausfordern</button>` : ""}</div>` : ""}
-      ${F.worldMap(lv, open, ns && ns.kind === "unit" ? ns.unit.key : null)}
-      ${dockHtml(ns)}`;
+  function wireNext(ns) {
     const go = n =>
       n.kind === "boss"
         ? F.beforeStep(n.stage, () => F.startBoss(n.stage.id))
@@ -591,6 +564,147 @@
     if (gw) gw.onclick = goNew;
     const gr = $("#goRe");
     if (gr) gr.onclick = () => go(ns.rematch);
+  }
+  const altBtn = (ns, revFirst, long) =>
+    revFirst && ns
+      ? `<button class="dchip skip" id="goNew">${long ? "Lieber etwas Neues" : "Neues"}</button>`
+      : ns && ns.rematch
+        ? `<button class="dchip skip" id="goRe">${long ? "Direkt zur Revanche" : "Revanche"}</button>`
+        : "";
+  function dockHtml(ns) {
+    const { lbl, title, sub, btn, face, due, revFirst } = nextInfo(ns);
+    const min = F.minToday(),
+      goal = F.S.goal.minutes;
+    const p = Math.min(100, Math.round((min / goal) * 100));
+    const qs = F.questsToday();
+    const qd = qs.filter(q => questState(q).dn).length;
+    return `<section class="dock" id="dock"><div class="dockrow">${face ? `<span class="dockface">${face}</span>` : ""}<div class="docktxt"><span class="lbl">${esc(lbl)}</span><b>${esc(title)}</b><small>${esc(sub)}</small></div>
+      <button class="btn sun" id="goNext">${btn}</button></div>
+      <div class="dockbar"><button class="dchip day ${p >= 100 ? "done" : ""}" id="goDay" style="--p:${p}" aria-label="${min}/${goal} Min, Tagesziel"><i></i><span class="num">${min}/${goal} Min</span></button><button class="dchip" id="goQuests" aria-label="${qd}/${qs.length} Tagesaufgaben">${IC.trophy}<span>${qd}/${qs.length}</span></button><button class="dchip ${due ? "hot" : ""}" id="goRev" aria-label="${due} Karten wiederholen" ${due ? "" : "disabled"}>${IC.rep}<span>${due}</span></button>${altBtn(ns, revFirst)}</div></section>`;
+  }
+  /* ================= Start: Übersicht (F-093) =================
+     Erste Seite der App: was jetzt dran ist, wie es läuft, was als Nächstes kommt. Zeigt nur, was schon Daten hat. */
+  function viewStart(v) {
+    const S = F.S;
+    const ns = F.nextStep();
+    const n = nextInfo(ns, 64);
+    const min = F.minToday(),
+      goal = S.goal.minutes;
+    const boss = ns && ns.kind === "boss" ? ns.stage.id : ns && ns.kind === "endboss" ? "end:" + ns.lv : null;
+    const st = ns && ns.stage;
+    const place = boss || (st ? st.id : "end:" + F.LV[S.maxLevel]);
+    const fresh = !Object.keys(S.srs).length;
+    const hint = fresh ? "Fang einfach an. Die erste Runde dauert etwa fünf Minuten." : F.dayDone() ? "Tagesziel geschafft. Alles Weitere ist Zugabe." : `Noch ${Math.max(1, goal - min)} ${goal - min === 1 ? "Minute" : "Minuten"} bis zum Tagesziel.`;
+    v.innerHTML = `<div class="start"><header class="hello"><h1>Hallo ${esc(S.name)}</h1><p>${hint}</p></header>
+      ${S.league.msg ? `<div class="card banner"><b>Wochenabschluss</b><p>${esc(S.league.msg)}</p><button class="link" id="msgOk">OK</button></div>` : ""}
+      <section class="card today"><div class="todaypic">${F.sceneBg(place)}<span class="actor me">${F.hero("happy", 158)}</span>${boss && !n.revFirst ? `<span class="actor you">${F.castFigure(boss, "grim", 158)}</span>` : ""}</div>
+        <div class="docktxt"><span class="lbl">${esc(n.lbl)}</span><b>${esc(n.title)}</b><small>${esc(n.sub)}</small></div>
+        <button class="btn primary wide" id="goNext">${n.btn}</button>${altBtn(ns, n.revFirst, true)}</section>
+      ${fresh ? "" : weekCard(min, goal)}${pathCard(st)}
+      ${n.due && !n.revFirst ? `<button class="card link-card" id="goRev"><span class="ic">${F.flag("R")}</span><span><b>${n.due} ${n.due === 1 ? "Karte" : "Karten"} wiederholen</b><small>Kurz auffrischen, bevor es verblasst</small></span>${IC.arrow}</button>` : ""}
+      ${S.level > 0 && F.checkPool().length >= 12 ? `<section class="card flat checkcard"><div class="spread"><div><b>Wortschatz-Lücken prüfen</b><p class="small mute">${F.checkPool().length} Wörter unter ${F.LV[S.level]} hattest du in Fluenta noch nicht. 12 pro Runde, was sitzt, ist sofort erledigt.</p></div><button class="btn ghost" id="goCheck">Prüfen</button></div></section>` : ""}
+      ${fresh ? "" : `<section class="card" id="stQuests"><h3>Tagesaufgaben</h3>${questRows()}</section>${skillCard()}`}${storyCard()}${fresh ? "" : leagueCard()}</div>`;
+    wireNext(ns);
+    const on = (id, f) => {
+      const b = $(id);
+      if (b) b.onclick = f;
+    };
+    on("#goRev", F.startReview);
+    on("#stWeek", daySheet);
+    on("#stPath", () => {
+      S.viewLevel = S.maxLevel;
+      F.setTab("lernen");
+    });
+    on("#stLog", F.openLogbook);
+    on("#stLiga", () => F.setTab("liga"));
+    on("#stAreas", () => {
+      F.setTab("profil");
+      const el = $("#areas");
+      if (el) el.scrollIntoView();
+    });
+    v.querySelectorAll("[data-area]").forEach(b => (b.onclick = () => F.startArea(b.dataset.area)));
+    const gc = $("#goCheck");
+    if (gc) gc.onclick = F.startVocabCheck;
+    const mo = $("#msgOk");
+    if (mo)
+      mo.onclick = () => {
+        S.league.msg = "";
+        F.save();
+        F.render();
+      };
+  }
+  /* Woche: Serie, Minuten heute und welche Tage zählten */
+  function weekCard(min, goal) {
+    const days = F.weekOf(new Date()).days,
+      t = F.today(),
+      s = F.streakNow();
+    const p = Math.min(100, Math.round((min / goal) * 100));
+    return `<button class="card weekcard" id="stWeek"><span class="spread"><b>${s ? `${s} ${s === 1 ? "Tag" : "Tage"} in Folge` : "Diese Woche"}</b><span class="num">${min} von ${goal} Min</span></span>
+      <span class="bar ${p >= 100 ? "good" : ""}"><i style="width:${p}%"></i></span>
+      <span class="wdays">${days
+        .map((d, i) => {
+          const m = Math.round((F.S.time[d] || 0) / 60),
+            c = m >= goal ? "full" : F.S.time[d] ? "some" : "";
+          return `<span class="${c} ${d === t ? "now" : ""}"><i>${c === "full" ? IC.check || "✓" : ""}</i>${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i]}</span>`;
+        })
+        .join("")}</span></button>`;
+  }
+  /* Weg zum nächsten Boss und das Ziel der Insel */
+  function pathCard(st) {
+    if (!st) return "";
+    const pr = F.stageProgress(st),
+      list = F.stagesOf(st.lv),
+      won = list.filter(F.stageWon).length;
+    return `<button class="card pathcard" id="stPath"><span class="bossface">${F.bossFace(st.id, st.lv, "calm", 64)}</span><span class="pathtxt"><span class="lbl">${esc(((F.C.story.stages || {})[st.id] || {}).island || st.title)} · Insel ${list.indexOf(st) + 1} von ${list.length}</span><b>${F.bossReady(st) ? `${esc(F.bossName(st))} wartet auf dich` : `Noch ${pr.n - pr.d} ${pr.n - pr.d === 1 ? "Lektion" : "Lektionen"} bis ${esc(F.bossName(st))}`}</b><span class="bar"><i style="width:${Math.round((pr.d / pr.n) * 100)}%"></i></span></span>
+      ${st.can ? `<span class="goalline"><b>Dein Ziel:</b> ${esc(st.can)}${won ? ` <em>${won} ${won === 1 ? "Ziel" : "Ziele"} auf ${st.lv} schon geschafft.</em>` : ""}</span>` : ""}</button>`;
+  }
+  /* Lernstand kurz: sechs Balken und der schwächste Bereich als Knopf. Ohne Daten bleibt die Karte weg. */
+  function skillCard() {
+    const lv = F.LV[F.S.maxLevel],
+      all = F.areaState(lv),
+      known = all.filter(a => a.p !== null);
+    if (!known.length) return "";
+    const weak = known.slice().sort((a, b) => a.p - b.p)[0];
+    return `<section class="card" id="stSkills"><div class="spread"><h3>Lernstand ${lv}</h3><button class="link" id="stAreas">Alles ansehen</button></div><div class="skills">${all
+      .map(a => `<div><span>${a.n}</span><b class="num">${a.k === "p" ? a.c + "×" : a.p === null ? "neu" : a.p + " %"}</b><span class="bar ${a.p >= 80 ? "good" : ""}"><i style="width:${a.p || 0}%"></i></span></div>`)
+      .join("")}</div>${weak.p < 80 ? `<button class="btn ghost wide" data-area="${weak.k}">${esc(weak.n)} üben, das wackelt noch</button>` : ""}</section>`;
+  }
+  /* Story: letzte gefundene Seite, sonst wo die erste liegt */
+  function storyCard() {
+    const pages = F.logPages();
+    if (!pages.length) return "";
+    const open = pages.filter(p => p.open),
+      last = open[open.length - 1],
+      neu = F.newLogPages();
+    return `<button class="card storycard" id="stLog"><span class="spread"><b>Marlens Logbuch</b>${neu ? `<em class="newdot">${neu} neu</em>` : `<span class="num small mute">${open.length} von ${pages.length} Seiten</span>`}</span>${last ? `<q lang="en">${esc(last.en)}</q>` : `<span class="small mute">Eine Forscherin verschwand vor zwölf Jahren. Die erste Seite ihres Logbuchs liegt auf halbem Weg über die Insel.</span>`}</button>`;
+  }
+  function leagueCard() {
+    const rows = F.League.standings(F.weekOf(new Date()), false),
+      me = rows.findIndex(r => r.me);
+    if (me < 0) return "";
+    const xp = rows[me].xp;
+    return `<button class="card link-card" id="stLiga"><span class="ic">${IC.trophy}</span><span><b>Liga ${esc(F.TIERS[F.S.league.tier][0])}${xp ? `, Platz ${me + 1}` : ""}</b><small>${F.S.duel[F.today()] ? (xp ? xp + " XP diese Woche" : "Diese Woche noch keine XP") : "Das Tagesduell ist noch offen"}</small></span>${IC.arrow}</button>`;
+  }
+  function viewLearn(v) {
+    const S = F.S;
+    const vl = F.clamp(S.viewLevel ?? S.maxLevel, 0, 4);
+    const lv = F.LV[vl];
+    const ns = F.nextStep();
+    const sts = F.stagesOf(lv);
+    const locked = vl > S.maxLevel;
+    const cur = ns && ns.stage ? ns.stage.id : null;
+    const open = {};
+    for (const st of sts) open[st.id] = OPENST[st.id] ?? (st.id === cur || (!cur && F.stageUnlocked(st) && !F.stageWon(st)));
+    v.innerHTML = `
+      <div class="maptools"><div class="lvtabs" id="lvTabs">${F.LV.map((l, i) => {
+        const pc = Math.round(F.levelProgress2(l) * 100);
+        return `<button class="lvt ${i === vl ? "on" : ""} ${i > S.maxLevel ? "lock" : ""} ${F.levelDone(l) ? "fin" : ""}" data-i="${i}" style="--p:${i > S.maxLevel ? 0 : pc}"><b>${i > S.maxLevel ? IC.lock : ""}${l}</b><small>${i > S.maxLevel ? "zu" : F.levelDone(l) ? "fertig" : pc + " %"}</small></button>`;
+      }).join("")}</div>
+      <div class="mapbtns"><button class="btn ghost" id="goMap">${IC.map} Seekarte</button><button class="btn ghost" id="pathHelp" aria-label="So funktioniert's">${IC.bulb}</button></div></div>
+      ${locked ? `<div class="card flat"><b>${lv} ist noch nicht vermessen</b><p class="small mute">Besiege erst alle Bosse von ${F.LV[S.maxLevel]}, dann segelst du weiter.</p>${vl === S.maxLevel + 1 ? `<button class="btn ghost wide" id="lvSkip">Ich kann ${F.LV[S.maxLevel]} schon: Endboss direkt herausfordern</button>` : ""}</div>` : ""}
+      ${F.worldMap(lv, open, ns && ns.kind === "unit" ? ns.unit.key : null)}
+      ${dockHtml(ns)}`;
+    wireNext(ns);
     $("#goRev").onclick = F.startReview;
     $("#goQuests").onclick = questSheet;
     $("#goDay").onclick = daySheet;
@@ -608,16 +722,7 @@
               })
           )
       );
-    const gc = $("#goCheck");
-    if (gc) gc.onclick = F.startVocabCheck;
     $("#pathHelp").onclick = pathHelp;
-    const mo = $("#msgOk");
-    if (mo)
-      mo.onclick = () => {
-        S.league.msg = "";
-        F.save();
-        F.render();
-      };
     $("#lvTabs").onclick = e => {
       const b = e.target.closest("[data-i]");
       if (b) {
@@ -802,15 +907,20 @@
       }
     );
   }
-  function questSheet() {
-    const d = F.dayRec();
-    F.sheet(`<div class="spread"><h2>Tagesaufgaben</h2>${closeBtn}</div><div class="quests">${F.questsToday()
+  const questState = q => {
+    const d = F.dayRec(),
+      val = Math.min(q.goal(), q.v(d));
+    return { val, dn: d.done.includes(q.id) || val >= q.goal() };
+  };
+  const questRows = () =>
+    `<div class="quests">${F.questsToday()
       .map(q => {
-        const val = Math.min(q.goal(), q.v(d)),
-          dn = d.done.includes(q.id) || val >= q.goal();
+        const { val, dn } = questState(q);
         return `<div class="quest"><span class="small">${esc(q.t())}</span><span class="small num ${dn ? "check" : ""}">${dn ? IC.ok : val + "/" + q.goal()}</span><div class="bar ${dn ? "good" : ""}"><i style="width:${Math.round((val / q.goal()) * 100)}%"></i></div></div>`;
       })
-      .join("")}</div>
+      .join("")}</div>`;
+  function questSheet() {
+    F.sheet(`<div class="spread"><h2>Tagesaufgaben</h2>${closeBtn}</div>${questRows()}
       <p class="small mute">Jede erledigte Aufgabe: +15 XP und 10 Kristalle. Serie: ${F.streakNow()} ${F.streakNow() === 1 ? "Tag" : "Tage"} · Serienschutz ${F.S.streak.freezes}.</p><button class="btn wide" data-close>OK</button>`);
   }
   function pathHelp() {
@@ -1389,6 +1499,7 @@
         ${F.planHtml()}</section>
       <section class="card"><h3>Einstellungen</h3><div class="list">
         <div class="li row"><span>Name und Gesicht</span><button class="link" id="prEdit">${IC.edit} Ändern</button></div>
+        <div class="li row"><span>Andere Person auf diesem Gerät</span><button class="link" id="prSwitch">Profil wechseln</button></div>
         <label class="li row"><span>Töne</span><input type="checkbox" id="prSnd" ${S.settings.sound ? "checked" : ""}></label>
         ${F.canBuzz() ? `<label class="li row"><span>Vibration</span><input type="checkbox" id="prVib" ${S.settings.vib === false ? "" : "checked"}></label>` : ""}
         <label class="li row"><span>Lösung automatisch vorlesen</span><input type="checkbox" id="prSay" ${S.settings.say !== false ? "checked" : ""}></label>
@@ -1538,6 +1649,7 @@
       S.onb = false;
       F.renderOnb();
     };
+    $("#prSwitch").onclick = profileSwitchSheet;
     $("#prOut").onclick = () => {
       F.League.push(true);
       F.logout();
