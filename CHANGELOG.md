@@ -4,6 +4,31 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.14.0] – 27.12.2026
+### Neu
+- **Neuer Look** (E-063): Karte als Pirateninseln, von Station zu Station über das Meer, mit eigener Landschaft je Akt. Alle Bildschirme, Szenen und Kämpfe passen dazu, Aufgaben bleiben ruhig und hell.
+- **Jeder der 35 Bosse ist eine eigene Figur** mit eigener Statur, Haltung und eigenem Gegenstand. Endbosse sind deutlich größer, kommende Bosse stehen als Schattenriss im Nebel.
+- Die Spielfigur ist ein Schatzsucher mit Hut, Gesicht und Kleidung bleiben einstellbar.
+- Zwei freie Schriften (Fraunces, Figtree), mit ausgeliefert statt nachgeladen.
+### Geändert
+- **Story geschärft:** Hinweise bauen aufeinander auf, jede Insel öffnet eine Frage und beantwortet eine frühere, das Englisch der Stufe wird in der Szene gebraucht.
+- Grafiken (rund 4,4 MB) liegen in einem eigenen Offline-Cache und werden bei App-Updates nur neu geladen, wenn sie sich geändert haben.
+### Tests
+- Rauchtest „Bossfiguren“, `check-shell` prüft Grafikliste und Schriften. Lernverhalten unverändert.
+
+## [2.13.0] – 27.12.2026
+### Neu
+- **Niemand hängt mehr fest** (E-064): Nach zwei Runden unter 70 % kommt eine Hilfsrunde mit ganzer Erklärung, der Regel zum Nachsehen, freien Tipps und genau den Aufgaben, die noch nicht sitzen. Reicht das nicht, geht es mit der nächsten Einheit weiter. Die zurückgestellte kommt nach 1, 3, 7, dann alle 14 Tage wieder, bis der Stern da ist, und der Boss fragt sie immer ab.
+- **Lernstand im Profil** (F-090): sechs Bereiche auf dem aktuellen Niveau mit Trefferquote, Tippen startet passende Übungen. Dazu „Das kannst du“: die Ziele der Inseln, abgehakt nach dem Boss.
+- **Selbst sagen** (F-091): deutschen Satz laut auf Englisch sagen, dann mit Lösung und eigener Aufnahme vergleichen. Jede Lern- und Wiederholungsrunde endet mit zwei Sprechaufgaben, „Gerade nicht sprechen“ schaltet sie für die Runde ab.
+- **156 neue Wörter für B1** in acht Themensets (`vocab-b1-2.js`): Natur, Stadt, Gesundheit, Arbeit, Küche, Phrasal Verbs, Bindewörter, Urteilen. Übliche Alternativen zählen (`accept.js`).
+- 56 Dialoge für B1 bis C1 (`dialogs-5.js`). Ab B2 geht es auch um Ton, Höflichkeit und das, was gemeint ist.
+### Behoben
+- Die Spitze der Sprechblase deckt keine Buchstaben mehr ab (B-126). Relativsatz `b2-nondef:7` mit Kommas, „that“ gilt dort nicht mehr.
+- Lange Themenangaben neben der Aufgabenart enden mit Auslassungspunkten statt hart abgeschnitten; eine Lesefrage in A2 einfacher.
+### Tests
+- Rauchtest „Festsitzen“ und „Lernstand“. Fingerabdruck bewusst neu gesetzt (neue Inhalte, Sprechaufgaben, Lernstand).
+
 ## [2.12.1] – 25.12.2026
 ### Behoben
 - Lange Bossnamen werden im Kampf nicht mehr abgeschnitten, der Trefferzähler steht im Lebensbalken (B-124).
