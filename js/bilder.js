@@ -35,7 +35,7 @@
       eye = n(a.e, 4),
       gl = n(a.g, 3);
     const outfit = n(x.o !== undefined ? x.o : a.o, 6),
-      hat = n(x.ht !== undefined ? x.ht : a.ht, 6);
+      hat = n(x.ht !== undefined ? x.ht : a.ht, F.HATS.length);
     return (
       layer(`k-${outfit}${n(a.s, 6)}`) +
       (eye ? layer("e-" + eye) : "") +
@@ -65,7 +65,32 @@
   F.heroG = () => group(heroLayers(F.S && F.S.av), 0.94);
 
   /* ---------- Gesicht im runden Rahmen ---------- */
-  const face = (inner, f, bg, size) => {
+  /* Rahmen: [Grundfarbe, Muster, Musterbreite, Strich, Lücke, runde Punkte] in Anteilen des Radius */
+  const RING = [
+    null,
+    ["#7a4a22", "#e9bd7c", 0.1, 0.12, 0.07],
+    ["#d8432f", "#ffd9c9", 0.07, 0, 0.2, 1],
+    ["#b8720a", "#ffe45c", 0.09, 0.5, 0.05],
+    ["#5d6f80", "#e6eef4", 0.08, 0, 0.45, 1],
+    ["#0f5f9c", "#8fe0ff", 0.09, 0.22, 0.16, 1],
+    ["#16264a", "#ffd12e", 0.09, 0.03, 0.227],
+    ["#8f6420", "#e8c069", 0.05, 9, 0],
+    ["#0c6b4a", "#6fe0a8", 0.08, 0.16, 0.16],
+    ["#241a52", "#ffffff", 0.05, 0, 0.31, 1]
+  ];
+  const ring = (i, cx, cy, r) => {
+    const d = RING[i];
+    if (!d) return "";
+    const c = (rad, col, w, more = "") => `<circle cx="${cx}" cy="${cy.toFixed(1)}" r="${(r * rad).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(r * w).toFixed(1)}"${more}/>`;
+    // Muster geht glatt auf: Schritt so runden, dass er ganzzahlig oft in den Umfang passt
+    const full = 2 * Math.PI * 0.91,
+      step = d[3] + d[4],
+      k = step < full ? full / Math.round(full / step) / step : 1;
+    const dash = [d[3], d[4]].map(v => (v * k * r).toFixed(2)).join(" ");
+    const star = i === 6 ? [0, 90, 180, 270].map(w => `<path d="M${cx} ${(cy - r).toFixed(1)}l${(r * 0.1).toFixed(1)} ${(r * 0.1).toFixed(1)}L${cx} ${(cy - r * 0.7).toFixed(1)}l${(-r * 0.1).toFixed(1)} ${(-r * 0.2).toFixed(1)}Z" fill="#ffd12e" stroke="#16264a" stroke-width="${(r * 0.02).toFixed(1)}" transform="rotate(${w} ${cx} ${cy.toFixed(1)})"/>`).join("") : "";
+    return c(0.91, d[0], 0.18) + c(0.91, d[1], d[2], ` stroke-dasharray="${dash}"${d[5] ? ' stroke-linecap="round"' : ""}`) + c(0.815, "#2a1408", 0.025) + star;
+  };
+  const face = (inner, f, bg, size, frame) => {
     bg = /^#[0-9a-f]{6}$/i.test(bg) ? bg : "#25a5e8"; // auch aus Liga und Import: nur #rrggbb (B-054)
     const [, x0, y0, x1, y1] = FIG[f],
       r = (y1 - y0) * 0.6,
@@ -73,11 +98,11 @@
       cy = y0 + (y1 - y0) * 0.42,
       id = "fc" + uid();
     const v = [cx - r, cy - r, 2 * r, 2 * r].map(n => n.toFixed(1)).join(" ");
-    return `<svg class="face" width="${size}" height="${size}" viewBox="${v}" aria-hidden="true"><clipPath id="${id}"><circle cx="${cx}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}"/></clipPath><g clip-path="url(#${id})"><circle cx="${cx}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${bg}"/><ellipse cx="${cx}" cy="${(cy - r * 0.35).toFixed(1)}" rx="${(r * 1.1).toFixed(1)}" ry="${(r * 0.7).toFixed(1)}" fill="#fff" opacity=".16"/>${inner}</g></svg>`;
+    return `<svg class="face" width="${size}" height="${size}" viewBox="${v}" aria-hidden="true"><clipPath id="${id}"><circle cx="${cx}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}"/></clipPath><g clip-path="url(#${id})"><circle cx="${cx}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${bg}"/><ellipse cx="${cx}" cy="${(cy - r * 0.35).toFixed(1)}" rx="${(r * 1.1).toFixed(1)}" ry="${(r * 0.7).toFixed(1)}" fill="#fff" opacity=".16"/>${inner}</g>${ring(frame, cx, cy, r)}</svg>`;
   };
-  F.face = (a, bg, mood = "calm", size = 64, x = {}) => face(heroLayers(a, x), "k-00", bg, size);
+  F.face = (a, bg, mood = "calm", size = 64, x = {}) => face(heroLayers(a, x), "k-00", bg, size, x.r);
   F.castFace = (key, bg, mood, size) => face(layer(castFile(key, mood)), castFile(key, mood), bg, size);
-  F.heroX = (S, mood = "happy") => ({ mood, o: (S && S.av && S.av.o) || 0, ht: (S && S.av && S.av.ht) || 0 });
+  F.heroX = (S, mood = "happy") => ({ mood, o: (S && S.av && S.av.o) || 0, ht: (S && S.av && S.av.ht) || 0, r: (S && S.av && S.av.r) || 0 });
 
   /* ---------- Sachen: Ursprung = Fußpunkt Mitte, h = Höhe ---------- */
   const thing = (n, h, dx = 0, dy = 0, flip = 0) => {

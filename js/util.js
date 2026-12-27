@@ -295,7 +295,23 @@ window.F = window.F || {};
     { n: "Südwester", need: 4 },
     { n: "Kapitänsmütze", need: 8 },
     { n: "Entdeckerhut", need: 12 },
-    { n: "Krone der Worte", need: 16 }
+    { n: "Krone der Worte", need: 16 },
+    { n: "Kopftuch", day: 7 },
+    { n: "Dreispitz", day: 30 },
+    { n: "Admiralshut", day: 100 }
+  ];
+  /* Rahmen ums Gesicht (F-094): day = Tage in Folge, box = Proviantkisten, price = Kristalle im Shop. Zeichnung: js/bilder.js */
+  F.FRAMES = [
+    { n: "Ohne" },
+    { n: "Tau", day: 3 },
+    { n: "Koralle", day: 14 },
+    { n: "Gold", day: 60 },
+    { n: "Bullauge", box: 4 },
+    { n: "Welle", box: 12 },
+    { n: "Kompass", box: 26 },
+    { n: "Messing", price: 150 },
+    { n: "Smaragd", price: 300 },
+    { n: "Nachthimmel", price: 500 }
   ];
   F.outfitOf = S => F.heroX(S); // js/bilder.js
   /* Eigene Spielfigur als Porträt */

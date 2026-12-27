@@ -20,7 +20,7 @@ Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-094**.
 | I. Offline und Betrieb | F-070 – F-072 |
 | J. Import und Export | F-075 – F-077 |
 | K. Querschnitt | F-080 – F-082 |
-| L. Spielwelt | F-083 – F-093 |
+| L. Spielwelt | F-083 – F-094 |
 
 ---
 
@@ -230,7 +230,7 @@ Verhalten (`store.js`): Tagesziel in XP = gewählte Minuten pro Tag × 30 (Annah
 - AK2: Level-up in einer Runde → „Level up!“ und +20 Kristalle.
 
 ### F-046 Serie und Serienschutz
-Verhalten: Ein Tag zählt, sobald XP > 0 über Aufgaben verdient wurden (XP aus Tagesaufgaben zählen nicht). Verpasste Tage werden mit Serienschutz abgefangen, sonst Neustart bei 1. Alle 7 Serientage +1 Serienschutz (max. 2); kaufbar im Shop.
+Verhalten: Ein Tag zählt, sobald XP > 0 über Aufgaben verdient wurden (XP aus Tagesaufgaben zählen nicht). Verpasste Tage werden mit Serienschutz abgefangen, sonst Neustart bei 1. Alle 7 Serientage +1 Serienschutz (max. 2); kaufbar im Shop. Abgefangene Tage stehen in `streak.ice`, der Rückweg nach einer Pause in F-094.
 - AK1: Serie 7 erreicht → Hinweis „Serienschutz verdient“, Vorrat +1 (wenn < 2).
 - AK2: Ein Tag Pause mit 1 Serienschutz → Serie läuft weiter, Vorrat 0.
 
@@ -248,7 +248,7 @@ Verhalten: Start 20. Rundenende: XP ÷ 20 (abgerundet), Lektion ab 5 Aufgaben +5
 - AK1: Lektion mit 200 XP (inkl. Bonus) ohne Fehlerfrei-Bonus → +15 Kristalle (10 + 5).
 
 ### F-050 Shop
-Verhalten (`F.SHOP`): Serienschutz 50 (nur bei < 2), Doppel-XP 15 Min 40, Doppel-XP 60 Min 120 (nicht stapelbar, solange aktiv gesperrt). Anzeige der Restzeit.
+Verhalten (`F.SHOP`): Serienschutz 50 (nur bei < 2), Rahmen ums Gesicht (Messing 150, Smaragd 300, Nachthimmel 500), beim Kauf gleich angelegt. Doppel-XP ist seit 2.18.0 entfernt (E-067); noch laufende Zeit gilt zu Ende.
 - AK1: Kauf mit zu wenig Kristallen → „Zu wenige Kristalle“, nichts abgebucht.
 
 ## G. Liga und Duell
@@ -402,4 +402,11 @@ Verhalten (`viewStart`): Erste Seite der App und erster Menüpunkt. Hauptknopf, 
 - AK1: Frisch geöffnet beginnt die App auf der Übersicht, auch mit `#lernen` in der Adresse. Nur beim Neuladen bleibt der Bereich.
 - AK2: Ohne Lerndaten erscheinen nur Startknopf, erstes Ziel und Geschichte, keine leeren Werte.
 - AK3: Übersicht und Karte schlagen immer dasselbe vor.
+
+### F-094 Lerntage und Belohnungen
+Verhalten (`F.checkDay`, `F.dayWin`, `daySheet`): Ein Lerntag zählt ab einer fertigen Runde mit XP, nie nach Minuten. Die erste Runde des Tages zeigt nach dem Ergebnis einen eigenen Schritt „Lerntag“: Serie, Wochenpunkte, 5 Kristalle (ab 3 Tagen 8, ab 7 Tagen 10). **Proviantkiste** bei 5 Lerntagen in einer Woche: 40 Kristalle, nach 4, 12 und 26 Kisten ein Rahmen. **Meilensteine** bei 3, 7, 14, 30, 60, 100 Tagen in Folge: Kristalle und Rahmen (Tau, Koralle, Gold) oder Hut (Kopftuch, Dreispitz, Admiralshut); einmal verdient bleibt verdient. **Rückweg:** Reißt eine Serie ab 3 Tagen, zählt sie nach 3 neuen Lerntagen am Stück wieder mit (höchstens 7 Tage Pause, 14 Tage Zeit, einmal je 30 Tage), kostenlos und nicht kaufbar. **Kalender „Dein Kurs“** (Wochenkarte auf Start, Tagesziel auf der Karte, Profil): Monate mit gelernten, vollen und geschützten Tagen, Lerntage gesamt, Kisten, Meilensteine, sichere Wörter je Woche (`track`).
+- AK1: Zweite Runde am selben Tag bringt keine Tagesbelohnung, auch nicht auf einem zweiten Gerät nach dem Abgleich.
+- AK2: Zwei verpasste Tage in der Woche kosten die Kiste nicht.
+- AK3: 12 Tage Serie, 3 Tage Pause, 3 Lerntage am Stück: Serie 15.
+- AK4: Nichts belohnt mehr als eine Runde am Tag, kein Text nennt eine Serie „verloren“.
 

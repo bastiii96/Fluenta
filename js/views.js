@@ -143,8 +143,8 @@
     F.sheet(
       `<div class="spread"><h2>Shop</h2>${closeBtn}</div><div class="gembig">${IC.gem}<b>${S.gems || 0}</b><span>Kristalle</span></div>
       ${F.boostActive() ? `<div class="note good">Doppel-XP aktiv bis ${new Date(S.boost).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr</div>` : ""}
-      <div class="list">${F.SHOP.map(it => `<div class="li shop"><span><b>${esc(it.n)}</b><span class="sub">${esc(it.d)}</span></span><button class="btn ${(S.gems || 0) >= it.price && it.ok(S) ? "primary" : "ghost"}" data-buy="${it.id}" ${it.ok(S) ? "" : "disabled"}>${IC.gem}${it.price}</button></div>`).join("")}</div>
-      <p class="small mute">Kristalle bekommst du für Lektionen, fehlerfreie Runden, Tagesaufgaben, das Tagesduell, Level-ups, Wochensiege und Aufstiege. Echtes Geld gibt es hier nicht.</p>`,
+      <div class="list">${F.SHOP.map(it => `<div class="li shop">${it.frame ? gearFace({ k: "r", i: it.frame }, 52) : `<span class="shopic">${IC.fire}</span>`}<span><b>${esc(it.n)}</b><span class="sub">${esc(it.d)}</span></span><button class="btn ${(S.gems || 0) >= it.price && it.ok(S) ? "primary" : "ghost"}" data-buy="${it.id}" ${it.ok(S) ? "" : "disabled"}>${it.ok(S) ? IC.gem + it.price : it.frame ? "Gekauft" : "Voll"}</button></div>`).join("")}</div>
+      <p class="small mute">Kristalle bekommst du für Lektionen, Lerntage, die Proviantkiste, Tagesaufgaben, das Tagesduell, Level-ups, Wochensiege und Aufstiege. Echtes Geld gibt es hier nicht.</p>`,
       el => {
         el.querySelectorAll("[data-buy]").forEach(
           b =>
@@ -594,7 +594,7 @@
     const st = ns && ns.stage;
     const place = boss || (st ? st.id : "end:" + F.LV[S.maxLevel]);
     const fresh = !Object.keys(S.srs).length;
-    const hint = fresh ? "Fang einfach an. Die erste Runde dauert etwa fünf Minuten." : F.dayDone() ? "Tagesziel geschafft. Alles Weitere ist Zugabe." : `Noch ${Math.max(1, goal - min)} ${goal - min === 1 ? "Minute" : "Minuten"} bis zum Tagesziel.`;
+    const hint = fresh ? "Fang einfach an. Die erste Runde dauert etwa fünf Minuten." : F.S.streak.last && F.dayDiff(F.S.streak.last, F.today()) > 1 ? "Schön, dass du wieder da bist. Eine kurze Runde genügt für heute." : F.dayDone() ? "Tagesziel geschafft. Alles Weitere ist Zugabe." : `Noch ${Math.max(1, goal - min)} ${goal - min === 1 ? "Minute" : "Minuten"} bis zum Tagesziel.`;
     v.innerHTML = `<div class="start"><header class="hello"><h1>Hallo ${esc(S.name)}</h1><p>${hint}</p></header>
       ${S.league.msg ? `<div class="card banner"><b>Wochenabschluss</b><p>${esc(S.league.msg)}</p><button class="link" id="msgOk">OK</button></div>` : ""}
       <section class="card today"><div class="todaypic">${F.sceneBg(place)}<span class="actor me">${F.hero("happy", 158)}</span>${boss && !n.revFirst ? `<span class="actor you">${F.castFigure(boss, "grim", 158)}</span>` : ""}</div>
@@ -634,22 +634,65 @@
         F.render();
       };
   }
-  /* Woche: Serie, Minuten heute und welche Tage zählten */
-  function weekCard(min, goal) {
-    const days = F.weekOf(new Date()).days,
-      t = F.today(),
-      s = F.streakNow();
-    const p = Math.min(100, Math.round((min / goal) * 100));
-    return `<button class="card weekcard" id="stWeek"><span class="spread"><b>${s ? `${s} ${s === 1 ? "Tag" : "Tage"} in Folge` : "Diese Woche"}</b><span class="num">${min} von ${goal} Min</span></span>
-      <span class="bar ${p >= 100 ? "good" : ""}"><i style="width:${p}%"></i></span>
-      <span class="wdays">${days
-        .map((d, i) => {
-          const m = Math.round((F.S.time[d] || 0) / 60),
-            c = m >= goal ? "full" : F.S.time[d] ? "some" : "";
-          return `<span class="${c} ${d === t ? "now" : ""}"><i>${c === "full" ? IC.check || "✓" : ""}</i>${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i]}</span>`;
-        })
-        .join("")}</span></button>`;
+  const tage = n => `${n} ${n === 1 ? "Tag" : "Tage"}`;
+  const crate = (h = 40) => `<svg class="crate" width="${h}" height="${h}" viewBox="-24 -45 48 48" aria-hidden="true">${F.thing("kiste", 42)}</svg>`;
+  /* Zustand eines Tages: voll = Tagesziel erreicht, gelernt = Lerntag, geschützt = Serienschutz */
+  function dayState(d) {
+    const S = F.S;
+    if (F.learnDay(d)) return (S.time[d] || 0) / 60 >= S.goal.minutes ? ["full", "gelernt, Tagesziel geschafft"] : ["some", "gelernt"];
+    return S.streak.ice && S.streak.ice[d] ? ["ice", "Pause, Serie geschützt"] : ["", "kein Lerntag"];
   }
+  const dayDot = (d, lbl, num) => {
+    const [c, say] = dayState(d);
+    return `<span class="${c} ${d === F.today() ? "now" : ""}"><i>${c === "ice" ? IC.lock : c ? IC.ok : num || ""}</i>${lbl}<em class="vh">${say}</em></span>`;
+  };
+  const weekDots = () => `<span class="wdays">${F.weekOf(new Date()).days.map((d, i) => dayDot(d, ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i])).join("")}</span>`;
+  /* Proviantkiste: 5 Lerntage in der Woche, vorher schon sichtbar */
+  function boxLine() {
+    const wk = F.weekOf(new Date()),
+      n = F.weekDays(),
+      left = F.WEEK_BOX - n,
+      t = F.today(),
+      free = wk.days.filter(d => d >= t && !F.learnDay(d)).length;
+    return F.S.rew.w[wk.id]
+      ? "Proviantkiste für diese Woche ist an Bord."
+      : left <= 0
+        ? "Proviantkiste kommt nach der nächsten Runde."
+        : left > free
+          ? `Ab Montag: ${F.WEEK_BOX} Lerntage in einer Woche bringen eine Proviantkiste mit Kristallen.`
+          : `Noch ${left} ${left === 1 ? "Lerntag" : "Lerntage"} ${F.boxes() ? "bis zur Proviantkiste" : "diese Woche bis zur Proviantkiste mit Kristallen"}.`;
+  }
+  const backText = b => `Noch ${b.left} ${b.left === 1 ? "Lerntag" : "Lerntage"} am Stück, dann zählen deine ${tage(b.n)} von vorher wieder mit.`;
+  function weekCard(min, goal) {
+    const s = F.streakNow(),
+      b = F.streakBack();
+    const p = Math.min(100, Math.round((min / goal) * 100));
+    return `<button class="card weekcard" id="stWeek"><span class="spread"><b>${s ? `${tage(s)} in Folge` : "Diese Woche"}</b><span class="num">${min} von ${goal} Min</span></span>
+      <span class="bar ${p >= 100 ? "good" : ""}"><i style="width:${p}%"></i></span>
+      ${weekDots()}<span class="boxline">${crate(38)}<span>${boxLine()}${b ? `<br><span class="mute">${backText(b)}</span>` : ""}</span>${IC.arrow}</span></button>`;
+  }
+  /* Eigenes Gesicht mit einem bestimmten Hut oder Rahmen */
+  const gearFace = (g, size) => F.face(F.S.av, F.S.color, "happy", size, Object.assign(F.heroX(F.S), { [g.k]: g.i }));
+  /* Eigener Schritt nach dem Ergebnis, nur nach der ersten Runde des Tages (js/session.js, dayStep) */
+  F.dayWin = function (d) {
+    const back = F.streakBack();
+    return `<div class="daywin"><div class="dw-top"><span class="dw-flame">${IC.fire}<b>${d.n}</b></span><div><b>${d.n > 1 ? `${tage(d.n)} in Folge` : F.learnDays().length > 1 ? "Schön, dass du wieder da bist" : "Dein erster Tag"}</b><span class="small">Lerntag gesichert, +${d.gems} Kristalle</span></div></div>
+      ${weekDots()}
+      <p class="boxline">${crate(38)}<span>${d.box ? `<b>Proviantkiste verdient, +${d.box} Kristalle</b><br>${F.WEEK_BOX} Lerntage in einer Woche.` : boxLine()}</span></p>
+      ${d.back ? `<p class="small"><b>Deine ${tage(d.back)} von vorher zählen wieder mit.</b></p>` : back ? `<p class="small">${backText(back)}</p>` : ""}
+      ${d.say.map(t => `<p class="small">${t}</p>`).join("")}${d.gear.slice(-1).map(g => `<div class="dw-gear">${gearFace(g, 76)}<div><span class="lbl">${esc(g.why)}</span><b>${esc(g.n)}</b>${g.gems ? `<span class="small">+${g.gems} Kristalle</span>` : ""}</div><button class="btn ghost" data-wear="${g.k}:${g.i}">Anlegen</button></div>`).join("")}${d.gear.length > 1 ? `<p class="small">Dazu ${d.gear.length - 1} ${d.gear.length === 2 ? "weitere Belohnung" : "weitere Belohnungen"}, zu sehen unter „Dein Kurs“.</p>` : ""}</div>`;
+  };
+  F.wireWear = box =>
+    box.querySelectorAll("[data-wear]").forEach(
+      b =>
+        (b.onclick = () => {
+          const [k, i] = b.dataset.wear.split(":");
+          F.S.av = Object.assign({}, F.S.av, { [k]: +i });
+          F.save();
+          b.textContent = "Angelegt";
+          b.disabled = true;
+        })
+    );
   /* Weg zum nächsten Boss und das Ziel der Insel */
   function pathCard(st) {
     if (!st) return "";
@@ -826,12 +869,76 @@
       <p class="small mute">Danach startet Fluenta wie eine normale App und läuft auch ohne Internet.</p><button class="btn primary wide" data-close>Alles klar</button>`
     );
   }
+  /* Dein Kurs (F-094): Kalender, Proviantkiste, Meilensteine, sichere Wörter */
+  const MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+  function monthHtml(off) {
+    const t = new Date(),
+      m = new Date(t.getFullYear(), t.getMonth() + off, 1, 12),
+      n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(),
+      days = Array.from({ length: n }, (_, i) => F.iso(new Date(m.getFullYear(), m.getMonth(), i + 1, 12))),
+      learned = days.filter(F.learnDay),
+      mins = Math.round(learned.reduce((a, d) => a + (F.S.time[d] || 0), 0) / 60),
+      first = F.learnDays().sort()[0] || F.today();
+    return `<div class="calhead"><button class="iconbtn" id="calPrev" aria-label="Vorheriger Monat" ${days[0] <= first ? "disabled" : ""}>${IC.back}</button><b>${MON[m.getMonth()]} ${m.getFullYear()}</b><button class="iconbtn" id="calNext" aria-label="Nächster Monat" ${off >= 0 ? "disabled" : ""}>${IC.arrow}</button></div>
+      <div class="cal"><u>Mo</u><u>Di</u><u>Mi</u><u>Do</u><u>Fr</u><u>Sa</u><u>So</u>${"<span></span>".repeat((m.getDay() + 6) % 7)}${days
+        .map((d, i) => {
+          const [c, say] = dayState(d);
+          return `<span class="${c} ${d === F.today() ? "now" : ""} ${d > F.today() ? "off" : ""}"><i>${i + 1}</i>${c ? `<em class="vh">${say}</em>` : ""}</span>`;
+        })
+        .join("")}</div>
+      <p class="small"><b>${learned.length} ${learned.length === 1 ? "Lerntag" : "Lerntage"}</b> in diesem Monat, ${mins} ${mins === 1 ? "Minute" : "Minuten"}.</p>
+      <p class="callegend small"><span class="some"><i></i>gelernt</span><span class="full"><i></i>Tagesziel geschafft</span><span class="ice"><i></i>geschützt</span></p>`;
+  }
+  function wordTrend() {
+    const now = F.learnedCount(),
+      list = Object.entries(F.S.track)
+        .sort()
+        .slice(-8);
+    if (!now && !list.length) return "";
+    const mx = Math.max(1, ...list.map(x => x[1])),
+      prev = list.length > 1 ? list[list.length - 2][1] : null,
+      plus = prev === null ? 0 : now - prev;
+    return `<h3>Wörter, die sitzen</h3><p><b>${now}</b> ${now === 1 ? "Wort" : "Wörter"} sicher${plus > 0 ? `, ${plus} mehr als letzte Woche` : ""}. <span class="small mute">Sicher heißt: an mehreren Tagen mit wachsendem Abstand richtig.</span></p>
+      ${list.length > 1 ? `<div class="trend">${list.map(([d, n]) => `<div><b class="num">${n}</b><i style="height:${Math.max(4, Math.round((n / mx) * 64))}px"></i><span>${+d.slice(8)}.${+d.slice(5, 7)}.</span></div>`).join("")}</div>` : ""}`;
+  }
+  const mileRow = (key, list, have, unit) =>
+    `<div class="miles">${list
+      .map(n => {
+        const g = F.gearFor(key, n),
+          got = have >= n;
+        return `<div class="mile ${got ? "got" : ""}">${gearFace(g, 58)}<b>${esc(g.n)}</b><span>${got ? "geschafft" : `${n} ${unit}`}</span></div>`;
+      })
+      .join("")}</div>`;
   function daySheet() {
-    const S = F.S;
+    const S = F.S,
+      b = F.streakBack();
+    let off = 0;
     F.sheet(
-      `<div class="spread"><h2>Heute</h2>${closeBtn}</div><p><b>${F.minToday()} von ${S.goal.minutes} Minuten</b> gelernt, ${F.xpToday()} XP.</p>
-      <p>Gesehen: ${F.seenCount()} Wörter. Davon sitzen <b>${F.learnedCount()}</b> sicher.</p><p class="small mute">„Sicher“ heißt: an mehreren Tagen mit wachsendem Abstand richtig. Mehr Minuten am Stück bringen weniger als jeden Tag ein bisschen.</p>
-      <button class="btn wide" data-close>OK</button>`
+      `<div class="spread"><h2>Dein Kurs</h2>${closeBtn}</div>
+      <div class="stat3"><div class="stat"><b>${F.streakNow()}</b><span>Tage in Folge</span></div><div class="stat"><b>${F.learnDays().length}</b><span>Lerntage gesamt</span></div><div class="stat"><b>${S.streak.freezes}</b><span>Serien&shy;schutz</span></div></div>
+      ${b ? `<p class="note">${backText(b)}</p>` : ""}
+      <p class="small mute">Eine fertige Runde genügt für einen Lerntag. Heute: ${F.minToday()} von ${S.goal.minutes} Minuten. Mehr am Stück bringt weniger als jeden Tag ein bisschen.</p>
+      <div id="calBox">${monthHtml(0)}</div>
+      <h3>Proviantkisten</h3><p class="boxline">${crate(44)}<span>${boxLine()} ${F.WEEK_BOX} Lerntage in einer Woche bringen eine Kiste mit 40 Kristallen, zwei freie Tage sind eingeplant. Bisher: <b>${F.boxes()}</b>.</span></p>${mileRow("box", F.FRAMES.filter(x => x.box).map(x => x.box), F.boxes(), "Kisten")}
+      <h3>Tage in Folge</h3><p class="small mute">Längste Serie: ${tage(S.streak.best)}. Was du einmal verdient hast, bleibt dir. Alle 7 Tage bekommst du einen Serienschutz, höchstens zwei.</p>${mileRow("day", F.MILES.map(x => x[0]), S.streak.best, "Tage")}
+      ${wordTrend()}
+      <button class="btn ghost wide" id="calGear">Hüte und Rahmen anlegen</button><button class="btn wide" data-close>Fertig</button>`,
+      el => {
+        const wire = () => {
+          const go = n => () => {
+            off += n;
+            el.querySelector("#calBox").innerHTML = monthHtml(off);
+            wire();
+          };
+          el.querySelector("#calPrev").onclick = go(-1);
+          el.querySelector("#calNext").onclick = go(1);
+        };
+        wire();
+        el.querySelector("#calGear").onclick = () => {
+          F.closeSheet();
+          F.faceEditor(() => F.render());
+        };
+      }
     );
   }
   function unitSheet(u) {
@@ -1085,7 +1192,7 @@
       <section class="card"><div class="spread"><h3>${IC.swords} Tagesduell</h3><span class="lbl">${F.today().split("-").reverse().join(".")}</span></div>
         ${duel.length ? `<div class="ranks">${duel.map((r, i) => `<div class="rank ${r.me ? "me" : ""} ${r.bot ? "bot" : ""}"><span class="p">${i + 1}</span>${F.avatar(r.name, r.color, "sm", r.av)}<span class="rn">${esc(r.name)}${r.bot ? ` <em class="bottag">${IC.bot}Bot</em>` : ""}</span><span class="x num">${r.score} P · ${Math.round(r.ms / 1000)} s</span></div>`).join("")}</div>` : '<p class="small mute">Heute hat noch niemand gespielt.</p>'}
         ${duelDone ? "" : '<button class="btn coral wide" id="lgDuel">Jetzt Duell spielen</button>'}</section>
-      <button class="card shopcard" id="lgShop"><span class="ic gemic">${IC.gem}</span><span><b>Shop · ${S.gems || 0} Kristalle</b><span class="small mute">Serienschutz und Doppel-XP kaufen</span></span>${IC.arrow}</button>
+      <button class="card shopcard" id="lgShop"><span class="ic gemic">${IC.gem}</span><span><b>Shop · ${S.gems || 0} Kristalle</b><span class="small mute">Serienschutz und Rahmen für dein Gesicht</span></span>${IC.arrow}</button>
       ${L.enabled() ? `<section class="card"><h3>Freunde einladen</h3><p class="small mute">Wer den Link öffnet, landet in deiner Liga „${esc(F.ligaCfg().code)}“ und kann ein eigenes Profil anlegen.</p><button class="btn ghost wide" id="lgInv">${IC.share} Einladungslink teilen</button></section>` : ""}
       <section class="card"><h3>Rekorde</h3><div class="stat3"><div class="stat"><b>${S.streak.best}</b><span>längste Serie</span></div><div class="stat"><b>${S.records.weekWins}</b><span>Wochensiege</span></div><div class="stat"><b>${S.records.blitz}</b><span>Blitzrunde</span></div>
         <div class="stat"><b>${S.records.weekBest}</b><span>beste Woche</span></div><div class="stat"><b>${S.records.duelBest}</b><span>bestes Duell</span></div><div class="stat"><b>${S.records.combo}</b><span>beste Serie</span></div></div></section>
@@ -1164,10 +1271,10 @@
     const row = (lbl, key, list, render) =>
       `<span class="lbl">${lbl}</span><div class="fe-row" data-k="${key}">${list.map((x, i) => render(x, i)).join("")}</div>`;
     const mini = patch => F.face(Object.assign({}, a, patch), col, "calm", 46);
-    const wins = Object.values(S.boss || {}).filter(x => x && x !== "frei").length;
-    const gear = (x, i, k, extra) => {
-      const off = (x.need || 0) > wins;
-      return `<button class="fe-opt gear ${(a[k] || 0) === i ? "on" : ""}" ${off ? "disabled" : `data-v="${i}"`} title="${esc(x.n)}">${F.face(a, col, "calm", 46, extra)}<small>${off ? `${IC.lock}${x.need}` : esc(x.n)}</small></button>`;
+    const gear = (x, i, k) => {
+      const off = !F.gearOpen(x, k + i);
+      const need = x.need ? `${x.need} ${x.need === 1 ? "Boss" : "Bosse"}` : x.day ? `${x.day} Tage` : x.box ? `${x.box} Kisten` : "Shop";
+      return `<button class="fe-opt gear ${(a[k] || 0) === i ? "on" : ""}" ${off ? "disabled" : `data-v="${i}"`} title="${esc(x.n)}${off ? ", ab " + need : ""}">${F.face(a, col, "calm", 46, F.heroX({ av: Object.assign({}, a, { [k]: i }) }))}<small>${off ? `${IC.lock}${need}` : esc(x.n)}</small></button>`;
     };
     const draw = el => {
       el.querySelector("#fePrev").innerHTML = `<span class="fe-stage" style="--c:${col}">${F.figure(a, F.heroX({ av: a }, mood), 176)}</span>`;
@@ -1224,9 +1331,10 @@
           F.COLORS,
           c => `<button class="fe-sw ${col === c ? "on" : ""}" data-v="${c}" style="--c:${c}"></button>`
         ) +
-        `<p class="small mute">Kleidung und Hüte schaltest du frei, indem du Bosse besiegst. Bisher: ${wins}.</p>` +
-        row("Kleidung", "o", F.OUTFITS, (x, i) => gear(x, i, "o", F.heroX({ av: Object.assign({}, a, { o: i }) }))) +
-        row("Kopfbedeckung", "ht", F.HATS, (x, i) => gear(x, i, "ht", F.heroX({ av: Object.assign({}, a, { ht: i }) })));
+        `<p class="small mute">Kleidung gibt es für besiegte Bosse. Hüte und Rahmen auch für Tage in Folge und für Proviantkisten (${F.WEEK_BOX} Lerntage in einer Woche), einige Rahmen im Shop.</p>` +
+        row("Kleidung", "o", F.OUTFITS, (x, i) => gear(x, i, "o")) +
+        row("Kopfbedeckung", "ht", F.HATS, (x, i) => gear(x, i, "ht")) +
+        row("Rahmen", "r", F.FRAMES, (x, i) => gear(x, i, "r"));
     };
     F.sheet(
       `<div class="spread"><h2>${withName ? "Name und Gesicht" : "Dein Gesicht"}</h2>${closeBtn}</div>
@@ -1486,7 +1594,7 @@
       <div class="crew">${F.sceneBg("end:" + F.LV[S.maxLevel], 0)}<span class="scship">${F.shipSvg(S.maxLevel, 118)}</span><span class="actor me">${F.hero("happy", 150)}</span></div><dl class="passrows"><div><dt>Rang</dt><dd>${esc(F.RANKS[S.maxLevel])}</dd></div><div><dt>Schiff</dt><dd>${esc(F.SHIPS[S.maxLevel])}</dd></div><div><dt>Inseln</dt><dd>${isles} von ${F.C.stages.length} befahren</dd></div></dl>
       <div class="stamps">${F.LV.map((l, i) => `<span class="stamp ${F.levelDone(l) ? "got" : ""}" style="--r:${[-8, 5, -3, 9, -6][i]}deg"><b>${l}</b><small>${F.levelDone(l) ? "geschafft" : "offen"}</small></span>`).join("")}</div></section>
       <section class="card lvcard"><div class="spread"><b class="plvbig">Level ${lp.L}</b><span class="small mute num">${lp.cur} / ${lp.need} XP bis Level ${lp.L + 1}</span></div><div class="bar lv"><i style="width:${lp.p}%"></i></div></section>
-      <section class="card"><div class="spread"><h3>Diese Woche</h3><span class="lbl">Tagesziel ${g} Minuten</span></div><div class="bars">${vals.map((x, i) => `<div><i class="${x >= g ? "hit" : ""}" style="height:${Math.max(4, Math.round((x / mx) * 96))}px" title="${x} Minuten"></i><span>${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i]}</span></div>`).join("")}</div></section>
+      <section class="card"><div class="spread"><h3>Diese Woche</h3><span class="lbl">Tagesziel ${g} Minuten</span></div><button class="btn ghost wide" id="prCal">Kalender und Belohnungen</button><div class="bars">${vals.map((x, i) => `<div><i class="${x >= g ? "hit" : ""}" style="height:${Math.max(4, Math.round((x / mx) * 96))}px" title="${x} Minuten"></i><span>${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i]}</span></div>`).join("")}</div></section>
       <section class="card"><h3>Fortschritt</h3><div class="stat3"><div class="stat"><b>${vl}</b><span>Wörter sicher</span></div><div class="stat"><b>${vm}</b><span>gemeistert</span></div><div class="stat"><b>${acc}%</b><span>Trefferquote</span></div>
         <div class="stat"><b>${S.xp.total}</b><span>XP gesamt</span></div><div class="stat"><b>${mins}</b><span>Minuten</span></div><div class="stat"><b>${S.errFixed}</b><span>Fehler behoben</span></div></div>
         ${weak.length ? `<div><span class="lbl">Schwachstellen</span><div class="list">${weak.map(w => `<button class="li" data-t="${w.t.id}"><b>${esc(w.t.title)}</b><span class="num small bad">${Math.round(w.q * 100)} % falsch</span><span class="sub">Tippen für gezieltes Training</span></button>`).join("")}</div></div>` : ""}</section>
@@ -1561,6 +1669,7 @@
       F.save();
       F.render();
     };
+    $("#prCal").onclick = daySheet;
     $("#prHead").onclick = $("#prEdit").onclick = () =>
       F.faceEditor(() => {
         F.registerProfile();
