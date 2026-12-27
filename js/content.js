@@ -21,7 +21,8 @@
     stages: [],
     units: {},
     story: null,
-    accept: null
+    accept: null,
+    writing: null
   });
   let currDef = null;
   let manifestFiles = null;
@@ -44,6 +45,10 @@
     /* weitere richtige Antworten, amerikanische Schreibweisen, bekannte Wörter (content/<sprache>/accept.js) */
     accept(def) {
       C.accept = def;
+    },
+    /* Schreibaufträge je Insel (content/<sprache>/writing.js, F-092) */
+    writing(def) {
+      C.writing = def;
     },
     pack(p) {
       C.packs.push(p);
@@ -86,6 +91,7 @@
     manifestFiles = null;
     currDef = null;
     C.story = null;
+    C.writing = null;
     await loadScript("content/" + L.folder + "/manifest.js" + bust());
     if (!manifestFiles) {
       C.problems.push("content/" + L.folder + "/manifest.js fehlt");
@@ -412,7 +418,7 @@
         C.problems.push("Stufe ohne id/lv im Lernpfad");
         continue;
       }
-      const st = { id: s.id, lv: s.lv, title: s.title || s.id, can: s.can || "", units: [], extra: [] };
+      const st = { id: s.id, lv: s.lv, title: s.title || s.id, can: s.can || "", fight: s.fight || "mix", units: [], extra: [] };
       for (const ref of s.units || []) {
         const u = unitInfo(ref, st, false);
         if (u) {

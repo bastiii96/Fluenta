@@ -850,6 +850,7 @@
       <button class="tile" id="pRead"><span class="ic">${F.flag("L")}</span><b>Lesen</b><span>Kurze Texte mit Verständnisfragen</span></button>
       <button class="tile mint" id="pHear" ${F.canSpeak() ? "" : "disabled"} ${F.C.reads.some(r => r.listen) ? "" : "hidden"}><span class="ic">${F.flag("K")}</span><b>Hörtexte</b><span>Gespräche und Durchsagen verstehen</span></button>
       <button class="tile pink" id="pSpeak"><span class="ic">${F.flag("S")}</span><b>Sprechen</b><span>${F.canRecord() ? "Nachsprechen, aufnehmen, vergleichen" : "Laut nachsprechen"}</span></button>
+      ${F.C.writing ? `<button class="tile" id="pWrite"><span class="ic">${F.flag("W")}</span><b>Frei schreiben</b><span>${Object.keys(S.texts).length} von ${Object.keys(F.C.writing).length} Texten geschrieben</span></button>` : ""}
       <button class="tile sun" id="pGames"><span class="ic">${F.flag("T")}</span><b>Hafentaverne</b><span>Minispiele mit deinen Wörtern</span></button>
       </div>
       <section class="card"><h3>Themen-Training</h3><div class="rubgrid" id="pTheme">${Object.entries(F.RUB)
@@ -882,6 +883,8 @@
     $("#pRead").onclick = () => F.startReading();
     $("#pHear").onclick = () => F.startReading(true);
     $("#pSpeak").onclick = F.startSpeaking;
+    const pw = $("#pWrite");
+    if (pw) pw.onclick = writeSheet;
     $("#pGames").onclick = F.tavern;
     $("#pTheme").onclick = e => {
       const b = e.target.closest("[data-k]");
@@ -1282,6 +1285,28 @@
       after && after();
     };
   }
+  /* Eigene Texte: offene Aufträge der erreichten Inseln und alles, was schon geschrieben ist (F-092) */
+  function writeSheet() {
+    const S = F.S;
+    const list = F.C.stages.filter(st => F.C.writing[st.id] && F.stageUnlocked(st));
+    const row = st => {
+      const x = S.texts[st.id];
+      return `<button class="li" data-w="${st.id}"><b>${esc(st.title)}</b><span class="small mute">${x ? "Neu schreiben" : st.id}</span><span class="sub">${esc(x ? x.t : F.C.writing[st.id].t)}</span></button>`;
+    };
+    const open = list.filter(st => !S.texts[st.id]).slice(-6).reverse(),
+      done = list.filter(st => S.texts[st.id]).sort((a, b) => (S.texts[a.id].d < S.texts[b.id].d ? 1 : -1));
+    F.sheet(
+      `<div class="spread"><h2>Frei schreiben</h2>${closeBtn}</div><p class="small mute">Ein paar Sätze reichen. Danach vergleichst du mit einem Mustertext.</p>${open.length ? `<span class="lbl">Aufträge</span><div class="list">${open.map(row).join("")}</div>` : ""}${done.length ? `<span class="lbl">Deine Texte</span><div class="list">${done.map(row).join("")}</div>` : ""}`,
+      el =>
+        el.querySelectorAll("[data-w]").forEach(
+          b =>
+            (b.onclick = () => {
+              F.closeSheet();
+              F.startWrite(b.dataset.w);
+            })
+        )
+    );
+  }
   /* Lernstand: sechs Bereiche auf dem aktuellen Niveau, jeder führt in passende Übungen (F-090) */
   function areaCard() {
     const lv = F.LV[F.S.maxLevel];
@@ -1380,7 +1405,7 @@
       ${installed() ? "" : `<button class="card shopcard" id="prInst"><span class="ic gemic">${IC.home}</span><span><b>Als App auf das Handy</b><span class="small mute">In zwei Schritten auf den Home-Bildschirm</span></span>${IC.arrow}</button>`}
       ${S.reports.length ? `<section class="card"><h3>Gemeldete Fehler (${S.reports.length})</h3><p class="small mute">Teile sie, damit sie in der nächsten Version korrigiert werden.</p><div class="row"><button class="btn ghost" id="prShare">${IC.share} Teilen</button><button class="btn ghost" id="prClear">Leeren</button></div></section>` : ""}
       <section class="card"><h3>Daten</h3><p class="small mute">Dein Fortschritt liegt auf diesem Gerät${F.League.enabled() ? " und in der Liga-Tabelle. Andere Geräte mit deinem Profil gleichen sich beim Öffnen ab" : ""}. Zusätzlich kannst du eine Sicherungsdatei speichern.</p>
-        <details><summary class="small">Welche Daten werden wo gespeichert?</summary><p class="small mute">Auf dem Gerät: Name, Gesicht, Lernstand und Antworten. ${F.League.enabled() ? "In der Google-Tabelle der Gruppe: Name, Gesicht, XP und der Lernstand, damit du auf einem neuen Handy weitermachen kannst. Die Tabelle gehört der Person, die sie eingerichtet hat." : "Es wird nichts übertragen, solange keine Liga eingerichtet ist."} Sprachaufnahmen werden nie gespeichert oder gesendet. Es gibt keine Werbung und keine Auswertung durch Dritte. Beim Abruf der App sieht GitHub als Anbieter der Seite deine IP-Adresse, bei der Liga Google.</p></details>
+        <details><summary class="small">Welche Daten werden wo gespeichert?</summary><p class="small mute">Auf dem Gerät: Name, Gesicht, Lernstand, Antworten und deine geschriebenen Texte. ${F.League.enabled() ? "In der Google-Tabelle der Gruppe: Name, Gesicht, XP, der Lernstand und deine Texte, damit du auf einem neuen Handy weitermachen kannst. Die Tabelle gehört der Person, die sie eingerichtet hat." : "Es wird nichts übertragen, solange keine Liga eingerichtet ist."} Sprachaufnahmen werden nie gespeichert oder gesendet. Es gibt keine Werbung und keine Auswertung durch Dritte. Beim Abruf der App sieht GitHub als Anbieter der Seite deine IP-Adresse, bei der Liga Google.</p></details>
         <div class="row"><button class="btn ghost" id="prExp">Sicherung speichern</button><button class="btn ghost" id="prImp">Sicherung laden</button></div>
         <div class="row"><button class="btn ghost" id="prRe">Einstufung wiederholen</button><button class="btn ghost" id="prOut">${IC.logout} Abmelden</button></div>
         <div class="li"><span><b>Inhaltspakete</b><br><span class="small mute">Eigene Pakete (.js oder .json) gelten nur auf diesem Gerät. Für alle: Datei in den Ordner content/${esc(F.L.folder)} legen.</span></span></div>

@@ -711,6 +711,60 @@ const PATHS = {
         if([...document.querySelectorAll("#areas .arow")].some(b=>b.offsetHeight<44))out.push("Zeile unter 44 px");
       }finally{F.canRecord=can;F.closeSession();const o=JSON.parse(snap);for(const k in o)if(k!=="rev"&&k!=="updatedAt")S[k]=o[k];F.setTab("lernen")}
       return out.join("; ")||"ok"})()`),
+  // E-065: Kampfarten prüfen alle Einheiten, gehen ohne Ton, Revanche fragt anders zum selben Stoff
+  "Kampfarten": async c =>
+    c.ev(`(async()=>{F.closeSheet();F.closeSession();const S=F.S,out=[],snap=JSON.stringify(S),can=F.canSpeak;
+      const kinds=()=>F.session().queue.map(q=>q.type);
+      try{S.maxLevel=4;S.boss={};S.bossRe={};S.units={};const seen=new Set();
+        for(const st of F.C.stages){seen.add(st.fight);F.startBoss(st.id);const s=F.session(),us=st.units.filter(u=>u.kind==="g");
+          if(s.queue.length<12||s.queue.length>18)out.push(st.id+": "+s.queue.length+" Fragen");
+          if(us.length&&!s.queue.some(q=>q.it.topic))out.push(st.id+": keine Grammatik");
+          if(!document.querySelector(".bossintro").textContent.includes("Kampfart"))out.push(st.id+": Kampfart fehlt");F.closeSession()}
+        if(seen.size!==5)out.push(seen.size+" Kampfarten");
+        const by=f=>F.C.stages.find(s=>s.fight===f).id;
+        F.canSpeak=()=>true;F.startBoss(by("hear"));if(!kinds().some(t=>t==="vlisten"||t==="dict"))out.push("Gutes Ohr ohne Ton-Aufgaben");F.closeSession();
+        F.canSpeak=()=>false;F.startBoss(by("hear"));if(kinds().some(t=>t==="vlisten"||t==="dict"))out.push("Ton-Aufgaben ohne Sprachausgabe");F.closeSession();F.canSpeak=can;
+        F.startBoss(by("fix"));if(!kinds().includes("e"))out.push("Scharfer Blick ohne Fehlersuche");F.closeSession();
+        const t=F.C.topics.find(x=>F.itemsOfTopic(x.id).filter(i=>i.kind==="m").length>=4),g=F.itemsOfTopic(t.id).filter(i=>i.kind==="m").slice(0,2),w=F.C.v.find(v=>!F.isPhrase(v)),id=by("mix");
+        S.bossRe[id]={h:10,n:15,d:F.today(),q:[[g[0].id,"m"],[g[1].id,"m"],[w.id,"vmcr"]]};const r=F.bossRematch(id);
+        if(r.q.length!==3)out.push("Revanche: "+r.q.length+" Fragen");if(r.q.some(q=>q.it.id===g[0].id||q.it.id===g[1].id))out.push("Revanche fragt dasselbe");
+        if(r.q.filter(q=>q.it.topic===t.id).length!==2)out.push("Revanche verlässt das Thema");const x=r.q.find(q=>q.it.id===w.id);if(!x||x.type==="vmcr")out.push("Wort nicht anders gefragt");
+      }finally{F.canSpeak=can;F.closeSession();const o=JSON.parse(snap);for(const k in o)if(k!=="rev"&&k!=="updatedAt")S[k]=o[k];F.render()}
+      return out.slice(0,5).join("; ")||"ok"})()`),
+  // F-092: Schreiben bewertet nichts, speichert den Text, Tipps ohne Fehlalarm, Eingabe auf kleinen Handys sichtbar
+  "Schreiben": async c => {
+    const r = await c.ev(`(async()=>{F.closeSheet();F.closeSession();const S=F.S,out=[],snap=JSON.stringify(S);
+      try{S.texts={};const bad=["Yesterday i was tired.","He have a dog.","I live here since two years.","I have seen her yesterday.","She can to swim.","It is more easier.","I need some informations.","Hello there","This is a apple."];
+        for(const t of bad)if(!F.textHints(t).length)out.push("nicht erkannt: "+t);
+        for(const t of ["Does he like tea? She said I should have a break.","I want to help her because he can do it.","I've been here since 2020.","I have had a unique year, a euro and a one-way ticket.","If you would like tea, ask.","We saw a European film."])if(F.textHints(t).length)out.push("Fehlalarm: "+t+" "+F.textHints(t)[0][1]);
+        F.startWrite("A1.1");const a=document.querySelector("#ans");if(!document.querySelector("#fWrite").disabled)out.push("leer abschickbar");
+        a.value="<b>Hi</b> i am Tom. "+"I live in Bonn. ".repeat(5);a.oninput();document.querySelector("#fWrite").click();
+        const w=document.querySelector(".written");if(!w||w.querySelectorAll(".selfcheck").length!==3||!w.querySelector(".model"))out.push("Vergleich unvollständig");if(w&&w.querySelector(".mytext b"))out.push("HTML im Text");
+        if(!S.texts["A1.1"])out.push("Text nicht gespeichert");document.querySelector("#fEdit").click();if(!document.querySelector("#ans").value.includes("Bonn"))out.push("Text beim Überarbeiten weg");
+        document.querySelector("#fWrite").click();document.querySelector("#fNext").click();if(!document.querySelector("#fDone"))out.push("kein Abschluss");F.closeSession();
+        F.setTab("ueben");document.querySelector("#pWrite").click();if(!document.querySelector("#sheet [data-w]"))out.push("Liste leer");F.closeSheet();
+        const u=F.C.stages[1].units.find(x=>x.kind==="r");F.startUnit(u);if(!F.session().queue.some(q=>q.type==="write"))out.push("Auftrag fehlt nach dem Lesen");F.closeSession();
+      }finally{F.closeSession();const o=JSON.parse(snap);for(const k in o)if(k!=="rev"&&k!=="updatedAt")S[k]=o[k];F.setTab("lernen")}
+      return out.slice(0,5).join("; ")||"ok"})()`);
+    if (r !== "ok") return r;
+    const bad = [];
+    try {
+      for (const [w, h, k] of [[390, 374, 1], [375, 553, 0], [360, 640, 0]]) {
+        await c.size(w, h, true);
+        for (const st of ["A1.4", "C1.1"]) {
+          await c.ev(`F.startWrite("${st}");F.kbd(${!!k});0`);
+          await c.sleep(300);
+          const n = await c.ev(`(()=>{const a=document.querySelector("#ans").getBoundingClientRect(),f=document.querySelector("#lsFoot").getBoundingClientRect();return [Math.round(f.top-a.top),document.documentElement.scrollWidth-innerWidth]})()`);
+          if (n[0] < 90) bad.push(`${st}@${w}x${h}: nur ${n[0]} px Schreibfeld sichtbar`);
+          if (n[1] > 0) bad.push(`${st}@${w}: zu breit`);
+          await c.ev(`F.closeSession();0`);
+        }
+      }
+    } finally {
+      await c.size(390, 844, true);
+    }
+    return bad.join("; ") || "ok";
+  },
   // B-060: Push-Ergebnis landet im Profil, das beim Start aktiv war; Warteschlange je Profil
   "B-060 Push+Profilwechsel": async c => {
     const r = await c.ev(`(async()=>{const out=[];const of=window.fetch;const cfg0=localStorage.getItem("fluenta.liga");

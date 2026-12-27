@@ -2727,3 +2727,59 @@ button.pill::after,
   font-style: normal;
   font-weight: 700;
 }
+/* Freies Schreiben (F-092) und Weg zum Boss */
+.writetask p {
+  margin: 0 0 8px;
+}
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.starters .chip {
+  min-height: 44px;
+}
+.writebox {
+  min-height: 130px;
+}
+.written {
+  display: grid;
+  gap: 10px;
+}
+.mytext {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.mytext.model {
+  background: var(--good-soft);
+}
+.written .note p {
+  margin: 6px 0 0;
+}
+.selfcheck {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+}
+.selfcheck input {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  appearance: auto;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  accent-color: var(--good);
+}
+.islebar {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+}

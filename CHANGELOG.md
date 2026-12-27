@@ -4,6 +4,15 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.15.0] – 27.12.2026
+### Neu
+- **Fünf Kampfarten** (E-065): Gespräch, Gutes Ohr, Klare Worte, Scharfer Blick, Alles auf einmal. Jeder Boss prüft weiter alle Einheiten seiner Insel mit 80 %, aber mit anderen Aufgaben, passend zur Figur. Ohne Ton geht jede Kampfart auch.
+- **Revanche mit neuen Fragen:** gleiches Thema, anderer Satz; gleiches Wort, andere Aufgabe. Auswendig gelernte Lösungen helfen nicht mehr.
+- **Frei schreiben** (F-092): 30 Schreibaufträge (`writing.js`), einer je Insel, nach dem Lesen und unter „Üben“. Danach typische Fehler, Checkliste und Mustertext. Eigene Texte bleiben gespeichert.
+- Ergebnisbildschirm zeigt den Weg bis zum nächsten Boss, sichere Wörter der Insel und ob du besser warst als beim letzten Mal. Diktat mit „Kann gerade nicht hören“.
+### Tests
+- Rauchtest „Kampfarten“, „Schreiben“; `check-content` prüft Schreibaufträge. Fingerabdruck bewusst neu gesetzt (Aufgabenauswahl der Bosse, neue Felder).
+
 ## [2.13.0] – 27.12.2026
 ### Neu
 - **Niemand hängt mehr fest** (E-064): Nach zwei Runden unter 70 % kommt eine Hilfsrunde mit ganzer Erklärung, der Regel zum Nachsehen, freien Tipps und genau den Aufgaben, die noch nicht sitzen. Reicht das nicht, geht es mit der nächsten Einheit weiter. Die zurückgestellte kommt nach 1, 3, 7, dann alle 14 Tage wieder, bis der Stern da ist, und der Boss fragt sie immer ab.

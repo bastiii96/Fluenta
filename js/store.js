@@ -69,6 +69,7 @@
     bossRe: {}, // Revanche: { h: Treffer, n: Fragen insgesamt, q: [[Aufgaben-ID, Art]], d } je Boss (U2, E-060)
     reports: [], // gemeldete Aufgaben (F-087), bleiben auf dem Gerät, bis sie geteilt werden
     area: {}, // Lernstand je Niveau und Bereich: { A1: { w: [richtig, gesamt], … } } (F-090)
+    texts: {}, // eigene Texte je Insel: { "A1.1": { t, d } } (F-092)
     story: { seen: {} }, // gesehene Szenen und Logbuchseiten (js/world.js)
     open: {},
     sync: { last: 0 }, // Anmeldestand und Server-Revision liegen je Liga in fluenta.dev.<id> (F.devRec), nicht im Spielstand
@@ -224,7 +225,7 @@
       }
     }
     N.xp.total = Math.max(N.xp.total + plus, O.xp.total);
-    for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open", "area"]) N[k] = uni(N[k], O[k]);
+    for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open", "area", "texts"]) N[k] = uni(N[k], O[k]);
     for (const k of ["boss", "endboss"]) for (const id in O[k]) if (!N[k][id] || (N[k][id] === "frei" && O[k][id] !== "frei")) N[k][id] = O[k][id];
     const up = O.maxLevel > N.maxLevel && O.level === O.maxLevel;
     for (const k of ["maxLevel", "gems", "boost", "plevel", "errFixed"]) N[k] = Math.max(N[k] || 0, O[k] || 0);
@@ -700,7 +701,7 @@
     if (q.type === "rd") return (F.C.rb[q.it.read] || {}).listen && !q.showText ? "h" : "l";
     if (q.type === "dlg") return "l";
     if (["t", "sw", "ew"].includes(q.type)) return "s";
-    if (q.type === "pairs") return null;
+    if (q.type === "pairs" || q.type === "write") return null;
     return q.it.kind === "v" ? "w" : "g";
   };
   F.countArea = function (q, ok) {
