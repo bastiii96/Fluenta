@@ -30,6 +30,7 @@ Statuszeile, Aufräum-Fahrplan, Feature-Zyklus und Prompt-Vorlagen A–H: `Fluen
 - **`node tools/test-all.mjs`** im App-Ordner prüft alles (Inhalte, Selbsttests, `SHELL`, Liga-Nachbau, Rauchtest; ca. 2 min, startet Webserver und Code.gs-Nachbau selbst). Exit 0 = grün, 1 = Fehler, 2 = Teile übersprungen. Merge nur bei Exit 0. Voraussetzung: Node 22, Google Chrome (sonst `CHROME_PATH`). Schnell ohne Browser: `--skip-smoke` (nicht freigabefähig).
 - Rauchtest einzeln: `node tools/smoke.mjs`; nur einzelne Pfade: `--only <Name>`. Er vergleicht den Spielstand nach jedem Modus mit `tools/smoke-fingerprint.json`. Weicht er ab, hat sich Lernverhalten geändert: im Umbau (Schritt 8) ein Fehler; bei gewollter Änderung (Inhalte, Lernlogik) bewusst neu setzen mit `--update-fingerprint` und im CHANGELOG nennen. Was welcher Test abdeckt: `docs/09-Testplan.md`.
 - Neue App-Datei (z. B. in Schritt 8): in `index.html` **und** in `SHELL` (`sw.js`), sonst wird `check-shell` rot.
+- Änderung in `grafik/`: danach `node tools/grafik-liste.mjs`, sonst wird `check-shell` rot.
 - Inhalts-IDs sind fest (B-064): jede Aufgabe/Lesefrage/Dialog mit eigener `id`, nie ändern; neue IDs mit `check-content --update-ids` übernehmen. Regeln: `docs/06` „Feste IDs“.
 - Bei neuen Modi den Rauchtest um den Modus ergänzen. Jeder behobene Fehler bekommt einen Regressionstest, der am kaputten Stand nachweislich rot ist.
 

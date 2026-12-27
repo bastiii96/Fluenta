@@ -140,6 +140,14 @@ const PATHS = {
         if(F.logPages().filter(p=>p.open).length<=before)return "keine neue Logbuchseite nach dem Boss";
         F.logbookSheet();if(!document.querySelector(".logpage"))return "Logbuch leer";return "ok";
       }finally{F.closeSheet();const k=JSON.parse(keep);S.story=k[0];S.boss=k[1];}})()`),
+  // E-063: jeder Boss ist eine eigene Figur, die sich auch laden lässt
+  "Bossfiguren": async c =>
+    c.ev(`(async()=>{const keys=F.C.stages.map(s=>s.id).concat(F.LV.map(l=>"end:"+l)),seen={};
+      for(const k of keys){if(!F.CAST[k])return "keine Figur für "+k;
+        const src=(F.castFigure(k,"grim",136).match(/grafik.fig.[^"')]+/)||[])[0];if(!src)return "keine Bilddatei für "+k;
+        if(seen[src])return k+" sieht aus wie "+seen[src];seen[src]=k;
+        const im=new Image();im.src=src;try{await im.decode();}catch(e){return "Bild lädt nicht: "+src;}}
+      return keys.length>=35?"ok":"nur "+keys.length+" Bosse";})()`),
   // E-061: jede Insel hat Zwischenszene und Boss-Sätze, Antworten führen weiter, alle Bilder zeichnen sauber,
   // die letzte Seite wird gespeichert und nur als Text gezeigt
   "Story-Szenen": async c =>

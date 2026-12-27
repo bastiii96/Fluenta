@@ -10,6 +10,7 @@
 import { readFileSync, readdirSync, existsSync, cpSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { readList, scan } from "./grafik-liste.mjs";
 
 export function readShell(root) {
   const sw = readFileSync(join(root, "sw.js"), "utf8");
@@ -39,9 +40,19 @@ export function checkShell(root = ".") {
     const p = r.replace(/^\.\//, "").split("?")[0];
     if (!has.has(p)) errs.push(`index.html/manifest lädt „${p}“, fehlt in SHELL (sw.js)`);
   }
-  for (const dir of ["js", "css", "img"]) {
+  for (const dir of ["js", "css", "img", "fonts"]) {
     if (!existsSync(join(root, dir))) continue;
-    for (const f of readdirSync(join(root, dir))) if (!has.has(`${dir}/${f}`)) errs.push(`„${dir}/${f}“ fehlt in SHELL (sw.js)`);
+    for (const f of readdirSync(join(root, dir))) if (!/LICENSE/.test(f) && !has.has(`${dir}/${f}`)) errs.push(`„${dir}/${f}“ fehlt in SHELL (sw.js)`);
+  }
+  // Grafiken stehen nicht in SHELL, sondern in grafik/liste.js (eigener Cache, E-063)
+  if (existsSync(join(root, "grafik"))) {
+    const { stand, dateien } = readList(root),
+      ist = scan(root);
+    for (const f of ist.dateien) if (!dateien.includes(f)) errs.push(`„${f}“ fehlt in grafik/liste.js (node tools/grafik-liste.mjs)`);
+    for (const f of dateien) if (!ist.dateien.includes(f)) errs.push(`grafik/liste.js nennt „${f}“, die Datei fehlt`);
+    if (stand !== ist.stand) errs.push("grafik/liste.js ist veraltet: Stand passt nicht zu den Dateien (node tools/grafik-liste.mjs)");
+    const uses = readFileSync(join(root, "js/bilder.js"), "utf8");
+    if (!uses.includes('"grafik/')) errs.push("js/bilder.js lädt keine Grafiken aus grafik/");
   }
   for (const s of shell) {
     const p = s.replace(/^\.\//, "").split("?")[0];
@@ -55,7 +66,7 @@ function selftest() {
   const root = ".";
   const copy = () => {
     const d = mkdtempSync(join(tmpdir(), "fluenta-shell-"));
-    for (const f of ["index.html", "sw.js", "manifest.webmanifest", "config.js", "js", "css", "img"]) cpSync(join(root, f), join(d, f), { recursive: true });
+    for (const f of ["index.html", "sw.js", "manifest.webmanifest", "config.js", "js", "css", "img", "grafik", "fonts"]) cpSync(join(root, f), join(d, f), { recursive: true });
     return d;
   };
   const edit = (d, rel, from, to) => {
@@ -75,6 +86,8 @@ function selftest() {
     },
     { name: "Datei aus SHELL entfernt (js/check.js)", ok: false, mut: d => edit(d, "sw.js", `  "js/check.js",\n`, "") },
     { name: "neue Datei in js/ ohne Script-Tag und ohne SHELL", ok: false, mut: d => writeFileSync(join(d, "js/extra.js"), "") },
+    { name: "neue Grafik, nicht in grafik/liste.js", ok: false, mut: d => writeFileSync(join(d, "grafik/fig/neu.webp"), "x") },
+    { name: "Grafik geändert, Stand nicht erneuert", ok: false, mut: d => writeFileSync(join(d, "grafik/fig/a1-1.webp"), "x") },
     { name: "SHELL-Eintrag ohne Datei", ok: false, mut: d => edit(d, "sw.js", `  "js/main.js"\n`, `  "js/main.js",\n  "js/gibtsnicht.js"\n`) },
     { name: "Stylesheet in index.html, nicht in SHELL", ok: false, mut: d => edit(d, "index.html", `<link rel="stylesheet" href="css/app.css">`, `<link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/neu.css">`) }
   ];

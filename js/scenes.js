@@ -30,6 +30,18 @@
     return `<path d="${d}V600H${x0}Z" fill="${c}"/><path d="${e}" fill="none" stroke="${light}" stroke-width="${o.w || 2.6}" stroke-linejoin="round" stroke-linecap="round"/>`;
   };
   const glint = (x, y, w, c, n = 5) => Array.from({ length: n }, (_, i) => `<path d="M${x - w * (0.5 + (i % 2) * 0.25)} ${y + i * 9}q${w * 0.5}-4 ${w * (1 + (i % 2) * 0.5)} 0" stroke="${c}" stroke-width="${3 - i * 0.25}" fill="none" stroke-linecap="round" opacity="${0.85 - i * 0.1}"/>`).join("");
+  /* Kleiner Inselumriss auf Seekarten im Bild, je Kürzel eigene Form */
+  const isle = (id, cx, cy, rx, ry) => {
+    const r = F.rng(F.hash("umriss:" + id)),
+      n = 9;
+    const q = Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2,
+        k = 0.82 + r() * 0.36;
+      return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+    });
+    const m = i => [(q[i % n][0] + q[(i + 1) % n][0]) / 2, (q[i % n][1] + q[(i + 1) % n][1]) / 2].map(v => v.toFixed(1)).join(" ");
+    return `M${m(0)}` + q.map((_, i) => `Q${q[(i + 1) % n].map(v => v.toFixed(1)).join(" ")} ${m(i + 1)}`).join("") + "Z";
+  };
   const cast = (k, mood, x, y, h, o = {}) => tf(`translate(${x} ${y}) scale(${((o.flip ? -1 : 1) * h) / 252} ${h / 252}) translate(0 -164)`, k === "ich" ? F.heroG(mood, o.x) : F.castG(k, mood, o.x));
   const tint = (c, o) => rect(-400, -200, 1200, 900, c, o);
   const planks = (y, c, c2, n = 6) => rect(-100, y, 600, 200, c) + Array.from({ length: n }, (_, i) => ln(`M-100 ${y + 6 + i * i * 3 + i * 9}H500`, c2, 2.2)).join("") + ln("M60 " + (y + 6) + "v8M210 " + (y + 18) + "v13M320 " + (y + 6) + "v10M130 " + (y + 36) + "v16", c2, 2.2);
@@ -118,7 +130,7 @@
     /* Altes Foto: zwei Freundinnen in einem Boot */
     freundinnen: () => {
       const id = "fr" + uid();
-      return bg("#8a5a34") + planks(-20, "#9a673c", "#7a4a26", 9) + tf("rotate(-3 195 134)", `<path d="M44 14H352V262H44Z" fill="#2a0f2e" opacity=".3"/>` + p("M38 6H346V254H38Z", "#fffaf0", K, 3.2) + `<clipPath id="${id}"><path d="M52 20H332V214H52Z"/></clipPath><g clip-path="url(#${id})">` + bg("#ffe2a8") + bands([60, 104], ["#8fd8e8", "#c4ecdc"]) + `<circle cx="282" cy="62" r="22" fill="#fff6c8"/>` + waves(136, 4, 40, "#5fb8bc", "#eafcf0") + cast("marlen", "happy", 146, 262, 224, { x: { prop: "", pose: "wave", armL: "hip", old: 0 } }) + cast("crane", "happy", 236, 264, 226, { flip: 1, x: { av: { s: 0, h: 5, hc: 0, g: 0, b: 0, e: 0 }, old: 0, prop: "", cape: "", fit: "ringel", shirt: "#b3264a", scarf: "", pose: "hip", armL: "ease", look: "" } }) + vol("M40 184Q192 212 344 180L320 260H62Z", "#c97b3c", ln("M44 204Q192 230 340 200", "#8a4a20", 3) + sh("M200 180H350V262H220Z", 0.2), `<path d="M40 184Q192 212 344 180V190Q192 222 40 194Z" fill="#ffd12e"/>`, 3.2) + tint("#c98a3a", 0.16) + "</g>" + p("M52 20H332V214H52Z", "none", K, 2.4) + ln("M96 234q8-10 14 0t14-2t16 0M160 234q6-10 12 0t14 0t16-2M224 234h20", "#6b4a3a", 2.6)) + tf("translate(192 8) rotate(4)", p("M-26-9H26V9H-26Z", "#ffe9a0", "none") + ln("M-26-9V9M26-9V9", "#d9b860", 1.6)) + shell(364, 238, 0.6);
+      return bg("#8a5a34") + planks(-20, "#9a673c", "#7a4a26", 9) + tf("rotate(-3 195 134)", `<path d="M44 14H352V262H44Z" fill="#2a0f2e" opacity=".3"/>` + p("M38 6H346V254H38Z", "#fffaf0", K, 3.2) + `<clipPath id="${id}"><path d="M52 20H332V214H52Z"/></clipPath><g clip-path="url(#${id})">` + bg("#ffe2a8") + bands([60, 104], ["#8fd8e8", "#c4ecdc"]) + `<circle cx="282" cy="62" r="22" fill="#fff6c8"/>` + waves(136, 4, 40, "#5fb8bc", "#eafcf0") + cast("marlen-jung", "happy", 146, 262, 224, { x: { prop: "", pose: "wave", armL: "hip", old: 0 } }) + cast("crane-jung", "happy", 236, 264, 226, { flip: 1, x: { av: { s: 0, h: 5, hc: 0, g: 0, b: 0, e: 0 }, old: 0, prop: "", cape: "", fit: "ringel", shirt: "#b3264a", scarf: "", pose: "hip", armL: "ease", look: "" } }) + vol("M40 184Q192 212 344 180L320 260H62Z", "#c97b3c", ln("M44 204Q192 230 340 200", "#8a4a20", 3) + sh("M200 180H350V262H220Z", 0.2), `<path d="M40 184Q192 212 344 180V190Q192 222 40 194Z" fill="#ffd12e"/>`, 3.2) + tint("#c98a3a", 0.16) + "</g>" + p("M52 20H332V214H52Z", "none", K, 2.4) + ln("M96 234q8-10 14 0t14-2t16 0M160 234q6-10 12 0t14 0t16-2M224 234h20", "#6b4a3a", 2.6)) + tf("translate(192 8) rotate(4)", p("M-26-9H26V9H-26Z", "#ffe9a0", "none") + ln("M-26-9V9M26-9V9", "#d9b860", 1.6)) + shell(364, 238, 0.6);
     },
     /* Die Nacht ohne Sturm: spiegelglattes Meer, leeres Boot */
     stille: () =>
@@ -136,7 +148,7 @@
     /* Ratssaal: die Karte mit dem dekorativen Wal */
     wal: () =>
       bg("#8a3b3f") + [-10, 50, 110, 170, 230, 290, 350].map(x => rect(x, -30, 30, 330, "#7a3236")).join("") + vol("M34 10H356V196H34Z", "#c98a3a", sh("M34 182H356V196H34Z", 0.25), hi("M34 10H356V16H34Z", 0.5), 3.4) + p("M48 24H342V182H48Z", "#9fdcd8", K, 2.6) + ln("M121 24V182M195 24V182M268 24V182M48 76H342M48 130H342", "#83c6c4", 2) +
-      [[286, 62, 22, 14, "#ffcb52"], [316, 98, 16, 12, "#79cf3f"], [274, 118, 20, 13, "#f7d77a"], [310, 152, 24, 13, "#b5b544"], [246, 82, 12, 9, "#79cf3f"], [244, 158, 14, 9, "#ffcb52"]].map(([x, y, a, b, c], i) => p(F.isleBlob("A1." + (i + 1), x, y, a, b), c, K, 2.2)).join("") + `<path d="M58 34H214V172H58Z" fill="#aee6e0"/>` + ln("M214 34V172", "#8fd0cc", 2) + at(138, 128, 1.42, F.sea.whale()) +
+      [[286, 62, 22, 14, "#ffcb52"], [316, 98, 16, 12, "#79cf3f"], [274, 118, 20, 13, "#f7d77a"], [310, 152, 24, 13, "#b5b544"], [246, 82, 12, 9, "#79cf3f"], [244, 158, 14, 9, "#ffcb52"]].map(([x, y, a, b, c], i) => p(isle("A1." + (i + 1), x, y, a, b), c, K, 2.2)).join("") + `<path d="M58 34H214V172H58Z" fill="#aee6e0"/>` + ln("M214 34V172", "#8fd0cc", 2) + at(138, 128, 1.42, F.sea.whale()) +
       vol("M-20 226H410V300H-20Z", "#6b2f1c", sh("M-20 226H410V236H-20Z", 0.3)) + cast("B2.2", "calm", 330, 312, 214, { flip: 1, x: { prop: "", pose: "point" } }) + at(74, 226, 1, p("M-10-22H10V0H-10Z", "#d9c49a", K, 2.4) + ln("M-4-22L-16-52M2-22L6-56M6-22L20-46", "#c97b3c", 4) + p("M-20-54l8-4 2 12-6 1ZM2-58l8-1 0 12-7 0ZM17-48l7 4-4 9-6-4Z", "#4aa8e0", K, 1.8)),
     /* Titelseite von damals */
     zeitung: () =>

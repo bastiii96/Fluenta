@@ -13,13 +13,13 @@
     } catch (e) {}
     F.render();
   };
-  const tabPic = g => `<svg viewBox="-20 -22 40 40" aria-hidden="true">${g}</svg>`;
+  const tabPic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   function renderTabs() {
     const tabs = [
-      ["lernen", "Lernen", tabPic(F.art.at(0, 15, 0.4, F.nature.palm(1)))],
-      ["ueben", "Üben", tabPic(F.art.at(0, 15, 0.74, F.nature.barrel()))],
-      ["liga", "Liga", tabPic(F.art.at(0, 14, 0.25, F.shipG(3, "#ff5a3c")))],
-      ["profil", "Profil", F.mascot("calm", 40)]
+      ["lernen", "Lernen", tabPic('<path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500z"/><path fill="none" d="M9 3.500v14.500M15 6v14.500"/>')],
+      ["ueben", "Üben", tabPic('<rect x="4" y="6" width="4" height="12" rx="1.500"/><rect x="16" y="6" width="4" height="12" rx="1.500"/><path fill="none" d="M8 12h8M1.500 9.500v5M22.500 9.500v5"/>')],
+      ["liga", "Liga", tabPic('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path fill="none" d="M7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v3.500M8 20.500h8"/>')],
+      ["profil", "Profil", tabPic('<circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c.5-5 4-7 8.500-7s8 2 8.500 7z"/>')]
     ];
     const dot = { liga: !F.S.duel[F.today()] };
     $("#tabs").innerHTML =
@@ -1070,7 +1070,7 @@
           "h",
           F.AV.styles,
           (n, i) =>
-            `<button class="fe-opt ${a.h === i ? "on" : ""}" data-v="${i}" title="${n}">${mini({ h: i })}</button>`
+            !F.HERO_STYLES.includes(i) ? "" : `<button class="fe-opt ${a.h === i ? "on" : ""}" data-v="${i}" title="${n}">${mini({ h: i })}</button>`
         ) +
         row(
           "Haarfarbe",

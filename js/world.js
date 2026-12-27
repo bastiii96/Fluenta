@@ -8,19 +8,16 @@
     IC = F.IC;
   const { K, at, p, ln } = F.art;
   const W = 360; // Zeichenbreite einer Insel, skaliert mit der Kartenbreite
-  const STEP = 92,
-    TOP = 262,
-    BOTTOM = 166;
   const St = () => F.C.story || { acts: {}, stages: {}, people: {} };
 
   /* Stimmung je Akt: Land und Gras als [Fläche, Lichtkante, Sockel, Kontur], Brandung, Pflanzen, Meerbewohner.
      Die Farbe des Meeres steht in css/look.css (.act-…). */
   const THEME = {
-    A1: { land: ["#ffcb52", "#fff0a0", "#a8591a", "#8a4312"], grass: ["#79cf3f", "#d3f770", "#23742f", "#1d5a2a"], spot: "#e8952a", water: ["#8ff2e4", "#5fdcd8"], deco: ["palm", "house", "bush", "barrel", "palm", "house"], sea: ["islet", "kraken", "bottle", "rocks", "fin"] },
-    A2: { land: ["#f7d77a", "#fff6c0", "#8f6a2a", "#6b4a1a"], grass: ["#5fbf4a", "#c4f07a", "#1f6b3a", "#184f2c"], spot: "#d9a840", water: ["#7ff0c4", "#46cfae"], deco: ["apple", "tree", "house", "bush", "tree", "crate"], sea: ["islet", "whale", "rocks", "fin", "bottle"] },
-    B1: { land: ["#c9b48a", "#ece0bc", "#5f4a3a", "#44332a"], grass: ["#6f9f5f", "#b6d894", "#2f553f", "#243f30"], spot: "#a08a62", water: ["#a4c8dc", "#6f9fbe"], deco: ["pine", "rock", "pine", "stump", "bush", "pine"], sea: ["wreck", "fin", "kraken", "rocks", "whale"] },
-    B2: { land: ["#f2a95a", "#ffe0a0", "#9a4a2a", "#7a3420"], grass: ["#b5b544", "#ecec8a", "#6a6a22", "#4f4f1a"], spot: "#d8843c", water: ["#ffd9a0", "#f0a98a"], deco: ["house", "tree", "crate", "house", "barrel", "palm"], sea: ["islet", "whale", "bottle", "rocks", "fin"] },
-    C1: { land: ["#9a86c8", "#d9ccf5", "#3d2f6b", "#2a1f4f"], grass: ["#3fa898", "#94f0dc", "#1c5a63", "#143f4a"], spot: "#7a66b0", water: ["#8fd8f0", "#5f8fd8"], deco: ["crystal", "fern", "ruin", "crystal", "fern", "tree"], sea: ["kraken", "rocks", "wreck", "fin", "whale"] }
+    A1: { land: ["#ffcb52", "#fff0a0", "#a8591a", "#8a4312"], grass: ["#79cf3f", "#d3f770", "#23742f", "#1d5a2a"], deco: ["palm", "house", "bush", "barrel", "palm", "house"], sea: ["kraken", "boat", "islet", "kraken", "rocks"] },
+    A2: { land: ["#f7d77a", "#fff6c0", "#8f6a2a", "#6b4a1a"], grass: ["#5fbf4a", "#c4f07a", "#1f6b3a", "#184f2c"], deco: ["apple", "tree", "house", "bush", "tree", "crate"], sea: ["boat", "islet", "rocks", "boat", "kraken"] },
+    B1: { land: ["#c9b48a", "#ece0bc", "#5f4a3a", "#44332a"], grass: ["#6f9f5f", "#b6d894", "#2f553f", "#243f30"], deco: ["pine", "rock", "pine", "stump", "bush", "pine"], sea: ["wreck", "rocks", "kraken", "boat", "rocks"] },
+    B2: { land: ["#f2a95a", "#ffe0a0", "#9a4a2a", "#7a3420"], grass: ["#b5b544", "#ecec8a", "#6a6a22", "#4f4f1a"], deco: ["house", "autumn", "crate", "house", "autumn", "palm"], sea: ["islet", "boat", "rocks", "boat", "islet"] },
+    C1: { land: ["#9a86c8", "#d9ccf5", "#3d2f6b", "#2a1f4f"], grass: ["#3fa898", "#94f0dc", "#1c5a63", "#143f4a"], deco: ["crystal", "fern", "ruin", "crystal", "fern", "tree"], sea: ["kraken", "rocks", "wreck", "kraken", "rocks"] }
   };
   F.actTheme = lv => THEME[lv] || THEME.A1;
   const N = F.nature;
@@ -30,138 +27,135 @@
   F.RANKS = ["Neu an Bord", "Leinen los", "Seefest", "Am Ruder", "Auf der Brücke"];
 
   const pct = (x, y, H) => `left:${((x / W) * 100).toFixed(2)}%;top:${((y / H) * 100).toFixed(2)}%`;
-  const smooth = F.smooth;
-  const road = d => `<path d="${d}" fill="none" stroke="#3b1f14" stroke-width="18" stroke-linecap="round" opacity=".28" transform="translate(0 3)"/><path d="${d}" fill="none" stroke="#fff0c4" stroke-width="13" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c98540" stroke-width="3.600" stroke-dasharray="2 12" stroke-linecap="round"/>`;
-  const spots = (r, shape, y0, y1, c) => {
-    let s = "";
-    for (let y = y0 + 50; y < y1 - 30; y += 78) s += `<ellipse cx="${(shape.mid(y) + (r() - 0.5) * 1.5 * shape.half(y)).toFixed(1)}" cy="${y.toFixed(1)}" rx="${(20 + r() * 20).toFixed(1)}" ry="${(7 + r() * 5).toFixed(1)}" fill="${c}" opacity=".4"/>`;
-    return s;
+  /* ---------- Karte: Inselgrund als fertige Grafik, Stationen und Wege darüber (E-063) ---------- */
+  /* Kachelmaße aus der Zeichenwerkstatt: Höhe, Ufer oben, Ufer unten */
+  const TILE = { t2: { H: 356, top: 52, bot: 290 }, t3: { H: 448, top: 52, bot: 382 }, b: { H: 236, top: 76, bot: 174 }, e: { H: 330, top: 108, bot: 260 } };
+  const LAP = 44; // so weit greifen die Kacheln einer Stufe ineinander (nur Wasser)
+  const NODE = i => (i % 2 ? 250 : 112);
+  const route = ([x0, y0], [x1, y1]) => {
+    const d = (y0 - y1) / 2;
+    return `M${x0} ${y0.toFixed(1)}C${x0} ${(y0 - d).toFixed(1)} ${x1} ${(y1 + d).toFixed(1)} ${x1} ${y1.toFixed(1)}`;
   };
-  const jetty = (x, y, h) => `<g transform="translate(${x} ${y})">${ln(`M-11 ${h - 4}v12M11 ${h - 4}v12M-11 ${h * 0.5}v14M11 ${h * 0.5}v14`, K, 6)}${Array.from({ length: Math.round(h / 11) }, (_, i) => p(`M-15 ${i * 11}h30v9h-30Z`, i % 2 ? "#d08a4a" : "#bd7436", K, 2)).join("")}</g>`;
+  const trail = (a, b, done) => `<path d="${route(a, b)}" fill="none" stroke="${done ? "#e8871a" : "#b98246"}" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 13.500"/>`;
+  const seaway = (a, b) => {
+    const d = route(a, b);
+    return `<path d="${d}" fill="none" stroke="#0a3f74" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 15" transform="translate(0 2.5)" opacity=".4"/><path d="${d}" fill="none" stroke="#fffbe8" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="0 15"/>`;
+  };
+  /* Lektionen auf Inseln verteilen: Dreier, am Ende notfalls ein oder zwei Zweier */
+  const groups = n => {
+    const g = [];
+    while (n > 0) {
+      const k = n === 4 || n === 2 ? 2 : Math.min(3, n);
+      g.push(k);
+      n -= k;
+    }
+    return g;
+  };
+  const bossPlate = (name, small) => `<span class="blab"><small>${esc(small)}</small><b>${esc(name)}</b></span>`;
+  const banner = (x, y) => at(x, y, 1, `<path d="M0 0V-50" stroke="#6b3f1e" stroke-width="4" stroke-linecap="round"/><path d="M1-50q14-6 29 1q-5 9 0 18q-15-6-29-1Z" fill="${esc(F.S.color)}" stroke="#fff8e6" stroke-width="1.500"/>`);
 
-  /* ---------- Eine Insel (Stufe) ---------- */
+  /* ---------- Eine Stufe: mehrere Inseln und oben der Boss ---------- */
   function isleOpen(st, nextKey) {
     const S = F.S,
       T = THEME[st.lv],
-      story = St().stages[st.id] || {};
+      story = St().stages[st.id] || {},
+      lv = st.lv.toLowerCase();
     const units = st.units.concat(st.extra.filter(u => F.hasRub(u.rub)));
-    const n = units.length,
-      H = TOP + n * STEP + BOTTOM;
-    const r = F.rng(F.hash("isle:" + st.id));
-    const ph = r() * 6;
-    const y0 = 74,
-      y1 = H - 92;
-    const shape = F.isleShape(st.id, y0, y1);
-    const pos = units.map((_, i) => {
-      const y = H - BOTTOM - 28 - i * STEP;
-      return [shape.mid(y) + Math.max(0, shape.half(y) - 62) * 0.75 * Math.sin(i * 1.25 + ph), y];
+    const gs = groups(units.length),
+      r = F.rng(F.hash("isle:" + st.id));
+    // von unten nach oben stapeln, danach auf die Gesamthöhe umrechnen
+    let H = TILE.b.H - LAP + 34;
+    for (const k of gs) H += TILE["t" + k].H - LAP;
+    let y = H - 34,
+      i = 0,
+      lands = "",
+      paths = "",
+      deco = "",
+      water = "";
+    const pos = [];
+    let from = null;
+    gs.forEach((k, gi) => {
+      const t = TILE["t" + k],
+        y0 = y - t.H,
+        first = i,
+        mirror = first % 2 === 1;
+      const p = Array.from({ length: k }, (_, j) => [NODE(first + j), y0 + t.H - 122 - 92 * j]);
+      const sgn = mirror ? -1 : 1;
+      lands = F.ground(`${lv}-t${k}${(gi + F.hash(st.id)) % 2 ? "b" : "a"}`, t.H, mirror, y0) + lands;
+      const inn = [p[0][0] + 6 * sgn, y0 + t.bot - 4];
+      if (from) paths += seaway(from, inn);
+      paths += trail(inn, p[0], F.uState(units[first].key).st);
+      for (let j = 1; j < k; j++) paths += trail(p[j - 1], p[j], F.uState(units[first + j].key).st);
+      const lastX = p[k - 1][0],
+        out = [lastX + (lastX < 180 ? 14 : -14), y0 + t.top + 8];
+      paths += trail(p[k - 1], out, first + k < units.length && F.uState(units[first + k].key).st);
+      from = [out[0], out[1] - 14];
+      // Freier Platz außen neben der zweiten Station: ein Haus, ein Baum, beim ersten Mal das Wahrzeichen des Orts
+      const free = 312,
+        fx = (first + 1) % 2 ? free : 360 - free,
+        fy = p[1] ? p[1][1] + 38 : p[0][1] - 40;
+      deco += at(fx, fy.toFixed(1), 1, gi === 0 ? `<g transform="translate(${fx > 180 ? -4 : 4} 0) scale(.84)">${F.landmark(st.id, 1)}</g>` : `<g transform="scale(1.12)">${N[T.deco[Math.floor(r() * T.deco.length)]](Math.floor(r() * 9))}</g>`);
+      // Im Wasser zwischen den Inseln, auf der Seite ohne Weg
+      const sx = out[0] < 180 ? 322 : 38;
+      water += at(sx, y0 + 26, gi % 2 ? 0.8 : 0.95, F.sea[T.sea[Math.floor(r() * T.sea.length)]]());
+      p.forEach((q, j) => {
+        pos.push(q);
+        if (F.uState(units[first + j].key).st >= 3) deco += at(q[0] + (q[0] < 180 ? -42 : 42), q[1] + 34, 0.62, N.chest());
+      });
+      i += k;
+      y = y0 + LAP;
     });
-    const by = TOP - 66,
-      boss = [shape.mid(by), by],
-      dock = [shape.mid(H - 104), H - 60];
-    // Grasflächen: je zwei Einheiten eine, dazu eine für Bauwerk und Boss
-    const patch = (ya, yb) => {
-      const L = [],
-        R = [];
-      for (let k = 0; k <= 4; k++) {
-        const y = ya + ((yb - ya) * k) / 4,
-          m = shape.mid(y),
-          hf = Math.max(34, shape.half(y) - 17) * [0.72, 0.97, 1, 0.96, 0.7][k];
-        L.push([m - hf + (r() - 0.5) * 8, y]);
-        R.push([m + hf + (r() - 0.5) * 8, y]);
-      }
-      return F.land(smooth([...R, ...L.reverse()], true), { c: T.grass, h: 9 });
-    };
-    let grass = patch(98, TOP - 44);
-    for (let i = n - 1; i >= 1; i -= 3) grass += patch(pos[i][1] - 40, pos[Math.max(0, i - 1)][1] + 34);
-    let art = "";
-    units.forEach((u, i) => {
-      const [x, y] = pos[i],
-        us = F.uState(u.key);
-      const m = shape.mid(y),
-        hf = shape.half(y);
-      const right = x < W / 2; // Beschriftung rechts → freie Fläche links
-      const dx = right ? Math.max(m - hf + 26, 26) : Math.min(m + hf - 26, W - 26),
-        kind = T.deco[Math.floor(r() * T.deco.length)],
-        k = Math.floor(r() * 9);
-      // Noch nicht gelernt: karges Land. Mit dem ersten Stern wächst und wohnt dort etwas.
-      if (Math.abs(dx - x) > 44) art += at(dx.toFixed(1), y + 20, us.st ? 0.74 : 0.5, us.st ? N[kind](k) : N[k % 2 ? "rock" : "stump"](k));
-      if (us.st >= 3) art += at((x + (right ? -34 : 34)).toFixed(1), y + 46, 0.46, N.chest());
-    });
-    // Meer rechts und links: Tiere und Treibgut dort, wo Platz ist
-    let water = "";
-    for (let y = y0 + 60, i = 0; y < y1 - 20; y += 150, i++) {
-      const gl = shape.mid(y) - shape.half(y),
-        gr = W - shape.mid(y) - shape.half(y);
-      const left = gl > gr;
-      if (Math.max(gl, gr) > 46) water += at(left ? Math.max(20, gl / 2 - 8) : W - Math.max(20, gr / 2 - 8), y, 0.62, F.sea[T.sea[Math.floor(r() * T.sea.length)]]());
-      water += wave(left ? W - 34 : 6, y + 50 + r() * 30);
-    }
-    const fail = S.bossFail[st.id] || [];
-    const won = F.stageWon(st),
-      ready = F.bossReady(st);
+    // Bossinsel
+    const by = y - TILE.b.H,
+      won = F.stageWon(st),
+      ready = F.bossReady(st),
+      pr = F.stageProgress(st),
+      fail = S.bossFail[st.id] || [];
+    lands = F.ground(`${lv}-b`, TILE.b.H, false, by) + lands;
+    if (from) paths += seaway(from, [180, by + TILE.b.bot + 12]);
+    deco = at(112, by + 146, 0.92, F.landmark(st.id)) + (won ? banner(282, by + 150) : "") + deco;
     const nodes = units
-      .map((u, i) => {
-        const [x, y] = pos[i],
+      .map((u, k) => {
+        const [x, ny] = pos[k],
           us = F.uState(u.key),
           op = F.unitOpen(u);
         const cls = !op ? "locked" : us.st >= 3 ? "done" : us.st ? "part" : "open";
         const wn = u.kind === "v" ? F.wordsOfUnit(u) : null;
-        const seen = wn ? wn.filter(w => S.srs[w.id]).length : 0;
+        const seenN = wn ? wn.filter(w => S.srs[w.id]).length : 0;
         const next = u.key === nextKey;
-        return `<button class="mnode ${cls} ${next ? "next" : ""} ${u.optional ? "extra" : ""} ${x < W / 2 ? "lr" : "ll"}" data-u="${esc(u.key)}" style="${pct(x, y, H)};--room:${(((x < W / 2 ? W - x : x) / W) * 100).toFixed(1)}cqw"><span class="mdot">${F.mapNode(F.unitFlag(u), cls, us.st)}</span>${next ? `<span class="pin">${F.hero("happy", 88)}</span>` : ""}<span class="mlab"><small>${u.optional ? "Extra · " : ""}${esc(u.kn)}${cls !== "locked" && fail.includes(u.key) ? " · nochmal" : ""}</small><b>${esc(u.title)}</b>${!us.st && wn && seen ? `<em>${seen}/${wn.length} Wörter</em>` : ""}${us.st ? `<span class="sr">${us.st} von 3 Sternen</span>` : ""}</span></button>`;
+        return `<button class="mnode ${cls} ${next ? "next" : ""} ${u.optional ? "extra" : ""} ${x < W / 2 ? "lr" : "ll"}" data-u="${esc(u.key)}" style="${pct(x, ny, H)};--room:${(((x < W / 2 ? W - x : x) / W) * 100).toFixed(1)}cqw"><span class="mdot">${F.mapNode(F.unitFlag(u), next ? "next" : cls, us.st)}</span>${next ? `<span class="pin">${F.hero("happy", 122)}</span>` : ""}<span class="mlab"><small>${u.optional ? "Extra · " : ""}${esc(u.kn)}${cls !== "locked" && fail.includes(u.key) ? " · nochmal" : ""}${F.unitParked && F.unitParked(u) ? " · kommt wieder" : ""}</small><b>${esc(u.title)}</b>${!us.st && wn && seenN ? `<em>${seenN}/${wn.length} Wörter</em>` : ""}${us.st ? `<span class="sr">${us.st} von 3 Sternen</span>` : ""}</span></button>`;
       })
       .join("");
-    const pr = F.stageProgress(st);
-    const lmx = shape.mid(150);
     return `<div class="isle open ${won ? "won" : ""}" data-st="${esc(st.id)}" style="aspect-ratio:${W}/${H}">
-      <svg class="isle-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-        ${water}${F.land(shape.d(), { c: T.land, water: T.water, h: 16, inner: spots(r, shape, y0, y1, T.spot) })}
-        ${grass}${road(smooth([dock, ...pos, boss]))}
-        ${at((lmx - (boss[0] > W / 2 - 4 ? 30 : -30)).toFixed(1), 172, 1.02, F.landmark(st.id))}
-        ${won ? at((lmx + (boss[0] > W / 2 - 4 ? 62 : -62)).toFixed(1), 172, 1.3, `${ln("M0 0V-52", K, 4)}${p("M0-52q14-6 28 1q-5 9 0 18q-14-6-28-1Z", esc(S.color))}`) : ""}
-        ${art}${jetty(dock[0], H - 88, 66)}
-      </svg>
-      <button class="mboss ${won ? "won" : ready ? "ready" : "wait"}" data-boss="${esc(st.id)}" style="${pct(boss[0], boss[1] + 6, H)}">${F.castFigure(st.id, won ? "calm" : "grim", 112)}<span class="blab"><b>${esc(F.bossName(st))}</b><small>${won ? (S.boss[st.id] === "frei" ? "übersprungen" : "besiegt") : ready ? "bereit zum Kampf" : `Zwischenboss · ${pr.d}/${pr.n}`}</small></span></button>
+      <svg class="isle-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${lands}${water}${paths}${deco}</svg>
+      <button class="mboss ${won ? "won" : ready ? "ready" : "wait"}" data-boss="${esc(st.id)}" style="${pct(206, by + 156, H)}">${F.castFigure(st.id, won ? "calm" : "grim", 136)}${bossPlate(F.bossName(st), won ? (S.boss[st.id] === "frei" ? "übersprungen" : "besiegt") : ready ? "bereit zum Kampf" : `Zwischenboss · ${pr.d}/${pr.n}`)}</button>
       ${nodes}
-      <div class="signpost" style="${pct(F.clamp(dock[0], 130, W - 130), H - 100, H)}"><button data-tog="${esc(st.id)}" aria-expanded="true"><small>Stufe ${esc(st.id)} · ${esc(st.title)}</small><b>${esc(story.island || st.title)}</b></button></div>
+      <div class="signpost" style="${pct(180, H - 30, H)}"><button data-tog="${esc(st.id)}" aria-expanded="true"><small>Stufe ${esc(st.id)} · ${esc(st.title)}</small><b>${esc(story.island || st.title)}</b></button></div>
     </div>`;
   }
-  const fogbank = r => [[52, 112, 1.1], [180, 128, 1.35], [306, 116, 1.15]].map(([x, y, s]) => `<g class="drift" style="animation-delay:-${(r() * 9).toFixed(1)}s">${at(x, y, s, N.cloud(0.94))}</g>`).join("");
+  const fogbank = r => [[62, 128, 1.1], [186, 146, 1.3], [302, 130, 1.15]].map(([x, y, s]) => `<g class="drift" style="animation-delay:-${(r() * 9).toFixed(1)}s">${at(x, y, s, N.cloud(0.82))}</g>`).join("");
   function isleSmall(st) {
-    const T = THEME[st.lv],
-      unl = F.stageUnlocked(st),
+    const unl = F.stageUnlocked(st),
       won = F.stageWon(st),
       pr = F.stageProgress(st),
       story = St().stages[st.id] || {};
-    const H = 196,
-      r = F.rng(F.hash("isle:" + st.id)),
-      side = r() < 0.5 ? 112 : 248;
-    const d = [];
-    for (let i = 0; i < 3; i++) d.push(at(side < 180 ? 206 + i * 36 : 82 + i * 36, 104 + (i % 2) * 14, 0.6, won || i / 3 < pr.p ? N[T.deco[Math.floor(r() * T.deco.length)]](i) : N.rock()));
-    const blob = F.isleBlob(st.id, 180, 104, 144, 46),
-      top = F.isleBlob(st.id, 180, 101, 122, 34);
+    const H = 226,
+      r = F.rng(F.hash("isle:" + st.id));
     return `<div class="isle small ${won ? "won" : ""} ${unl ? "" : "fog"}" data-st="${esc(st.id)}" style="aspect-ratio:${W}/${H}">
-      <svg class="isle-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      ${wave(4, 40)}${wave(326, 160)}${F.land(blob, { c: T.land, water: T.water, h: 13 })}${F.land(top, { c: T.grass, h: 7 })}${d.join("")}${at(side, 116, 0.86, F.landmark(st.id))}
-      ${won ? at(side + (side < 180 ? 58 : -58), 122, 1, `${ln("M0 0V-52", K, 4)}${p("M0-52q14-6 28 1q-5 9 0 18q-14-6-28-1Z", esc(F.S.color))}`) : ""}${unl ? "" : fogbank(r)}</svg>
+      <svg class="isle-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${F.ground(st.lv.toLowerCase() + "-b", TILE.b.H, F.hash(st.id) % 2)}${at(134, 142, 0.98, F.landmark(st.id))}${won ? banner(276, 146) : ""}${unl ? "" : fogbank(r)}</svg>
+      <span class="who-there ${unl ? "" : "dark"}" style="${pct(222, 152, H)}">${F.castFigure(st.id, "calm", 104)}</span>
       <button class="isle-tag" data-tog="${esc(st.id)}" aria-expanded="false"><span class="itn">${won ? IC.ok : unl ? esc(st.id.split(".")[1]) : IC.lock}</span><span><small>Stufe ${esc(st.id)} · ${esc(st.title)}</small><b>${esc(story.island || st.title)}</b></span><em class="num">${pr.d}/${pr.n}</em></button></div>`;
   }
-  const goalFlag = (x, y, s = 1) => at(x, y, s, `${ln("M0 6V-62", K, 5)}${p("M0-60h38v24H0Z", "#fff")}<path d="M0-60h9.500v12H0ZM19-60h9.500v12H19ZM9.500-48H19v12H9.500ZM28.500-48H38v12h-9.500Z" fill="${K}"/>`);
+  const goalFlag = (x, y, s = 1) => at(x, y, s, `<path d="M0 6V-62" stroke="#6b3f1e" stroke-width="4.500" stroke-linecap="round"/><path d="M1-60h38v24H1Z" fill="#fff"/><path d="M1-60h9.500v12H1ZM20-60h9.500v12H20ZM10.500-48H20v12H10.500ZM29.500-48H39v12h-9.500Z" fill="#3a2414"/>`);
   function endIsle(lv) {
     const S = F.S,
-      T = THEME[lv],
       won = !!S.endboss[lv],
       ready = F.endbossReady(lv),
       goal = F.LV[S.goal.level] === lv;
-    const H = 330,
-      blob = F.isleBlob(lv + ".6", 180, 216, 150, 70),
-      top = F.isleBlob(lv + ".6", 180, 210, 128, 54);
+    const H = 330;
     return `<div class="isle end ${won ? "won" : ready ? "ready" : "wait"}" style="aspect-ratio:${W}/${H}">
-      <svg class="isle-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${wave(20, 60)}${wave(300, 90)}<g class="drift">${at(60, 90, 0.8, N.cloud(0.9))}</g><g class="drift" style="animation-delay:-5s">${at(316, 60, 0.7, N.cloud(0.9))}</g>
-      ${F.land(blob, { c: T.land, water: T.water, h: 18 })}${F.land(top, { c: T.grass, h: 10 })}
-      ${at(180, 206, lv === "B1" ? 1.1 : 1.5, F.landmark("end:" + lv))}${at(56, 226, 0.8, N[T.deco[0]](0))}${at(306, 230, 0.8, N[T.deco[1]](1))}${goal ? goalFlag(318, 200) : ""}</svg>
-      <button class="mboss end ${won ? "won" : ready ? "ready" : "wait"}" id="goEnd" style="left:50%;top:67%">${F.castFigure("end:" + lv, won ? "calm" : "grim", 138)}<span class="blab"><b>${esc(F.endName(lv))}</b><small>Endboss ${lv}${goal ? " · dein Ziel" : ""}${won ? " · besiegt" : ready ? " · bereit" : ""}</small></span></button></div>`;
+      <svg class="isle-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${F.ground(lv.toLowerCase() + "-e", TILE.e.H, false)}${at(108, 214, 1.18, F.landmark("end:" + lv))}${goal ? goalFlag(306, 216) : ""}</svg>
+      <button class="mboss end ${won ? "won" : ready ? "ready" : "wait"}" id="goEnd" style="${pct(214, 236, H)}">${F.castFigure("end:" + lv, won ? "calm" : "grim", 176)}${bossPlate(F.endName(lv), `Endboss ${lv}${goal ? " · dein Ziel" : ""}${won ? " · besiegt" : ready ? " · bereit" : ""}`)}</button></div>`;
   }
 
   /* Stimmung des Akts für alle Bildschirme (css/look.css, body[data-act]) */
@@ -177,18 +171,21 @@
     const locked = li > F.S.maxLevel;
     const cur = sts.find(s => !F.stageWon(s)) || sts[sts.length - 1];
     let k = 0;
-    const sea = shipHere => {
-      const a = F.sea[T.sea[k % T.sea.length]](),
-        l = k++ % 2;
-      return `<div class="sealane"><svg viewBox="0 0 360 96" preserveAspectRatio="none" aria-hidden="true">${wave(30, 24)}${wave(296, 66)}<path d="M180 0C150 32 212 60 180 96" stroke="#fff" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round" fill="none" opacity=".85"/>${at(l ? 64 : 300, 66, 0.8, a)}</svg>${shipHere ? `<span class="shipat">${F.shipSvg(Math.min(li, F.S.maxLevel), 104)}</span>` : ""}</div>`;
+    // Seeweg zwischen zwei Stufen; das Schiff liegt vor der Insel, auf der man gerade lernt
+    const sea = (topX, shipHere) => {
+      const l = k++ % 2;
+      const a = shipHere ? "" : at(l ? 52 : 312, 60, 0.86, F.sea[T.sea[k % T.sea.length]]());
+      return `<div class="sealane ${shipHere ? "low" : ""}"><svg viewBox="0 0 360 60" aria-hidden="true">${seaway([180, 122], [topX, -46])}${a}</svg>${shipHere ? `<span class="shipat">${F.shipSvg(Math.min(li, F.S.maxLevel), 118)}</span>` : ""}</div>`;
     };
+    const isOpen = st => openIds[st.id] && F.stageUnlocked(st);
     let h = "";
     if (!locked) h += endIsle(lv);
     for (let i = sts.length - 1; i >= 0; i--) {
-      const st = sts[i];
-      if (!locked) h += sea(i === sts.length - 1 && F.endbossReady(lv));
-      h += openIds[st.id] && F.stageUnlocked(st) ? isleOpen(st, nextKey) : isleSmall(st);
-      if (!locked && st === cur && li === F.S.maxLevel && !F.endbossReady(lv)) h += `<div class="sealane low"><span class="shipat">${F.shipSvg(li, 104)}</span></div>`;
+      const st = sts[i],
+        up = sts[i + 1];
+      if (!locked) h += sea(up && isOpen(up) ? 118 : 180, i === sts.length - 1 && F.endbossReady(lv));
+      h += isOpen(st) ? isleOpen(st, nextKey) : isleSmall(st);
+      if (!locked && st === cur && li === F.S.maxLevel && !F.endbossReady(lv)) h += `<div class="sealane low"><span class="shipat">${F.shipSvg(li, 118)}</span></div>`;
     }
     return `<div class="map act-${lv} ${locked ? "maplock" : ""}"><div class="maphead"><span class="lbl">Akt ${li + 1} · ${lv} ${F.LVN[lv]}</span><b>${esc(act.title || lv)}</b></div>${h}</div>`;
   };
@@ -196,22 +193,22 @@
   /* Seekarte: alle fünf Akte auf einen Blick */
   F.worldOverview = function () {
     const S = F.S;
-    const H = 700;
-    const P = F.LV.map((_, i) => [i % 2 ? 246 : 114, H - 96 - i * 128]);
+    const H = 860;
+    const P = F.LV.map((_, i) => [i % 2 ? 236 : 124, H - 118 - i * 158]);
     const isles = F.LV.map((lv, i) => {
-      const T = THEME[lv],
-        [x, y] = P[i],
+      const [x, y] = P[i],
         lock = i > S.maxLevel;
-      const fog = lock ? [[-46, -4, 0.9], [10, -22, 1.05], [52, 2, 0.85]].map(([a, b, s]) => at(a, b, s, N.cloud(0.94))).join("") : "";
-      return at(x, y, 1, F.land(F.isleBlob(lv + ".1", 0, 0, 82, 32), { c: T.land, water: T.water, h: 11 }) + F.land(F.isleBlob(lv + ".1", 0, -2, 66, 22), { c: T.grass, h: 6 }) + at(0, 10, 0.66, F.landmark("end:" + lv)) + fog + (F.LV[S.goal.level] === lv ? goalFlag(58, 8, 0.8) : ""));
+      const fog = lock ? [[-52, 2, 0.9], [8, -20, 1.05], [58, 6, 0.85]].map(([a, b, s]) => at(a, b, s, N.cloud(0.9))).join("") : "";
+      return at(x, y, 1, `<g transform="scale(.62) translate(-180 -184)">${F.ground(lv.toLowerCase() + "-e", TILE.e.H, i % 2)}${at(136, 206, 1.1, F.landmark("end:" + lv))}${at(222, 226, 0.62, F.castG("end:" + lv, "calm")).replace(/translate\(0 164\)/, "translate(0 0)")}</g>${fog}${F.LV[S.goal.level] === lv ? goalFlag(78, 16, 0.8) : ""}`);
     });
     const btn = F.LV.map((lv, i) => {
       const [x, y] = P[i];
       const pc = Math.round(F.levelProgress2(lv) * 100);
-      return `<button class="ovl ${i > S.maxLevel ? "lock" : ""}" data-lv="${i}" style="${pct(x, y + 52, H)}"><b>${lv}</b> ${esc((St().acts[lv] || {}).title || "")}<small>${i > S.maxLevel ? "gesperrt" : pc + " %"}${S.goal.level === i ? " · Ziel" : ""}</small></button>`;
+      return `<button class="ovl ${i > S.maxLevel ? "lock" : ""}" data-lv="${i}" style="${pct(x, y + 62, H)}"><b>${lv}</b> ${esc((St().acts[lv] || {}).title || "")}<small>${i > S.maxLevel ? "gesperrt" : pc + " %"}${S.goal.level === i ? " · Ziel" : ""}</small></button>`;
     }).join("");
-    const [sx, sy] = P[S.maxLevel];
-    return `<div class="overview" style="aspect-ratio:360/${H}"><svg viewBox="0 0 360 ${H}" aria-hidden="true"><path d="${smooth(P)}" stroke="#fff" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round" fill="none" opacity=".85"/>${isles.reverse().join("")}${wave(300, 90)}${wave(24, 200)}${wave(310, 420)}${wave(24, 480)}${at(48, 60, 0.7, F.sea.kraken())}${at(320, 640, 0.7, F.sea.whale())}${at(40, 330, 0.7, F.sea.fin())}</svg>${btn}<span class="ovship" style="${pct(sx + (S.maxLevel % 2 ? -112 : 116), sy - 6, H)}">${F.shipSvg(S.maxLevel, 86)}</span></div>`;
+    const [, sy] = P[S.maxLevel];
+    const lanes = P.slice(1).map((q, i) => seaway([P[i][0], P[i][1] - 40], [q[0], q[1] + 54])).join("");
+    return `<div class="overview" style="aspect-ratio:360/${H}"><svg viewBox="0 0 360 ${H}" aria-hidden="true">${lanes}${isles.reverse().join("")}${at(314, 760, 0.7, F.sea.kraken())}${at(40, 420, 0.7, F.sea.rocks())}</svg>${btn}<span class="ovship" style="${pct(S.maxLevel % 2 ? 52 : 308, sy + 26, H)}">${F.shipSvg(S.maxLevel, 86)}</span></div>`;
   };
 
   /* ================= Story ================= */
@@ -251,7 +248,7 @@
     return `<svg class="scbg" viewBox="0 0 390 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${A.sky[0]}"/><stop offset="1" stop-color="${A.sky[1]}"/></linearGradient>
       <path d="M-600-300H1000V90H-600Z" fill="${A.sky[0]}"/><path d="M-600-70H1000V90H-600Z" fill="url(#${g})"/>${dots}${orb}<g class="drift">${at(30, 34, 0.8, N.cloud(c))}</g><g class="drift" style="animation-delay:-6s">${at(330, 14, 0.7, N.cloud(c))}${at(-90, 20, 0.8, N.cloud(c))}${at(480, 30, 0.9, N.cloud(c))}</g>
       <path d="M-600 84H1000V170H-600Z" fill="${A.sea[0]}"/><path d="M-600 84H1000v5H-600Z" fill="${A.sea[1]}" opacity=".8"/>${wave(20, 104)}${wave(150, 98)}${wave(-110, 108)}${wave(440, 104)}
-      <path d="M-600 170V136Q-260 118-40 128Q120 104 400 112Q640 118 1000 134V170Z" fill="${T.grass[0]}" stroke="${K}" stroke-width="3"/><path d="M-600 139Q-260 121-40 131Q120 107 400 115Q640 121 1000 137" fill="none" stroke="${T.grass[1]}" stroke-width="4"/>
+      <path d="M-600 170V136Q-260 118-40 128Q120 104 400 112Q640 118 1000 134V170Z" fill="${T.grass[0]}"/><path d="M-600 139Q-260 121-40 131Q120 107 400 115Q640 121 1000 137" fill="none" stroke="${T.grass[1]}" stroke-width="4"/>
       <path d="M-600 170V152Q100 130 1000 150V170Z" fill="${T.land[0]}"/><path d="M-600 152Q100 130 1000 150" fill="none" stroke="${T.land[1]}" stroke-width="3"/>
       ${landmark ? at(lx || (place.startsWith("end:") ? 214 : 232), 126, landmark, F.landmark(place)) : ""}${at(360, 134, 0.62, N[T.deco[0]](1))}${at(-60, 140, 0.8, N[T.deco[1]](0))}${at(470, 140, 0.8, N[T.deco[4]](2))}${rain}</svg>`;
   };
@@ -368,7 +365,7 @@
         last = i >= list.length - 1,
         // Beim Antworten bleibt das Gegenüber im Bild
         who = replies && i ? list[i - 1].c[0] : c[0];
-      const top = pic || `${F.sceneBg(place, 1.3, 118)}<span class="actor you">${who === "ich" ? F.hero("happy", 330) : F.castFigure(who, who === "crane" ? "grim" : replies || i % 2 ? "calm" : "happy", 330)}</span>${key.startsWith("arr:") ? `<span class="scship">${F.shipSvg(F.S.maxLevel, 84)}</span>` : ""}`;
+      const top = pic || `${F.sceneBg(place, 1.3, 118)}<span class="actor you">${who === "ich" ? F.hero("happy", 330) : F.castFigure(who, who === "crane" && !/^(out:C1|epi|goal)/.test(key) ? "grim" : replies || i % 2 ? "calm" : "happy", 330)}</span>${key.startsWith("arr:") ? `<span class="scship">${F.shipSvg(F.S.maxLevel, 84)}</span>` : ""}`;
       const text = replies
         ? `<div class="talk ask"><span class="who">${esc(F.S.name)}</span><p class="scene-t">${esc(c[1])}</p><p class="small mute">${esc(c[2] || "")}</p></div><div class="replies">${replies
             .map((r, n) => [F.hash(key + r[0]), missed.has(n) ? "" : `<button class="btn ghost reply" data-r="${n}"><span lang="en">${esc(r[0])}</span>${missed.size ? `<small>${esc(r[1])}</small>` : ""}</button>`])

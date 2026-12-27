@@ -23,8 +23,10 @@ Alle Skripte sind klassische Skripte (kein `defer`, kein `async`, keine Module) 
 | 6 | `js/league.js` | `F.ls`, `F.ligaCfg` | `F.League`, `online`-Listener |
 | 7 | `js/check.js` | `F.esc` | Antwortvergleich |
 | 8 | `js/session.js` | `F.$`, `F.esc`, `F.IC` (beim Laden kopiert) | Runden, Aufgabentypen, Bosse, Modi; `keydown`-Listener |
-| 8 y | `js/art.js` | – | Zeichenkasten, Figuren, Besetzung der Story (`F.CAST`), Logo (E-057); braucht `util.js` |
-| 8 z | `js/chart.js` | – | Zeichnungen: Inselformen, Bauwerke, Schiffe, Meer, Symbole (E-057); braucht `art.js` |
+| 8 y | `js/art.js` | – | Zeichenkasten, Logo (E-057); braucht `util.js` |
+| 8 z | `js/chart.js` | – | Symbole, Stationen, Wolken, Möwen, Wimpel; braucht `art.js` |
+| 8 z2 | `js/bilder.js` | `F.art` | Besetzung (`F.CAST`), Figuren, Spielfigur, Gesichter, Wahrzeichen und Dinge aus den Dateien in `grafik/` (E-063); braucht `chart.js` |
+| 8 z3 | `js/scenes.js` | `F.art` | 22 Szenenbilder |
 | 8a | `js/world.js` | `F.esc`, `F.IC` (beim Laden kopiert) | Inselkarte, Schiff, Szenen, Logbuch; liest Lernstand, schreibt nur `S.story` |
 | 8b | `js/games.js` | `F.esc`, `F.IC` | Minispiele (F-084) |
 | 9 | `js/views.js` | `F.$`, `F.esc`, `F.IC` (beim Laden kopiert) | Oberflächen, Sheets, Einrichtung |
@@ -67,6 +69,7 @@ Cache-Bust der Inhalte: über http(s) hängt `content.js` `?v=<Version>` an; unt
 | `tools/check-shell.mjs`, `tools/test-cdp.mjs` | 112, 29 | `SHELL` in `sw.js` gegen App-Dateien (mit Selbsttest); Chrome-Suche ohne Browser | – |
 | `tools/test-backend.mjs`, `tools/test-league.mjs`, `tools/gas-mock.mjs`, `tools/gas-server.mjs` | | Liga: `Code.gs`-Nachbau und App-Logik ohne Browser (`09`) | – |
 | `tools/check-content-selftest.mjs`, `tools/load-content.mjs`, `tools/freeze-ids.mjs`, `tools/ids-frozen.json` | | Feste Inhalts-IDs (B-064, `06`) | – |
+| `grafik/liste.js`, `tools/grafik-liste.mjs` | | Liste und Stand der Grafiken; nach jeder Änderung in `grafik/` neu schreiben, sonst wird `check-shell` rot | – |
 | `README.md` | 18 | Kurzanleitung | – |
 | `backend/Code.gs` | 118 | Liga-Server (Apps Script, läuft in Google, nicht im Browser): Tabellenblätter, `doGet`, `doPost`, Spielstand-Ablage | `board`, `doGet`, `doPost`, `writeState`, `readState`, `cleanup` |
 | `backend/README.md` | | Herkunft von `Code.gs`, Regel für Änderungen und Bereitstellung | – |
@@ -151,6 +154,7 @@ Zusätzlich wirkt `F.mergeState` als stille Migration (fehlende Felder mit Stand
 ## 7. Service Worker `sw.js`
 - Cache-Name `fluenta-<Version>` aus `js/version.js` (`importScripts`). Andere `fluenta-*`-Caches werden beim Aktivieren gelöscht, danach `clients.claim()`.
 - Vorab-Cache beim Installieren: App-Dateien (Liste `SHELL` in `sw.js`, muss bei neuen App-Dateien von Hand ergänzt werden) plus `content/languages.js`, alle Manifeste und alle Inhaltsdateien daraus, jeweils mit `?v=<Version>`. Jede Datei einzeln, eine fehlende verhindert die Installation nicht. Ohne lesbares Manifest werden Inhalte erst beim ersten Laden gespeichert.
+- Grafiken (`grafik/`, rund 4,4 MB) liegen in einem eigenen Cache `fluenta-grafik-<stand>`. Der Stand ist ein Fingerabdruck der Dateien in `grafik/liste.js` (schreibt `tools/grafik-liste.mjs`). Ein App-Update lädt sie nur neu, wenn sich eine Grafik geändert hat.
 - Abruf: nur GET derselben Herkunft. Alles, auch die Startseite: Cache der eigenen Version zuerst, sonst Netz. So mischen sich nie zwei Versionen (B-107). Liga (Google) läuft am Service Worker vorbei.
 - Update: Neue Version wartet (`waiting`), bis die App `skipWaiting` sendet: von selbst, wenn keine Runde läuft und noch nichts angetippt wurde oder die App in den Hintergrund geht, sonst über den Knopf im Update-Hinweis (F-071). `controllerchange` → speichern und einmal neu laden. Registrierung mit `updateViaCache: "none"`, Update-Prüfung stündlich.
 - Unter `file://` wird kein Service Worker registriert.
