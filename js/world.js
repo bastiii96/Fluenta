@@ -54,8 +54,45 @@
   const bossPlate = (name, small) => `<span class="blab"><small>${esc(small)}</small><b>${esc(name)}</b></span>`;
   const banner = (x, y) => at(x, y, 1, `<path d="M0 0V-50" stroke="#6b3f1e" stroke-width="4" stroke-linecap="round"/><path d="M1-50q14-6 29 1q-5 9 0 18q-15-6-29-1Z" fill="${esc(F.S.color)}" stroke="#fff8e6" stroke-width="1.500"/>`);
 
+  /* ---------- Eigene Inseln: eine große, fertig gerechnete Szene je Stufe (E-067) ----------
+     nodes: Stationen von unten nach oben, boss: Platz vor dem Bauwerk, who: Leute, die dort leben [Figur, x, y, Größe].
+     Quelle und Maße: Zeichenwerkstatt inseln/quelle. Stimmt die Zahl der Lektionen nicht, gilt die alte Darstellung. */
+  const ISLES = {
+    "A1.1": { pic: "i-alba", H: 1400, nodes: [[112, 1195], [250, 1110], [112, 1022], [250, 932], [116, 838], [186, 734], [146, 632], [192, 548], [108, 462], [212, 388]], boss: [142, 284], who: [["tomas", 126, 1108, 0.46]] }
+  };
+  function isleArt(st, nextKey, units, I) {
+    const S = F.S,
+      story = St().stages[st.id] || {},
+      won = F.stageWon(st),
+      ready = F.bossReady(st),
+      pr = F.stageProgress(st),
+      fail = S.bossFail[st.id] || [],
+      nr = F.C.stages ? F.C.stages.findIndex(s => s.id === st.id) + 1 : 1;
+    let flags = "";
+    const nodes = units
+      .map((u, k) => {
+        const [x, y] = I.nodes[k],
+          us = F.uState(u.key),
+          next = u.key === nextKey,
+          cls = !F.unitOpen(u) ? "locked" : us.st >= 3 ? "done" : us.st ? "part" : "open";
+        return `<button class="mnode ${cls} ${next ? "next" : ""} ${x < W / 2 ? "lr" : "ll"}" data-u="${esc(u.key)}" style="${pct(x, y, I.H)}"><span class="mdot">${F.mapNode(F.unitFlag(u), next ? "next" : cls, us.st)}</span>${next ? `<span class="pin">${F.hero("happy", 116)}</span>` : ""}<span class="mlab"><b>${esc(u.title)}</b><small>${esc(u.kn)}${cls !== "locked" && fail.includes(u.key) ? " · nochmal" : F.unitParked(u.key) ? " · kommt wieder" : ""}</small>${us.st ? `<span class="sr">${us.st} von 3 Sternen</span>` : ""}</span></button>`;
+      })
+      .join("");
+    if (won) flags += banner(I.boss[0] - 62, I.boss[1] + 6);
+    const who = (I.who || []).map(([k, x, y, s]) => at(x, y, s, F.castG(k, "happy"))).join("");
+    return `<div class="isle open art ${won ? "won" : ""}" data-st="${esc(st.id)}" style="aspect-ratio:${W}/${I.H}">
+      <svg class="isle-bg" viewBox="0 0 ${W} ${I.H}" preserveAspectRatio="none" aria-hidden="true">${F.ground(I.pic, I.H, false)}${who}${flags}</svg>
+      <button class="mboss ${won ? "won" : ready ? "ready" : "wait"}" data-boss="${esc(st.id)}" style="${pct(I.boss[0], I.boss[1], I.H)}">${F.castFigure(st.id, won ? "calm" : "grim", 128)}${bossPlate(F.bossName(st), won ? "Hinweis gefunden" : ready ? "bereit zum Kampf" : `Hinweis ${nr} · ${pr.d}/${pr.n}`)}</button>
+      ${nodes}
+      <div class="signpost" style="${pct(180, I.H - 24, I.H)}"><button data-tog="${esc(st.id)}" aria-expanded="true"><small>Stufe ${esc(st.id)} · ${esc(st.title)}</small><b>${esc(story.island || st.title)}</b></button></div>
+    </div>`;
+  }
+
   /* ---------- Eine Stufe: mehrere Inseln und oben der Boss ---------- */
   function isleOpen(st, nextKey) {
+    const art = ISLES[st.id],
+      all = st.units.concat(st.extra.filter(u => F.hasRub(u.rub)));
+    if (art && art.nodes.length === all.length) return isleArt(st, nextKey, all, art);
     const S = F.S,
       T = THEME[st.lv],
       story = St().stages[st.id] || {},
