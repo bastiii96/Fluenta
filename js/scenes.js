@@ -30,6 +30,18 @@
     return `<path d="${d}V600H${x0}Z" fill="${c}"/><path d="${e}" fill="none" stroke="${light}" stroke-width="${o.w || 2.6}" stroke-linejoin="round" stroke-linecap="round"/>`;
   };
   const glint = (x, y, w, c, n = 5) => Array.from({ length: n }, (_, i) => `<path d="M${x - w * (0.5 + (i % 2) * 0.25)} ${y + i * 9}q${w * 0.5}-4 ${w * (1 + (i % 2) * 0.5)} 0" stroke="${c}" stroke-width="${3 - i * 0.25}" fill="none" stroke-linecap="round" opacity="${0.85 - i * 0.1}"/>`).join("");
+  /* Kleiner Inselumriss auf Seekarten im Bild, je Kürzel eigene Form */
+  const isle = (id, cx, cy, rx, ry) => {
+    const r = F.rng(F.hash("umriss:" + id)),
+      n = 9;
+    const q = Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2,
+        k = 0.82 + r() * 0.36;
+      return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+    });
+    const m = i => [(q[i % n][0] + q[(i + 1) % n][0]) / 2, (q[i % n][1] + q[(i + 1) % n][1]) / 2].map(v => v.toFixed(1)).join(" ");
+    return `M${m(0)}` + q.map((_, i) => `Q${q[(i + 1) % n].map(v => v.toFixed(1)).join(" ")} ${m(i + 1)}`).join("") + "Z";
+  };
   const cast = (k, mood, x, y, h, o = {}) => tf(`translate(${x} ${y}) scale(${((o.flip ? -1 : 1) * h) / 252} ${h / 252}) translate(0 -164)`, k === "ich" ? F.heroG(mood, o.x) : F.castG(k, mood, o.x));
   const tint = (c, o) => rect(-400, -200, 1200, 900, c, o);
   const planks = (y, c, c2, n = 6) => rect(-100, y, 600, 200, c) + Array.from({ length: n }, (_, i) => ln(`M-100 ${y + 6 + i * i * 3 + i * 9}H500`, c2, 2.2)).join("") + ln("M60 " + (y + 6) + "v8M210 " + (y + 18) + "v13M320 " + (y + 6) + "v10M130 " + (y + 36) + "v16", c2, 2.2);
@@ -67,6 +79,24 @@
   const reel = (x, y, r, c = "#33415f") => p(el(x, y, r), c, K, 2.6) + [0, 120, 240].map(a => tf(`rotate(${a} ${x} ${y})`, p(el(x, y - r * 0.52, r * 0.24), "#fff6e2", K, 1.8))).join("") + p(el(x, y, r * 0.16), "#ffd12e", K, 1.6);
   const arcs = (x, y, c, n = 3, r = 16, w = 3.4, dir = 1) => Array.from({ length: n }, (_, i) => ln(`M${x} ${y - r * (i + 1)}a${r * (i + 1)} ${r * (i + 1)} 0 0 ${dir > 0 ? 1 : 0} 0 ${2 * r * (i + 1)}`, c, w - i * 0.5)).join("");
 
+  /* Archiv der Stimmen: Halle mit leuchtenden Muscheln, davor die Figuren */
+  const halle = who => {
+      const r = F.rng(F.hash("archiv"));
+      const glim = ["#ffe28a", "#ffb0c8", "#9af0ea", "#c8b0ff"];
+      return (
+        bg("#2a1a5e") + `<path d="M-40-40H430V300H-40Z" fill="#33206e"/><path d="M40 300Q30 20 195-6Q360 20 350 300Z" fill="#40298a"/><path d="M96 300Q90 60 195 40Q300 60 294 300Z" fill="#5a3cb0"/>` + glow(195, 128, 110, "#ffe28a", 0.14) +
+        [0, 1, 2, 3, 4].map(j => [-1, 1].map(s => {
+          const y = 36 + j * 44,
+            a = s < 0 ? -20 : 252 + 0,
+            inner = 60 + j * 7;
+          return Array.from({ length: 4 }, (_, i) => {
+            const x = 195 + s * (194 - i * (32 - j * 0.5) - 4);
+            return Math.abs(x - 195) < inner + 8 ? "" : `<circle cx="${x.toFixed(0)}" cy="${y - 13}" r="17" fill="${glim[Math.floor(r() * 4)]}" opacity=".2"/>` + shell(+x.toFixed(0), y - 12, 0.46, glim[(i + j) % 4]);
+          }).join("") + p(`M${195 + s * 200} ${y}H${195 + s * (inner + 4)}l${s * 6} 9H${195 + s * 200}Z`, "#7a5fd0", K, 2.4);
+        }).join("")).join("") +
+        `<path d="M-40 300V250Q90 226 195 228Q300 226 430 250V300Z" fill="#221452" stroke="${K}" stroke-width="3"/>` + `<path d="M150 300Q170 250 184 228H206Q220 250 240 300Z" fill="#ffe28a" opacity=".35"/>` + Array.from({ length: 22 }, () => `<circle cx="${(110 + r() * 170).toFixed(0)}" cy="${(40 + r() * 170).toFixed(0)}" r="${(1 + r() * 2).toFixed(1)}" fill="#fff3c0" opacity="${(0.5 + r() * 0.5).toFixed(2)}"/>`).join("") + who
+      );
+    };
   const PIC = {
     /* Morgen im Hafen: das geerbte Boot, Tomás wartet auf dem Steg */
     kai: () =>
@@ -118,7 +148,7 @@
     /* Altes Foto: zwei Freundinnen in einem Boot */
     freundinnen: () => {
       const id = "fr" + uid();
-      return bg("#8a5a34") + planks(-20, "#9a673c", "#7a4a26", 9) + tf("rotate(-3 195 134)", `<path d="M44 14H352V262H44Z" fill="#2a0f2e" opacity=".3"/>` + p("M38 6H346V254H38Z", "#fffaf0", K, 3.2) + `<clipPath id="${id}"><path d="M52 20H332V214H52Z"/></clipPath><g clip-path="url(#${id})">` + bg("#ffe2a8") + bands([60, 104], ["#8fd8e8", "#c4ecdc"]) + `<circle cx="282" cy="62" r="22" fill="#fff6c8"/>` + waves(136, 4, 40, "#5fb8bc", "#eafcf0") + cast("marlen", "happy", 146, 262, 224, { x: { prop: "", pose: "wave", armL: "hip", old: 0 } }) + cast("crane", "happy", 236, 264, 226, { flip: 1, x: { av: { s: 0, h: 5, hc: 0, g: 0, b: 0, e: 0 }, old: 0, prop: "", cape: "", fit: "ringel", shirt: "#b3264a", scarf: "", pose: "hip", armL: "ease", look: "" } }) + vol("M40 184Q192 212 344 180L320 260H62Z", "#c97b3c", ln("M44 204Q192 230 340 200", "#8a4a20", 3) + sh("M200 180H350V262H220Z", 0.2), `<path d="M40 184Q192 212 344 180V190Q192 222 40 194Z" fill="#ffd12e"/>`, 3.2) + tint("#c98a3a", 0.16) + "</g>" + p("M52 20H332V214H52Z", "none", K, 2.4) + ln("M96 234q8-10 14 0t14-2t16 0M160 234q6-10 12 0t14 0t16-2M224 234h20", "#6b4a3a", 2.6)) + tf("translate(192 8) rotate(4)", p("M-26-9H26V9H-26Z", "#ffe9a0", "none") + ln("M-26-9V9M26-9V9", "#d9b860", 1.6)) + shell(364, 238, 0.6);
+      return bg("#8a5a34") + planks(-20, "#9a673c", "#7a4a26", 9) + tf("rotate(-3 195 134)", `<path d="M44 14H352V262H44Z" fill="#2a0f2e" opacity=".3"/>` + p("M38 6H346V254H38Z", "#fffaf0", K, 3.2) + `<clipPath id="${id}"><path d="M52 20H332V214H52Z"/></clipPath><g clip-path="url(#${id})">` + bg("#ffe2a8") + bands([60, 104], ["#8fd8e8", "#c4ecdc"]) + `<circle cx="282" cy="62" r="22" fill="#fff6c8"/>` + waves(136, 4, 40, "#5fb8bc", "#eafcf0") + cast("marlen-jung", "happy", 146, 262, 224, { x: { prop: "", pose: "wave", armL: "hip", old: 0 } }) + cast("crane-jung", "happy", 236, 264, 226, { flip: 1, x: { av: { s: 0, h: 5, hc: 0, g: 0, b: 0, e: 0 }, old: 0, prop: "", cape: "", fit: "ringel", shirt: "#b3264a", scarf: "", pose: "hip", armL: "ease", look: "" } }) + vol("M40 184Q192 212 344 180L320 260H62Z", "#c97b3c", ln("M44 204Q192 230 340 200", "#8a4a20", 3) + sh("M200 180H350V262H220Z", 0.2), `<path d="M40 184Q192 212 344 180V190Q192 222 40 194Z" fill="#ffd12e"/>`, 3.2) + tint("#c98a3a", 0.16) + "</g>" + p("M52 20H332V214H52Z", "none", K, 2.4) + ln("M96 234q8-10 14 0t14-2t16 0M160 234q6-10 12 0t14 0t16-2M224 234h20", "#6b4a3a", 2.6)) + tf("translate(192 8) rotate(4)", p("M-26-9H26V9H-26Z", "#ffe9a0", "none") + ln("M-26-9V9M26-9V9", "#d9b860", 1.6)) + shell(364, 238, 0.6);
     },
     /* Die Nacht ohne Sturm: spiegelglattes Meer, leeres Boot */
     stille: () =>
@@ -136,7 +166,7 @@
     /* Ratssaal: die Karte mit dem dekorativen Wal */
     wal: () =>
       bg("#8a3b3f") + [-10, 50, 110, 170, 230, 290, 350].map(x => rect(x, -30, 30, 330, "#7a3236")).join("") + vol("M34 10H356V196H34Z", "#c98a3a", sh("M34 182H356V196H34Z", 0.25), hi("M34 10H356V16H34Z", 0.5), 3.4) + p("M48 24H342V182H48Z", "#9fdcd8", K, 2.6) + ln("M121 24V182M195 24V182M268 24V182M48 76H342M48 130H342", "#83c6c4", 2) +
-      [[286, 62, 22, 14, "#ffcb52"], [316, 98, 16, 12, "#79cf3f"], [274, 118, 20, 13, "#f7d77a"], [310, 152, 24, 13, "#b5b544"], [246, 82, 12, 9, "#79cf3f"], [244, 158, 14, 9, "#ffcb52"]].map(([x, y, a, b, c], i) => p(F.isleBlob("A1." + (i + 1), x, y, a, b), c, K, 2.2)).join("") + `<path d="M58 34H214V172H58Z" fill="#aee6e0"/>` + ln("M214 34V172", "#8fd0cc", 2) + at(138, 128, 1.42, F.sea.whale()) +
+      [[286, 62, 22, 14, "#ffcb52"], [316, 98, 16, 12, "#79cf3f"], [274, 118, 20, 13, "#f7d77a"], [310, 152, 24, 13, "#b5b544"], [246, 82, 12, 9, "#79cf3f"], [244, 158, 14, 9, "#ffcb52"]].map(([x, y, a, b, c], i) => p(isle("A1." + (i + 1), x, y, a, b), c, K, 2.2)).join("") + `<path d="M58 34H214V172H58Z" fill="#aee6e0"/>` + ln("M214 34V172", "#8fd0cc", 2) + at(138, 128, 1.42, F.sea.whale()) +
       vol("M-20 226H410V300H-20Z", "#6b2f1c", sh("M-20 226H410V236H-20Z", 0.3)) + cast("B2.2", "calm", 330, 312, 214, { flip: 1, x: { prop: "", pose: "point" } }) + at(74, 226, 1, p("M-10-22H10V0H-10Z", "#d9c49a", K, 2.4) + ln("M-4-22L-16-52M2-22L6-56M6-22L20-46", "#c97b3c", 4) + p("M-20-54l8-4 2 12-6 1ZM2-58l8-1 0 12-7 0ZM17-48l7 4-4 9-6-4Z", "#4aa8e0", K, 1.8)),
     /* Titelseite von damals */
     zeitung: () =>
@@ -161,23 +191,9 @@
       bg("#4a3a8a") + bands([60, 120], ["#1f1650", "#342870"]) + stars("lf", 36, 130) + `<path d="M214 92L460-40V40ZM214 92L460 170V240ZM170 92L-80-30V60ZM170 92L-80 160V230Z" fill="#fff3a0" opacity=".2"/>` + glow(192, 92, 130, "#ffe28a", 0.15) +
       [70, 314].map(x => vol(`M${x - 7} 214V-20H${x + 7}V214Z`, "#33415f", sh(`M${x + 1}-20H${x + 8}V214H${x + 1}Z`, 0.3))).join("") + p("M-20-30H410V6Q195 26-20 6Z", "#33415f", K, 3) + vol("M150 168L160 34Q192 14 224 34L234 168Z", "#ffe680", `<path d="M192 44C222 80 220 132 192 142C164 132 162 80 192 44Z" fill="#ff9a1e"/><path d="M192 80C208 100 206 132 192 136C178 132 176 100 192 80Z" fill="#fff6c0"/>`, "", 3.2) + ln("M176 28L170 168M208 28L214 168M154 100H230", K, 3) + p("M138 168H246V186H138Z", "#c98a3a", K, 3) + p("M152 186H232V230H152Z", "#8a5a2a", K, 3) + tf("translate(192 208)", p("M-30-13H30V13H-30Z", "#fff6e2", K, 2.2) + `<path d="M-22 1c6-12 8 6 14-3s8 6 13-2 9 4 16-3" stroke="#2b3a8f" stroke-width="2.600" fill="none" stroke-linecap="round"/>`) + vol("M-20 228H410V300H-20Z", "#5a4f86", sh("M-20 228H410V238H-20Z", 0.3)) + cast("C1.5", "calm", 312, 284, 222, { flip: 1, x: { prop: "", pose: "down" } }) + cast("ich", "calm", 72, 286, 206),
     /* Archiv der Stimmen */
-    archiv: () => {
-      const r = F.rng(F.hash("archiv"));
-      const glim = ["#ffe28a", "#ffb0c8", "#9af0ea", "#c8b0ff"];
-      return (
-        bg("#2a1a5e") + `<path d="M-40-40H430V300H-40Z" fill="#33206e"/><path d="M40 300Q30 20 195-6Q360 20 350 300Z" fill="#40298a"/><path d="M96 300Q90 60 195 40Q300 60 294 300Z" fill="#5a3cb0"/>` + glow(195, 128, 110, "#ffe28a", 0.14) +
-        [0, 1, 2, 3, 4].map(j => [-1, 1].map(s => {
-          const y = 36 + j * 44,
-            a = s < 0 ? -20 : 252 + 0,
-            inner = 60 + j * 7;
-          return Array.from({ length: 4 }, (_, i) => {
-            const x = 195 + s * (194 - i * (32 - j * 0.5) - 4);
-            return Math.abs(x - 195) < inner + 8 ? "" : `<circle cx="${x.toFixed(0)}" cy="${y - 13}" r="17" fill="${glim[Math.floor(r() * 4)]}" opacity=".2"/>` + shell(+x.toFixed(0), y - 12, 0.46, glim[(i + j) % 4]);
-          }).join("") + p(`M${195 + s * 200} ${y}H${195 + s * (inner + 4)}l${s * 6} 9H${195 + s * 200}Z`, "#7a5fd0", K, 2.4);
-        }).join("")).join("") +
-        `<path d="M-40 300V250Q90 226 195 228Q300 226 430 250V300Z" fill="#221452" stroke="${K}" stroke-width="3"/>` + `<path d="M150 300Q170 250 184 228H206Q220 250 240 300Z" fill="#ffe28a" opacity=".35"/>` + Array.from({ length: 22 }, () => `<circle cx="${(110 + r() * 170).toFixed(0)}" cy="${(40 + r() * 170).toFixed(0)}" r="${(1 + r() * 2).toFixed(1)}" fill="#fff3c0" opacity="${(0.5 + r() * 0.5).toFixed(2)}"/>`).join("") + cast("ich", "wow", 196, 262, 132, { x: { pose: "down" } })
-      );
-    },
+    archiv: () => halle(cast("ich", "wow", 196, 262, 132)),
+    /* Das Finale: Victoria und Marlen stehen sich nach zwölf Jahren gegenüber */
+    wiedersehen: () => halle(cast("crane", "calm", 118, 268, 204, { flip: 1 }) + cast("marlen", "happy", 272, 268, 204)),
     /* Zwei Stühle: einer verstaubt, einer noch warm */
     stuehle: () => {
       const chair = (x, c, d) => tf(`translate(${x} 232)`, ln("M-28 0V-46M28 0V-46M-22-8V-46M34-8V-46", K, 8) + ln("M-28 0V-46M28 0V-46M-22-8V-46M34-8V-46", "#8a4a20", 4) + vol("M-30-128Q0-146 32-128L28-56H-26Z", c, sh("M6-146H40V-50H6Z", 0.2) + ln("M-16-122V-60M0-128V-60M17-124V-60", F.shade(c, -0.25), 2.2), hi("M-24-122H-18L-16-62H-22Z", 0.35), 3) + vol("M-36-58H38L42-42H-40Z", F.shade(c, 0.12), sh("M6-60H46V-40H6Z", 0.2), "", 3) + d);

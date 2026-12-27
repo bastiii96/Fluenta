@@ -140,18 +140,33 @@ const PATHS = {
         if(F.logPages().filter(p=>p.open).length<=before)return "keine neue Logbuchseite nach dem Boss";
         F.logbookSheet();if(!document.querySelector(".logpage"))return "Logbuch leer";return "ok";
       }finally{F.closeSheet();const k=JSON.parse(keep);S.story=k[0];S.boss=k[1];}})()`),
+  // E-063: jeder Boss ist eine eigene Figur, die sich auch laden lässt
+  "Bossfiguren": async c =>
+    c.ev(`(async()=>{const keys=F.C.stages.map(s=>s.id).concat(F.LV.map(l=>"end:"+l)),seen={};
+      for(const k of keys){if(!F.CAST[k])return "keine Figur für "+k;
+        const src=(F.castFigure(k,"grim",136).match(/grafik.fig.[^"')]+/)||[])[0];if(!src)return "keine Bilddatei für "+k;
+        if(seen[src])return k+" sieht aus wie "+seen[src];seen[src]=k;
+        const im=new Image();im.src=src;try{await im.decode();}catch(e){return "Bild lädt nicht: "+src;}}
+      return keys.length>=35?"ok":"nur "+keys.length+" Bosse";})()`),
   // E-061: jede Insel hat Zwischenszene und Boss-Sätze, Antworten führen weiter, alle Bilder zeichnen sauber,
   // die letzte Seite wird gespeichert und nur als Text gezeigt
   "Story-Szenen": async c =>
     c.ev(`(()=>{F.closeSheet();F.closeSession();const S=F.S,A=F.C.story,keep=JSON.stringify([S.story,S.boss,S.endboss]);
       try{S.story={seen:{}};
         for(const n of F.PICTURES)if(/NaN|undefined/.test(F.picture(n)))return "Bild "+n+": NaN/undefined";
+        const fin=(A.pictures["out:C1"]||[]).slice(0,2).map(n=>F.picture(n)); // Finale: wer spricht, ist im Bild
+        if(fin.some(h=>!/end-c1/.test(h)||!/fig.marlen\\./.test(h)))return "Finale zeigt nicht Victoria und Marlen";
         for(const k in A.pictures)for(const n of A.pictures[k])if(n&&!F.PICTURES.includes(n))return "Bild fehlt: "+n;
         for(const k of Object.keys(F.CAST))for(const m of ["calm","grim","happy","sad","wow","think"])if(/NaN|undefined/.test(F.castFigure(k,m,100)))return "Figur "+k+" "+m+": NaN/undefined";
         for(const st of F.C.stages){const s=A.stages[st.id];if(!s.mid||s.mid.length!==3||!s.say||s.say.length!==3)return st.id+": mid oder say fehlt";
           let done=0;F.playScene("mid:"+st.id,s.mid,()=>done++);
-          for(let i=0;i<6&&!done;i++){const r=document.querySelectorAll(".reply"),b=r[1]||document.querySelector("#scNext");if(!b)return st.id+": Szene ohne Knopf";
+          let miss=0;
+          for(let i=0;i<9&&!done;i++){const q=n=>document.querySelector('.reply[data-r="'+n+'"]'),b=(!miss&&q(2))||q(1)||document.querySelector("#scNext");if(!b)return st.id+": Szene ohne Knopf";
+            // Missverständnis: Reaktion, dann noch einmal wählen, ohne dass etwas gemerkt wird
+            if(b===q(2)){miss++;b.click();if((S.story.pick||{})[st.id]!=null)return st.id+": Missverständnis gemerkt";document.querySelector("#scNext").click();
+              if(q(2)||!q(0)||!q(1)||!q(0).querySelector("small"))return st.id+": nach dem Missverständnis keine zweite Wahl mit Übersetzung";continue;}
             b.click();}
+          if(miss!==1)return st.id+": Missverständnis fehlt";
           if(!done)return st.id+": Szene endet nicht";if(S.story.pick[st.id]!==1)return st.id+": Antwort nicht gemerkt";}
         F.playScene("epi",A.epilogue,()=>0);document.querySelector("#scNext").click();
         if(!/coffee/.test(document.querySelector(".scene-t").textContent))return "Antwort aus Molly's Quay fehlt im Epilog";F.closeSheet();
@@ -496,6 +511,10 @@ const PATHS = {
           for(const it of F.C.items.filter(i=>i.id==="b2-nondef:7"||(i.kind==="t"&&i.a.length>1)).filter(i=>F.itemSolution(i).split(" ").length<=10).sort((a,b)=>F.itemSolution(b).length-F.itemSolution(a).length).slice(0,5)){F.runSession({mode:"practice",title:"S",queue:[{it,type:"speak",say:true}]});document.querySelector("#spShow").click();await z();m(document.querySelector("#spRate"),"Sagen "+it.id);F.closeSession()}
           return [max,w]})()`);
         if (x[0] > 0) bad.push(`@${w}x${h}: ${x[1]} ${x[0]} px verdeckt`);
+        // B-127: dieselben Fragen im Bosskampf, dazu Lücken im Wort-Satz
+        const y = await c.ev(`(async()=>{let max=-999,w="";const len=v=>(v.ex||"").length,vs=F.C.v.filter(v=>F.gapFor(v)).sort((a,b)=>len(b)-len(a)).slice(0,40).filter((v,i)=>i%10===0);
+          for(const type of ["vmc","vmcr","vgap","vlisten"])for(const it of vs){F.runSession({mode:"boss",title:"G",boss:{name:"Hank",key:"A1.1"},queue:[F.qFor(it,{type,adaptive:false,fresh:false,...(type==="vgap"?{gap:F.gapFor(it)}:{})})]});await new Promise(r=>setTimeout(r,60));const o=[...document.querySelectorAll("#opts .opt")].pop(),d=o?Math.round(o.getBoundingClientRect().bottom-document.querySelector("#lsFoot").getBoundingClientRect().top):999;if(d>max){max=d;w=type+" "+it.en}F.closeSession()}return [max,w]})()`);
+        if (y[0] > 0) bad.push(`Boss@${w}x${h}: ${y[1]} ${y[0]} px verdeckt`);
         for (const type of ["vmc", "vmcr", "vlisten"]) {
           await c.ev(`F.runSession({mode:"practice",title:"Wortschatz",queue:F.C.v.slice(0,40).filter((v,i)=>i%5===0).map(v=>({it:v,type:"${type}"}))});0`);
           await c.sleep(350);

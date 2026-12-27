@@ -10,8 +10,23 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 - **Revanche mit neuen Fragen:** gleiches Thema, anderer Satz; gleiches Wort, andere Aufgabe. Auswendig gelernte Lösungen helfen nicht mehr.
 - **Frei schreiben** (F-092): 30 Schreibaufträge (`writing.js`), einer je Insel, nach dem Lesen und unter „Üben“. Danach typische Fehler, Checkliste und Mustertext. Eigene Texte bleiben gespeichert.
 - Ergebnisbildschirm zeigt den Weg bis zum nächsten Boss, sichere Wörter der Insel und ob du besser warst als beim letzten Mal. Diktat mit „Kann gerade nicht hören“.
+### Behoben
+- Im Bosskampf auf sehr kleinen Handys (375 × 553) sind alle Antworten ohne Scrollen sichtbar (B-127).
 ### Tests
 - Rauchtest „Kampfarten“, „Schreiben“; `check-content` prüft Schreibaufträge. Fingerabdruck bewusst neu gesetzt (Aufgabenauswahl der Bosse, neue Felder).
+
+## [2.14.0] – 27.12.2026
+### Neu
+- **Neuer Look** (E-063): Karte als Pirateninseln, von Station zu Station über das Meer, mit eigener Landschaft je Akt. Alle Bildschirme, Szenen und Kämpfe passen dazu, Aufgaben bleiben ruhig und hell.
+- **Jeder der 35 Bosse ist eine eigene Figur** mit eigener Statur, Haltung und eigenem Gegenstand. Endbosse sind deutlich größer, kommende Bosse stehen als Schattenriss im Nebel.
+- Die Spielfigur ist ein Schatzsucher mit Hut, Gesicht und Kleidung bleiben einstellbar.
+- Zwei freie Schriften (Fraunces, Figtree), mit ausgeliefert statt nachgeladen.
+### Geändert
+- Das Finale zeigt Victoria und Marlen zusammen im Archiv.
+- **Story geschärft:** Hinweise bauen aufeinander auf, jede Insel öffnet eine Frage und beantwortet eine frühere, das Englisch der Stufe wird in der Szene gebraucht.
+- Grafiken (rund 4,4 MB) liegen in einem eigenen Offline-Cache und werden bei App-Updates nur neu geladen, wenn sie sich geändert haben.
+### Tests
+- Rauchtest „Bossfiguren“, `check-shell` prüft Grafikliste und Schriften. Lernverhalten unverändert.
 
 ## [2.13.0] – 27.12.2026
 ### Neu
