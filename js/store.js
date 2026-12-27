@@ -120,6 +120,7 @@
     );
     ls.del(KS(id));
     ls.del(KD(id));
+    ls.del("fluenta.draft." + id);
     if (F.currentId() === id) ls.del(KC);
   };
   F.logout = function () {
@@ -746,6 +747,16 @@
   };
   /* Festsitzen (E-064): Nach zwei Runden unter 70 % kommt eine Hilfsrunde, danach wird die Einheit zurückgestellt.
      Der Weg geht weiter, die Einheit kommt nach 1, 3, 7, dann alle 14 Tage wieder, bis der Stern da ist. */
+  /* Entwürfe beim freien Schreiben: nur auf dem Gerät, bei jedem Tastendruck gesichert (F-092) */
+  const KW = id => "fluenta.draft." + (id || F.S.id);
+  F.draft = st => (ls.get(KW()) || {})[st] || "";
+  F.setDraft = function (st, t) {
+    const d = ls.get(KW()) || {};
+    if (t.trim()) d[st] = t;
+    else delete d[st];
+    if (Object.keys(d).length) ls.set(KW(), d);
+    else ls.del(KW());
+  };
   F.unitHelp = key => F.uState(key).st < 1 && (F.uState(key).miss || 0) >= 2;
   F.unitParked = key => F.uState(key).st < 1 && !!F.uState(key).park;
   F.unitPassed = u => F.uState(u.key).st >= 1 || F.unitParked(u.key);

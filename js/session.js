@@ -1020,8 +1020,14 @@
       };
     const ans = body.querySelector("#ans");
     if (ans) {
+      if (q.type === "write") {
+        // Entwurf oder letzter Text steht schon da, nichts geht verloren (X, Anruf, App geschlossen)
+        ans.value = F.draft(q.it.st) || (F.S.texts[q.it.st] || {}).t || "";
+        q.ans = ans.value;
+      }
       ans.oninput = () => {
         q.ans = ans.value;
+        if (q.type === "write") F.setDraft(q.it.st, ans.value);
         setFoot("ask");
       };
       // Handy: direkt (noch im Tipp auf „Weiter“) fokussieren, dann öffnet sich die Tastatur ohne Extra-Tipp
@@ -1155,8 +1161,13 @@
     const w = F.C.writing[q.it.st],
       text = String(q.ans).trim().slice(0, 1200),
       hints = F.textHints(text);
-    F.S.texts[q.it.st] = { t: text, d: F.today() };
-    SES.xp += 20;
+    // XP je Auftrag einmal am Tag und nur für einen Text mit genug verschiedenen Wörtern
+    const old = F.S.texts[q.it.st] || {},
+      real = new Set((text.toLowerCase().match(/[a-z'’]+/g) || [])).size >= w.n / 2,
+      pay = real && old.x !== F.today();
+    F.S.texts[q.it.st] = { t: text, d: F.today(), x: pay ? F.today() : old.x || "" };
+    if (pay) SES.xp += 20;
+    F.setDraft(q.it.st, "");
     F.save();
     $("#lsBody").innerHTML = `<div class="written"><span class="lbl">Dein Text · ${F.wordsIn(text)} Wörter</span><div class="mytext">${esc(text)}</div>
       ${hints.length ? `<div class="note"><b>Schau dir das noch einmal an</b>${hints.slice(0, 4).map(([a, b]) => `<p><mark>${esc(a)}</mark> ${esc(b)}</p>`).join("")}</div>` : ""}
@@ -1172,11 +1183,7 @@
     Fo.innerHTML = `<div><div class="foot-btns"><button class="btn good wide" id="fNext">Weiter</button><button class="link" id="fEdit">Überarbeiten</button></div></div>`;
     $("#fNext").onclick = advance;
     $("#fEdit").onclick = () => {
-      SES.xp -= 20;
       showQ();
-      const a = $("#ans");
-      a.value = text;
-      a.oninput();
     };
   }
   /* Schreibauftrag der Insel, solange dort noch kein Text steht */
@@ -2186,7 +2193,7 @@
   const FIGHTS = {
     talk: { n: "Gespräch", d: "Viele Dialoge: Du musst passend reagieren.", g: "mgt", v: ["vgap", "vmcr"] },
     hear: { n: "Gutes Ohr", d: "Wörter hörst du hier nur, statt sie zu lesen.", g: "mge", v: ["vlisten", "dict"] },
-    write: { n: "Klare Worte", d: "Hier schreibst du fast alles selbst.", g: "tgs", v: ["vtype", "vtype"] },
+    write: { n: "Klare Worte", d: "Hier schreibst du besonders viel selbst.", g: "tgs", v: ["vtype", "vtype"] },
     fix: { n: "Scharfer Blick", d: "Finde die Fehler und das passende Wort.", g: "emg", v: ["vgap", "vmcr"] },
     mix: { n: "Alles auf einmal", d: "Jede Aufgabenart kann kommen.", g: "", v: ["vmcr", "vtype"] }
   };
@@ -2338,10 +2345,18 @@
     const used = new Set();
     let q = [];
     const per = Math.max(units.length <= 6 ? 3 : 2, Math.ceil(12 / units.length)); // auch kurze Stufen: mindestens rund 12 Fragen
-    for (const u of units) q.push(...unitQs(u, u.kind === "r" ? (st.fight === "talk" ? 4 : 2) : per, used, st.fight));
-    // Zurückgestellte Einheiten (E-064) fragt der Boss immer ab
+    for (const u of units) q.push(...unitQs(u, u.kind === "r" ? (st.fight === "talk" ? 1 + Math.ceil(6 / units.filter(x => x.kind === "r").length) : 2) : per, used, st.fight));
+    // Zurückgestellte Einheiten (E-064) fragt der Boss immer ab; im Gespräch ist mindestens ein Drittel Dialog
     const pk = q.filter(x => F.unitParked(unitOfItem(x.it, units)));
-    q = F.shuffle([...pk, ...F.shuffle(q.filter(x => !pk.includes(x)))].slice(0, 18));
+    const rest = F.shuffle(q.filter(x => !pk.includes(x)));
+    const dl = st.fight === "talk" ? rest.filter(x => x.type === "dlg").slice(0, 6) : [];
+    q = F.shuffle([...pk, ...dl, ...rest.filter(x => !dl.includes(x))].slice(0, 18));
+    if (st.fight === "write") {
+      // Fair bleiben: A1 und A2 höchstens die Hälfte getippt, darüber höchstens 60 %. Zuerst werden Wörter zur Auswahl.
+      const typed = () => q.filter(x => ["vtype", "g", "t", "sw", "ew", "mg", "dict"].includes(x.type)).length;
+      const max = Math.floor(q.length * (st.lv[0] === "A" ? 0.5 : 0.6));
+      for (const from of ["vtype", "sw", "ew", "mg"]) for (const x of q) if (typed() > max && x.type === from) x.type = { vtype: "vmcr", sw: "s", ew: "e", mg: "m" }[from];
+    }
     bossRun({
       title: "Boss " + st.id,
       name: F.bossName(st),

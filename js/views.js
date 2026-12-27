@@ -1290,7 +1290,7 @@
     const list = F.C.stages.filter(st => F.C.writing[st.id] && F.stageUnlocked(st));
     const row = st => {
       const x = S.texts[st.id];
-      return `<button class="li" data-w="${st.id}"><b>${esc(st.title)}</b><span class="small mute">${x ? "Neu schreiben" : st.id}</span><span class="sub">${esc(x ? x.t : F.C.writing[st.id].t)}</span></button>`;
+      return `<button class="li" data-w="${st.id}"><b>${esc(st.title)}</b><span class="small mute">${F.draft(st.id) ? "Entwurf" : x ? "Überarbeiten" : st.id}</span><span class="sub">${esc(x ? x.t : F.C.writing[st.id].t)}</span></button>`;
     };
     const open = list.filter(st => !S.texts[st.id]).slice(-6).reverse(),
       done = list.filter(st => S.texts[st.id]).sort((a, b) => (S.texts[a.id].d < S.texts[b.id].d ? 1 : -1));

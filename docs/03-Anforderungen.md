@@ -393,6 +393,6 @@ Wozu: Sprechen heißt abrufen, nicht nur nachsprechen. Verhalten: Aufgabe `speak
 - AK2: „Gerade nicht sprechen“ entfernt alle weiteren Sprechaufgaben der Runde. Die Selbsteinschätzung ändert nichts an der Wiederholung.
 
 ### F-092 Frei schreiben
-Wozu: eigene Gedanken auf Englisch formulieren, nicht nur Lücken füllen. Verhalten: Je Insel ein Auftrag mit Satzanfängen und Mindestlänge (15 bis 70 Wörter), einmal am Ende einer Leserunde, jederzeit unter „Üben“. Danach zeigt die App typische Fehler (`F.textHints`, feste Muster), drei Prüffragen und einen Mustertext. Der letzte Text je Insel steht in `S.texts` und wird mit dem Spielstand abgeglichen.
+Wozu: eigene Gedanken auf Englisch formulieren, nicht nur Lücken füllen. Verhalten: Je Insel ein Auftrag mit Satzanfängen und Mindestlänge (15 bis 70 Wörter), einmal am Ende einer Leserunde, jederzeit unter „Üben“. Danach zeigt die App typische Fehler (`F.textHints`, feste Muster), drei Prüffragen und einen Mustertext. Entwürfe sichert `F.setDraft` laufend auf dem Gerät. XP gibt es je Auftrag einmal am Tag. Der letzte Text je Insel steht in `S.texts` und wird mit dem Spielstand abgeglichen.
 - AK1: Kein Urteil und kein Einfluss auf Sterne oder Wiederholung. Die App sagt, dass sie nicht alle Fehler erkennt.
 - AK2: „Später“ überspringt, der Auftrag kommt in einer späteren Leserunde wieder.

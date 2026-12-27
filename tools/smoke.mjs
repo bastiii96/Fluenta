@@ -743,6 +743,9 @@ const PATHS = {
         const by=f=>F.C.stages.find(s=>s.fight===f).id;
         F.canSpeak=()=>true;F.startBoss(by("hear"));if(!kinds().some(t=>t==="vlisten"||t==="dict"))out.push("Gutes Ohr ohne Ton-Aufgaben");F.closeSession();
         F.canSpeak=()=>false;F.startBoss(by("hear"));if(kinds().some(t=>t==="vlisten"||t==="dict"))out.push("Ton-Aufgaben ohne Sprachausgabe");F.closeSession();F.canSpeak=can;
+        const T=["vtype","g","t","sw","ew","mg","dict"];
+        for(const st of F.C.stages)for(let i=0;i<4;i++){S.bossRe={};F.startBoss(st.id);const k=kinds(),t=k.filter(x=>T.includes(x)).length/k.length,d=k.filter(x=>x==="dlg").length/k.length;
+          if(st.fight==="write"&&t>(st.lv[0]==="A"?.5:.6))out.push(st.id+": "+Math.round(t*100)+" % getippt");if(st.fight==="talk"&&d<.33)out.push(st.id+": nur "+Math.round(d*100)+" % Dialoge");F.closeSession()}
         F.startBoss(by("fix"));if(!kinds().includes("e"))out.push("Scharfer Blick ohne Fehlersuche");F.closeSession();
         const t=F.C.topics.find(x=>F.itemsOfTopic(x.id).filter(i=>i.kind==="m").length>=4),g=F.itemsOfTopic(t.id).filter(i=>i.kind==="m").slice(0,2),w=F.C.v.find(v=>!F.isPhrase(v)),id=by("mix");
         S.bossRe[id]={h:10,n:15,d:F.today(),q:[[g[0].id,"m"],[g[1].id,"m"],[w.id,"vmcr"]]};const r=F.bossRematch(id);
@@ -753,16 +756,17 @@ const PATHS = {
   // F-092: Schreiben bewertet nichts, speichert den Text, Tipps ohne Fehlalarm, Eingabe auf kleinen Handys sichtbar
   "Schreiben": async c => {
     const r = await c.ev(`(async()=>{F.closeSheet();F.closeSession();const S=F.S,out=[],snap=JSON.stringify(S);
-      try{S.texts={};const bad=["Yesterday i was tired.","He have a dog.","I live here since two years.","I have seen her yesterday.","She can to swim.","It is more easier.","I need some informations.","Hello there","This is a apple."];
+      try{S.texts={};const bad=["Yesterday i was tired.","He have a dog.","I live here since two years.","I have seen her yesterday.","She can to swim.","It is more easier.","I need some informations.","Hello there","This is a apple.","He don't know.","I didn't went there."];
         for(const t of bad)if(!F.textHints(t).length)out.push("nicht erkannt: "+t);
-        for(const t of ["Does he like tea? She said I should have a break.","I want to help her because he can do it.","I've been here since 2020.","I have had a unique year, a euro and a one-way ticket.","If you would like tea, ask.","We saw a European film."])if(F.textHints(t).length)out.push("Fehlalarm: "+t+" "+F.textHints(t)[0][1]);
+        for(const t of ["Does he like tea? She said I should have a break.","I want to help her because he can do it.","I've been here since 2020.","I have had a unique year, a euro and a one-way ticket.","If you would like tea, ask.","We saw a European film.","I've had a headache since yesterday.","I have been ill since last week.","I've met the man who moved in last month.","I'm married with two children.","I get up at 7 a.m. and have breakfast.","I like fruit, e.g. apples.","It was fun... and then we left.","The number of people is growing.","One of these people was my uncle.","I do what I can to help.","If you would let me know by Friday, I could plan.","They are as different as day and night.","There are more older people here.","See you, Anna","Yours, Anna","Cheers, Anna","It was good.\\nAnna","Vitamin A is good."])if(F.textHints(t).length)out.push("Fehlalarm: "+t+" "+F.textHints(t)[0][1]);
         F.startWrite("A1.1");const a=document.querySelector("#ans");if(!document.querySelector("#fWrite").disabled)out.push("leer abschickbar");
         a.value="<b>Hi</b> i am Tom. "+"I live in Bonn. ".repeat(5);a.oninput();document.querySelector("#fWrite").click();
         const w=document.querySelector(".written");if(!w||w.querySelectorAll(".selfcheck").length!==3||!w.querySelector(".model"))out.push("Vergleich unvollständig");if(w&&w.querySelector(".mytext b"))out.push("HTML im Text");
         if(!S.texts["A1.1"])out.push("Text nicht gespeichert");document.querySelector("#fEdit").click();if(!document.querySelector("#ans").value.includes("Bonn"))out.push("Text beim Überarbeiten weg");
-        document.querySelector("#fWrite").click();document.querySelector("#fNext").click();if(!document.querySelector("#fDone"))out.push("kein Abschluss");F.closeSession();
-        F.setTab("ueben");document.querySelector("#pWrite").click();if(!document.querySelector("#sheet [data-w]"))out.push("Liste leer");F.closeSheet();
-        const u=F.C.stages[1].units.find(x=>x.kind==="r");F.startUnit(u);if(!F.session().queue.some(q=>q.type==="write"))out.push("Auftrag fehlt nach dem Lesen");F.closeSession();
+        document.querySelector("#fWrite").click();if(F.session().xp!==20)out.push("XP "+F.session().xp);document.querySelector("#fNext").click();if(!document.querySelector("#fDone"))out.push("kein Abschluss");F.closeSession();
+        F.startWrite("A1.2");let b=document.querySelector("#ans");b.value="My draft text";b.oninput();document.querySelector("#lsX").click();F.startWrite("A1.2");if(document.querySelector("#ans").value!=="My draft text")out.push("Entwurf nach X weg");
+        b=document.querySelector("#ans");b.value="bla ".repeat(30);b.oninput();document.querySelector("#fWrite").click();if(F.session().xp)out.push("XP für bla bla");F.closeSession();F.setTab("ueben");document.querySelector("#pWrite").click();if(!document.querySelector("#sheet [data-w]"))out.push("Liste leer");F.closeSheet();
+        const u=F.C.stages[2].units.find(x=>x.kind==="r");F.startUnit(u);if(!F.session().queue.some(q=>q.type==="write"))out.push("Auftrag fehlt nach dem Lesen");F.closeSession();
       }finally{F.closeSession();const o=JSON.parse(snap);for(const k in o)if(k!=="rev"&&k!=="updatedAt")S[k]=o[k];F.setTab("lernen")}
       return out.slice(0,5).join("; ")||"ok"})()`);
     if (r !== "ok") return r;
