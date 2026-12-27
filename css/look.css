@@ -53,7 +53,7 @@ h3 {
   letter-spacing: 0;
 }
 .lbl {
-  font-size: 13.5px;
+  font-size: 14px;
   letter-spacing: 0;
   text-transform: none;
   color: #8a4312;
@@ -371,7 +371,7 @@ textarea::placeholder {
 }
 .stat span,
 .res3 span {
-  font-size: 13px;
+  font-size: 14px;
 }
 .chip {
   min-height: 48px;
@@ -466,7 +466,7 @@ textarea::placeholder {
   border-color: var(--rim);
 }
 .bars span {
-  font-size: 13px;
+  font-size: 14px;
 }
 .stars svg {
   width: 22px;
@@ -482,7 +482,7 @@ textarea::placeholder {
   color: var(--ink);
 }
 .lvs span {
-  font-size: 12.5px;
+  font-size: 14px;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -626,7 +626,7 @@ p.warn {
   height: 18px;
 }
 .lvt small {
-  font-size: 12.5px;
+  font-size: 14px;
 }
 .lvt.on {
   background: linear-gradient(#ffe97a, #ffcf3a);
@@ -813,7 +813,7 @@ p.warn {
 .mult {
   border-radius: 8px;
   background: #cf3222;
-  font-size: 13px;
+  font-size: 14px;
 }
 .ls-body {
   padding-top: 18px;
@@ -1097,7 +1097,7 @@ p.warn {
 }
 .bottag,
 .lvtag {
-  font-size: 12.5px;
+  font-size: 14px;
   border-radius: 9px;
 }
 .zone {
@@ -1122,7 +1122,7 @@ p.warn {
   bottom: -3px;
 }
 .bdg {
-  font-size: 13px;
+  font-size: 14px;
 }
 .bdg i {
   border: 2px solid var(--rim);
@@ -1198,7 +1198,7 @@ p.warn {
   font-weight: 700;
 }
 .stamp small {
-  font-size: 12px;
+  font-size: 14px;
 }
 .stamp.got {
   border: 4px double var(--coral-d);
@@ -1439,7 +1439,7 @@ p.warn {
     line-height: 1.22;
   }
   .ls-body .bubble.long small {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.1;
     margin-bottom: 0;
   }
@@ -1473,6 +1473,27 @@ p.warn {
     gap: 6px;
     padding-top: 8px;
   }
+  .ls-body .prompt.big {
+    font-size: 21px;
+    line-height: 1.25;
+  }
+  .ls-body .prompt {
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  .ls-foot {
+    padding-top: 8px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .ls-foot .btn {
+    min-height: 46px;
+    padding-block: 8px;
+  }
+  .ls-body .play {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 4px;
+  }
   .ls-body .play.mic {
     width: 64px;
     height: 64px;
@@ -1481,7 +1502,7 @@ p.warn {
     margin-block: -4px;
   }
   .ls-body .bubble small {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.1;
     margin-bottom: 0;
   }
@@ -1489,10 +1510,10 @@ p.warn {
     padding-block: 5px 7px;
     line-height: 1.22;
   }
-  #lesson.bossmode:has(.ls-body :is(.de, .player, .bubble)) .ls-scene {
+  #lesson.bossmode:has(.ls-body :is(.de, .player, .bubble, #opts)) .ls-scene {
     height: 66px;
   }
-  #lesson.bossmode:has(.ls-body :is(.de, .player, .bubble)) .ls-scene .actor {
+  #lesson.bossmode:has(.ls-body :is(.de, .player, .bubble, #opts)) .ls-scene .actor {
     display: none;
   }
 }
@@ -1593,7 +1614,7 @@ body.noscroll #app *::after {
   max-width: 100%;
   hyphens: auto;
   overflow-wrap: anywhere;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 /* ==========================================================================
@@ -2207,4 +2228,10 @@ select {
   .tab.on {
     background: #ffe3a8;
   }
+}
+/* Titel auf der Karte: ganze Wörter umbrechen, sonst trennt der Browser Englisch nach deutschen Regeln */
+.mlab b {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  overflow-wrap: break-word;
 }

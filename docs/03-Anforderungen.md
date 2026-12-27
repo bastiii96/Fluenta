@@ -20,7 +20,7 @@ Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-090**.
 | I. Offline und Betrieb | F-070 – F-072 |
 | J. Import und Export | F-075 – F-077 |
 | K. Querschnitt | F-080 – F-082 |
-| L. Spielwelt | F-083 – F-091 |
+| L. Spielwelt | F-083 – F-092 |
 
 ---
 
@@ -391,3 +391,8 @@ Wozu: Man sieht, wo man steht und was als Nächstes hilft. Verhalten: Das Profil
 Wozu: Sprechen heißt abrufen, nicht nur nachsprechen. Verhalten: Aufgabe `speak` mit `say`: deutscher Satz, laut auf Englisch sagen, dann Lösung, eigene Aufnahme und Vorlesen vergleichen, selbst einschätzen. Nur Sätze aus Aufgaben, die schon dran waren. Jede Lern- und Wiederholungsrunde endet mit zwei Sprechaufgaben (`speakPair`).
 - AK1: Die Lösung ist vor dem Aufdecken nicht sichtbar. Ohne Mikrofon geht es auch.
 - AK2: „Gerade nicht sprechen“ entfernt alle weiteren Sprechaufgaben der Runde. Die Selbsteinschätzung ändert nichts an der Wiederholung.
+
+### F-092 Frei schreiben
+Wozu: eigene Gedanken auf Englisch formulieren, nicht nur Lücken füllen. Verhalten: Je Insel ein Auftrag mit Satzanfängen und Mindestlänge (15 bis 70 Wörter), einmal am Ende einer Leserunde, jederzeit unter „Üben“. Danach zeigt die App typische Fehler (`F.textHints`, feste Muster), drei Prüffragen und einen Mustertext. Entwürfe sichert `F.setDraft` laufend auf dem Gerät. XP gibt es je Auftrag einmal am Tag. Der letzte Text je Insel steht in `S.texts` und wird mit dem Spielstand abgeglichen.
+- AK1: Kein Urteil und kein Einfluss auf Sterne oder Wiederholung. Die App sagt, dass sie nicht alle Fehler erkennt.
+- AK2: „Später“ überspringt, der Auftrag kommt in einer späteren Leserunde wieder.

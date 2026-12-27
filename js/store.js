@@ -69,6 +69,7 @@
     bossRe: {}, // Revanche: { h: Treffer, n: Fragen insgesamt, q: [[Aufgaben-ID, Art]], d } je Boss (U2, E-060)
     reports: [], // gemeldete Aufgaben (F-087), bleiben auf dem Gerät, bis sie geteilt werden
     area: {}, // Lernstand je Niveau und Bereich: { A1: { w: [richtig, gesamt], … } } (F-090)
+    texts: {}, // eigene Texte je Insel: { "A1.1": { t, d } } (F-092)
     story: { seen: {} }, // gesehene Szenen und Logbuchseiten (js/world.js)
     open: {},
     sync: { last: 0 }, // Anmeldestand und Server-Revision liegen je Liga in fluenta.dev.<id> (F.devRec), nicht im Spielstand
@@ -119,6 +120,7 @@
     );
     ls.del(KS(id));
     ls.del(KD(id));
+    ls.del("fluenta.draft." + id);
     if (F.currentId() === id) ls.del(KC);
   };
   F.logout = function () {
@@ -224,7 +226,7 @@
       }
     }
     N.xp.total = Math.max(N.xp.total + plus, O.xp.total);
-    for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open", "area"]) N[k] = uni(N[k], O[k]);
+    for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open", "area", "texts"]) N[k] = uni(N[k], O[k]);
     for (const k of ["boss", "endboss"]) for (const id in O[k]) if (!N[k][id] || (N[k][id] === "frei" && O[k][id] !== "frei")) N[k][id] = O[k][id];
     const up = O.maxLevel > N.maxLevel && O.level === O.maxLevel;
     for (const k of ["maxLevel", "gems", "boost", "plevel", "errFixed"]) N[k] = Math.max(N[k] || 0, O[k] || 0);
@@ -700,7 +702,7 @@
     if (q.type === "rd") return (F.C.rb[q.it.read] || {}).listen && !q.showText ? "h" : "l";
     if (q.type === "dlg") return "l";
     if (["t", "sw", "ew"].includes(q.type)) return "s";
-    if (q.type === "pairs") return null;
+    if (q.type === "pairs" || q.type === "write") return null;
     return q.it.kind === "v" ? "w" : "g";
   };
   F.countArea = function (q, ok) {
@@ -745,6 +747,16 @@
   };
   /* Festsitzen (E-064): Nach zwei Runden unter 70 % kommt eine Hilfsrunde, danach wird die Einheit zurückgestellt.
      Der Weg geht weiter, die Einheit kommt nach 1, 3, 7, dann alle 14 Tage wieder, bis der Stern da ist. */
+  /* Entwürfe beim freien Schreiben: nur auf dem Gerät, bei jedem Tastendruck gesichert (F-092) */
+  const KW = id => "fluenta.draft." + (id || F.S.id);
+  F.draft = st => (ls.get(KW()) || {})[st] || "";
+  F.setDraft = function (st, t) {
+    const d = ls.get(KW()) || {};
+    if (t.trim()) d[st] = t;
+    else delete d[st];
+    if (Object.keys(d).length) ls.set(KW(), d);
+    else ls.del(KW());
+  };
   F.unitHelp = key => F.uState(key).st < 1 && (F.uState(key).miss || 0) >= 2;
   F.unitParked = key => F.uState(key).st < 1 && !!F.uState(key).park;
   F.unitPassed = u => F.uState(u.key).st >= 1 || F.unitParked(u.key);

@@ -429,7 +429,7 @@
   background: #fff0cc;
 }
 .docktxt .lbl {
-  font-size: 13px;
+  font-size: 14px;
   color: #8a4312;
 }
 .docktxt b {
@@ -445,7 +445,7 @@
   -webkit-box-orient: vertical;
 }
 .docktxt small {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mute);
 }
 .dock .btn {
@@ -528,7 +528,7 @@
     display: none;
   }
   .dock .dchip {
-    font-size: 13px;
+    font-size: 14px;
     padding: 0 4px;
     white-space: nowrap;
   }
@@ -817,7 +817,7 @@
 }
 .found small {
   font-weight: 800;
-  font-size: 13px;
+  font-size: 14px;
 }
 @media (max-width: 359px) {
   .found {
@@ -989,7 +989,7 @@
   place-items: center;
   color: #fff;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1;
   white-space: nowrap;
   
@@ -1059,7 +1059,7 @@
   font-weight: 700;
 }
 .bossrules span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mute);
   font-weight: 700;
 }
@@ -1088,7 +1088,7 @@
   border: 2px solid var(--rim);
   background: #fff;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -1168,7 +1168,7 @@
 }
 .mutelink {
   color: var(--mute);
-  font-size: 13px;
+  font-size: 14px;
 }
 .mem {
   display: grid;
@@ -1238,7 +1238,7 @@
   height: auto;
 }
 .fe-opt.gear small {
-  font-size: 13px;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   gap: 3px;

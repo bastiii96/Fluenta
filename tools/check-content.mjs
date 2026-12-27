@@ -26,8 +26,9 @@ let files = [];
 let curr = [];
 let story = null;
 let accept = null;
+let writing = null;
 const packs = [];
-const ctx = { Fluenta: { manifest: f => (files = f), curriculum: c => (curr = c), languages() {}, story: s => (story = s), accept: a => (accept = a), pack: p => packs.push(p) } };
+const ctx = { Fluenta: { manifest: f => (files = f), curriculum: c => (curr = c), languages() {}, story: s => (story = s), accept: a => (accept = a), writing: w => (writing = w), pack: p => packs.push(p) } };
 vm.createContext(ctx);
 const run = (file, tag) => {
   try {
@@ -199,6 +200,27 @@ if (story) {
     if (rep.length !== 3 || rep.filter(x => x[4]).length !== 1 || rep.some(x => x.slice(0, 4).some(t => !String(t || "").trim()))) E(W, "mid braucht zwei passende Antworten und ein Missverständnis");
     cards(W + " arrive", s.arrive);
     cards(W + " win", s.win);
+  }
+}
+
+/* Schreibaufträge (F-092): je Insel einer, vollständig, Mustertext lang genug und ohne Fehlalarm der Tipp-Regeln */
+if (writing) {
+  const box = { window: {}, F: {} };
+  vm.createContext(box);
+  let hints = null;
+  try {
+    box.window.F = box.F;
+    vm.runInContext(readFileSync("js/check.js", "utf8"), box);
+    hints = box.F.textHints;
+  } catch (e) {
+    E("writing.js", "Tipp-Regeln nicht prüfbar: " + e.message);
+  }
+  for (const st of curr) if (!writing[st.id]) E("writing.js", "Auftrag fehlt: " + st.id);
+  for (const [k, w] of Object.entries(writing)) {
+    if (!curr.some(s => s.id === k)) E("writing.js", "Unbekannte Stufe " + k);
+    if (!w.t || !w.m || !(w.n > 0) || (w.s || []).length !== 3 || (w.c || []).length !== 3) E("writing.js", k + ": t, n, 3 × s, 3 × c und m nötig");
+    else if (w.m.split(/\s+/).length < w.n) E("writing.js", k + ": Mustertext kürzer als verlangt");
+    else if (hints) for (const [m, tip] of hints(w.m)) E("writing.js", `${k}: Fehlalarm „${m}“ (${tip})`);
   }
 }
 

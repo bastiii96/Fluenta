@@ -18,12 +18,13 @@
     const tabs = [
       ["lernen", "Lernen", tabPic('<path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500z"/><path fill="none" d="M9 3.500v14.500M15 6v14.500"/>')],
       ["ueben", "Üben", tabPic('<rect x="4" y="6" width="4" height="12" rx="1.500"/><rect x="16" y="6" width="4" height="12" rx="1.500"/><path fill="none" d="M8 12h8M1.500 9.500v5M22.500 9.500v5"/>')],
+      ["logbuch", "Logbuch", tabPic('<path d="M5 3.500h12.500a2 2 0 0 1 2 2v15H7a2.500 2.500 0 0 1-2.500-2.500V4z"/><path fill="none" d="M4.500 18A2.500 2.500 0 0 1 7 15.500h12.500M9 7.500h6.500M9 11h4.500"/>')],
       ["liga", "Liga", tabPic('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path fill="none" d="M7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v3.500M8 20.500h8"/>')],
       ["profil", "Profil", tabPic('<circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c.5-5 4-7 8.500-7s8 2 8.500 7z"/>')]
     ];
-    const dot = { liga: !F.S.duel[F.today()] };
+    const dot = { liga: !F.S.duel[F.today()] && "Tagesduell offen", logbuch: F.newLogPages() && "Neue Seite gefunden" };
     $("#tabs").innerHTML =
-      `<span class="side-logo">${F.logo(44)}</span><div>${tabs.map(([k, n, ic]) => `<button class="tab ${TAB === k ? "on" : ""}" data-tab="${k}"${TAB === k ? ' aria-current="page"' : ""}>${ic}<span>${n}</span>${dot[k] ? '<i class="tdot" title="Tagesduell offen"></i>' : ""}</button>`).join("")}</div>`;
+      `<span class="side-logo">${F.logo(44)}</span><div>${tabs.map(([k, n, ic]) => `<button class="tab ${TAB === k ? "on" : ""}" data-tab="${k}"${TAB === k ? ' aria-current="page"' : ""}>${ic}<span>${n}</span>${dot[k] ? '<i class="tdot" title="${dot[k]}"></i>' : ""}</button>`).join("")}</div>`;
     $("#tabs").onclick = e => {
       const b = e.target.closest("[data-tab]");
       if (b) F.setTab(b.dataset.tab);
@@ -50,7 +51,7 @@
     v.classList.remove("view-enter");
     void v.offsetWidth;
     v.classList.add("view-enter");
-    (({ lernen: viewLearn, ueben: viewPractice, liga: viewLeague, profil: viewProfile })[TAB] || viewLearn)(v);
+    (({ lernen: viewLearn, ueben: viewPractice, logbuch: F.viewLogbook, liga: viewLeague, profil: viewProfile })[TAB] || viewLearn)(v);
     window.scrollTo(0, 0);
     if (TAB === "lernen") centerMap();
   };
@@ -567,14 +568,13 @@
     const cur = ns && ns.stage ? ns.stage.id : null;
     const open = {};
     for (const st of sts) open[st.id] = OPENST[st.id] ?? (st.id === cur || (!cur && F.stageUnlocked(st) && !F.stageWon(st)));
-    const pages = F.newLogPages();
     v.innerHTML = `
       ${S.league.msg ? `<div class="card banner"><b>Wochenabschluss</b><p>${esc(S.league.msg)}</p><button class="link" id="msgOk">OK</button></div>` : ""}
       <div class="maptools"><div class="lvtabs" id="lvTabs">${F.LV.map((l, i) => {
         const pc = Math.round(F.levelProgress2(l) * 100);
         return `<button class="lvt ${i === vl ? "on" : ""} ${i > S.maxLevel ? "lock" : ""} ${F.levelDone(l) ? "fin" : ""}" data-i="${i}" style="--p:${i > S.maxLevel ? 0 : pc}"><b>${i > S.maxLevel ? IC.lock : ""}${l}</b><small>${i > S.maxLevel ? "zu" : F.levelDone(l) ? "fertig" : pc + " %"}</small></button>`;
       }).join("")}</div>
-      <div class="mapbtns"><button class="btn ghost" id="goMap">${IC.map} Seekarte</button><button class="btn ghost" id="goLog">${IC.scroll} Logbuch${pages ? `<em class="newdot">${pages}</em>` : ""}</button><button class="btn ghost" id="pathHelp" aria-label="So funktioniert's">${IC.bulb}</button></div></div>
+      <div class="mapbtns"><button class="btn ghost" id="goMap">${IC.map} Seekarte</button><button class="btn ghost" id="pathHelp" aria-label="So funktioniert's">${IC.bulb}</button></div></div>
       ${S.level > 0 && F.checkPool().length >= 12 ? `<section class="card flat checkcard"><div class="spread"><div><b>Wortschatz-Lücken prüfen</b><p class="small mute">${F.checkPool().length} Wörter unter ${F.LV[S.level]} hattest du in Fluenta noch nicht. 12 pro Runde, was sitzt, ist sofort erledigt.</p></div><button class="btn ghost" id="goCheck">Prüfen</button></div></section>` : ""}
       ${locked ? `<div class="card flat"><b>${lv} ist noch nicht vermessen</b><p class="small mute">Besiege erst alle Bosse von ${F.LV[S.maxLevel]}, dann segelst du weiter.</p>${vl === S.maxLevel + 1 ? `<button class="btn ghost wide" id="lvSkip">Ich kann ${F.LV[S.maxLevel]} schon: Endboss direkt herausfordern</button>` : ""}</div>` : ""}
       ${F.worldMap(lv, open, ns && ns.kind === "unit" ? ns.unit.key : null)}
@@ -594,7 +594,6 @@
     $("#goRev").onclick = F.startReview;
     $("#goQuests").onclick = questSheet;
     $("#goDay").onclick = daySheet;
-    $("#goLog").onclick = F.logbookSheet;
     $("#goMap").onclick = () =>
       F.sheet(
         `<div class="spread"><h2>Seekarte</h2>${closeBtn}</div><p class="small mute">${esc(F.SHIPS[S.maxLevel])} · Rang: ${esc(F.RANKS[S.maxLevel])}</p>${F.worldOverview()}`,
@@ -850,6 +849,7 @@
       <button class="tile" id="pRead"><span class="ic">${F.flag("L")}</span><b>Lesen</b><span>Kurze Texte mit Verständnisfragen</span></button>
       <button class="tile mint" id="pHear" ${F.canSpeak() ? "" : "disabled"} ${F.C.reads.some(r => r.listen) ? "" : "hidden"}><span class="ic">${F.flag("K")}</span><b>Hörtexte</b><span>Gespräche und Durchsagen verstehen</span></button>
       <button class="tile pink" id="pSpeak"><span class="ic">${F.flag("S")}</span><b>Sprechen</b><span>${F.canRecord() ? "Nachsprechen, aufnehmen, vergleichen" : "Laut nachsprechen"}</span></button>
+      ${F.C.writing ? `<button class="tile" id="pWrite"><span class="ic">${F.flag("W")}</span><b>Frei schreiben</b><span>${Object.keys(S.texts).length} von ${Object.keys(F.C.writing).length} Texten geschrieben</span></button>` : ""}
       <button class="tile sun" id="pGames"><span class="ic">${F.flag("T")}</span><b>Hafentaverne</b><span>Minispiele mit deinen Wörtern</span></button>
       </div>
       <section class="card"><h3>Themen-Training</h3><div class="rubgrid" id="pTheme">${Object.entries(F.RUB)
@@ -882,6 +882,8 @@
     $("#pRead").onclick = () => F.startReading();
     $("#pHear").onclick = () => F.startReading(true);
     $("#pSpeak").onclick = F.startSpeaking;
+    const pw = $("#pWrite");
+    if (pw) pw.onclick = writeSheet;
     $("#pGames").onclick = F.tavern;
     $("#pTheme").onclick = e => {
       const b = e.target.closest("[data-k]");
@@ -1282,6 +1284,28 @@
       after && after();
     };
   }
+  /* Eigene Texte: offene Aufträge der erreichten Inseln und alles, was schon geschrieben ist (F-092) */
+  function writeSheet() {
+    const S = F.S;
+    const list = F.C.stages.filter(st => F.C.writing[st.id] && F.stageUnlocked(st));
+    const row = st => {
+      const x = S.texts[st.id];
+      return `<button class="li" data-w="${st.id}"><b>${esc(st.title)}</b><span class="small mute">${F.draft(st.id) ? "Entwurf" : x ? "Überarbeiten" : st.id}</span><span class="sub">${esc(x ? x.t : F.C.writing[st.id].t)}</span></button>`;
+    };
+    const open = list.filter(st => !S.texts[st.id]).slice(-6).reverse(),
+      done = list.filter(st => S.texts[st.id]).sort((a, b) => (S.texts[a.id].d < S.texts[b.id].d ? 1 : -1));
+    F.sheet(
+      `<div class="spread"><h2>Frei schreiben</h2>${closeBtn}</div><p class="small mute">Ein paar Sätze reichen. Danach vergleichst du mit einem Mustertext.</p>${open.length ? `<span class="lbl">Aufträge</span><div class="list">${open.map(row).join("")}</div>` : ""}${done.length ? `<span class="lbl">Deine Texte</span><div class="list">${done.map(row).join("")}</div>` : ""}`,
+      el =>
+        el.querySelectorAll("[data-w]").forEach(
+          b =>
+            (b.onclick = () => {
+              F.closeSheet();
+              F.startWrite(b.dataset.w);
+            })
+        )
+    );
+  }
   /* Lernstand: sechs Bereiche auf dem aktuellen Niveau, jeder führt in passende Übungen (F-090) */
   function areaCard() {
     const lv = F.LV[F.S.maxLevel];
@@ -1380,7 +1404,7 @@
       ${installed() ? "" : `<button class="card shopcard" id="prInst"><span class="ic gemic">${IC.home}</span><span><b>Als App auf das Handy</b><span class="small mute">In zwei Schritten auf den Home-Bildschirm</span></span>${IC.arrow}</button>`}
       ${S.reports.length ? `<section class="card"><h3>Gemeldete Fehler (${S.reports.length})</h3><p class="small mute">Teile sie, damit sie in der nächsten Version korrigiert werden.</p><div class="row"><button class="btn ghost" id="prShare">${IC.share} Teilen</button><button class="btn ghost" id="prClear">Leeren</button></div></section>` : ""}
       <section class="card"><h3>Daten</h3><p class="small mute">Dein Fortschritt liegt auf diesem Gerät${F.League.enabled() ? " und in der Liga-Tabelle. Andere Geräte mit deinem Profil gleichen sich beim Öffnen ab" : ""}. Zusätzlich kannst du eine Sicherungsdatei speichern.</p>
-        <details><summary class="small">Welche Daten werden wo gespeichert?</summary><p class="small mute">Auf dem Gerät: Name, Gesicht, Lernstand und Antworten. ${F.League.enabled() ? "In der Google-Tabelle der Gruppe: Name, Gesicht, XP und der Lernstand, damit du auf einem neuen Handy weitermachen kannst. Die Tabelle gehört der Person, die sie eingerichtet hat." : "Es wird nichts übertragen, solange keine Liga eingerichtet ist."} Sprachaufnahmen werden nie gespeichert oder gesendet. Es gibt keine Werbung und keine Auswertung durch Dritte. Beim Abruf der App sieht GitHub als Anbieter der Seite deine IP-Adresse, bei der Liga Google.</p></details>
+        <details><summary class="small">Welche Daten werden wo gespeichert?</summary><p class="small mute">Auf dem Gerät: Name, Gesicht, Lernstand, Antworten und deine geschriebenen Texte. ${F.League.enabled() ? "In der Google-Tabelle der Gruppe: Name, Gesicht, XP, der Lernstand und deine Texte, damit du auf einem neuen Handy weitermachen kannst. Die Tabelle gehört der Person, die sie eingerichtet hat." : "Es wird nichts übertragen, solange keine Liga eingerichtet ist."} Sprachaufnahmen werden nie gespeichert oder gesendet. Es gibt keine Werbung und keine Auswertung durch Dritte. Beim Abruf der App sieht GitHub als Anbieter der Seite deine IP-Adresse, bei der Liga Google.</p></details>
         <div class="row"><button class="btn ghost" id="prExp">Sicherung speichern</button><button class="btn ghost" id="prImp">Sicherung laden</button></div>
         <div class="row"><button class="btn ghost" id="prRe">Einstufung wiederholen</button><button class="btn ghost" id="prOut">${IC.logout} Abmelden</button></div>
         <div class="li"><span><b>Inhaltspakete</b><br><span class="small mute">Eigene Pakete (.js oder .json) gelten nur auf diesem Gerät. Für alle: Datei in den Ordner content/${esc(F.L.folder)} legen.</span></span></div>

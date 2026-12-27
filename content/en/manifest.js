@@ -37,6 +37,7 @@ Fluenta.manifest([
   "reading-2.js",
   "reading-3.js",
   "reading-4.js",
+  "writing.js",
   "curriculum.js",
   "story.js",
   "accept.js"

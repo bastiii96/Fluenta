@@ -159,5 +159,43 @@
     return { you: ua.join(" "), right: ta.join(" ") };
   };
   /* Satzbau: Varianten akzeptieren (alt[]) */
+  /* Typische Fehler in freien Texten (F-092). Nur Muster, die fast nie falschen Alarm geben. Kein Urteil über den Text. */
+  const SLIPS = [
+    [/(?:^|[^\w'’.])i(?=[\s,'’]|$)/, "Ich heißt immer I, auch mitten im Satz."],
+    [/\b(?:informations|advices|homeworks|furnitures|equipments|knowledges)\b/i, "Dieses Wort hat keine Mehrzahl mit -s: information, advice, homework, furniture."],
+    [/\bI(?:'|’)?\s?a?m agree\b/, "Ich stimme zu heißt I agree, ohne am."],
+    [/(?:^|[.!?]\s+|\b(?:and|but|because)\s)(?:he|she) (?:have|go|like|live|work|want|need|know|think|say|make|do)\b/i, "Bei he und she bekommt das Verb in der Gegenwart ein -s: she lives, he has."],
+    [/\bsince (?:one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}|many|a few) (?:years?|months?|weeks?|days?|hours?)\b(?! ago)/i, "Zeitraum mit for: for two years. since steht vor dem Startpunkt: since 2020."],
+    [/\bmore (?:better|worse|easier)\b/i, "Entweder -er oder more, nie beides: easier."],
+    [/\bpeople (?:is|was|has)\b/i, "people ist Mehrzahl: people are, people have.", (m, pre) => /\bof (?:\w+ )?$/i.test(pre)],
+    [/\b(?:I|we|they|you)(?: have|'ve|’ve) (?:seen|gone|been|done|bought|met|had|visited|made|eaten)\b[^.!?,;]{0,40}\b(?:yesterday|last (?:week|year|month|night|summer|winter))\b/i, "Mit yesterday oder last week steht das Past Simple: I saw her yesterday.", m => /\b(?:since|who|that|which|what|when|before|because|as)\b/i.test(m)],
+    [/(?:^|[.!?]\s+)if (?:I|he|she|we|they) would (?!like)/i, "Nach if steht hier kein would: If I had time, I would come."],
+    [/\b(?:depends? from|interested for|different as)\b/i, "Anderes Verhältniswort: depend on, interested in, different from.", (m, pre) => /\bas $/i.test(pre)],
+    [/\b(?:discuss(?:ed)? about|explain(?:ed)? me)\b/i, "discuss steht ohne about, und es heißt explain it to me."],
+    [/(?:^|[.!?]\s+)(?:I|you|he|she|we|they) (?:can|must|should) to\b/i, "Nach can, must und should steht das Verb ohne to."],
+    [/\ba (?:a(?!nd\b)|e(?!u|we)|i(?!n\b))[a-z]+/i, "Vor einem Vokal steht an: an apple.", m => /^a (?:is|as|at|if|are|also|always)$/i.test(m)],
+    [/\bhow (?:he|she|it) (?:looks?|is|was) like\b/i, "Es heißt what it looks like, nicht how."],
+    [/\b(?:he|she|it) don['’]t\b/i, "Bei he, she und it: doesn't."],
+    [/\bdid(?:n['’]t| not) (?:went|saw|came|took|bought|ate|drank|wrote|told|gave|got|made|knew|thought|found|had|was|were)\b/i, "Nach didn't steht die Grundform: I didn't go."],
+    [/(?:^|[.!?]\s+)[a-z][\w'’]*/, "Jeder Satz fängt groß an.", m => /^\W*i[A-Z]/.test(m)],
+    [/[a-z0-9]\s*$/i, "Am Ende fehlt ein Satzzeichen."]
+  ];
+  F.textHints = function (t) {
+    // Punkte in Abkürzungen und Auslassungen beenden keinen Satz
+    const raw = String(t).trim();
+    const s = raw.replace(/\b(a|p)\.\s?m\./gi, "$1m").replace(/\b(e\.g|i\.e|etc|mr|mrs|ms|dr|st|no)\./gi, m => m.replace(/\./g, "")).replace(/\.{2,}|…/g, " ");
+    const out = [];
+    const signed = /[,\n]\s*[A-Z][\w'’ .-]{0,30}$/.test(raw); // Unterschrift am Ende braucht kein Satzzeichen
+    for (const [re, tip, fine] of SLIPS) {
+      if (signed && tip.startsWith("Am Ende")) continue;
+      for (const m of s.matchAll(new RegExp(re.source, re.flags + "g"))) {
+        if (fine && fine(m[0], s.slice(0, m.index))) continue;
+        out.push([m[0].replace(/^[.!?\s]+/, "").trim(), tip]);
+        break;
+      }
+    }
+    return out;
+  };
+  F.wordsIn = t => (String(t).match(/[A-Za-z0-9'’-]+/g) || []).length;
   F.sentEq = (a, b) => variants(a).some(x => variants(b).includes(x));
 })(window.F);

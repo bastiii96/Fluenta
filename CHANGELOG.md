@@ -4,6 +4,25 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.16.0] – 27.12.2026
+### Neu
+- **Fünf Kampfarten** (E-065): Gespräch, Gutes Ohr, Klare Worte, Scharfer Blick, Alles auf einmal. Jeder Boss prüft weiter alle Einheiten seiner Insel mit 80 %, aber mit anderen Aufgaben, passend zur Figur. Ohne Ton geht jede Kampfart auch.
+- **Revanche mit neuen Fragen:** gleiches Thema, anderer Satz; gleiches Wort, andere Aufgabe. Auswendig gelernte Lösungen helfen nicht mehr.
+- **Frei schreiben** (F-092): 30 Schreibaufträge (`writing.js`), einer je Insel, nach dem Lesen und unter „Üben“. Danach typische Fehler, Checkliste und Mustertext. Eigene Texte bleiben gespeichert.
+- Ergebnisbildschirm zeigt den Weg bis zum nächsten Boss, sichere Wörter der Insel und ob du besser warst als beim letzten Mal. Diktat mit „Kann gerade nicht hören“.
+### Behoben
+- Im Bosskampf auf sehr kleinen Handys (375 × 553) sind alle Antworten ohne Scrollen sichtbar (B-127).
+### Tests
+- Rauchtest „Kampfarten“, „Schreiben“; `check-content` prüft Schreibaufträge. Fingerabdruck bewusst neu gesetzt (Aufgabenauswahl der Bosse, neue Felder).
+
+## [2.15.0] – 27.12.2026 (mit 2.16.0 veröffentlicht)
+### Neu
+- **Logbuch als eigener Bereich** im Menü mit Fortschritt der gefundenen Seiten und rotem Punkt bei neuen Seiten.
+- Neues App-Symbol: der Schatzsucher mit goldenem F am Hut.
+### Geändert
+- Kleine Schriften auf der Karte und in Szenen mindestens 14 px. Titel auf der Karte werden nicht mehr mitten im Wort getrennt.
+- Farbe der Statusleiste und des Startbildschirms passt zum blauen Kopf der App.
+
 ## [2.14.0] – 27.12.2026
 ### Neu
 - **Neuer Look** (E-063): Karte als Pirateninseln, von Station zu Station über das Meer, mit eigener Landschaft je Akt. Alle Bildschirme, Szenen und Kämpfe passen dazu, Aufgaben bleiben ruhig und hell.
