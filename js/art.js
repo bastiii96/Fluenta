@@ -2,11 +2,11 @@
    Kräftige Farben, dunkle Kontur, Licht von links oben. Alles eigener SVG-Code, offline und ohne fremde Dateien. */
 "use strict";
 (function (F) {
-  const K = "#3b1f14"; // Kontur
+  const K = "#5c3520"; // Kontur
   let UID = 0;
 
   /* ---------- Zeichenhilfen ---------- */
-  const p = (d, f, s = K, w = 2.6) =>
+  const p = (d, f, s = K, w = 1.8) =>
     `<path d="${d}" fill="${f}"${s === "none" ? "" : ` stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`}/>`;
   const ln = (d, c = K, w = 2.4) =>
     `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -33,25 +33,14 @@
   );
 
   /* ---------- Logo ----------
-     Boot, dessen Segel eine Sprechblase ist. Schriftzug aus eigenen Strichen, damit er auf jedem Gerät gleich aussieht. */
+     Boot, dessen Segel eine Sprechblase ist. Schriftzug in der mitgelieferten Schrift Fraunces, Farbe über CSS. */
   F.logoMark = () =>
     `${ln("M2 34V-46", K, 9)}${ln("M2 34V-46", "#c97b3c", 4)}${p("M2-46L26-39L2-31Z", "#ffd12e", K, 3.4)}` +
     vol("M-30-30H26Q42-30 42-14V6Q42 22 26 22H-8L-26 34L-23 21Q-44 20-44 4V-14Q-44-30-30-30Z", "#fff", `<path d="M-60 8H60V40H-60Z" fill="#ffe3c2"/>`, "", 4) +
     ln("M-9 13V-20H13M-9-4H8", "#ff4f3c", 9) +
     vol("M-46 30Q0 42 46 30L36 52Q32 58 24 58H-24Q-32 58-36 52Z", "#e8472e", sh("M-50 46Q0 56 50 44V62H-50Z", 0.25) + `<path d="M-50 33Q0 45 50 33V38Q0 50-50 38Z" fill="#fff" opacity=".9"/>`, "", 4) +
     `<path d="M-58 60Q-44 48-30 60T-2 60T26 60T58 60" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`;
-  const LETTERS = [
-    ["M9 40V9H27M9 24H22", 0, -4],
-    ["M38 7V34Q38 40 43 40", 0, 3],
-    ["M53 19V31Q53 40 62 40Q71 40 71 31V19M71 31V40", 0, -2],
-    ["M82 29H99Q99 18 90.500 18Q82 18 82 29Q82 40 91 40Q96 40 99 36", -1, 3],
-    ["M111 40V19M111 29Q112 18 120.500 18Q129 18 129 28V40", 0, -3],
-    ["M143 10V33Q143 40 150 40M137 19H150", 1, 4],
-    ["M176 22Q173 18 168 18Q158 18 158 29Q158 40 168 40Q176 40 176 30M176 19V40", 0, -2]
-  ].map(([d, dy, r]) => [d, `translate(0 ${dy}) rotate(${r} ${d.match(/\d+/)[0]} 30)`]);
-  const word = (c, w, dy = 0) => LETTERS.map(([d, t]) => `<path d="${d}" transform="translate(0 ${dy}) ${t}" stroke="${c}" stroke-width="${w}"/>`).join("");
-  F.logoWord = () =>
-    `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${word(K, 17, 3)}${word(K, 16)}${word("#d9641a", 8.5, 1.5)}${word("#ffc524", 7.5)}${word("#fff3b0", 2.2, -1.8)}</g>`;
+  F.logoWord = () => `<text x="2" y="39" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="44" letter-spacing="-.5" fill="currentColor">Fluenta</text>`;
   F.logo = (h = 34) =>
     `<svg class="logo" height="${h}" width="${Math.round(h * 4.05)}" viewBox="0 -4 235 58" role="img" aria-label="Fluenta"><g transform="translate(24 24) scale(.46)">${F.logoMark()}</g><g transform="translate(45 0)">${F.logoWord()}</g></svg>`;
 })(window.F);

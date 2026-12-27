@@ -290,14 +290,14 @@ window.F = window.F || {};
     { n: "Nebelmantel", c: "#6a69bd", need: 14 }
   ];
   F.HATS = [
-    { n: "Kein Hut" },
+    { n: "Schlapphut" },
     { n: "Lotsenmütze", need: 2 },
     { n: "Südwester", need: 4 },
     { n: "Kapitänsmütze", need: 8 },
     { n: "Entdeckerhut", need: 12 },
     { n: "Krone der Worte", need: 16 }
   ];
-  F.outfitOf = S => F.heroX(S); // js/art.js
+  F.outfitOf = S => F.heroX(S); // js/bilder.js
   /* Eigene Spielfigur als Porträt */
   F.mascot = (mood = "happy", size = 64) => F.face(F.S && F.S.av, F.S ? F.S.color : F.COLORS[0], mood, size, F.heroX(F.S));
   /* Avatar-Kreis für Listen: av = Konfiguration oder Startwert (z. B. Name/ID) */

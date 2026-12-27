@@ -4,6 +4,19 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.14.0] – 27.12.2026
+### Neu
+- **Neuer Look** (E-063): Karte als Pirateninseln, von Station zu Station über das Meer, mit eigener Landschaft je Akt. Alle Bildschirme, Szenen und Kämpfe passen dazu, Aufgaben bleiben ruhig und hell.
+- **Jeder der 35 Bosse ist eine eigene Figur** mit eigener Statur, Haltung und eigenem Gegenstand. Endbosse sind deutlich größer, kommende Bosse stehen als Schattenriss im Nebel.
+- Die Spielfigur ist ein Schatzsucher mit Hut, Gesicht und Kleidung bleiben einstellbar.
+- Zwei freie Schriften (Fraunces, Figtree), mit ausgeliefert statt nachgeladen.
+### Geändert
+- Das Finale zeigt Victoria und Marlen zusammen im Archiv.
+- **Story geschärft:** Hinweise bauen aufeinander auf, jede Insel öffnet eine Frage und beantwortet eine frühere, das Englisch der Stufe wird in der Szene gebraucht.
+- Grafiken (rund 4,4 MB) liegen in einem eigenen Offline-Cache und werden bei App-Updates nur neu geladen, wenn sie sich geändert haben.
+### Tests
+- Rauchtest „Bossfiguren“, `check-shell` prüft Grafikliste und Schriften. Lernverhalten unverändert.
+
 ## [2.13.0] – 27.12.2026
 ### Neu
 - **Niemand hängt mehr fest** (E-064): Nach zwei Runden unter 70 % kommt eine Hilfsrunde mit ganzer Erklärung, der Regel zum Nachsehen, freien Tipps und genau den Aufgaben, die noch nicht sitzen. Reicht das nicht, geht es mit der nächsten Einheit weiter. Die zurückgestellte kommt nach 1, 3, 7, dann alle 14 Tage wieder, bis der Stern da ist, und der Boss fragt sie immer ab.

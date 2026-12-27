@@ -5,12 +5,17 @@
    - Beim Installieren werden App und alle Inhalte der Version vorab gespeichert (Vorab-Cache).
    - Auch die Startseite kommt aus dem Cache derselben Version, sonst mischen sich nach einem Update alte Skripte mit neuer
      Seite (B-107). Neue Versionen erkennt der Browser daran, dass sich js/version.js geändert hat (bei jedem Start geprüft).
+   - Grafiken (grafik/) liegen in einem eigenen Cache, der Updates überlebt (E-063).
    - Alles andere: aus dem Cache der aktuellen Version (schnell, offline), sonst Netz.
    - Neue Version wartet, bis die App sie übernimmt (js/main.js). Kein Neuladen mitten in der Lektion. */
-importScripts("js/version.js");
+importScripts("js/version.js", "grafik/liste.js");
 const VERSION = self.FLUENTA_VERSION || "dev";
 const CACHE = "fluenta-" + VERSION;
 const Q = "?v=" + VERSION;
+/* Grafiken (rund 4 MB) haben einen eigenen Speicher mit eigenem Stand: Ein Update der App lädt sie nur dann neu,
+   wenn sich wirklich eine Grafik geändert hat. Liste und Stand schreibt tools/grafik-liste.mjs. */
+const GRAFIK = self.FLUENTA_GRAFIK || { stand: "0", dateien: [] };
+const GCACHE = "fluenta-grafik-" + GRAFIK.stand;
 
 const SHELL = [
   "./",
@@ -20,6 +25,10 @@ const SHELL = [
   "css/app.css",
   "css/world.css",
   "css/look.css",
+  "fonts/figtree-latin-400-normal.woff2",
+  "fonts/figtree-latin-600-normal.woff2",
+  "fonts/fraunces-latin-700-normal.woff2",
+  "grafik/liste.js",
   "img/icon.svg",
   "img/icon-192.png",
   "img/icon-512.png",
@@ -32,8 +41,8 @@ const SHELL = [
   "js/check.js",
   "js/session.js",
   "js/art.js",
-  "js/figures.js",
   "js/chart.js",
+  "js/bilder.js",
   "js/scenes.js",
   "js/world.js",
   "js/games.js",
@@ -60,19 +69,17 @@ try {
 }
 
 self.addEventListener("install", e => {
-  e.waitUntil(
-    caches.open(CACHE).then(c =>
-      // einzeln, damit eine fehlende Datei nicht die ganze Installation verhindert
-      Promise.all(SHELL.concat(CONTENT).map(u => c.add(new Request(u, { cache: "reload" })).catch(() => {})))
-    )
-  );
+  // einzeln, damit eine fehlende Datei nicht die ganze Installation verhindert
+  const app = caches.open(CACHE).then(c => Promise.all(SHELL.concat(CONTENT).map(u => c.add(new Request(u, { cache: "reload" })).catch(() => {}))));
+  const pics = caches.open(GCACHE).then(c => Promise.all(GRAFIK.dateien.map(u => c.match(u).then(hit => hit || c.add(new Request(u, { cache: "no-cache" }))).catch(() => {}))));
+  e.waitUntil(Promise.all([app, pics]));
 });
 
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches
       .keys()
-      .then(ks => Promise.all(ks.filter(k => k.startsWith("fluenta-") && k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k.startsWith("fluenta-") && k !== CACHE && k !== GCACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -96,8 +103,9 @@ self.addEventListener("fetch", e => {
     return;
   }
 
+  const pic = /\/grafik\/.+\.webp$/.test(url.pathname);
   e.respondWith(
-    caches.open(CACHE).then(c =>
+    caches.open(pic ? GCACHE : CACHE).then(c =>
       c.match(req).then(
         hit =>
           hit ||

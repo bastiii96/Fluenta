@@ -1,6 +1,6 @@
 # 11 – Story: Das Logbuch der Marlen
 
-Stand: 25.12.2026 (E-061). Texte: `content/en/story.js`. Grundsatz (E-038): Fluenta ist eine Sprachlern-App, die Story ist Rahmen. Sie bestimmt nie den Wortschatz, prüft nichts ab und lässt sich überall überspringen.
+Stand: 27.12.2026 (E-061, geschärft mit E-063). Texte: `content/en/story.js`. Grundsatz (E-038): Fluenta ist eine Sprachlern-App, die Story ist Rahmen. Sie bestimmt nie den Wortschatz, prüft nichts ab und lässt sich überall überspringen.
 
 ## Worum es geht
 Die Spielfigur erbt ein Boot und das lückenhafte Logbuch der Forscherin **Marlen Voss**, die vor zwölf Jahren verschwand. **Tomás**, alter Lotse, versteht kein Englisch und braucht Hilfe. Die Inselbewohner geben Marlens Seiten nur jemandem, der sie wirklich versteht. Ab A2 begleitet **Bo**, Funkerin, die Reise auf Englisch. Gegenspieler ist die Firma **Greywater** von **Victoria Crane**, Marlens früherer Freundin, die auf der verschollenen Insel Gold vermutet.
@@ -32,7 +32,7 @@ Jede Insel beantwortet eine Frage und öffnet eine neue. Die zweite Geschichte l
 
 ## Ton und Figuren (seit 2.7.0, E-057)
 - Für Erwachsene: trockener Humor, knappe Sätze, keine Babysprache, kein übertriebenes Lob.
-- Aussehen aller Figuren in `F.CAST` (`js/art.js`). Tomás (Seemannsmütze, weißer Bart, Stock) führt durch die Einrichtung. Jeder Boss hat eigene Kleidung und einen Gegenstand, der zu seiner Insel passt.
+- Aussehen aller Figuren in `F.CAST` (`js/bilder.js`). Tomás (Strohhut, weißer Bart, gestreiftes Hemd) führt durch die Einrichtung. Jeder Boss hat eigene Kleidung und einen Gegenstand, der zu seiner Insel passt.
 - Jede Figur ist am Satz erkennbar: Hank knapp, Molly herzlich und spitz, Boris übellaunig, Iris Behördenton, Desmond in Schlagzeilen, Maximilian auf der Suche nach dem Wort. Neue Sätze daran messen.
 
 ## Technik (E-061)
