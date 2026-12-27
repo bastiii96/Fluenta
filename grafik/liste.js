@@ -1,6 +1,6 @@
 /* Automatisch erzeugt von tools/grafik-liste.mjs. Nicht von Hand ändern. */
 self.FLUENTA_GRAFIK = {
- "stand": "8b536b85f1",
+ "stand": "c4acd3a086",
  "dateien": [
   "grafik/fig/a1-1.webp",
   "grafik/fig/a1-2.webp",
@@ -158,6 +158,9 @@ self.FLUENTA_GRAFIK = {
   "grafik/fig/t-3.webp",
   "grafik/fig/t-4.webp",
   "grafik/fig/t-5.webp",
+  "grafik/fig/t-6.webp",
+  "grafik/fig/t-7.webp",
+  "grafik/fig/t-8.webp",
   "grafik/fig/tomas.webp",
   "grafik/welt/a1-b.webp",
   "grafik/welt/a1-e.webp",
