@@ -11,6 +11,7 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 - Die Spielfigur ist ein Schatzsucher mit Hut, Gesicht und Kleidung bleiben einstellbar.
 - Zwei freie Schriften (Fraunces, Figtree), mit ausgeliefert statt nachgeladen.
 ### Geändert
+- Das Finale zeigt Victoria und Marlen zusammen im Archiv.
 - **Story geschärft:** Hinweise bauen aufeinander auf, jede Insel öffnet eine Frage und beantwortet eine frühere, das Englisch der Stufe wird in der Szene gebraucht.
 - Grafiken (rund 4,4 MB) liegen in einem eigenen Offline-Cache und werden bei App-Updates nur neu geladen, wenn sie sich geändert haben.
 ### Tests

@@ -154,6 +154,8 @@ const PATHS = {
     c.ev(`(()=>{F.closeSheet();F.closeSession();const S=F.S,A=F.C.story,keep=JSON.stringify([S.story,S.boss,S.endboss]);
       try{S.story={seen:{}};
         for(const n of F.PICTURES)if(/NaN|undefined/.test(F.picture(n)))return "Bild "+n+": NaN/undefined";
+        const fin=(A.pictures["out:C1"]||[]).slice(0,2).map(n=>F.picture(n)); // Finale: wer spricht, ist im Bild
+        if(fin.some(h=>!/end-c1/.test(h)||!/fig.marlen\\./.test(h)))return "Finale zeigt nicht Victoria und Marlen";
         for(const k in A.pictures)for(const n of A.pictures[k])if(n&&!F.PICTURES.includes(n))return "Bild fehlt: "+n;
         for(const k of Object.keys(F.CAST))for(const m of ["calm","grim","happy","sad","wow","think"])if(/NaN|undefined/.test(F.castFigure(k,m,100)))return "Figur "+k+" "+m+": NaN/undefined";
         for(const st of F.C.stages){const s=A.stages[st.id];if(!s.mid||s.mid.length!==3||!s.say||s.say.length!==3)return st.id+": mid oder say fehlt";

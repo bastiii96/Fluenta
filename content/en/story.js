@@ -33,7 +33,7 @@ pictures: {
   "mid:A1.1": [null, null, "schublade"], "mid:A1.4": ["licht", "licht", null], "mid:A1.6": [null, null, "grau"], "mid:A2.3": [null, null, "muschel"], "mid:A2.6": [null, null, "freundinnen"],
   "mid:B1.1": [null, null, "stille"], "mid:B1.4": ["wrack", "wrack", null], "mid:B1.5": ["funk", "funk", null], "mid:B2.2": [null, null, "wal"], "mid:B2.4": ["zeitung", null, null], "mid:B2.6": ["rat", null, null],
   "mid:C1.1": ["nebel", null, null], "mid:C1.3": [null, null, "regal"], "mid:C1.5": ["leuchtfeuer", "leuchtfeuer", null], "mid:C1.6": ["archiv", "archiv", "stuehle"],
-  "act:A1": ["kai"], "act:B1": ["stille"], "act:C1": ["nebel"], "out:A1": [null, "grau"], "out:B1": [null, "grau"], "out:C1": ["archiv", "archiv", null, "freundinnen", "seite"]
+  "act:A1": ["kai"], "act:B1": ["stille"], "act:C1": ["nebel"], "out:A1": [null, "grau"], "out:B1": [null, "grau"], "out:C1": ["wiedersehen", "wiedersehen", null, "freundinnen", "seite"]
 },
 /* Rückblick im Logbuch: ein Satz je Akt, sobald er geschafft ist */
 recap: {

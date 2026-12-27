@@ -79,6 +79,24 @@
   const reel = (x, y, r, c = "#33415f") => p(el(x, y, r), c, K, 2.6) + [0, 120, 240].map(a => tf(`rotate(${a} ${x} ${y})`, p(el(x, y - r * 0.52, r * 0.24), "#fff6e2", K, 1.8))).join("") + p(el(x, y, r * 0.16), "#ffd12e", K, 1.6);
   const arcs = (x, y, c, n = 3, r = 16, w = 3.4, dir = 1) => Array.from({ length: n }, (_, i) => ln(`M${x} ${y - r * (i + 1)}a${r * (i + 1)} ${r * (i + 1)} 0 0 ${dir > 0 ? 1 : 0} 0 ${2 * r * (i + 1)}`, c, w - i * 0.5)).join("");
 
+  /* Archiv der Stimmen: Halle mit leuchtenden Muscheln, davor die Figuren */
+  const halle = who => {
+      const r = F.rng(F.hash("archiv"));
+      const glim = ["#ffe28a", "#ffb0c8", "#9af0ea", "#c8b0ff"];
+      return (
+        bg("#2a1a5e") + `<path d="M-40-40H430V300H-40Z" fill="#33206e"/><path d="M40 300Q30 20 195-6Q360 20 350 300Z" fill="#40298a"/><path d="M96 300Q90 60 195 40Q300 60 294 300Z" fill="#5a3cb0"/>` + glow(195, 128, 110, "#ffe28a", 0.14) +
+        [0, 1, 2, 3, 4].map(j => [-1, 1].map(s => {
+          const y = 36 + j * 44,
+            a = s < 0 ? -20 : 252 + 0,
+            inner = 60 + j * 7;
+          return Array.from({ length: 4 }, (_, i) => {
+            const x = 195 + s * (194 - i * (32 - j * 0.5) - 4);
+            return Math.abs(x - 195) < inner + 8 ? "" : `<circle cx="${x.toFixed(0)}" cy="${y - 13}" r="17" fill="${glim[Math.floor(r() * 4)]}" opacity=".2"/>` + shell(+x.toFixed(0), y - 12, 0.46, glim[(i + j) % 4]);
+          }).join("") + p(`M${195 + s * 200} ${y}H${195 + s * (inner + 4)}l${s * 6} 9H${195 + s * 200}Z`, "#7a5fd0", K, 2.4);
+        }).join("")).join("") +
+        `<path d="M-40 300V250Q90 226 195 228Q300 226 430 250V300Z" fill="#221452" stroke="${K}" stroke-width="3"/>` + `<path d="M150 300Q170 250 184 228H206Q220 250 240 300Z" fill="#ffe28a" opacity=".35"/>` + Array.from({ length: 22 }, () => `<circle cx="${(110 + r() * 170).toFixed(0)}" cy="${(40 + r() * 170).toFixed(0)}" r="${(1 + r() * 2).toFixed(1)}" fill="#fff3c0" opacity="${(0.5 + r() * 0.5).toFixed(2)}"/>`).join("") + who
+      );
+    };
   const PIC = {
     /* Morgen im Hafen: das geerbte Boot, Tomás wartet auf dem Steg */
     kai: () =>
@@ -173,23 +191,9 @@
       bg("#4a3a8a") + bands([60, 120], ["#1f1650", "#342870"]) + stars("lf", 36, 130) + `<path d="M214 92L460-40V40ZM214 92L460 170V240ZM170 92L-80-30V60ZM170 92L-80 160V230Z" fill="#fff3a0" opacity=".2"/>` + glow(192, 92, 130, "#ffe28a", 0.15) +
       [70, 314].map(x => vol(`M${x - 7} 214V-20H${x + 7}V214Z`, "#33415f", sh(`M${x + 1}-20H${x + 8}V214H${x + 1}Z`, 0.3))).join("") + p("M-20-30H410V6Q195 26-20 6Z", "#33415f", K, 3) + vol("M150 168L160 34Q192 14 224 34L234 168Z", "#ffe680", `<path d="M192 44C222 80 220 132 192 142C164 132 162 80 192 44Z" fill="#ff9a1e"/><path d="M192 80C208 100 206 132 192 136C178 132 176 100 192 80Z" fill="#fff6c0"/>`, "", 3.2) + ln("M176 28L170 168M208 28L214 168M154 100H230", K, 3) + p("M138 168H246V186H138Z", "#c98a3a", K, 3) + p("M152 186H232V230H152Z", "#8a5a2a", K, 3) + tf("translate(192 208)", p("M-30-13H30V13H-30Z", "#fff6e2", K, 2.2) + `<path d="M-22 1c6-12 8 6 14-3s8 6 13-2 9 4 16-3" stroke="#2b3a8f" stroke-width="2.600" fill="none" stroke-linecap="round"/>`) + vol("M-20 228H410V300H-20Z", "#5a4f86", sh("M-20 228H410V238H-20Z", 0.3)) + cast("C1.5", "calm", 312, 284, 222, { flip: 1, x: { prop: "", pose: "down" } }) + cast("ich", "calm", 72, 286, 206),
     /* Archiv der Stimmen */
-    archiv: () => {
-      const r = F.rng(F.hash("archiv"));
-      const glim = ["#ffe28a", "#ffb0c8", "#9af0ea", "#c8b0ff"];
-      return (
-        bg("#2a1a5e") + `<path d="M-40-40H430V300H-40Z" fill="#33206e"/><path d="M40 300Q30 20 195-6Q360 20 350 300Z" fill="#40298a"/><path d="M96 300Q90 60 195 40Q300 60 294 300Z" fill="#5a3cb0"/>` + glow(195, 128, 110, "#ffe28a", 0.14) +
-        [0, 1, 2, 3, 4].map(j => [-1, 1].map(s => {
-          const y = 36 + j * 44,
-            a = s < 0 ? -20 : 252 + 0,
-            inner = 60 + j * 7;
-          return Array.from({ length: 4 }, (_, i) => {
-            const x = 195 + s * (194 - i * (32 - j * 0.5) - 4);
-            return Math.abs(x - 195) < inner + 8 ? "" : `<circle cx="${x.toFixed(0)}" cy="${y - 13}" r="17" fill="${glim[Math.floor(r() * 4)]}" opacity=".2"/>` + shell(+x.toFixed(0), y - 12, 0.46, glim[(i + j) % 4]);
-          }).join("") + p(`M${195 + s * 200} ${y}H${195 + s * (inner + 4)}l${s * 6} 9H${195 + s * 200}Z`, "#7a5fd0", K, 2.4);
-        }).join("")).join("") +
-        `<path d="M-40 300V250Q90 226 195 228Q300 226 430 250V300Z" fill="#221452" stroke="${K}" stroke-width="3"/>` + `<path d="M150 300Q170 250 184 228H206Q220 250 240 300Z" fill="#ffe28a" opacity=".35"/>` + Array.from({ length: 22 }, () => `<circle cx="${(110 + r() * 170).toFixed(0)}" cy="${(40 + r() * 170).toFixed(0)}" r="${(1 + r() * 2).toFixed(1)}" fill="#fff3c0" opacity="${(0.5 + r() * 0.5).toFixed(2)}"/>`).join("") + cast("ich", "wow", 196, 262, 132, { x: { pose: "down" } })
-      );
-    },
+    archiv: () => halle(cast("ich", "wow", 196, 262, 132)),
+    /* Das Finale: Victoria und Marlen stehen sich nach zwölf Jahren gegenüber */
+    wiedersehen: () => halle(cast("crane", "calm", 118, 268, 204, { flip: 1 }) + cast("marlen", "happy", 272, 268, 204)),
     /* Zwei Stühle: einer verstaubt, einer noch warm */
     stuehle: () => {
       const chair = (x, c, d) => tf(`translate(${x} 232)`, ln("M-28 0V-46M28 0V-46M-22-8V-46M34-8V-46", K, 8) + ln("M-28 0V-46M28 0V-46M-22-8V-46M34-8V-46", "#8a4a20", 4) + vol("M-30-128Q0-146 32-128L28-56H-26Z", c, sh("M6-146H40V-50H6Z", 0.2) + ln("M-16-122V-60M0-128V-60M17-124V-60", F.shade(c, -0.25), 2.2), hi("M-24-122H-18L-16-62H-22Z", 0.35), 3) + vol("M-36-58H38L42-42H-40Z", F.shade(c, 0.12), sh("M6-60H46V-40H6Z", 0.2), "", 3) + d);

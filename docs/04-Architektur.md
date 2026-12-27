@@ -26,7 +26,7 @@ Alle Skripte sind klassische Skripte (kein `defer`, kein `async`, keine Module) 
 | 8 y | `js/art.js` | – | Zeichenkasten, Logo (E-057); braucht `util.js` |
 | 8 z | `js/chart.js` | – | Symbole, Stationen, Wolken, Möwen, Wimpel; braucht `art.js` |
 | 8 z2 | `js/bilder.js` | `F.art` | Besetzung (`F.CAST`), Figuren, Spielfigur, Gesichter, Wahrzeichen und Dinge aus den Dateien in `grafik/` (E-063); braucht `chart.js` |
-| 8 z3 | `js/scenes.js` | `F.art` | 22 Szenenbilder |
+| 8 z3 | `js/scenes.js` | `F.art` | 23 Szenenbilder |
 | 8a | `js/world.js` | `F.esc`, `F.IC` (beim Laden kopiert) | Inselkarte, Schiff, Szenen, Logbuch; liest Lernstand, schreibt nur `S.story` |
 | 8b | `js/games.js` | `F.esc`, `F.IC` | Minispiele (F-084) |
 | 9 | `js/views.js` | `F.$`, `F.esc`, `F.IC` (beim Laden kopiert) | Oberflächen, Sheets, Einrichtung |
