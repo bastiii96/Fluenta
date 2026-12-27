@@ -250,7 +250,7 @@
       }, 250);
     }
     if (cfg.bossIntro) showBossIntro(cfg);
-    else if (cfg.intro) showIntro(cfg.intro);
+    else if (cfg.intro) showIntro(cfg.intro, cfg.help);
     else showQ();
   };
   /* Boss: Lebensbalken = noch nötige Treffer bis 80 % */
@@ -329,8 +329,8 @@
       .map((b, i) => blockHtml(b, i))
       .join("")}</div>`;
 
-  function showIntro(t) {
-    const seen = F.S.seenRule[t.id];
+  function showIntro(t, help) {
+    const seen = !help && F.S.seenRule[t.id];
     const blocks = F.ruleBlocks(t);
     let page = seen ? -1 : 0;
     const Fo = $("#lsFoot");
@@ -341,7 +341,7 @@
     };
     const draw = () => {
       $("#lsBar").style.width = "0%";
-      const head = `<div class="intro-head">${F.mascot("think", 52)}<div><span class="lbl">${t.lv} · ${seen ? "Kurz erinnert" : "Heute lernst du"}</span><h2>${esc(t.title)}</h2></div></div>`;
+      const head = `<div class="intro-head">${F.mascot("think", 52)}<div><span class="lbl">${t.lv} · ${help ? "Noch einmal in Ruhe" : seen ? "Kurz erinnert" : "Heute lernst du"}</span><h2>${esc(t.title)}</h2></div></div>`;
       let body;
       if (page < 0) body = `${head}<div class="aha big"><b>Aha!</b> ${esc(t.tip)}</div>`;
       else
@@ -689,7 +689,7 @@
   function hintBtn() {
     return SES.mode === "boss" || SES.mode === "test" || SES.mode === "duel" || SES.mode === "placement" || SES.timer
       ? ""
-      : `<button class="link" id="hint">Tipp: Anfangsbuchstaben zeigen <span class="tipcost">${IC.gem}${TIP_COST}</span></button>`;
+      : `<button class="link" id="hint">Tipp: Anfangsbuchstaben zeigen ${SES.help ? "" : `<span class="tipcost">${IC.gem}${TIP_COST}</span>`}</button>`;
   }
   function hintTarget(q) {
     const it = q.it;
@@ -813,6 +813,16 @@
         h += `<p class="lbl">Hör zu und schreib den Satz auf</p><button class="play" data-say="${esc(it.ex)}" aria-label="Abspielen">${IC.sound}</button><button class="link center" id="slow">Langsamer abspielen</button><textarea id="ans" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Was hast du gehört?"></textarea>`;
         break;
       case "speak":
+        if (q.say) {
+          // Selbst sagen: Deutsch lesen, laut auf Englisch sagen, dann erst vergleichen
+          const en = itemSolution(it);
+          h += `<p class="lbl">Sag es laut auf ${esc(F.L.name)}</p><div class="bubble">${esc(it.kind === "t" ? it.t : it.de)}</div><button class="play mic" id="micBtn" aria-label="Aufnehmen">${IC.mic}</button><p class="small mute center" id="micMsg">Erst selbst sagen, dann vergleichen. Die Aufnahme bleibt auf deinem Gerät und wird danach gelöscht.</p>
+          <button class="btn ghost wide" id="spShow">Gesagt, Lösung zeigen</button>
+          <div id="spSol" hidden><div class="bubble sol">${esc(en)} ${say(en, "sm")}</div>${it.kind === "t" && it.a[1] ? `<p class="small mute">Auch richtig: ${esc(it.a[1])}</p>` : ""}</div>
+          <div class="grid2" id="spCmp" hidden><button class="btn ghost" id="spMine">${IC.user} Meine Aufnahme</button><button class="btn ghost" data-say="${esc(en)}">${IC.sound} Original</button></div>
+          <div class="grid2" id="spRate" hidden><button class="btn ghost" data-rate="again">Noch nicht</button><button class="btn good" data-rate="good">Hatte ich so</button></div>`;
+          break;
+        }
         h += `<p class="lbl">Sprich den Satz laut nach</p><div class="bubble">${markWord(it)} ${say(it.ex, "sm")}</div><p class="de"><mark>${esc(F.vDisplay(it))}</mark> = ${esc(it.de)}</p><button class="play mic" id="micBtn" aria-label="Aufnehmen">${IC.mic}</button><p class="small mute center" id="micMsg">Erst anhören, dann aufnehmen. Die Aufnahme bleibt auf deinem Gerät und wird danach gelöscht.</p>
           <div class="grid2" id="spCmp" hidden><button class="btn ghost" id="spMine">${IC.user} Meine Aufnahme</button><button class="btn ghost" data-say="${esc(it.ex)}">${IC.sound} Original</button></div>
           <div class="grid2" id="spRate" hidden><button class="btn ghost" data-rate="again">Noch holprig</button><button class="btn good" data-rate="good">Klingt gut</button></div>`;
@@ -906,7 +916,22 @@
       const m = body.querySelector("#micMsg");
       if (m) m.textContent = t;
     };
-    const rate = () => (body.querySelector("#spRate").hidden = false);
+    const show = body.querySelector("#spShow"),
+      sol = body.querySelector("#spSol");
+    const rate = () => {
+      body.querySelector("#spRate").hidden = false;
+      if (sol) {
+        sol.hidden = false;
+        show.hidden = true;
+      }
+    };
+    if (show)
+      show.onclick = () => {
+        stopRec();
+        mic.hidden = true;
+        msg("Vergleiche. Kleine Abweichungen sind in Ordnung, wenn der Sinn stimmt.");
+        rate();
+      };
     body.querySelectorAll("[data-rate]").forEach(
       b =>
         (b.onclick = () => {
@@ -917,8 +942,8 @@
     );
     if (!F.canRecord()) {
       mic.hidden = true;
-      msg("Sprich den Satz zweimal laut nach und schätze dich ein.");
-      rate();
+      msg(q.say ? "Sag den Satz laut, dann vergleiche." : "Sprich den Satz zweimal laut nach und schätze dich ein.");
+      if (!q.say) rate();
       return;
     }
     mic.onclick = async () => {
@@ -933,8 +958,8 @@
         me.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch (e) {
         REC = null;
-        msg("Kein Zugriff auf das Mikrofon. Sprich laut nach und schätze dich selbst ein.");
-        rate();
+        msg(q.say ? "Kein Zugriff auf das Mikrofon. Sag den Satz laut, dann vergleiche." : "Kein Zugriff auf das Mikrofon. Sprich laut nach und schätze dich selbst ein.");
+        if (!q.say) rate();
         return;
       }
       if (REC !== me || !document.body.contains(mic)) {
@@ -1074,11 +1099,12 @@
     const hint = body.querySelector("#hint");
     if (hint)
       hint.onclick = () => {
-        if ((F.S.gems || 0) < TIP_COST) {
+        const cost = SES.help ? 0 : TIP_COST; // in der Hilfsrunde sind Tipps frei, zählen aber nicht für den Stern
+        if ((F.S.gems || 0) < cost) {
           F.toast(`Zu wenige Kristalle: Ein Tipp kostet ${TIP_COST}.`);
           return;
         }
-        F.S.gems -= TIP_COST;
+        F.S.gems -= cost;
         F.save();
         q.hinted = true;
         const c = hintTarget(q);
@@ -1115,6 +1141,7 @@
         Fo.innerHTML = `<div><button class="link wide" id="fDunno">${q.type === "speak" ? "Gerade nicht sprechen" : "Überspringen"}</button></div>`;
         $("#fDunno").onclick = () => {
           if (q.type === "speak") {
+            SES.queue = SES.queue.filter((x, i) => i <= SES.i || x.type !== "speak"); // in dieser Runde nicht noch einmal fragen
             SES.i++;
             showQ();
           } else {
@@ -1126,7 +1153,9 @@
         return;
       }
       const can = q.ans != null && String(q.ans).trim() !== "";
-      Fo.innerHTML = `<div><div class="foot-btns"><button class="btn primary wide" id="fCheck" ${can ? "" : "disabled"}>${SES.noFeedback ? "Weiter" : "Prüfen"}</button>${SES.timer ? "" : '<button class="link" id="fDunno">Weiß ich nicht</button>'}</div></div>`;
+      Fo.innerHTML = `<div><div class="foot-btns"><button class="btn primary wide" id="fCheck" ${can ? "" : "disabled"}>${SES.noFeedback ? "Weiter" : "Prüfen"}</button>${SES.timer ? "" : '<button class="link" id="fDunno">Weiß ich nicht</button>'}</div>${SES.help && SES.intro ? '<button class="link wide" id="fHelpRule">Regel ansehen</button>' : ""}</div>`;
+      const hr = $("#fHelpRule");
+      if (hr) hr.onclick = () => F.showRule(SES.intro.id);
       $("#fCheck").onclick = check;
       const d = $("#fDunno");
       if (d)
@@ -1584,11 +1613,11 @@
       }
       case "speak": {
         r.ok = q.ans === "good";
-        r.speak = it.ex;
+        r.speak = q.say ? itemSolution(it) : it.ex;
         r.title = r.ok ? "Das zählt." : "Ehrlich eingeschätzt.";
         r.html =
-          W("Satz", `<span class="sol">${esc(it.ex)}</span>`) +
-          `<p class="small mute">${r.ok ? "Lautes Nachsprechen hilft dir, den Satz später schneller abzurufen." : "Hör auf die Betonung und sprich ihn noch zweimal langsam mit."}</p>`;
+          W("Satz", `<span class="sol">${esc(r.speak)}</span>`) +
+          `<p class="small mute">${r.ok ? (q.say ? "Selbst formuliert und laut gesagt, das ist die beste Vorbereitung auf Gespräche." : "Lautes Nachsprechen hilft dir, den Satz später schneller abzurufen.") : "Hör auf die Betonung und sprich ihn noch zweimal langsam mit."}</p>`;
         q.ansText = "";
         break;
       }
@@ -1679,6 +1708,7 @@
         SES.queue.splice(at, 0, { it, type: "vmcr", retry: true, follow: true });
       }
     }
+    if (first && !SES.noGrade && !isNew(q)) q.area = F.countArea(q, r.ok);
     SES.log.push({ q, ok: r.ok, ans: q.ansText });
     if (SES.onAnswer) SES.onAnswer(q, r.ok);
     if (
@@ -1709,6 +1739,7 @@
         else delete F.S.err[id];
       }
       if (!q.retry) F.grade(id, true);
+      if (q.area) q.area[0]++;
     }
     SES.done++;
     SES.i++;
@@ -1859,14 +1890,29 @@
   }
 
   /* ================= Starter ================= */
+  /* Hilfsrunde für ein Grammatikthema (E-064): Erklärung ganz, dann Verfehltes zuerst, erst auswählen und ordnen,
+     am Ende zwei Aufgaben zum Selberschreiben. Keine fremden Wörter oder Wiederholungen dazwischen. */
+  function helpTopic(tid) {
+    const bad = i => {
+      const r = F.S.srs[i.id];
+      return F.S.err[i.id] ? 2 : r && r.ko ? 1 : 0;
+    };
+    const list = F.shuffle(F.itemsOfTopic(tid)).sort((a, b) => bad(b) - bad(a));
+    const easy = list.filter(i => "mse".includes(i.kind)).slice(0, 7),
+      write = list.filter(i => "gt".includes(i.kind)).slice(0, Math.max(2, 9 - easy.length));
+    easy.sort((a, b) => "mse".indexOf(a.kind) - "mse".indexOf(b.kind));
+    return [...easy, ...write].map(i => ({ it: i, type: i.kind }));
+  }
   F.startLesson = function (tid) {
-    const t = F.C.tb[tid];
+    const t = F.C.tb[tid],
+      help = F.unitHelp(tid);
     F.runSession({
       mode: "lesson",
       topic: tid,
       title: t.title,
       intro: t,
-      queue: F.buildLesson(tid),
+      help,
+      queue: help ? helpTopic(tid) : F.buildLesson(tid),
       onFinish: s => unitDone(tid, s, s.done >= 6)
     });
   };
@@ -1875,7 +1921,7 @@
      das man beim allerersten Mal nicht kennt, ist kein Fehler. */
   function starAcc(s) {
     const l = starList(s);
-    return l.length ? Math.round((l.filter(x => x.ok).length / l.length) * 100) : 0;
+    return l.length ? Math.round((l.filter(x => x.ok && !(s.help && x.q.hinted)).length / l.length) * 100) : 0;
   }
   function starList(s) {
     return s.log.filter(
@@ -1900,6 +1946,12 @@
       u.st = Math.min(3, before + 1);
       if (u.st > before) u.ls = F.today();
     }
+    const missed = acc < 70 && cond && !onlyNew && before < 1 && s.i >= s.queue.length; // abgebrochen zählt nicht
+    if (missed) F.unitMissed(u);
+    else if (u.st >= 1) {
+      delete u.miss;
+      delete u.park;
+    }
     F.S.units[key] = u;
     for (const b in F.S.bossFail) F.S.bossFail[b] = F.S.bossFail[b].filter(k => k !== key); // geübt: zählt für die Revanche
     const st = F.C.units[key] && F.stageById(F.C.units[key].stage);
@@ -1911,7 +1963,11 @@
       );
     else
       s.notes.unshift(
-        acc >= 70
+        missed && u.miss >= 3
+          ? `${acc} %. Das Thema braucht Zeit, also geht es erst einmal woanders weiter. „${s.title}“ kommt ${u.miss === 3 ? "morgen" : "in " + F.dayDiff(F.today(), u.park) + " Tagen"} wieder, der Boss fragt es auch ab.`
+          : missed && u.miss === 2
+            ? `${acc} %. Nächstes Mal gibt es eine Hilfsrunde: Erklärung in Ruhe, dann genau das, was noch nicht sitzt.`
+            : acc >= 70
           ? `Stern verdient (${acc} % ${s.topic ? "der Grammatik-Aufgaben " : ""}beim ersten Versuch)`
           : `${acc} % ${s.topic ? "der Grammatik-Aufgaben " : ""}beim ersten Versuch. Ab 70 % gibt es einen Stern.`
       );
@@ -1931,12 +1987,21 @@
   function talk(lv) {
     const max = F.LV.indexOf(lv);
     const pool = F.C.items.filter(i => i.kind === "dlg" && F.LV.indexOf(i.lv) <= max && F.LV.indexOf(i.lv) >= max - 1);
-    return [...F.pickFrom(pool, 2).map(d => F.qFor(d)), ...(F.canSpeak() ? speakPool(1).map(v => ({ it: v, type: "speak" })) : [])];
+    return [...F.pickFrom(pool, 2).map(d => F.qFor(d)), ...speakPair()];
   }
   /* Wortschatz-Einheit: bis zu 7 neue Wörter pro Runde (erst erkennen, dann selbst schreiben) + Wiederholung */
   F.startVocabUnit = function (u) {
     const words = F.wordsOfUnit(u);
     const S = F.S;
+    if (F.unitHelp(u.key)) {
+      // Hilfsrunde (E-064): die acht wackligsten Wörter, erst auswählen, ein paar Fragen später schreiben
+      const sc = w => (S.srs[w.id] ? S.srs[w.id].s * 10 + S.srs[w.id].ok - S.srs[w.id].ko : -99);
+      const weak = words.slice().sort((a, b) => sc(a) - sc(b)).slice(0, 8);
+      const q = weak.map(w => ({ it: w, type: "vmcr" }));
+      weak.forEach((w, i) => !F.isPhrase(w) && q.splice(Math.min(i * 2 + 4, q.length), 0, { it: w, type: "vtype", retry: true, follow: true }));
+      F.runSession({ mode: "lesson", title: u.title, help: true, queue: q, onFinish: s => unitDone(u.key, s, words.every(w => S.srs[w.id])) });
+      return;
+    }
     const fresh = words.filter(w => !S.srs[w.id]).slice(0, 7);
     const seen = words
       .filter(w => S.srs[w.id])
@@ -1973,7 +2038,8 @@
   F.startReadUnit = function (u) {
     const r = F.C.rb[u.read];
     if (!r) return;
-    const li = F.LV.indexOf(r.lv);
+    const li = F.LV.indexOf(r.lv),
+      help = F.unitHelp(u.key); // Hilfsrunde (E-064): Hörtext gleich mit Text, keine fremden Wiederholungen
     const dl = F.C.items.filter(i => i.kind === "dlg" && i.lv === r.lv);
     const pref = dl.filter(d => d.rubs.includes(r.rub));
     const dls = F.pickFrom(pref, 2)
@@ -1993,14 +2059,15 @@
     F.runSession({
       mode: "lesson",
       title: u.title,
+      help,
       queue: [
-        ...r.qs.map(x => ({ it: x, type: "rd" })),
+        ...r.qs.map(x => ({ it: x, type: "rd", showText: help })),
         ...F.shuffle([...(r.listen ? dls.slice(0, 2) : dls).map(d => F.qFor(d)), ...vs]),
-        ...F.dueList()
+        ...(help ? [] : F.dueList())
           .filter(i => i.kind === "v")
           .slice(0, 4)
           .map(i => F.qFor(i, { rev: true })),
-        ...(r.listen ? speakPool(2).map(v => ({ it: v, type: "speak" })) : [])
+        ...speakPair()
       ],
       onFinish: s => unitDone(u.key, s, true)
     });
@@ -2148,7 +2215,9 @@
     let q = [];
     const per = Math.max(units.length <= 6 ? 3 : 2, Math.ceil(12 / units.length)); // auch kurze Stufen: mindestens rund 12 Fragen
     for (const u of units) q.push(...unitQs(u, u.kind === "r" ? 2 : per, used));
-    q = F.shuffle(q).slice(0, 18);
+    // Zurückgestellte Einheiten (E-064) fragt der Boss immer ab
+    const pk = q.filter(x => F.unitParked(unitOfItem(x.it, units)));
+    q = F.shuffle([...pk, ...F.shuffle(q.filter(x => !pk.includes(x)))].slice(0, 18));
     bossRun({
       title: "Boss " + st.id,
       name: F.bossName(st),
@@ -2173,6 +2242,7 @@
           if (first) {
             F.addGems(25);
             s.notes.unshift(`Stufe ${st.id} gemeistert! +25 Kristalle`);
+            if (st.can) s.notes.unshift(`Neu in deinem Können: ${st.can}`);
           }
           const list = F.stagesOf(st.lv);
           const nx = list[list.indexOf(st) + 1];
@@ -2259,7 +2329,7 @@
     // Zum Schluss ein Dialog: Wiederholung in einem Gespräch statt nur Einzelwörter
     const queue = F.shuffle(items).map(i => F.qFor(i, { rev: true }));
     const dlg = items.length < 8 || items.some(i => i.kind === "dlg") ? [] : F.pickFrom(F.C.items.filter(i => i.kind === "dlg" && F.LV.indexOf(i.lv) <= F.S.maxLevel), 1);
-    F.runSession({ mode: "review", title: "Wiederholung", queue: queue.concat(dlg.map(d => F.qFor(d))) });
+    F.runSession({ mode: "review", title: "Wiederholung", queue: queue.concat(dlg.map(d => F.qFor(d)), items.length < 8 ? [] : speakPair()) });
   };
   F.startErrors = function () {
     const ids = Object.keys(F.S.err).filter(F.find);
@@ -2324,12 +2394,22 @@
     const known = pool.filter(v => F.S.srs[v.id]);
     return F.sample(known.length >= n ? known : pool, n);
   }
+  /* Sätze zum Selbstsagen (F-091): Deutsch → Englisch, nur Aufgaben, die schon dran waren, kurz genug zum Merken */
+  function sayPool(n) {
+    const pool = F.C.items.filter(i => (i.kind === "t" || (i.kind === "s" && i.de)) && F.S.srs[i.id] && itemSolution(i).split(" ").length <= 10);
+    return F.sample(pool, n).map(i => ({ it: i, type: "speak", say: true }));
+  }
+  /* Zwei Sprechaufgaben am Ende jeder Runde: einmal selbst formulieren, einmal nachsprechen */
+  function speakPair() {
+    const own = sayPool(1);
+    return [...own, ...(F.canSpeak() ? speakPool(2 - own.length).map(v => ({ it: v, type: "speak" })) : [])];
+  }
   F.startSpeaking = function () {
     F.runSession({
       mode: "practice",
       title: "Sprechen",
       noRetry: true,
-      queue: speakPool(6).map(v => ({ it: v, type: "speak" }))
+      queue: (n => [...speakPool(8 - n.length).map(v => ({ it: v, type: "speak" })), ...n])(sayPool(5))
     });
   };
   /* Wortschatz-Check: ungesehene Wörter unterhalb des eigenen Niveaus (z. B. nach der Einstufung) schnell prüfen.
@@ -2390,6 +2470,22 @@
       }
     });
   };
+  /* Übung für einen Bereich des Lernstands: bekannte Aufgaben des Niveaus, Fehler zuerst */
+  function areaRun(title, kinds, make) {
+    const lv = F.LV[F.S.maxLevel],
+      S = F.S;
+    const known = F.C.items.filter(i => kinds.includes(i.kind) && F.LV.indexOf(i.lv) <= S.maxLevel && S.srs[i.id] && (i.kind !== "s" || i.de));
+    const sc = i => (S.err[i.id] ? 3 : 0) + (S.srs[i.id].d <= F.today() ? 2 : 0) + (i.lv === lv ? 2 : 0) + Math.random() * 2;
+    const list = known
+      .map(i => [i, sc(i)])
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(x => x[0]);
+    if (list.length < 3) return F.toast("Dafür brauchst du erst eine Grammatik-Lektion auf der Karte.");
+    F.runSession({ mode: "practice", title, queue: list.map(make) });
+  }
+  F.startGrammar = () => areaRun("Grammatik", ["m", "g", "e"], i => F.qFor(i));
+  F.startWriting = () => areaRun("Sätze schreiben", ["t", "s", "e"], i => ({ it: i, type: i.kind === "t" ? "t" : i.kind + "w" }));
   F.startPracticeTopic = function (tid) {
     const items = F.itemsOfTopic(tid);
     F.runSession({ mode: "practice", title: F.C.tb[tid].title, queue: F.pickFrom(items, 10).map(i => F.qFor(i)) });

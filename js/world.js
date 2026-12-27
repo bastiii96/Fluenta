@@ -109,7 +109,7 @@
         const wn = u.kind === "v" ? F.wordsOfUnit(u) : null;
         const seen = wn ? wn.filter(w => S.srs[w.id]).length : 0;
         const next = u.key === nextKey;
-        return `<button class="mnode ${cls} ${next ? "next" : ""} ${u.optional ? "extra" : ""} ${x < W / 2 ? "lr" : "ll"}" data-u="${esc(u.key)}" style="${pct(x, y, H)};--room:${(((x < W / 2 ? W - x : x) / W) * 100).toFixed(1)}cqw"><span class="mdot">${F.mapNode(F.unitFlag(u), cls, us.st)}</span>${next ? `<span class="pin">${F.hero("happy", 88)}</span>` : ""}<span class="mlab"><small>${u.optional ? "Extra · " : ""}${esc(u.kn)}${cls !== "locked" && fail.includes(u.key) ? " · nochmal" : ""}</small><b>${esc(u.title)}</b>${!us.st && wn && seen ? `<em>${seen}/${wn.length} Wörter</em>` : ""}${us.st ? `<span class="sr">${us.st} von 3 Sternen</span>` : ""}</span></button>`;
+        return `<button class="mnode ${cls} ${next ? "next" : ""} ${u.optional ? "extra" : ""} ${x < W / 2 ? "lr" : "ll"}" data-u="${esc(u.key)}" style="${pct(x, y, H)};--room:${(((x < W / 2 ? W - x : x) / W) * 100).toFixed(1)}cqw"><span class="mdot">${F.mapNode(F.unitFlag(u), cls, us.st)}</span>${next ? `<span class="pin">${F.hero("happy", 88)}</span>` : ""}<span class="mlab"><small>${u.optional ? "Extra · " : ""}${esc(u.kn)}${cls !== "locked" && fail.includes(u.key) ? " · nochmal" : F.unitParked(u.key) ? " · kommt wieder" : ""}</small><b>${esc(u.title)}</b>${!us.st && wn && seen ? `<em>${seen}/${wn.length} Wörter</em>` : ""}${us.st ? `<span class="sr">${us.st} von 3 Sternen</span>` : ""}</span></button>`;
       })
       .join("");
     const pr = F.stageProgress(st);

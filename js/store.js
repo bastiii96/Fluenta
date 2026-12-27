@@ -68,6 +68,7 @@
     bossFail: {},
     bossRe: {}, // Revanche: { h: Treffer, n: Fragen insgesamt, q: [[Aufgaben-ID, Art]], d } je Boss (U2, E-060)
     reports: [], // gemeldete Aufgaben (F-087), bleiben auf dem Gerät, bis sie geteilt werden
+    area: {}, // Lernstand je Niveau und Bereich: { A1: { w: [richtig, gesamt], … } } (F-090)
     story: { seen: {} }, // gesehene Szenen und Logbuchseiten (js/world.js)
     open: {},
     sync: { last: 0 }, // Anmeldestand und Server-Revision liegen je Liga in fluenta.dev.<id> (F.devRec), nicht im Spielstand
@@ -223,7 +224,7 @@
       }
     }
     N.xp.total = Math.max(N.xp.total + plus, O.xp.total);
-    for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open"]) N[k] = uni(N[k], O[k]);
+    for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open", "area"]) N[k] = uni(N[k], O[k]);
     for (const k of ["boss", "endboss"]) for (const id in O[k]) if (!N[k][id] || (N[k][id] === "frei" && O[k][id] !== "frei")) N[k][id] = O[k][id];
     const up = O.maxLevel > N.maxLevel && O.level === O.maxLevel;
     for (const k of ["maxLevel", "gems", "boost", "plevel", "errFixed"]) N[k] = Math.max(N[k] || 0, O[k] || 0);
@@ -682,6 +683,45 @@
     return got;
   };
 
+  /* ---------- Lernstand je Bereich (F-090) ----------
+     Gezählt wird der erste Versuch, neue Wörter nicht. Ab 60 Antworten zählen ältere nur noch halb, damit der Wert den
+     heutigen Stand zeigt. Sprechen: nur die Zahl der Sätze, weil die App Aussprache nicht prüfen kann. */
+  F.AREAS = [
+    ["w", "Wortschatz"],
+    ["g", "Grammatik"],
+    ["h", "Hören"],
+    ["l", "Lesen"],
+    ["s", "Schreiben"],
+    ["p", "Sprechen"]
+  ];
+  F.areaOf = function (q) {
+    if (q.type === "speak") return "p";
+    if (q.type === "vlisten" || q.type === "dict") return "h";
+    if (q.type === "rd") return (F.C.rb[q.it.read] || {}).listen && !q.showText ? "h" : "l";
+    if (q.type === "dlg") return "l";
+    if (["t", "sw", "ew"].includes(q.type)) return "s";
+    if (q.type === "pairs") return null;
+    return q.it.kind === "v" ? "w" : "g";
+  };
+  F.countArea = function (q, ok) {
+    const k = F.areaOf(q);
+    if (!k) return null;
+    const lv = q.it.lv || F.LV[F.S.maxLevel];
+    const a = (F.S.area[lv] = F.S.area[lv] || {});
+    const r = a[k] || [0, 0];
+    if (k !== "p" && r[1] >= 60) a[k] = [r[0] / 2, r[1] / 2];
+    else a[k] = r.slice();
+    a[k][0] += ok ? 1 : 0;
+    a[k][1]++;
+    return a[k];
+  };
+  F.areaState = lv =>
+    F.AREAS.map(([k, n]) => {
+      const r = (F.S.area[lv] || {})[k] || [0, 0];
+      const p = r[1] >= 10 ? Math.round((r[0] / r[1]) * 100) : null;
+      return { k, n, p, c: Math.round(r[1]), word: p === null ? "" : p >= 80 ? "sitzt" : p >= 60 ? "fast sicher" : "hier üben" };
+    });
+
   /* ---------- Lernpfad: Freischaltung und nächster Schritt ----------
      Niveau L freigeschaltet, wenn L <= maxLevel. Darunter liegende Niveaus sind komplett offen.
      Im aktuellen Niveau öffnet der Boss einer Stufe die nächste Stufe, der Endboss das nächste Niveau. */
@@ -701,14 +741,23 @@
     if (!st || !F.stageUnlocked(st)) return false;
     if (u.optional || F.stageWon(st) || lvIdx(st.lv) < F.S.maxLevel || F.uState(u.key).open) return true;
     const i = st.units.indexOf(u);
-    return i <= 0 || F.uState(st.units[i - 1].key).st >= 1;
+    return i <= 0 || F.unitPassed(st.units[i - 1]);
+  };
+  /* Festsitzen (E-064): Nach zwei Runden unter 70 % kommt eine Hilfsrunde, danach wird die Einheit zurückgestellt.
+     Der Weg geht weiter, die Einheit kommt nach 1, 3, 7, dann alle 14 Tage wieder, bis der Stern da ist. */
+  F.unitHelp = key => F.uState(key).st < 1 && (F.uState(key).miss || 0) >= 2;
+  F.unitParked = key => F.uState(key).st < 1 && !!F.uState(key).park;
+  F.unitPassed = u => F.uState(u.key).st >= 1 || F.unitParked(u.key);
+  F.unitMissed = function (u) {
+    u.miss = (u.miss || 0) + 1;
+    if (u.miss >= 3) u.park = F.addDays(F.today(), [1, 3, 7, 14][Math.min(u.miss - 3, 3)]);
   };
   F.stageProgress = st => {
     const n = st.units.length;
     const d = st.units.filter(u => F.uState(u.key).st >= 1).length;
     return { n, d, p: n ? d / n : 1 };
   };
-  F.bossReady = st => F.stageUnlocked(st) && st.units.every(u => F.uState(u.key).st >= 1);
+  F.bossReady = st => F.stageUnlocked(st) && st.units.every(F.unitPassed);
   F.endbossReady = lv => lvIdx(lv) === F.S.maxLevel && F.stagesOf(lv).every(F.stageWon);
   F.levelDone = lv => lvIdx(lv) < F.S.maxLevel || !!F.S.endboss[lv];
   F.levelProgress2 = function (lv) {
@@ -727,10 +776,16 @@
   F.bossWeak = key => (F.S.bossFail[key] || []).map(k => F.C.units[k]).filter(Boolean).slice(0, 3);
   F.nextStep = function () {
     const lv = F.LV[F.S.maxLevel];
+    // Zurückgestellte Einheit ist wieder dran, auch aus früheren Inseln und Niveaus
+    for (const key in F.S.units) {
+      const u = F.C.units[key],
+        st = u && F.stageById(u.stage);
+      if (st && F.unitParked(key) && F.S.units[key].park <= F.today() && F.stageUnlocked(st)) return { kind: "unit", unit: u, stage: st, again: true };
+    }
     for (const st of F.stagesOf(lv)) {
       if (!F.stageUnlocked(st)) break;
       if (F.stageWon(st)) continue;
-      const u = st.units.find(x => F.unitOpen(x) && F.uState(x.key).st < 1);
+      const u = st.units.find(x => F.unitOpen(x) && !F.unitPassed(x));
       if (u) return { kind: "unit", unit: u, stage: st };
       const weak = F.bossWeak(st.id);
       if (weak.length && F.bossReady(st)) return { kind: "unit", unit: weak[0], stage: st, rematch: { kind: "boss", stage: st }, left: weak.length };

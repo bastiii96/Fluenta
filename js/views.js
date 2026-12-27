@@ -546,7 +546,7 @@
         us = F.uState(u.key);
       const w = u.kind === "v" ? F.wordsOfUnit(u) : null;
       const n = w ? w.filter(x => S.srs[x.id]).length : 0;
-      lbl = ns.rematch ? `Vor der Revanche: noch ${ns.left}` : `${ns.deepen ? "Vertiefen · " : ""}Stufe ${ns.stage.id} · ${u.kn}`;
+      lbl = ns.again ? `Wieder dran · Stufe ${ns.stage.id}` : F.unitHelp(u.key) ? `Mit Hilfe · Stufe ${ns.stage.id}` : ns.rematch ? `Vor der Revanche: noch ${ns.left}` : `${ns.deepen ? "Vertiefen · " : ""}Stufe ${ns.stage.id} · ${u.kn}`;
       title = u.title;
       sub = w ? (n && n < w.length ? `${n} von ${w.length} Wörtern` : `${w.length} Wörter`) : u.kind === "g" ? "ca. 5 Minuten" : u.sub;
       btn = `${ns.rematch ? "Üben" : us.st || n ? "Weiter" : "Starten"} ${IC.arrow}`;
@@ -753,7 +753,7 @@
       body = `<p class="small mute">${r.listen ? `Erst ein Hörtext mit ${r.qs.length} Fragen, du kannst ihn so oft abspielen, wie du willst. Danach` : `Erst ein kurzer Text mit ${r.qs.length} Fragen, dann`} Dialoge auf Niveau ${u.lv}: Welche Antwort passt am besten?</p>`;
     }
     F.sheet(
-      `<div class="spread"><span class="lbl">Stufe ${esc(st.id)} · ${u.kn}${u.optional ? " · Extra" : ""}</span>${closeBtn}</div><h2>${esc(u.title)}</h2><div class="row">${F.stars(us.st)}<span class="small mute">${us.st >= 3 ? "gemeistert" : us.st ? "weiter üben für mehr Sterne" : "Ab 70 % beim ersten Versuch gibt es einen Stern"}</span></div>
+      `<div class="spread"><span class="lbl">Stufe ${esc(st.id)} · ${u.kn}${u.optional ? " · Extra" : ""}</span>${closeBtn}</div><h2>${esc(u.title)}</h2><div class="row">${F.stars(us.st)}<span class="small mute">${us.st >= 3 ? "gemeistert" : us.st ? "weiter üben für mehr Sterne" : F.unitParked(u.key) ? "zurückgestellt, kommt bald wieder" : F.unitHelp(u.key) ? "jetzt als Hilfsrunde" : "Ab 70 % beim ersten Versuch gibt es einen Stern"}</span></div>
       ${body}<button class="btn primary wide" id="shStart">${us.st ? "Nochmal üben" : "Starten"}</button>${u.kind === "g" ? '<button class="btn ghost wide" id="shPrac">Nur Aufgaben zu diesem Thema</button>' : ""}`,
       el => {
         el.querySelector("#shStart").onclick = () => {
@@ -1282,6 +1282,37 @@
       after && after();
     };
   }
+  /* Lernstand: sechs Bereiche auf dem aktuellen Niveau, jeder führt in passende Übungen (F-090) */
+  function areaCard() {
+    const lv = F.LV[F.S.maxLevel];
+    return `<section class="card" id="areas"><h3>Dein ${esc(F.L.name)} auf ${lv}</h3><div class="arealist">${F.areaState(lv)
+      .map(a => {
+        const talk = a.k === "p";
+        const txt = talk ? `${a.c} ${a.c === 1 ? "Satz" : "Sätze"} gesprochen` : a.p === null ? `noch ${10 - a.c} ${a.c === 9 ? "Aufgabe" : "Aufgaben"}` : `${a.p} % · ${a.word}`;
+        return `<button class="arow" data-area="${a.k}"><b>${a.n}</b><span class="small mute">${txt}</span>${talk ? "" : `<span class="bar ${a.p >= 80 ? "good" : ""}"><i style="width:${a.p || 0}%"></i></span>`}</button>`;
+      })
+      .join("")}</div><p class="small mute">Richtig beim ersten Versuch, angezeigt ab 10 Aufgaben, neuere Antworten zählen mehr. Ab 80 % sitzt ein Bereich. Tippen startet passende Übungen. Schreiben heißt hier ganze Sätze, Aussprache und freie Gespräche kann die App nicht bewerten.</p></section>`;
+  }
+  F.startArea = k =>
+    ({
+      w: F.startReview,
+      g: () => F.startGrammar(),
+      h: () => F.startReading(true),
+      l: () => F.startReading(),
+      s: () => F.startWriting(),
+      p: F.startSpeaking
+    })[k]();
+  /* „Das kannst du“: Ziele der Inseln, abgehakt nach dem Boss */
+  function canCard() {
+    const lv = F.LV[F.S.maxLevel],
+      list = F.stagesOf(lv).filter(st => st.can),
+      cur = list.find(st => !F.stageWon(st)),
+      n = list.filter(F.stageWon).length;
+    if (!list.length) return "";
+    return `<section class="card" id="cando"><div class="spread"><h3>Das kannst du auf ${lv}</h3><span class="lbl">${n} von ${list.length}</span></div><ul class="cando">${list
+      .map(st => `<li class="${F.stageWon(st) ? "got" : st === cur ? "now" : ""}"><span>${F.stageWon(st) ? IC.check || "✓" : st.id.split(".")[1]}</span><p>${esc(st.can)}${st === cur ? " <em>gerade dran</em>" : ""}</p></li>`)
+      .join("")}</ul><p class="small mute">Abgehakt wird, wenn du den Boss der Insel mit 80 % besiegst.</p></section>`;
+  }
   function viewProfile(v) {
     const S = F.S;
     const wk = F.weekOf(new Date());
@@ -1324,6 +1355,7 @@
       <section class="card"><h3>Fortschritt</h3><div class="stat3"><div class="stat"><b>${vl}</b><span>Wörter sicher</span></div><div class="stat"><b>${vm}</b><span>gemeistert</span></div><div class="stat"><b>${acc}%</b><span>Trefferquote</span></div>
         <div class="stat"><b>${S.xp.total}</b><span>XP gesamt</span></div><div class="stat"><b>${mins}</b><span>Minuten</span></div><div class="stat"><b>${S.errFixed}</b><span>Fehler behoben</span></div></div>
         ${weak.length ? `<div><span class="lbl">Schwachstellen</span><div class="list">${weak.map(w => `<button class="li" data-t="${w.t.id}"><b>${esc(w.t.title)}</b><span class="num small bad">${Math.round(w.q * 100)} % falsch</span><span class="sub">Tippen für gezieltes Training</span></button>`).join("")}</div></div>` : ""}</section>
+      ${areaCard()}${canCard()}
       <section class="card"><h3>Ziele & Rubriken</h3>${caliper(S.level, S.goal.level)}
         <span class="lbl">Ziel-Niveau</span><div class="seg" id="prLv">${F.LV.map((l, i) => `<button class="chip ${S.goal.level === i ? "on" : ""}" data-i="${i}">${l}</button>`).join("")}</div>
         <span class="lbl">Minuten pro Tag</span><div class="seg" id="prMin">${[5, 10, 15, 20].map(m => `<button class="chip ${S.goal.minutes === m ? "on" : ""}" data-m="${m}">${m}</button>`).join("")}</div>
@@ -1363,6 +1395,7 @@
         ${F.C.problems.length ? `<details><summary class="small">Inhaltshinweise (${F.C.problems.length})</summary><div class="small mute">${F.C.problems.map(esc).join("<br>")}</div></details>` : ""}
         <p class="small mute">Inhalte: ${F.C.topics.length} Grammatikthemen, ${F.C.items.length} Aufgaben, ${F.C.v.length} Wörter.</p></section>`;
     v.querySelectorAll("[data-t]").forEach(b => (b.onclick = () => F.startPracticeTopic(b.dataset.t)));
+    v.querySelectorAll("[data-area]").forEach(b => (b.onclick = () => F.startArea(b.dataset.area)));
     $("#prLv").onclick = e => {
       const b = e.target.closest("[data-i]");
       if (b) {
