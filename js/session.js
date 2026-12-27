@@ -1866,6 +1866,7 @@
     }
     F.addGems(gems);
     s.gems = gems;
+    const day = s.mode === "placement" ? null : F.checkDay();
     const quests = F.checkQuests();
     const badges = F.checkBadges();
     F.save();
@@ -1890,6 +1891,7 @@
       ${s.mode === "duel" ? `<div class="bigxp">${s.duelScore} <small>Punkte</small></div>` : `<div class="bigxp">+${gain} <small>XP</small></div>`}
       ${s.levelUp ? `<div class="levelup"><span>Level up!</span><b>Level ${s.levelUp}</b></div>` : ""}
       ${s.gems ? `<div class="gemgain">${IC.gem} +${s.gems} Kristalle</div>` : ""}
+      ${day ? F.dayWin(day) : ""}
       <div class="res3">${noAcc ? "" : `<div><b>${acc}%</b><span>${s.topic ? "Grammatik, 1. Versuch" : neu ? "ohne neue Wörter" : "beim 1. Versuch"}</span></div>`}${neu && unitRun ? `<div><b>${neu}</b><span>${neu === 1 ? "neues Wort" : "neue Wörter"}</span></div>` : ""}<div><b>${s.maxCombo}</b><span>beste Serie</span></div><div><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</b><span>Zeit</span></div></div>
       ${unitRun ? isleBar(s) : ""}
       ${s.notes.map(n => `<div class="note">${esc(n)}</div>`).join("")}
@@ -1926,6 +1928,7 @@
         closeUI();
         F.runSession({ mode: "review", title: "Fehler aus dem Kampf", queue: its.map(i => F.qFor(i, { rev: true })) });
       };
+    F.wireWear($("#lsBody"));
     if (L) L.scrollTop = 0;
     // Drei Stufen: normale Runde ruhig, fehlerfrei mehr, Boss und Level groß (E-058)
     const boss = s.mode === "boss",
@@ -1934,7 +1937,7 @@
     F.sfx(won ? "boss" : boss ? "lose" : s.levelUp ? "level" : flawless ? "perfect" : "end");
     if (won || s.levelUp) F.buzz(won ? "boss" : "level");
     F.revealResult($("#lsBody"), s.mode === "duel" ? 0 : gain, won || s.levelUp);
-    if (won || s.levelUp || flawless) setTimeout(() => !L.hidden && F.confetti(won || s.levelUp ? 110 : 36), won ? 500 : 250);
+    if (won || s.levelUp || flawless || (day && (day.box || day.gear.length))) setTimeout(() => !L.hidden && F.confetti(won || s.levelUp || (day && day.gear.length) ? 110 : 36), won ? 500 : 250);
   }
   /* Weg bis zum nächsten Boss, damit auch zwischen den Bossen sichtbar ist, dass es vorangeht */
   function isleBar(s) {

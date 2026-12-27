@@ -4,6 +4,17 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.18.0] – 27.12.2026
+### Neu
+- **Belohnungen für Lerntage** (F-094): Die erste Runde des Tages zeigt Serie und Woche und bringt Kristalle. Proviantkiste bei 5 Lerntagen in der Woche. Meilensteine bei 3, 7, 14, 30, 60 und 100 Tagen in Folge mit drei neuen Hüten und Rahmen ums Gesicht, die auch in der Liga zu sehen sind.
+- **Rückweg nach einer Pause:** Nach drei Lerntagen am Stück zählt die alte Serie wieder mit.
+- **Kalender „Dein Kurs“:** Lerntage je Monat, Tagesziel, Minuten, geschützte Tage, Lerntage gesamt, sichere Wörter je Woche.
+- **294 Wörter für A2 und B1** (`vocab-a2b1-3.js`), vor allem häufige Alltagswörter, die gefehlt haben (everything, ago, to seem, unfortunately …). Bis B1 jetzt 2.220 Wörter.
+### Geändert
+- Shop: Rahmen statt Doppel-XP (E-067). Meldungen zum Serienschutz stehen im Block zum Lerntag statt in einem eigenen Fenster.
+### Tests
+- Rauchtest „Belohnungen“. Fingerabdruck neu gesetzt: neue Wörter im Lernpfad, Kristalle für Lerntage, neue Felder `rew`, `own`, `track`.
+
 ## [2.17.0] – 27.12.2026
 ### Neu
 - **Übersicht als erste Seite** (F-093): heutige Aufgabe als großer Knopf, Woche mit Serie und Tagesziel, Weg zum nächsten Boss mit dem Ziel der Insel, Tagesaufgaben, Lernstand, Logbuch und Liga. Wer neu ist, sieht nur Startknopf, erstes Ziel und Geschichte.

@@ -46,7 +46,10 @@
     maxLevel: 0,
     viewLevel: null,
     xp: { total: 0, days: {} },
-    streak: { count: 0, last: "", best: 0, freezes: 0 },
+    streak: { count: 0, last: "", best: 0, freezes: 0 }, // dazu ice: Schutztage, lost: gerissene Serie zum Zurückholen (F-094)
+    rew: { day: "", w: {}, got: {} }, // belohnter Tag, Proviantkisten je Woche, erreichte Meilensteine (F-094)
+    own: {}, // gekaufte Rahmen
+    track: {}, // sichere Wörter je Woche (Montag → Zahl)
     srs: {},
     err: {},
     errFixed: 0,
@@ -161,7 +164,7 @@
     if (!obj(st)) return "kein Spielstand";
     if (st.id != null && (typeof st.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(st.id))) return "ungültige Profil-ID";
     if (st.name != null && typeof st.name !== "string") return "ungültiger Name";
-    for (const k of ["srs", "err", "units", "xp", "streak", "settings", "day", "boss", "endboss", "goal", "league"])
+    for (const k of ["srs", "err", "units", "xp", "streak", "settings", "day", "boss", "endboss", "goal", "league", "rew", "own", "track"])
       if (st[k] != null && !obj(st[k])) return `Feld „${k}“ hat den falschen Typ`;
     if (st.xp && st.xp.total != null && !Number.isFinite(st.xp.total)) return "XP ungültig";
     for (const k of ["level", "maxLevel"])
@@ -173,7 +176,7 @@
      anderen Geräts (auch über einen Tag, den dessen Serienschutz abdeckt), wird sie angehängt. Nie kürzer als bisher. */
   function joinStreak(a, b, days) {
     const [L, E] = a.last > b.last || (a.last === b.last && a.count >= b.count) ? [a, b] : [b, a];
-    const r = Object.assign({}, L, { freezes: Math.max(a.freezes || 0, b.freezes || 0) });
+    const r = Object.assign({}, L, { freezes: Math.max(a.freezes || 0, b.freezes || 0), ice: Object.assign({}, a.ice, b.ice) });
     if (!L.last || !E.last) return r;
     let c = 0,
       d = L.last;
@@ -226,7 +229,7 @@
       }
     }
     N.xp.total = Math.max(N.xp.total + plus, O.xp.total);
-    for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open", "area", "texts"]) N[k] = uni(N[k], O[k]);
+    for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open", "area", "texts", "own", "track"]) N[k] = uni(N[k], O[k]);
     for (const k of ["boss", "endboss"]) for (const id in O[k]) if (!N[k][id] || (N[k][id] === "frei" && O[k][id] !== "frei")) N[k][id] = O[k][id];
     const up = O.maxLevel > N.maxLevel && O.level === O.maxLevel;
     for (const k of ["maxLevel", "gems", "boost", "plevel", "errFixed"]) N[k] = Math.max(N[k] || 0, O[k] || 0);
@@ -250,6 +253,9 @@
     const best = Math.max(N.streak.best || 0, O.streak.best || 0);
     N.streak = joinStreak(N.streak, O.streak, N.xp.days);
     N.streak.best = Math.max(best, N.streak.count);
+    const rd = [N.rew.day || "", O.rew.day || ""].sort()[1]; // am selben Tag nicht zweimal belohnen
+    N.rew = uni(N.rew, O.rew);
+    N.rew.day = rd;
     const rep = new Set(N.reports.map(r => JSON.stringify(r)));
     N.reports.push(...O.reports.filter(r => !rep.has(JSON.stringify(r))));
     N.onb = N.onb || O.onb;
@@ -511,6 +517,20 @@
     if (g - 1 <= st.freezes) return st.count;
     return 0;
   };
+  /* Rückweg nach einer Pause (F-094): drei Lerntage am Stück, dann zählt die alte Serie wieder mit. Höchstens 14 Tage Pause
+     und 14 Tage Zeit dafür, sonst beginnt die Serie neu. Kostet nichts und lässt sich nicht kaufen. */
+  const BACK = 3,
+    BACK_MAX = 14;
+  const lostOpen = st => !!st.lost && F.dayDiff(st.lost.d, F.today()) <= BACK_MAX;
+  F.streakBack = function () {
+    const st = F.S.streak,
+      now = F.streakNow(),
+      open = lostOpen(st) ? st.lost.n : 0;
+    if (now) return open ? { n: open, left: Math.max(1, BACK - now) } : null;
+    const n = Math.max(open, st.last && st.count >= BACK && F.dayDiff(st.last, F.today()) - 1 <= BACK_MAX ? st.count : 0);
+    return n ? { n, left: BACK } : null;
+  };
+  let news = []; // Meldungen zur Serie, erscheinen im Block zum Lerntag statt als eigenes Fenster
   function touchStreak() {
     const st = F.S.streak,
       t = F.today();
@@ -518,15 +538,27 @@
     const g = st.last ? F.dayDiff(st.last, t) : 99;
     if (g === 1) st.count++;
     else if (g > 1 && g - 1 <= st.freezes) {
+      st.ice = st.ice || {};
+      for (let i = 1; i < g; i++) st.ice[F.addDays(st.last, i)] = 1;
       st.freezes -= g - 1;
       st.count++;
-      F.toast(`Serienschutz eingesetzt (${g - 1} Tag${g > 2 ? "e" : ""})`);
-    } else st.count = 1;
+      news.push(`Serienschutz eingesetzt: ${g > 2 ? "Zwei verpasste Tage sind" : "Ein verpasster Tag ist"} abgefangen.`);
+    } else {
+      // Serie gerissen: merken, damit sie sich durch Lernen zurückholen lässt. Eine noch offene längere bleibt vorgemerkt.
+      if (st.count >= BACK && g - 1 <= BACK_MAX && !(lostOpen(st) && st.lost.n > st.count)) st.lost = { n: st.count, d: t };
+      st.count = 1;
+    }
     st.last = t;
+    if (st.lost && !lostOpen(st)) delete st.lost;
+    if (st.lost && st.count >= BACK) {
+      st.count += st.lost.n;
+      F.streakGot = st.lost.n;
+      delete st.lost;
+    }
     st.best = Math.max(st.best, st.count);
     if (st.count % 7 === 0 && st.freezes < 2) {
       st.freezes++;
-      F.toast("Serienschutz verdient: ein verpasster Tag wird abgefangen");
+      news.push("Serienschutz verdient: Der nächste verpasste Tag wird abgefangen.");
     }
   }
   F.addXP = function (n) {
@@ -541,6 +573,78 @@
       ks.sort();
       delete S.xp.days[ks[0]];
     }
+  };
+
+  /* ---------- Lerntage und ihre Belohnungen (F-094) ----------
+     Ein Lerntag zählt ab einer fertigen Runde, nie nach Minuten: Belohnt wird, dass man kommt, nicht langes Spielen. */
+  F.WEEK_BOX = 5; // Lerntage je Woche für die Proviantkiste, zwei verpasste Tage sind eingeplant
+  const BOX_GEMS = 40;
+  F.MILES = [
+    [3, 20],
+    [7, 40],
+    [14, 60],
+    [30, 100],
+    [60, 150],
+    [100, 250]
+  ];
+  const dayGems = n => (n >= 7 ? 10 : n >= 3 ? 8 : 5);
+  F.learnDay = function (d) {
+    const S = F.S;
+    if (S.xp.days[d] > 0) return true;
+    // XP je Tag reichen 400 Tage zurück, davor zählt die Lernzeit
+    const ks = Object.keys(S.xp.days);
+    return ks.length >= 400 && d < ks.sort()[0] && S.time[d] > 0;
+  };
+  F.learnDays = () => [...new Set([...Object.keys(F.S.xp.days), ...Object.keys(F.S.time)])].filter(F.learnDay);
+  F.weekDays = (d = new Date()) => F.weekOf(d).days.filter(F.learnDay).length;
+  F.boxes = () => Object.keys(F.S.rew.w || {}).length;
+  /* Freigeschaltet? need = besiegte Bosse, day = längste Serie, box = Proviantkisten, price = im Shop gekauft */
+  F.gearOpen = function (x, own) {
+    const S = F.S;
+    if (x.need) return Object.values(S.boss || {}).filter(v => v && v !== "frei").length >= x.need;
+    if (x.day) return S.streak.best >= x.day;
+    if (x.box) return F.boxes() >= x.box;
+    if (x.price) return !!S.own[own];
+    return true;
+  };
+  /* Was es für eine bestimmte Serie oder Kistenzahl anzuziehen gibt: { k: Feld in av, i, n } */
+  F.gearFor = function (key, n) {
+    for (const [k, list, art] of [["ht", F.HATS, ""], ["r", F.FRAMES, "Rahmen "]]) {
+      const i = list.findIndex(x => x[key] === n);
+      if (i >= 0) return { k, i, n: art + list[i].n };
+    }
+    return null;
+  };
+  /* Nach einer fertigen Runde: erste Runde des Tages belohnen. null = heute schon belohnt */
+  F.checkDay = function () {
+    const S = F.S,
+      t = F.today(),
+      back = F.streakGot || 0,
+      say = news;
+    F.streakGot = 0;
+    news = [];
+    S.track[F.weekOf(new Date()).mon] = F.learnedCount();
+    const tk = Object.keys(S.track).sort();
+    while (tk.length > 60) delete S.track[tk.shift()];
+    if (!F.learnDay(t) || S.rew.day >= t) return null;
+    S.rew.day = t;
+    const wk = F.weekOf(new Date()).id,
+      out = { n: S.streak.count, gems: dayGems(S.streak.count), back, say, box: 0, gear: [] };
+    if (F.weekDays() >= F.WEEK_BOX && !S.rew.w[wk]) {
+      S.rew.w[wk] = 1;
+      out.box = BOX_GEMS;
+      const g = F.gearFor("box", F.boxes());
+      if (g) out.gear.push(Object.assign(g, { why: `${F.boxes()} Proviantkisten` }));
+    }
+    let extra = 0;
+    for (const [n, gems] of F.MILES)
+      if (S.streak.best >= n && !S.rew.got[n]) {
+        S.rew.got[n] = t;
+        extra += gems;
+        out.gear.push(Object.assign(F.gearFor("day", n), { why: `${n} Tage in Folge`, gems }));
+      }
+    F.addGems(out.gems + out.box + extra);
+    return out;
   };
 
   /* ---------- Spielerlevel ---------- */
@@ -572,26 +676,23 @@
         S.streak.freezes++;
       }
     },
-    {
-      id: "boost",
-      n: "Doppel-XP (15 Min)",
-      d: "15 Minuten lang doppelte XP für alle Aufgaben.",
-      price: 40,
-      ok: S => !F.boostActive(),
-      buy: S => {
-        S.boost = Date.now() + 15 * 60000;
-      }
-    },
-    {
-      id: "boost60",
-      n: "Doppel-XP (60 Min)",
-      d: "Eine Stunde doppelte XP. Ideal fürs Wochenende.",
-      price: 120,
-      ok: S => !F.boostActive(),
-      buy: S => {
-        S.boost = Date.now() + 60 * 60000;
-      }
-    }
+    // Rahmen: nur Aussehen. Doppel-XP gibt es nicht mehr, es belohnte langes Spielen und verzerrte die Liga (E-067).
+    ...F.FRAMES.flatMap((x, i) =>
+      x.price
+        ? {
+            id: "r" + i,
+            frame: i,
+            n: "Rahmen " + x.n,
+            d: "Ziert dein Gesicht, auch in der Liga.",
+            price: x.price,
+            ok: S => !S.own["r" + i],
+            buy: S => {
+              S.own["r" + i] = 1;
+              S.av = Object.assign({}, S.av, { r: i });
+            }
+          }
+        : []
+    )
   ];
   F.buy = function (id) {
     const it = F.SHOP.find(x => x.id === id);
