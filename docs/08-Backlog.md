@@ -184,7 +184,7 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | ID | Titel | Typ | Quelle | Nutzen | Aufwand | Prio | Wann |
 |---|---|---|---|---|---|---|---|
 | B-097 | Liga-Punkte an Lernleistung koppeln (neu gefestigte Elemente, richtige Wiederholungen) statt reiner XP, Tagesdeckel. Heute zählt die Liga Wochen-XP (`04` §8). Vorher prüfen, ob es bei 2–5 Personen ein Problem gibt (K-01) | Feature | Marktanalyse §2/§5 („Gamification Misuse“), E-046 | niedrig | mittel | Could | nur bei Bedarf nach Pilot 1 |
-| B-098 | Serie/Tagesziel mit Nachsicht (Pausentag oder Wochenziel), keine Druck-Texte (K-02). Heute gibt es Serie, Serienschutz im Shop und Tagesziel | Feature | Marktanalyse §2 (Verlustangst, Khan Academy) | mittel | klein | Should | nach S9 |
+| B-098 | **Erledigt 2.18.0** (27.12.2026). Nachsicht bei der Serie: Wochenkiste mit zwei freien Tagen, Rückweg nach einer Pause (F-094). | – | – | – | – | – | – |
 | B-099 | Gruppenziel der Woche (gemeinsam X Lektionen), neben oder statt der Liga (K-03). Passt bei 2 Personen eher als eine Rangliste | Feature | Marktanalyse §2 (Wettbewerb + Zusammenarbeit) | mittel | klein–mittel | Should | nach Pilot 1 |
 | B-100 | Akzeptanzkriterium für P1: Story-Anteil ≤ 10 % der Sessionzeit, alles überspringbar (K-04) | Regel | E-044, Marktanalyse §5 | hoch | – | Must | mit P1 (B-076) |
 | B-101 | **Erledigt 2.5.0** (22.12.2026). **Gelernt erst nach mehreren Tagen abhaken (T-01):** Nach Fehler oder „Weiß ich nicht“ zählen richtige Antworten in derselben Session nicht als gelernt; erneute Abfrage frühestens am nächsten Tag; abgehakt erst nach mehreren getrennten Kalendertagen (Vorschlag ≥ 2). Beim ersten Mal sofort richtig → abhaken, bei Auswahlaufgaben (Zufallstreffer ca. 33 %) trotzdem eine späte Kontrollwiederholung (mit Nutzer klären). Braucht im Spielstand je Element Datum des letzten Fehlers und Zahl der Tage mit richtiger Antwort. Gestützt durch Kim & Webb 2022 (Abstand ≥ 1 Tag wirkt im Langzeittest besser). Zusammenhang SE8, K2 | Feature (Didaktik) | Testbefund T-01 (Nutzer, 29.11.2026), Marktanalyse §1 | hoch (Kern der Lernwirkung) | mittel | Must | nach S9, **vor Pilot 1** |
@@ -212,4 +212,5 @@ Review in eigenem Chat, Urteil „mergen nach kleiner Nachbesserung“. Pflichtp
 | B-123 | **Erledigt 2.12.0** (25.12.2026). Zusammenführen zweier Geräte: Serie, Niveau, Tagesaufgaben, Revanche, alte Lerntage. | – | – | – | – | – | – |
 | B-124 | **Erledigt 2.12.1** (25.12.2026). Bossname im Kampf auf schmalen Handys abgeschnitten. | – | – | – | – | – | – |
 | B-125 | **Erledigt 2.12.1** (25.12.2026). Name lief aus dem Fundstück-Schild. | – | – | – | – | – | – |
+| B-128 | Gemeinsames Wochenziel mit Freunden (Lerntage zusammenzählen), sobald die Google-Tabelle läuft | Feature | Vergleich mit anderen Lernapps, 27.12.2026 | mittel | mittel | Should | nach B-050 |
 

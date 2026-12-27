@@ -1866,6 +1866,7 @@
     }
     F.addGems(gems);
     s.gems = gems;
+    const day = s.mode === "placement" ? null : F.checkDay();
     const quests = F.checkQuests();
     const badges = F.checkBadges();
     F.save();
@@ -1911,11 +1912,24 @@
     const Fo = $("#lsFoot");
     Fo.className = "ls-foot";
     Fo.innerHTML = `<div>${s.retryWeak && wrongs.length ? `<button class="btn ghost wide" id="fWeak">${IC.rep} Fehler direkt üben (${Math.min(12, wrongs.length)})</button>` : ""}<button class="btn primary wide" id="fDone">Weiter</button></div>`;
-    $("#fDone").onclick = () => {
-      closeUI();
-      F.render();
-      if (s.after) F.afterWin(s.after, () => F.render()); // Schlussszene und Fundstück (js/world.js)
+    /* Lerntag als eigener Schritt: Auf dem Ergebnis läge er unter dem sichtbaren Bereich (F-094) */
+    const dayStep = go => {
+      if (!day) return go();
+      $("#lsBody").innerHTML = `<div class="result daystep">${day.gear.length ? "" : F.hero("happy", innerHeight < 700 ? 110 : 150)}${F.dayWin(day)}</div>`;
+      F.wireWear($("#lsBody"));
+      Fo.innerHTML = `<div><button class="btn primary wide" id="fDay">Weiter</button></div>`;
+      $("#fDay").onclick = go;
+      $("#fDay").focus({ preventScroll: true });
+      L.scrollTop = 0;
+      F.sfx(day.gear.length ? "level" : "end");
+      if (day.box || day.gear.length) F.confetti(day.gear.length ? 110 : 36);
     };
+    $("#fDone").onclick = () =>
+      dayStep(() => {
+        closeUI();
+        F.render();
+        if (s.after) F.afterWin(s.after, () => F.render()); // Schlussszene und Fundstück (js/world.js)
+      });
     const fw = $("#fWeak");
     if (fw)
       fw.onclick = () => {
@@ -1923,8 +1937,10 @@
           .map(w => w.q.it)
           .filter((x, i, a) => a.indexOf(x) === i)
           .slice(0, 12);
-        closeUI();
-        F.runSession({ mode: "review", title: "Fehler aus dem Kampf", queue: its.map(i => F.qFor(i, { rev: true })) });
+        dayStep(() => {
+          closeUI();
+          F.runSession({ mode: "review", title: "Fehler aus dem Kampf", queue: its.map(i => F.qFor(i, { rev: true })) });
+        });
       };
     if (L) L.scrollTop = 0;
     // Drei Stufen: normale Runde ruhig, fehlerfrei mehr, Boss und Level groß (E-058)
@@ -1934,7 +1950,7 @@
     F.sfx(won ? "boss" : boss ? "lose" : s.levelUp ? "level" : flawless ? "perfect" : "end");
     if (won || s.levelUp) F.buzz(won ? "boss" : "level");
     F.revealResult($("#lsBody"), s.mode === "duel" ? 0 : gain, won || s.levelUp);
-    if (won || s.levelUp || flawless) setTimeout(() => !L.hidden && F.confetti(won || s.levelUp ? 110 : 36), won ? 500 : 250);
+    if (won || s.levelUp || flawless) setTimeout(() => !L.hidden && $("#fDone") && F.confetti(won || s.levelUp ? 110 : 36), won ? 500 : 250);
   }
   /* Weg bis zum nächsten Boss, damit auch zwischen den Bossen sichtbar ist, dass es vorangeht */
   function isleBar(s) {

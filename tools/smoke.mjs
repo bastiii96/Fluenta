@@ -43,7 +43,7 @@ const SEED = `(()=>{localStorage.clear();const id="t1";const S={id,name:"Test",o
    jede richtig gelegte Reihenfolge muss als richtig gewertet werden (sonst Fehler „Satz bauen“). */
 const STEP = `(()=>{const b=s=>document.querySelector(s);const ok=x=>x&&!x.disabled;
   if(b("#lesson").hidden)return "closed";
-  for(const id of ["#fNext","#fGo","#fDone"]) if(ok(b(id))){b(id).click();return id;}
+  for(const id of ["#fNext","#fGo","#fDone","#fDay"]) if(ok(b(id))){b(id).click();return id;}
   const ses=F.session&&F.session(),q=ses&&ses.queue&&ses.queue[ses.i];
   if(q&&q.type==="s"&&q.ws&&b("#bank")&&!ses.answered){
     const st=window.__sStat=window.__sStat||{good:0,goodOk:0,bad:0,badOk:0};
@@ -570,6 +570,51 @@ const PATHS = {
     await c.ev(`F.setTab("lernen");0`);
     return r.length ? r.join("; ") : "ok";
   },
+  // F-094: ein Lerntag wird genau einmal belohnt, Kiste bei 5 von 7, Meilensteine einmal, Serie nach Pause zurückholbar, nichts zu breit
+  "Belohnungen": async c => {
+    const r = [];
+    r.push(...(await c.ev(`(()=>{const out=[],S=F.S,snap=JSON.stringify(S),t=F.today(),ago=n=>F.addDays(t,-n),wk=F.weekOf(new Date()),no=(x,m)=>{if(!x)out.push(m)};
+      const reset=(st,days)=>{S.streak=Object.assign({count:0,last:"",best:0,freezes:0},st);S.rew={day:"",w:{},got:{}};S.xp.days={};days.forEach(d=>S.xp.days[d]=50);F.streakGot=0;F.checkDay();S.rew={day:"",w:{},got:{}}};
+      try{F.closeSheet();F.closeSession();
+        reset({},[]);no(F.checkDay()===null,"Belohnung ohne Lerntag");
+        const g0=S.gems;F.addXP(50);const d1=F.checkDay();no(d1&&d1.n===1&&S.gems-g0===5,"erster Tag: "+JSON.stringify(d1));F.addXP(50);no(F.checkDay()===null,"zweite Runde am selben Tag belohnt");
+        reset({count:2,last:ago(1),best:2},[]);F.addXP(50);const d3=F.checkDay();no(d3.gear.length===1&&d3.gear[0].n==="Rahmen Tau","3 Tage ohne Rahmen");
+        S.rew.day="";const again=F.checkDay();no(again&&!again.gear.length,"Meilenstein doppelt");
+        for(const [n] of F.MILES)no(F.gearFor("day",n),"Meilenstein ohne Gegenstand: "+n);
+        reset({},wk.days.filter(d=>d!==t).slice(0,3));F.addXP(50);no(!F.checkDay().box,"Kiste schon bei 4 Tagen");
+        reset({},wk.days.filter(d=>d!==t).slice(0,4));F.addXP(50);no(F.checkDay().box===40&&F.boxes()===1,"keine Kiste bei 5 Tagen");S.rew.day="";no(!F.checkDay().box,"zweite Kiste in einer Woche");
+        // Serienschutz: Tag bleibt sichtbar geschützt
+        reset({count:5,last:ago(2),best:5,freezes:1},[]);F.addXP(50);no(S.streak.count===6&&S.streak.ice[ago(1)]&&F.checkDay().say.length===1,"Serienschutz: "+JSON.stringify(S.streak));
+        // Pause ohne Schutz: Serie weg, nach drei Tagen am Stück zählt sie wieder mit
+        reset({count:12,last:ago(4),best:12},[]);no(F.streakBack().n===12&&F.streakBack().left===3,"kein Rückweg nach Pause");F.addXP(50);
+        no(S.streak.count===1&&F.streakBack().left===2,"Tag 1 nach Pause: "+JSON.stringify(S.streak));
+        S.streak.last=ago(1);S.streak.lost.d=ago(1);F.addXP(5);no(S.streak.count===2,"Tag 2 nach Pause");
+        S.streak.last=ago(1);S.streak.lost.d=ago(2);F.addXP(5);no(S.streak.count===15&&S.streak.best===15&&!S.streak.lost&&!F.streakBack(),"Tag 3 holt nichts zurück: "+JSON.stringify(S.streak));
+        reset({count:12,last:ago(30),best:12},[]);no(!F.streakBack(),"Rückweg nach 30 Tagen");F.addXP(50);no(S.streak.count===1&&!S.streak.lost,"alte Serie nach 30 Tagen gemerkt");
+        reset({count:12,last:ago(10),best:12},[]);no(!F.streakBack(),"Rückweg nach 9 Tagen Pause");reset({count:12,last:ago(4),best:12,backAt:ago(20)},[]);no(!F.streakBack(),"zweiter Rückweg in 30 Tagen");
+        reset({count:2,last:ago(1),best:5,lost:{n:5,d:ago(2)}},[]);F.addXP(5);no(S.streak.count===8&&S.streak.freezes===1,"Rückweg über die 7 ohne Serienschutz: "+JSON.stringify(S.streak));
+        // zwei Geräte: Kisten und Meilensteine zusammen, Tag nicht doppelt
+        const a=JSON.parse(JSON.stringify(S)),b=JSON.parse(JSON.stringify(S));a.updatedAt=2;b.updatedAt=1;a.rew={day:ago(1),w:{x:1},got:{3:t}};b.rew={day:t,w:{y:1},got:{7:t}};b.own={r7:1};const j=F.joinStates(a,b);
+        no(j.rew.day===t&&Object.keys(j.rew.w).length===2&&j.rew.got[3]&&j.rew.got[7]&&j.own.r7,"Zusammenführen: "+JSON.stringify(j.rew));
+        // Shop: Rahmen kaufen legt ihn an, kein Doppel-XP mehr
+        S.own={};S.gems=150;no(F.buy("r7")===""&&S.gems===0&&S.av.r===7&&F.buy("r7")!=="","Rahmenkauf");no(!F.SHOP.some(x=>/boost/.test(x.id)),"Doppel-XP im Shop");
+      }finally{const o=JSON.parse(snap),rv=S.rev;for(const k in S)delete S[k];Object.assign(S,o,{rev:rv});F.save(true)}return out})()`)));
+    for (const [w, h] of [[360, 640], [375, 553]]) {
+      await c.size(w, h, true);
+      r.push(...(await c.ev(`(()=>{const out=[],S=F.S,snap=JSON.stringify(S),t=F.today();try{S.time={};S.xp.days={};for(let i=1;i<40;i++)if(i%6)S.xp.days[F.addDays(t,-i)]=50;S.streak={count:5,last:F.addDays(t,-1),best:99,freezes:0,lost:{n:120,d:F.addDays(t,-1)}};S.track={"2026-01-05":9,"2026-01-12":1200};
+        if(!Object.keys(S.srs).length)S.srs={x:{s:1,ok:1,ko:0,due:t}};F.setTab("start");document.querySelector("#stWeek").click();const sh=document.querySelector("#sheet");
+        const wide=(b,n)=>{for(const e of b.querySelectorAll("*")){const q=e.getBoundingClientRect();if(q.width&&q.right>innerWidth+1&&!e.closest("svg")){out.push("${w} "+n+" zu breit: "+(e.className||e.tagName));break}}};wide(sh,"Kurs");
+        const m=sh.querySelector(".calhead b").textContent;sh.querySelector("#calPrev").click();if(!sh.querySelector(".cal .some"))out.push("Kalender leer");if(sh.querySelector(".calhead b").textContent===m)out.push("Monat wechselt nicht");for(const b of sh.querySelectorAll("button"))if(b.offsetHeight<44)out.push("Knopf unter 44 px: "+b.textContent.slice(0,20));
+        // echter Ablauf: Lerntag steht nach dem Ergebnis als eigener Schritt ganz im Bild, mit Kiste und Meilenstein
+        F.closeSheet();F.checkDay();S.rew={day:"",w:{},got:{}};S.streak={count:6,last:F.addDays(t,-1),best:6,freezes:0};delete S.xp.days[t];F.weekOf(new Date()).days.filter(d=>d!==t).slice(0,4).forEach(d=>S.xp.days[d]=50);
+        F.runSession({mode:"practice",title:"T",queue:F.C.v.slice(0,6).map(i=>F.qFor(i,{rev:true}))});let g=0;while(!document.querySelector("#fDone")&&g++<99){const b=["#fNext","#fGo","#fDunno"].map(x=>document.querySelector(x)).find(x=>x&&!x.disabled);if(!b)break;b.click()}
+        const fd=document.querySelector("#fDone");if(!fd)out.push("Runde endet nicht");else{fd.click();const dw=document.querySelector(".daywin"),ft=document.querySelector("#lsFoot");if(!dw||!document.querySelector("#fDay"))out.push("Lerntag fehlt nach der Runde");else{wide(dw,"Lerntag-Schritt");if(!dw.querySelector("[data-wear]"))out.push("Kopftuch fehlt");const lo=dw.getBoundingClientRect().bottom,top=ft.getBoundingClientRect().top;if(lo>top+1)out.push("${w}: Lerntag "+Math.round(lo-top)+" px verdeckt");document.querySelector("#fDay").click();if(!document.querySelector("#lesson").hidden)out.push("Lerntag schließt nicht")}}
+        F.shopSheet();wide(sh,"Shop");const box=document.createElement("div");box.className="result";document.querySelector("#view").append(box);box.innerHTML=F.dayWin({n:100,gems:10,back:0,say:["x"],box:40,gear:F.MILES.map(x=>Object.assign(F.gearFor("day",x[0]),{why:x[0]+" Tage in Folge",gems:250}))});wide(box,"Lerntag");
+      }finally{F.closeSheet();const o=JSON.parse(snap),rv=S.rev;for(const k in S)delete S[k];Object.assign(S,o,{rev:rv});F.save(true);F.setTab("lernen")}return out})()`)));
+    }
+    await c.size(390, 844, true);
+    return r.length ? [...new Set(r)].join("; ") : "ok";
+  },
   // B-115: Startleiste in jedem Zustand lesbar, nach verlorenem Boss zuerst üben, dann Revanche
   // B-116: höchstens zwei Wiederholungsrunden am Stück
   "B-115 Startleiste": async c => {
@@ -714,7 +759,7 @@ const PATHS = {
   // E-064: Niemand hängt fest. Zwei Fehlrunden → Hilfsrunde, dritte → zurückgestellt, nächste Einheit offen, später wieder dran
   "Festsitzen": async c =>
     c.ev(`(async()=>{F.closeSheet();F.closeSession();const S=F.S,out=[],snap=JSON.stringify(S),lvl=S.maxLevel;
-      const fail=()=>{let g=0;while(!document.querySelector("#lesson").hidden&&g++<300){const b=["#fNext","#fGo","#fDone","#fDunno"].map(x=>document.querySelector(x)).find(x=>x&&!x.disabled);if(!b)break;b.click()}};
+      const fail=()=>{let g=0;while(!document.querySelector("#lesson").hidden&&g++<300){const b=["#fNext","#fGo","#fDone","#fDay","#fDunno"].map(x=>document.querySelector(x)).find(x=>x&&!x.disabled);if(!b)break;b.click()}};
       try{S.maxLevel=0;S.boss={};S.units={};S.bossFail={};S.bossRe={};const st=F.stagesOf("A1")[0],i=st.units.findIndex(u=>u.kind==="g"),u=st.units[i],nx=st.units[i+1];
         st.units.slice(0,i).forEach(x=>S.units[x.key]={st:1,ls:F.today()});
         for(let k=1;k<=3;k++){F.startUnit(u);const s=F.session();if(!!s.help!==(k===3))out.push("Runde "+k+": Hilfe "+!!s.help);
