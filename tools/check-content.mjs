@@ -194,6 +194,9 @@ if (story) {
     boss(W, s.boss);
     if (!Array.isArray(s.item) || s.item.length !== 2) E(W, "item braucht [Symbol, Name]");
     if (!Array.isArray(s.log) || s.log.length !== 2 || s.log.some(p => !p[0] || !p[1])) E(W, "log braucht zwei Seiten [Englisch, Deutsch]");
+    // Zwischenszene: zwei passende Antworten, dazu ein Missverständnis (fünftes Feld 1)
+    const rep = ((s.mid || []).find(c => Array.isArray(c[3])) || [])[3] || [];
+    if (rep.length !== 3 || rep.filter(x => x[4]).length !== 1 || rep.some(x => x.slice(0, 4).some(t => !String(t || "").trim()))) E(W, "mid braucht zwei passende Antworten und ein Missverständnis");
     cards(W + " arrive", s.arrive);
     cards(W + " win", s.win);
   }

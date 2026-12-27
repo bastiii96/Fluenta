@@ -150,8 +150,13 @@ const PATHS = {
         for(const k of Object.keys(F.CAST))for(const m of ["calm","grim","happy","sad","wow","think"])if(/NaN|undefined/.test(F.castFigure(k,m,100)))return "Figur "+k+" "+m+": NaN/undefined";
         for(const st of F.C.stages){const s=A.stages[st.id];if(!s.mid||s.mid.length!==3||!s.say||s.say.length!==3)return st.id+": mid oder say fehlt";
           let done=0;F.playScene("mid:"+st.id,s.mid,()=>done++);
-          for(let i=0;i<6&&!done;i++){const r=document.querySelectorAll(".reply"),b=r[1]||document.querySelector("#scNext");if(!b)return st.id+": Szene ohne Knopf";
+          let miss=0;
+          for(let i=0;i<9&&!done;i++){const q=n=>document.querySelector('.reply[data-r="'+n+'"]'),b=(!miss&&q(2))||q(1)||document.querySelector("#scNext");if(!b)return st.id+": Szene ohne Knopf";
+            // Missverständnis: Reaktion, dann noch einmal wählen, ohne dass etwas gemerkt wird
+            if(b===q(2)){miss++;b.click();if((S.story.pick||{})[st.id]!=null)return st.id+": Missverständnis gemerkt";document.querySelector("#scNext").click();
+              if(q(2)||!q(0)||!q(1)||!q(0).querySelector("small"))return st.id+": nach dem Missverständnis keine zweite Wahl mit Übersetzung";continue;}
             b.click();}
+          if(miss!==1)return st.id+": Missverständnis fehlt";
           if(!done)return st.id+": Szene endet nicht";if(S.story.pick[st.id]!==1)return st.id+": Antwort nicht gemerkt";}
         F.playScene("epi",A.epilogue,()=>0);document.querySelector("#scNext").click();
         if(!/coffee/.test(document.querySelector(".scene-t").textContent))return "Antwort aus Molly's Quay fehlt im Epilog";F.closeSheet();

@@ -360,6 +360,8 @@
     };
     const name = who => (who === "ich" ? F.S.name : (St().people[who] || {}).name || "");
     const list = cards.map((c, n) => ({ c, pic: F.pictureFor(key, n) }));
+    // Missverstanden (fünftes Feld einer Antwort): Das Gegenüber reagiert, dann wählt man noch einmal, jetzt mit Übersetzung
+    const missed = new Set();
     const show = () => {
       const { c, pic } = list[i],
         replies = Array.isArray(c[3]) ? c[3] : null,
@@ -368,7 +370,11 @@
         who = replies && i ? list[i - 1].c[0] : c[0];
       const top = pic || `${F.sceneBg(place, 1.3, 118)}<span class="actor you">${who === "ich" ? F.hero("happy", 330) : F.castFigure(who, who === "crane" ? "grim" : replies || i % 2 ? "calm" : "happy", 330)}</span>${key.startsWith("arr:") ? `<span class="scship">${F.shipSvg(F.S.maxLevel, 84)}</span>` : ""}`;
       const text = replies
-        ? `<div class="talk ask"><span class="who">${esc(F.S.name)}</span><p class="scene-t">${esc(c[1])}</p><p class="small mute">${esc(c[2] || "")}</p></div><div class="replies">${replies.map((r, n) => `<button class="btn ghost reply" data-r="${n}"><span lang="en">${esc(r[0])}</span><small>${esc(r[1])}</small></button>`).join("")}</div>`
+        ? `<div class="talk ask"><span class="who">${esc(F.S.name)}</span><p class="scene-t">${esc(c[1])}</p><p class="small mute">${esc(c[2] || "")}</p></div><div class="replies">${replies
+            .map((r, n) => [F.hash(key + r[0]), missed.has(n) ? "" : `<button class="btn ghost reply" data-r="${n}"><span lang="en">${esc(r[0])}</span>${missed.size ? `<small>${esc(r[1])}</small>` : ""}</button>`])
+            .sort((a, b) => a[0] - b[0])
+            .map(x => x[1])
+            .join("")}</div>${missed.size ? "" : `<button class="link" id="scHelp">Übersetzung zeigen</button>`}`
         : `<div class="talk ${pic ? "onpic" : ""}"><span class="who">${esc(name(c[0]))}</span><p class="scene-t"${c[2] ? ' lang="en"' : ""}>${esc(fill(c[1]))}</p>${c[2] ? `<p class="scene-de small mute" id="scDe" hidden>${esc(fill(c[2]))}</p>` : ""}</div><div class="scene-act">${c[2] ? `${F.canSpeak() ? `<button class="btn ghost" id="scSay" aria-label="Anhören">${IC.sound}</button>` : ""}<button class="btn ghost" id="scTr" aria-label="Übersetzung zeigen">Deutsch</button>` : ""}<button class="btn primary" id="scNext">${last ? (item ? "Eingepackt" : "Los geht's") : "Weiter"} ${IC.arrow}</button></div>`;
       F.sheet(
         `<div class="scene"><div class="scene-top ${pic ? "haspic" : "close"}">${top}${item && i === 0 ? `<div class="found">${F.itemSvg(item[0], 48)}<span><small>Fundstück</small><b>${esc(item[1])}</b></span></div>` : ""}${last ? "" : '<button class="sc-skip" id="scSkip" aria-label="Szene überspringen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z" fill="currentColor"/></svg></button>'}</div>${text}</div>`,
@@ -389,11 +395,22 @@
             el.querySelector("#scTr").disabled = true;
           });
           on("#scSkip", end);
+          on("#scHelp", () => {
+            el.querySelectorAll("[data-r]").forEach(b => b.insertAdjacentHTML("beforeend", `<small>${esc(replies[+b.dataset.r][1])}</small>`));
+            el.querySelector("#scHelp").remove();
+          });
           el.querySelectorAll("[data-r]").forEach(
             b =>
               (b.onclick = () => {
                 const n = +b.dataset.r,
                   st = F.storyState();
+                if (replies[n][4]) {
+                  missed.add(n);
+                  list.splice(i + 1, 0, { c: [who, replies[n][2], replies[n][3]], pic }, { c, pic });
+                  i++;
+                  show();
+                  return;
+                }
                 (st.pick = st.pick || {})[id || key] = n;
                 // Reaktion des Gegenübers als eigene Karte einschieben
                 list.splice(i + 1, 0, { c: [who, replies[n][2], replies[n][3]], pic });
