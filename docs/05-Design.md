@@ -13,11 +13,12 @@ Jeder Bildschirm sieht aus wie ein Spiel, das zur Story gehört: rund, dick, bun
 - **Lektion hat eine Bühne:** oben steht die eigene Figur auf der Insel der Einheit, im Dialog der Gesprächspartner, im Kampf der Boss. Richtig: Sprung und Sternplatzer mit XP. Falsch: kurz ducken, „Daneben“. Die Aufgabe darunter bleibt ruhig.
 - **Geschichte ab dem ersten Bildschirm:** Tomás führt durch die Einrichtung.
 - **Akte** (`body[data-act]`, `F.setAct`): A1 sonniges Türkis, A2 sattes Grün, B1 stürmisches Schieferblau mit Regen, B2 goldener Abend, C1 violette Nacht.
-- **Logo:** Boot, dessen Segel eine Sprechblase ist, daneben der Name in der Titelschrift (`F.logo`). App-Symbol: `img/icon.svg` und die beiden PNG daraus.
+- **Logo:** Boot, dessen Segel eine Sprechblase ist, daneben der Name in der Titelschrift (`F.logo`). App-Symbol: Schatzsucher mit goldenem F am Hut (`img/icon-192.png`, `img/icon-512.png`), Quelle in `quelle-6/` (`icon2d.py`, `icon2.mjs`).
+- **Menü:** fünf Bereiche: Lernen, Üben, Logbuch, Liga, Profil. Roter Punkt am Logbuch, solange eine neue Seite ungelesen ist.
 
 ## Regeln
 - Alles selbst gemacht: keine fremden Vorlagen oder Modelle, kein Bildgenerator. Grafiken sind WebP-Dateien in `grafik/`, Szenen, Symbole und Logo SVG-Code. Nichts wird von fremden Servern geladen.
-- Schriften liegen in `fonts/` (freie Lizenz OFL, Lizenztexte dabei): Fraunces 700 für Titel und Namen, Figtree 400 und 600 für alles andere. Kleinste Größe 12 px (Reiter, Level), sonst 13 px und mehr. Keine Schriftkonturen; Weiß auf Bild bekommt eine dunkle Fläche oder einen Verlauf dahinter.
+- Schriften liegen in `fonts/` (freie Lizenz OFL, Lizenztexte dabei): Fraunces 700 für Titel und Namen, Figtree 400 und 600 für alles andere. Karte und Menü nichts unter 14 px. Keine Schriftkonturen; Weiß auf Bild bekommt eine dunkle Fläche oder einen Verlauf dahinter.
 - Ecken 12 bis 28 px. Keine SVG-Filter und keine großen Weichzeichner (ruckelt auf älteren iPhones).
 - Neue Figur: Baukasten in `/mnt/project-files/neuer-look/quelle-6/` (`besetzung.py`: Körperbau, Haltung, Kopfdrehung, Kleidung, Gegenstand), dann `bau.sh`: schreibt `grafik/fig/<Kürzel>.webp`, die Tabelle `FIG` in `js/bilder.js` und `grafik/liste.js`. Immer alle Figuren nebeneinander und als Schattenriss vergleichen.
 - Die Spielfigur ist aus Schichten gesetzt (Körper, Augen, Bart, Haare, Brille, Hut), damit jede Kombination ohne eigene Datei geht (`F.hero`).

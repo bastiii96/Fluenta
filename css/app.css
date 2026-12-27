@@ -352,7 +352,7 @@ details summary {
 }
 .tabs > div {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   width: 100%;
   max-width: 720px;
   gap: 4px;

@@ -150,5 +150,5 @@ Inhaltliche Lücken: `08-Backlog.md`.
 - `us`: amerikanische → britische Schreibweise, gilt überall. `words`: häufige Wörter, die nie als Tippfehler gelten.
 - Neue Insel: Wahrzeichen in `F.landmark`. Neuer Boss oder neue Figur: eigene Bilddatei in `grafik/fig` und Eintrag in `F.CAST` (`js/bilder.js`), Ablauf in `05`.
 
-## Schreibaufträge (`writing.js`, seit 2.15.0)
+## Schreibaufträge (`writing.js`, seit 2.16.0)
 Je Stufe ein Eintrag: `t` Auftrag, `n` Mindestwörter, `s` drei Satzanfänge, `c` drei Prüffragen, `m` Mustertext. Der Mustertext muss die Grammatik der Insel zeigen und darf keine Regel aus `F.textHints` auslösen; `check-content` prüft beides, soweit es geht. Kampfart je Stufe: `fight` in `curriculum.js` (`talk`, `hear`, `write`, `fix`, `mix`).
