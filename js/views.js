@@ -1070,7 +1070,7 @@
           "h",
           F.AV.styles,
           (n, i) =>
-            !F.HERO_STYLES.includes(i) ? "" : `<button class="fe-opt ${a.h === i ? "on" : ""}" data-v="${i}" title="${n}">${mini({ h: i })}</button>`
+            !F.HERO_STYLES.includes(i) ? "" : `<button class="fe-opt gear ${F.heroStyle(a.h) === i ? "on" : ""}" data-v="${i}" title="${n}">${F.face(Object.assign({}, a, { h: i }), col, "calm", 60)}<small>${esc(n)}</small></button>`
         ) +
         row(
           "Haarfarbe",

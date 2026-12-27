@@ -25,6 +25,7 @@
   const HAIR = ["kurz", "kurz", "locken", "lang", "dutt", "bob", "zopf", "", "", "lang"];
   const BEARD = ["", "kurz", "voll", "schnauz"];
   F.HERO_STYLES = [0, 2, 3, 4, 5, 6, 7]; // Frisuren, die sich unter dem Hut wirklich unterscheiden
+  F.heroStyle = h => ({ 1: 0, 8: 7, 9: 3 })[h] ?? (h || 0); // alte Stände: gleiche Frisur unter anderer Nummer
   const heroLayers = (a, x = {}) => {
     a = F.avValid(a) ? a : F.AV_DEFAULT;
     const n = (v, m) => (Number.isInteger(v) && v >= 0 ? v % m : 0);

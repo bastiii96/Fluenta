@@ -2187,3 +2187,9 @@ select {
 .bossmode .bossbar {
   z-index: 2;
 }
+/* Am PC steht das Menü auf heller Leiste: gewählter Punkt warm statt grau */
+@media (min-width: 1024px) {
+  .tab.on {
+    background: #ffe3a8;
+  }
+}
