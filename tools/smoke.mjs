@@ -489,6 +489,13 @@ const PATHS = {
           if (n[0] === -999) bad.push(`Aufgabe@${w}x${h}: keine Antworten`);
           else if (n[0] > 0) bad.push(`Aufgabe${boss ? " im Boss" : ""}@${w}x${h}: ${n[1]} ${n[0]} px verdeckt`);
         }
+        // Hilfsrunde mit Regel-Link und aufgedeckte Sprechaufgabe (E-064, F-091)
+        const x = await c.ev(`(async()=>{let max=-999,w="";const f=()=>document.querySelector("#lsFoot").getBoundingClientRect().top,m=(e,n)=>{const d=Math.round(e.getBoundingClientRect().bottom-f());if(d>max){max=d;w=n}},z=()=>new Promise(r=>setTimeout(r,300));
+          const len=i=>(i.m||"")+(i.de||"")+(i.o||[]).join(),L=(k,n)=>F.C.items.filter(i=>i.kind===k).sort((a,b)=>len(b).length-len(a).length).slice(0,n);
+          for(const it of L("m",24).filter((_,i)=>i%4===0)){F.S.seenRule[it.topic]=F.today();F.runSession({mode:"lesson",title:"H",help:true,intro:F.C.tb[it.topic],queue:[{it,type:"m"}]});for(let g=0;g<9&&!document.querySelector("#opts");g++)document.querySelector("#fGo").click();await z();m([...document.querySelectorAll("#opts .opt")].pop(),"Hilfe "+it.id);F.closeSession()}
+          for(const it of F.C.items.filter(i=>i.id==="b2-nondef:7"||(i.kind==="t"&&i.a.length>1)).filter(i=>F.itemSolution(i).split(" ").length<=10).sort((a,b)=>F.itemSolution(b).length-F.itemSolution(a).length).slice(0,5)){F.runSession({mode:"practice",title:"S",queue:[{it,type:"speak",say:true}]});document.querySelector("#spShow").click();await z();m(document.querySelector("#spRate"),"Sagen "+it.id);F.closeSession()}
+          return [max,w]})()`);
+        if (x[0] > 0) bad.push(`@${w}x${h}: ${x[1]} ${x[0]} px verdeckt`);
         for (const type of ["vmc", "vmcr", "vlisten"]) {
           await c.ev(`F.runSession({mode:"practice",title:"Wortschatz",queue:F.C.v.slice(0,40).filter((v,i)=>i%5===0).map(v=>({it:v,type:"${type}"}))});0`);
           await c.sleep(350);
@@ -695,6 +702,10 @@ const PATHS = {
         if(document.querySelector("#lsBody .bubble").textContent.trim()!==t.t.trim())out.push("deutscher Satz fehlt");
         document.querySelector("#spShow").click();if(sol.hidden||rate.hidden)out.push("Lösung bleibt verdeckt");document.querySelector('[data-rate="good"]').click();
         if(F.areaState("A1")[5].c!==1)out.push("Sprechen nicht gezählt");F.closeSession();
+        S.srs={};F.itemsOfTopic(t.topic).forEach(i=>F.grade(i.id,false));F.C.v.slice(0,20).forEach(w=>F.grade(w.id,true));
+        F.startArea("w");if(!F.session()||F.session().queue.some(q=>q.it.kind!=="v"))out.push("Wortschatz übt keine Wörter");F.closeSession();
+        F.startArea("s");if(!F.session()||F.session().queue.some(q=>F.areaOf(q)!=="s"))out.push("Schreiben übt anderes");F.closeSession();
+        if(getComputedStyle(document.querySelector("#lsBody .bubble")||document.body.appendChild(Object.assign(document.createElement("div"),{className:"bubble",id:"tb"})),"::before").zIndex!=="-1")out.push("Sprechblase deckt Text ab (B-126)");document.querySelector("#tb")?.remove();
         S.boss={"A1.1":F.today()};F.setTab("profil");if(document.querySelectorAll("#areas .arow").length!==6)out.push("Bereiche im Profil fehlen");
         if(document.querySelectorAll("#cando .got").length!==1||document.querySelectorAll("#cando .now").length!==1)out.push("Das kannst du: falsch abgehakt");
         if([...document.querySelectorAll("#areas .arow")].some(b=>b.offsetHeight<44))out.push("Zeile unter 44 px");

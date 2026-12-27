@@ -818,7 +818,7 @@
           const en = itemSolution(it);
           h += `<p class="lbl">Sag es laut auf ${esc(F.L.name)}</p><div class="bubble">${esc(it.kind === "t" ? it.t : it.de)}</div><button class="play mic" id="micBtn" aria-label="Aufnehmen">${IC.mic}</button><p class="small mute center" id="micMsg">Erst selbst sagen, dann vergleichen. Die Aufnahme bleibt auf deinem Gerät und wird danach gelöscht.</p>
           <button class="btn ghost wide" id="spShow">Gesagt, Lösung zeigen</button>
-          <div id="spSol" hidden><div class="bubble sol">${esc(en)} ${say(en, "sm")}</div>${it.kind === "t" && it.a[1] ? `<p class="small mute">Auch richtig: ${esc(it.a[1])}</p>` : ""}</div>
+          <div id="spSol" hidden><div class="bubble sol">${esc(en)}</div>${it.kind === "t" && it.a[1] ? `<p class="small mute">Auch richtig: ${esc(it.a[1])}</p>` : ""}</div>
           <div class="grid2" id="spCmp" hidden><button class="btn ghost" id="spMine">${IC.user} Meine Aufnahme</button><button class="btn ghost" data-say="${esc(en)}">${IC.sound} Original</button></div>
           <div class="grid2" id="spRate" hidden><button class="btn ghost" data-rate="again">Noch nicht</button><button class="btn good" data-rate="good">Hatte ich so</button></div>`;
           break;
@@ -1153,7 +1153,7 @@
         return;
       }
       const can = q.ans != null && String(q.ans).trim() !== "";
-      Fo.innerHTML = `<div><div class="foot-btns"><button class="btn primary wide" id="fCheck" ${can ? "" : "disabled"}>${SES.noFeedback ? "Weiter" : "Prüfen"}</button>${SES.timer ? "" : '<button class="link" id="fDunno">Weiß ich nicht</button>'}</div>${SES.help && SES.intro ? '<button class="link wide" id="fHelpRule">Regel ansehen</button>' : ""}</div>`;
+      Fo.innerHTML = `<div><div class="foot-btns"><button class="btn primary wide" id="fCheck" ${can ? "" : "disabled"}>${SES.noFeedback ? "Weiter" : "Prüfen"}</button>${SES.timer ? "" : SES.help && SES.intro ? '<div class="side one"><button class="link" id="fHelpRule">Regel</button><button class="link" id="fDunno">Weiß ich nicht</button></div>' : '<button class="link" id="fDunno">Weiß ich nicht</button>'}</div></div>`;
       const hr = $("#fHelpRule");
       if (hr) hr.onclick = () => F.showRule(SES.intro.id);
       $("#fCheck").onclick = check;
@@ -1617,7 +1617,7 @@
         r.title = r.ok ? "Das zählt." : "Ehrlich eingeschätzt.";
         r.html =
           W("Satz", `<span class="sol">${esc(r.speak)}</span>`) +
-          `<p class="small mute">${r.ok ? (q.say ? "Selbst formuliert und laut gesagt, das ist die beste Vorbereitung auf Gespräche." : "Lautes Nachsprechen hilft dir, den Satz später schneller abzurufen.") : "Hör auf die Betonung und sprich ihn noch zweimal langsam mit."}</p>`;
+          `<p class="small mute">${r.ok ? (q.say ? "Selbst formuliert und laut gesagt, das ist eine gute Vorbereitung auf Gespräche." : "Lautes Nachsprechen hilft dir, den Satz später schneller abzurufen.") : "Hör auf die Betonung und sprich ihn noch zweimal langsam mit."}</p>`;
         q.ansText = "";
         break;
       }
@@ -1926,7 +1926,7 @@
   function starList(s) {
     return s.log.filter(
       x =>
-        !x.q.retry &&
+        (!x.q.retry || (s.help && x.q.follow)) && // Hilfsrunde: auch das Schreiben danach zählt
         x.q.type !== "pairs" &&
         x.q.type !== "speak" &&
         !(x.q.adaptive && !x.ok) &&
@@ -2484,6 +2484,17 @@
     if (list.length < 3) return F.toast("Dafür brauchst du erst eine Grammatik-Lektion auf der Karte.");
     F.runSession({ mode: "practice", title, queue: list.map(make) });
   }
+  F.startWords = function () {
+    const S = F.S;
+    const list = F.C.v
+      .filter(v => S.srs[v.id])
+      .map(v => [v, (S.err[v.id] ? 3 : 0) + (F.isDue(v.id) ? 2 : 0) - S.srs[v.id].s / 3 + Math.random()])
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12)
+      .map(x => x[0]);
+    if (list.length < 3) return F.toast("Dafür brauchst du erst eine Wörter-Einheit auf der Karte.");
+    F.runSession({ mode: "practice", title: "Wortschatz", queue: list.map(v => F.qFor(v)) });
+  };
   F.startGrammar = () => areaRun("Grammatik", ["m", "g", "e"], i => F.qFor(i));
   F.startWriting = () => areaRun("Sätze schreiben", ["t", "s", "e"], i => ({ it: i, type: i.kind === "t" ? "t" : i.kind + "w" }));
   F.startPracticeTopic = function (tid) {

@@ -936,6 +936,7 @@ p.warn {
 }
 .bubble {
   position: relative;
+  isolation: isolate; /* Spitze liegt über der Fläche, aber unter dem Text (B-126) */
   justify-self: end;
   background: #fff;
   border: 3px solid var(--k);
@@ -945,6 +946,7 @@ p.warn {
 }
 .bubble::before {
   content: "";
+  z-index: -1;
   position: absolute;
   right: 44px;
   top: -14px;
@@ -1478,6 +1480,13 @@ p.warn {
   .ls-body {
     gap: 6px;
     padding-top: 8px;
+  }
+  .ls-body .play.mic {
+    width: 64px;
+    height: 64px;
+  }
+  .ls-foot .link.wide {
+    margin-block: -4px;
   }
   .ls-body .bubble small {
     font-size: 13px;

@@ -140,7 +140,7 @@ vocab: [
 ["in spite of","trotz","We enjoyed the trip in spite of the rain.","in spite of the rain = despite the rain"],
 ["as long as","solange / sofern","You can stay as long as you're quiet."],
 ["in case","für den Fall, dass","Take an umbrella in case it rains."],
-["by the time","bis (bereits)","By the time we arrived, the film had started."],
+["by the time","als / bis (dann schon)","By the time we arrived, the film had started."],
 ["whenever","wann immer","Call me whenever you need help."],
 ["wherever","wo auch immer","I'll find you, wherever you are."],
 ["at least","mindestens / wenigstens","It'll take at least two hours."],

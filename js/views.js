@@ -1295,7 +1295,7 @@
   }
   F.startArea = k =>
     ({
-      w: F.startReview,
+      w: F.startWords,
       g: () => F.startGrammar(),
       h: () => F.startReading(true),
       l: () => F.startReading(),

@@ -67,7 +67,7 @@ items:[
 {id:"b2-nondef:4",m:"The colleague ___ helped me yesterday has left the company.",o:["who","which","whose","what"],w:["","which steht für Sachen.","whose = dessen, passt nicht.","what ist kein Relativpronomen."],de:"Der Kollege, der mir gestern geholfen hat, hat die Firma verlassen."},
 {id:"b2-nondef:5",g:"Berlin, ___ is the capital, has 3.7 million people. (Relativpronomen)",a:["which"],tr:[["^that$","Mit Komma nie that."]]},
 {id:"b2-nondef:6",g:"Anna, ___ I've known for years, is getting married. (Relativpronomen)",a:["who","whom"],tr:[["^that$","Mit Komma nie that."],["^which$","Für Personen: who."]]},
-{id:"b2-nondef:7",s:"My laptop which I bought last year has stopped working",de:"Mein Laptop, den ich letztes Jahr gekauft habe, funktioniert nicht mehr.",alt:["My laptop that I bought last year has stopped working"]},
+{id:"b2-nondef:7",s:"My laptop, which I bought last year, has stopped working",de:"Mein Laptop, den ich letztes Jahr gekauft habe, funktioniert nicht mehr."},
 {id:"b2-nondef:8",e:"Munich, that is in Bavaria, is expensive.",x:1,f:"which",why:"Zusatzinfo zwischen Kommas: which, nie that."},
 {id:"b2-nondef:9",t:"Mein Chef, der sehr nett ist, hat mir geholfen.",a:["My boss, who is very nice, helped me","My boss, who is very nice, has helped me","My boss, who's very nice, helped me","My manager, who is very nice, helped me"],tr:[["boss, that","Mit Komma nie that."]]}
 ]},

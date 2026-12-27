@@ -12,6 +12,7 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 - **156 neue Wörter für B1** in acht Themensets (`vocab-b1-2.js`): Natur, Stadt, Gesundheit, Arbeit, Küche, Phrasal Verbs, Bindewörter, Urteilen. Übliche Alternativen zählen (`accept.js`).
 - 56 Dialoge für B1 bis C1 (`dialogs-5.js`). Ab B2 geht es auch um Ton, Höflichkeit und das, was gemeint ist.
 ### Behoben
+- Die Spitze der Sprechblase deckt keine Buchstaben mehr ab (B-126). Relativsatz `b2-nondef:7` mit Kommas, „that“ gilt dort nicht mehr.
 - Lange Themenangaben neben der Aufgabenart enden mit Auslassungspunkten statt hart abgeschnitten; eine Lesefrage in A2 einfacher.
 ### Tests
 - Rauchtest „Festsitzen“ und „Lernstand“. Fingerabdruck bewusst neu gesetzt (neue Inhalte, Sprechaufgaben, Lernstand).

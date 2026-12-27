@@ -1581,6 +1581,13 @@ mark {
   justify-content: flex-end;
   align-items: center;
 }
+.foot-btns .side.one {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.foot-btns .side.one .link {
+  min-width: 44px;
+}
 
 /* Ergebnis */
 .result {
