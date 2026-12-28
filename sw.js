@@ -35,6 +35,7 @@ const SHELL = [
   "js/util.js",
   "js/content.js",
   "js/store.js",
+  "js/plan.js",
   "js/feel.js",
   "js/league.js",
   "js/check.js",

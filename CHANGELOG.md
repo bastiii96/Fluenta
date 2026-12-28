@@ -4,6 +4,16 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 
 ## [Unveröffentlicht]
 
+## [2.19.0] – 28.12.2026
+### Neu
+- **Lernplan** (F-095, E-068): Lerntage und Uhrzeit wählen. Fluenta erstellt daraus einen wöchentlichen Termin für den Handykalender, der dann erinnert. Zu finden auf der Startseite nach dem ersten Lerntag, unter „Dein Kurs“ und im Profil.
+- **Wochenrückblick:** Zum Wochenwechsel zeigt die Startseite, was die letzte Woche gebracht hat: Lerntage, Minuten, neu sichere Wörter, behobene Fehler, Vergleich mit dem Plan. Die Liga steht in einer Zeile darunter.
+### Geändert
+- Die Meldung „Wochenabschluss“ der Liga geht im Rückblick auf.
+- Sicherung und Kalenderdatei gehen auf dem Handy über „Teilen“, wenn möglich. In der iPhone-App vom Home-Bildschirm gibt es keinen Download mehr, weil der die App blockieren kann.
+### Technik
+- Neue Datei `js/plan.js`, neue Felder `plan` und `fixes` im Spielstand (Fingerabdruck deshalb neu gesetzt, Lernverhalten unverändert). Neuer Testpfad „Lernplan“. Kalenderdatei auf echten Handys noch nicht geprüft.
+
 ## [2.18.0] – 27.12.2026
 ### Neu
 - **Belohnungen für Lerntage** (F-094): Die erste Runde des Tages zeigt Serie und Woche und bringt Kristalle. Proviantkiste bei 5 Lerntagen in der Woche. Meilensteine bei 3, 7, 14, 30, 60 und 100 Tagen in Folge mit drei neuen Hüten und Rahmen ums Gesicht, die auch in der Liga zu sehen sind.
