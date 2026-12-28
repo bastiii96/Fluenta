@@ -4,7 +4,7 @@ Stand: 29.11.2026, Aufräum-Schritt 4. **Quelle ist der Code** (Commit `28bb4c1`
 Technischer Aufbau, Spielstand und Schnittstellen: `04-Architektur.md`. Inhaltsformat der Aufgaben: `06-Inhaltsformat.md`.
 
 **Lesart:** Je Funktion eine ID (F-xxx), kurzes Verhalten, Akzeptanzkriterien (AK). Ein AK ist so formuliert, dass man es in der App oder im Rauchtest prüfen kann. Zahlen sind die Werte im Code. „Test“ sagt, ob `tools/smoke.mjs` die Funktion heute berührt (nur Start und Ende, keine fachliche Prüfung, siehe A-05).
-Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-094**.
+Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-096**.
 
 ## Übersicht
 | Bereich | IDs |
@@ -20,7 +20,7 @@ Neue Funktionen bekommen die nächste freie ID. Nächste freie ID: **F-094**.
 | I. Offline und Betrieb | F-070 – F-072 |
 | J. Import und Export | F-075 – F-077 |
 | K. Querschnitt | F-080 – F-082 |
-| L. Spielwelt | F-083 – F-094 |
+| L. Spielwelt | F-083 – F-095 |
 
 ---
 
@@ -254,7 +254,7 @@ Verhalten (`F.SHOP`): Serienschutz 50 (nur bei < 2), Rahmen ums Gesicht (Messing
 ## G. Liga und Duell
 
 ### F-055 Wochenliga mit Bots
-Verhalten (`league.js`): 7 Ligen (Bronze … Diamant), 10 Plätze. Echte Mitspieler derselben Gruppe (Liga-Code) aus der Tabelle, Rest Bots. Bot-XP je Tag = eigene XP an diesem Tag × Ligastärke (0,75 … 1,35) × Aktivität × Tagesform, auf 5 gerundet; lernt man nicht, lernen Bots nicht (E-011). Woche Montag–Sonntag (ISO-Woche), alle starten bei 0. Beim ersten Öffnen einer neuen Woche: Platz 1–3 steigen auf (nur mit XP > 0, bis Diamant, +30 Kristalle), die letzten 3 steigen ab (ab Silber); Platz 1 mit XP > 0 = Wochensieg (+20). Meldung „Wochenabschluss“ bis OK. Verlauf der letzten 20 Wochen.
+Verhalten (`league.js`): 7 Ligen (Bronze … Diamant), 10 Plätze. Echte Mitspieler derselben Gruppe (Liga-Code) aus der Tabelle, Rest Bots. Bot-XP je Tag = eigene XP an diesem Tag × Ligastärke (0,75 … 1,35) × Aktivität × Tagesform, auf 5 gerundet; lernt man nicht, lernen Bots nicht (E-011). Woche Montag–Sonntag (ISO-Woche), alle starten bei 0. Beim ersten Öffnen einer neuen Woche: Platz 1–3 steigen auf (nur mit XP > 0, bis Diamant, +30 Kristalle), die letzten 3 steigen ab (ab Silber); Platz 1 mit XP > 0 = Wochensieg (+20). Das Ergebnis steht im Wochenrückblick (F-095). Verlauf der letzten 20 Wochen.
 - AK1: Ohne Liga-Adresse: Tabelle mit 9 Bots, Status „Nur Bots“.
 - AK2: Woche mit 0 XP → kein Aufstieg, auch nicht auf Platz 1.
 - AK3: Mitspieler ohne Update seit > 3 Tagen wird intern als „veraltet“ markiert (heute ohne Anzeige).
@@ -409,4 +409,11 @@ Verhalten (`F.checkDay`, `F.dayWin`, `daySheet`): Ein Lerntag zählt ab einer fe
 - AK2: Zwei verpasste Tage in der Woche kosten die Kiste nicht.
 - AK3: 12 Tage Serie, 3 Tage Pause, 3 Lerntage am Stück: Serie 15.
 - AK4: Nichts belohnt mehr als eine Runde am Tag, kein Text nennt eine Serie „verloren“.
+
+### F-095 Lernplan und Wochenrückblick
+Verhalten (`js/plan.js`, `planSheet`, `reviewSheet`): **Lernplan:** Lerntage und Uhrzeit wählen (Vorschlag Mo bis Fr, 18:30). „In den Handykalender“ erzeugt eine Kalenderdatei (`.ics`) mit wöchentlichem Termin und Meldung zur gewählten Zeit, „Nur hier merken“ speichert ohne Termin. Angebot auf der Startseite nach dem ersten Lerntag, bis gewählt oder abgelehnt; später unter „Dein Kurs“ und im Profil. An geplanten, noch offenen Tagen nennt die Begrüßung die Lernzeit. Keine Push-Nachricht (bräuchte einen Server). **Wochenrückblick:** ersetzt die Liga-Meldung zum Wochenwechsel. Karte unter „Heute dran“, auf Tipp: Lerntage der Woche, Vergleich mit dem Plan oder der Vorwoche, Minuten, neu sichere Wörter, behobene Fehler, Liga in einer Zeile.
+- AK1: Der erste Termin liegt nie in der Vergangenheit und immer auf einem gewählten Tag; die Uhrzeit bleibt bei Sommer- und Winterzeit gleich.
+- AK2: Der Plan zählt im Rückblick nur, wenn er schon die ganze Woche galt. Ohne Vergleichswert wird kein Zuwachs behauptet.
+- AK3: Eine Woche ohne Lerntag bekommt keinen Vorwurf und keine Nullen.
+- AK4: Der Startknopf bleibt bei 360 × 640 mit Rückblick im Bild.
 

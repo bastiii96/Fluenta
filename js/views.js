@@ -594,13 +594,12 @@
     const st = ns && ns.stage;
     const place = boss || (st ? st.id : "end:" + F.LV[S.maxLevel]);
     const fresh = !Object.keys(S.srs).length;
-    const hint = fresh ? "Fang einfach an. Die erste Runde dauert etwa fünf Minuten." : F.S.streak.last && F.dayDiff(F.S.streak.last, F.today()) > 1 ? "Schön, dass du wieder da bist. Eine kurze Runde genügt für heute." : F.dayDone() ? "Tagesziel geschafft. Alles Weitere ist Zugabe." : `Noch ${Math.max(1, goal - min)} ${goal - min === 1 ? "Minute" : "Minuten"} bis zum Tagesziel.`;
+    const hint = fresh ? "Fang einfach an. Die erste Runde dauert etwa fünf Minuten." : F.S.streak.last && F.dayDiff(F.S.streak.last, F.today()) > 1 ? "Schön, dass du wieder da bist. Eine kurze Runde genügt für heute." : F.dayDone() ? "Tagesziel geschafft. Alles Weitere ist Zugabe." : planToday() || `Noch ${Math.max(1, goal - min)} ${goal - min === 1 ? "Minute" : "Minuten"} bis zum Tagesziel.`;
     v.innerHTML = `<div class="start"><header class="hello"><h1>Hallo ${esc(S.name)}</h1><p>${hint}</p></header>
-      ${S.league.msg ? `<div class="card banner"><b>Wochenabschluss</b><p>${esc(S.league.msg)}</p><button class="link" id="msgOk">OK</button></div>` : ""}
       <section class="card today"><div class="todaypic">${F.sceneBg(place)}<span class="actor me">${F.hero("happy", 158)}</span>${boss && !n.revFirst ? `<span class="actor you">${F.castFigure(boss, "grim", 158)}</span>` : ""}</div>
         <div class="docktxt"><span class="lbl">${esc(n.lbl)}</span><b>${esc(n.title)}</b><small>${esc(n.sub)}</small></div>
         <button class="btn primary wide" id="goNext">${n.btn}</button>${altBtn(ns, n.revFirst, true)}</section>
-      ${fresh ? "" : weekCard(min, goal)}${pathCard(st)}
+      ${S.league.msg ? reviewCard() : ""}${fresh ? "" : weekCard(min, goal)}${planCard()}${pathCard(st)}
       ${n.due && !n.revFirst ? `<button class="card link-card" id="goRev"><span class="ic">${F.flag("R")}</span><span><b>${n.due} ${n.due === 1 ? "Wiederholung" : "Wiederholungen"} fällig</b><small>Kurz auffrischen, bevor es verblasst</small></span>${IC.arrow}</button>` : ""}
       ${S.level > 0 && F.checkPool().length >= 12 ? `<section class="card flat checkcard"><div class="spread"><div><b>Wortschatz-Lücken prüfen</b><p class="small mute">${F.checkPool().length} Wörter unter ${F.LV[S.level]} hattest du in Fluenta noch nicht. 12 pro Runde, was sitzt, ist sofort erledigt.</p></div><button class="btn ghost" id="goCheck">Prüfen</button></div></section>` : ""}
       ${fresh ? "" : `<section class="card" id="stQuests"><h3>Tagesaufgaben</h3>${questRows()}</section>${skillCard()}`}${storyCard()}${fresh ? "" : leagueCard()}<button class="card link-card" id="stProf"><span class="ic">${F.mascot("calm", 40)}</span><span><b>Profil und Einstellungen</b><small>Ziel, Töne, Spielstand sichern, Liga-PIN</small></span>${IC.arrow}</button></div>`;
@@ -626,13 +625,8 @@
     v.querySelectorAll("[data-area]").forEach(b => (b.onclick = () => F.startArea(b.dataset.area)));
     const gc = $("#goCheck");
     if (gc) gc.onclick = F.startVocabCheck;
-    const mo = $("#msgOk");
-    if (mo)
-      mo.onclick = () => {
-        S.league.msg = "";
-        F.save();
-        F.render();
-      };
+    on("#stReview", reviewSheet);
+    on("#stPlan", () => planSheet());
   }
   const tage = n => `${n} ${n === 1 ? "Tag" : "Tage"}`;
   const crate = (h = 40) => `<svg class="crate" width="${h}" height="${h}" viewBox="-24 -45 48 48" aria-hidden="true">${F.thing("kiste", 42)}</svg>`;
@@ -646,7 +640,7 @@
     const [c, say] = dayState(d);
     return `<span class="${c} ${d === F.today() ? "now" : ""}"><i>${c === "ice" ? IC.lock : c ? IC.ok : num || ""}</i>${lbl}<em class="vh">${say}</em></span>`;
   };
-  const weekDots = () => `<span class="wdays">${F.weekOf(new Date()).days.map((d, i) => dayDot(d, ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i])).join("")}</span>`;
+  const weekDots = (wk = F.weekOf(new Date())) => `<span class="wdays">${wk.days.map((d, i) => dayDot(d, ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i])).join("")}</span>`;
   /* Proviantkiste: 5 Lerntage in der Woche, vorher schon sichtbar */
   function boxLine() {
     const wk = F.weekOf(new Date()),
@@ -670,6 +664,141 @@
     return `<button class="card weekcard" id="stWeek"><span class="spread"><b>${s ? `${tage(s)} in Folge` : "Diese Woche"}</b><span class="num">${min} von ${goal} Min</span></span>
       <span class="bar ${p >= 100 ? "good" : ""}"><i style="width:${p}%"></i></span>
       ${weekDots()}<span class="boxline">${crate(38)}<span>${boxLine()}${b ? `<br><span class="mute">${backText(b)}</span>` : ""}</span>${IC.arrow}</span></button>`;
+  }
+  /* ---------- Lernplan und Wochenrückblick (F-095, Logik in js/plan.js) ---------- */
+  /* Angebot erst nach dem ersten Lerntag, danach nie wieder: Plan gewählt oder abgelehnt */
+  const planCard = () =>
+    F.plan() || F.S.plan.off || !F.learnDays().length
+      ? ""
+      : `<button class="card link-card" id="stPlan"><span class="ic">${IC.cal}</span><span><b>Feste Lernzeit aussuchen</b><small>Dein Handykalender erinnert dich</small></span>${IC.arrow}</button>`;
+  /* Satz für die Begrüßung an einem geplanten, noch offenen Lerntag */
+  const planToday = () => {
+    const p = F.plan(),
+      d = new Date();
+    if (!p || F.learnDay(F.today()) || !p.days.includes((d.getDay() + 6) % 7)) return "";
+    return d.toTimeString().slice(0, 5) < p.time ? `Heute um ${p.time} ist deine Lernzeit. Früher geht natürlich auch.` : "Heute steht Englisch in deinem Plan. Eine Runde genügt.";
+  };
+  function planSheet(done) {
+    const p = F.plan(),
+      sel = new Set(p ? p.days : [0, 1, 2, 3, 4]);
+    F.sheet(
+      `<div class="spread"><h2>Dein Lernplan</h2>${closeBtn}</div>
+      <p class="small">Such dir eine Zeit, die an etwas Festem hängt, zum Beispiel nach dem Abendessen.</p>
+      <div class="plandays" id="plDays" role="group" aria-label="Lerntage">${F.PLAN_DAYS.map((d, i) => `<button class="chip ${sel.has(i) ? "on" : ""}" data-i="${i}" aria-pressed="${sel.has(i)}">${d}</button>`).join("")}</div>
+      <label class="spread plantime"><b>Uhrzeit</b><input type="time" id="plTime" value="${p ? p.time : "18:30"}"></label>
+      <p class="small" id="plSay" aria-live="polite"></p>
+      <button class="btn primary wide" id="plCal">In den Handykalender</button>
+      <p class="small mute" id="plMsg">Es entsteht ein Termin, der sich jede Woche wiederholt. Dein Kalender meldet sich dann zur gewählten Zeit.</p>
+      <button class="btn ghost wide" id="plSave">Nur hier merken</button>${p ? `<button class="link" id="plOff">Plan löschen</button>` : `<button class="link" id="plOff">Ohne festen Plan lernen</button>`}`,
+      el => {
+        const q = s => el.querySelector(s),
+          time = q("#plTime");
+        const say = () => {
+          const ds = [...sel].sort(),
+            ok = ds.length && time.value;
+          q("#plSay").innerHTML = !ds.length ? "Wähle mindestens einen Tag." : !time.value ? "Wähle eine Uhrzeit." : `<b>${esc(F.planText({ days: ds, time: time.value }))}</b>. ${ds.length < 3 ? "Drei oder mehr Tage sind besser: Wörter brauchen Wiederholung mit Abstand." : ds.length < F.WEEK_BOX ? `Für die Proviantkiste brauchst du ${F.WEEK_BOX} Lerntage in der Woche.` : ds.length === 7 ? "Verpasst du mal einen, ist das kein Problem." : "Das reicht für die Proviantkiste."}`;
+          q("#plCal").disabled = q("#plSave").disabled = !ok;
+        };
+        const keep = () => F.setPlan([...sel], time.value);
+        const out = () => {
+          F.closeSheet();
+          F.render();
+          if (done) done();
+        };
+        q("#plDays").onclick = e => {
+          const b = e.target.closest("[data-i]");
+          if (!b) return;
+          const i = +b.dataset.i;
+          sel.has(i) ? sel.delete(i) : sel.add(i);
+          b.classList.toggle("on", sel.has(i));
+          b.setAttribute("aria-pressed", sel.has(i));
+          say();
+        };
+        time.oninput = say;
+        q("#plSave").onclick = () => {
+          keep();
+          out();
+        };
+        q("#plOff").onclick = () => {
+          F.S.plan = { off: 1 };
+          F.save();
+          out();
+          if (p) F.toast("Plan gelöscht. Den Termin im Handykalender löschst du dort selbst.");
+        };
+        q("#plCal").onclick = () => {
+          keep();
+          const again = p && p.n < F.plan().n;
+          saveFile(new Blob([F.planIcs(F.plan())], { type: "text/calendar;charset=utf-8" }), "fluenta-lernplan.ics");
+          q("#plMsg").innerHTML = `<b>Kalenderdatei erstellt.</b> Öffne sie und bestätige mit „Hinzufügen“ oder „Speichern“.${again ? " Den alten Termin löschst du im Kalender." : ""} Klappt das auf deinem Handy nicht, trag den Termin von Hand ein: ${esc(F.planText(F.plan()))}.`;
+          q("#plSave").textContent = "Fertig";
+        };
+        say();
+      }
+    );
+  }
+  const dm = d => `${+d.slice(8)}.${+d.slice(5, 7)}.`;
+  const words = n => `${n} ${n === 1 ? "Wort" : "Wörter"}`;
+  /* Unter „Heute dran“, damit der Startknopf im Bild bleibt; alles Weitere auf Tipp */
+  function reviewCard() {
+    const r = F.S.league.rev ? F.weekReview(F.S.league.rev) : { days: 0 };
+    return `<button class="card link-card reviewcard" id="stReview"><span class="ic">${IC.cal}</span><span><b>Deine letzte Woche</b><small>${r.days ? `${r.days} ${r.days === 1 ? "Lerntag" : "Lerntage"}${r.words ? `, ${words(r.words)} mehr sicher` : r.mins ? `, ${r.mins} ${r.mins === 1 ? "Minute" : "Minuten"}` : ""}` : "Neue Woche, neuer Anlauf"}</small></span>${IC.arrow}</button>`;
+  }
+  function reviewSheet() {
+    const S = F.S,
+      msg = S.league.msg,
+      r = F.weekReview(S.league.rev || S.league.hist[0].week),
+      p = F.plan();
+    const more = r.days - r.before;
+    const lead = !r.days
+      ? "In dieser Woche war Pause. Deine Wörter sind noch da, eine kurze Wiederholung holt sie zurück."
+      : r.plan
+        ? r.days >= r.plan
+          ? `Plan gehalten: ${r.days} von ${r.plan} geplanten Lerntagen.`
+          : `${r.days} von ${r.plan} geplanten Lerntagen. Wenn die Zeit nicht passt, such dir eine andere.`
+        : r.before && more > 0
+          ? `${more} ${more === 1 ? "Lerntag" : "Lerntage"} mehr als in der Woche davor.`
+          : r.days >= F.WEEK_BOX
+            ? "Starke Woche. Genau dieser Rhythmus bringt dich voran."
+            : "Jeder Lerntag zählt. Kurz und oft bringt mehr als lang und selten.";
+    const rows = [];
+    if (r.words) rows.push([IC.ok, `<b>${words(r.words)} mehr</b> ${r.words === 1 ? "sitzt" : "sitzen"} jetzt sicher.`]);
+    if (r.fixed) rows.push([IC.rep, `<b>${r.fixed} Fehler</b> aus deinem Heft ${r.fixed === 1 ? "sitzt" : "sitzen"} jetzt.`]);
+    rows.push([IC.trophy, esc(msg)]);
+    const showPlan = !p ? !S.plan.off : r.plan > r.days;
+    F.sheet(
+      `<div class="spread"><h2>Deine Woche</h2>${closeBtn}</div><p class="small mute">${dm(r.wk.days[0])} bis ${dm(r.wk.days[6])}</p>
+      ${weekDots(r.wk)}<p>${lead}</p>
+      ${r.days ? `<div class="stat3"><div class="stat"><b>${r.days}</b><span>${r.days === 1 ? "Lerntag" : "Lerntage"}</span></div><div class="stat"><b>${r.mins}</b><span>${r.mins === 1 ? "Minute" : "Minuten"}</span></div><div class="stat"><b>${F.learnedCount()}</b><span>Wörter sicher</span></div></div>` : ""}
+      <div class="revrows">${rows.map(([i, t]) => `<p>${i}<span>${t}</span></p>`).join("")}</div>
+      <button class="btn primary wide" id="rvOk">Auf in die neue Woche</button>${showPlan ? `<button class="btn ghost wide" id="rvPlan">${p ? "Lernplan anpassen" : "Feste Lernzeit aussuchen"}</button>` : ""}`,
+      el => {
+        const read = () => {
+          S.league.msg = "";
+          F.save();
+          F.closeSheet();
+          F.render();
+        };
+        el.querySelector("#rvOk").onclick = read;
+        const b = el.querySelector("#rvPlan");
+        if (b)
+          b.onclick = () => {
+            read();
+            planSheet();
+          };
+      }
+    );
+  }
+  /* Datei speichern: Sicherung und Kalendertermin */
+  function saveFile(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 4000);
   }
   /* Eigenes Gesicht mit einem bestimmten Hut oder Rahmen */
   const gearFace = (g, size) => F.face(F.S.av, F.S.color, "happy", size, Object.assign(F.heroX(F.S), { [g.k]: g.i }));
@@ -901,6 +1030,7 @@
     return `<h3>Wörter, die sitzen</h3><p><b>${now}</b> ${now === 1 ? "Wort" : "Wörter"} sicher${plus > 0 ? `, ${plus} mehr als letzte Woche` : ""}. <span class="small mute">Sicher heißt: an mehreren Tagen mit wachsendem Abstand richtig.</span></p>
       ${list.length > 1 ? `<div class="trend">${list.map(([d, n]) => `<div><b class="num">${n}</b><i style="height:${Math.max(4, Math.round((n / mx) * 64))}px"></i><span>${+d.slice(8)}.${+d.slice(5, 7)}.</span></div>`).join("")}</div>` : ""}`;
   }
+  const planRow = id => `<div class="li row"><span><b>Lernplan</b><br><span class="small">${F.plan() ? esc(F.planText(F.plan())) : "Noch keine feste Zeit"}</span></span><button class="link" id="${id}">${F.plan() ? "Ändern" : "Aussuchen"}</button></div>`;
   const mileRow = (key, list, have, unit) =>
     `<div class="miles">${list
       .map(n => {
@@ -919,6 +1049,7 @@
       ${b ? `<p class="note">${backText(b)}</p>` : ""}
       <p class="small mute">Eine fertige Runde genügt für einen Lerntag. Heute: ${F.minToday()} von ${S.goal.minutes} Minuten. Mehr am Stück bringt weniger als jeden Tag ein bisschen.</p>
       <div id="calBox">${monthHtml(0)}</div>
+      ${planRow("calPlan")}
       <h3>Proviantkisten</h3><p class="boxline">${crate(44)}<span>${boxLine()} ${F.WEEK_BOX} Lerntage in einer Woche bringen eine Kiste mit 40 Kristallen, zwei freie Tage sind eingeplant. Bisher: <b>${F.boxes()}</b>.</span></p>${mileRow("box", F.FRAMES.filter(x => x.box).map(x => x.box), F.boxes(), "Kisten")}
       <h3>Tage in Folge</h3><p class="small mute">Längste Serie: ${tage(S.streak.best)}. Was du einmal verdient hast, bleibt dir. Alle 7 Tage bekommst du einen Serienschutz, höchstens zwei.</p>${mileRow("day", F.MILES.map(x => x[0]), S.streak.best, "Tage")}
       ${wordTrend()}
@@ -934,6 +1065,7 @@
           el.querySelector("#calNext").onclick = go(1);
         };
         wire();
+        el.querySelector("#calPlan").onclick = () => planSheet(daySheet);
         el.querySelector("#calGear").onclick = () => {
           F.closeSheet();
           F.faceEditor(() => F.render());
@@ -1605,6 +1737,7 @@
         <span class="lbl">Wofür</span><div class="seg" id="prRub">${Object.entries(F.RUB)
           .map(([k, r]) => `<button class="chip ${F.hasRub(k) ? "on" : ""}" data-k="${k}">${r.n}</button>`)
           .join("")}</div>
+        ${planRow("prPlan")}
         ${F.planHtml()}</section>
       <section class="card"><h3>Einstellungen</h3><div class="list">
         <div class="li row"><span>Name und Gesicht</span><button class="link" id="prEdit">${IC.edit} Ändern</button></div>
@@ -1670,6 +1803,7 @@
       F.render();
     };
     $("#prCal").onclick = daySheet;
+    $("#prPlan").onclick = () => planSheet();
     $("#prHead").onclick = $("#prEdit").onclick = () =>
       F.faceEditor(() => {
         F.registerProfile();
@@ -1709,15 +1843,7 @@
     mountLigaForm(v, () => F.render());
     $("#prExp").onclick = () => {
       const blob = new Blob([JSON.stringify({ app: "fluenta", v: 1, state: S })], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `fluenta-${F.slug(S.name)}-${F.today()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        URL.revokeObjectURL(a.href);
-        a.remove();
-      }, 500);
+      saveFile(blob, `fluenta-${F.slug(S.name)}-${F.today()}.json`);
       $("#prMsg").textContent = "Sicherung gespeichert (Downloads).";
     };
     $("#prImp").onclick = () => {

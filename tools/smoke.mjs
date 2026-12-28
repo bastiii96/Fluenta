@@ -571,6 +571,50 @@ const PATHS = {
     return r.length ? r.join("; ") : "ok";
   },
   // F-094: ein Lerntag wird genau einmal belohnt, Kiste bei 5 von 7, Meilensteine einmal, Serie nach Pause zurückholbar, nichts zu breit
+  // F-095: Lernplan (Auswahl, Kalenderdatei), Wochenrückblick mit echten Zahlen, zwei Geräte
+  "Lernplan": async c => {
+    const r = [];
+    for (const [w, h] of [[360, 640], [375, 553]]) {
+      await c.size(w, h, true);
+      r.push(...(await c.ev(`(async()=>{const out=[],S=F.S,snap=JSON.stringify(S),no=(x,m)=>{if(!x)out.push("${w}: "+m)},$=q=>document.querySelector(q),t=F.today(),sh=$("#sheet");
+        const wide=n=>{for(const e of sh.querySelectorAll("*")){const q=e.getBoundingClientRect();if(q.width&&q.right>innerWidth+1&&!e.closest("svg")){no(0,n+" zu breit: "+(e.className||e.tagName));break}}for(const b of sh.querySelectorAll("button"))if(b.offsetHeight<44)no(0,n+": Knopf unter 44 px: "+b.textContent)};
+        const cu=URL.createObjectURL,ck=HTMLAnchorElement.prototype.click;let blob=null,name="";
+        try{F.closeSheet();S.plan={};S.xp.days={[t]:50};if(!Object.keys(S.srs).length)S.srs={x:{s:1,ok:1,ko:0,d:t}};S.league.msg="";F.setTab("start");F.render();
+          no($("#stPlan"),"kein Angebot nach dem ersten Lerntag");$("#stPlan").click();wide("Lernplan");
+          const day=i=>sh.querySelector('#plDays [data-i="'+i+'"]');for(const i of [0,1,2,3,4])day(i).click();no($("#plCal").disabled&&$("#plSave").disabled,"Plan ohne Tag möglich");
+          day(2).click();day(6).click();$("#plTime").value="07:05";$("#plTime").dispatchEvent(new Event("input"));
+          URL.createObjectURL=b=>{blob=b;return "blob:x"};HTMLAnchorElement.prototype.click=function(){name=this.download};$("#plCal").click();
+          no(name==="fluenta-lernplan.ics"&&blob&&/^text\\/calendar/.test(blob.type),"keine Kalenderdatei");const ics=await blob.text(),L=ics.split("\\r\\n");
+          no(!/[^\\r]\\n/.test(ics)&&L.every(x=>new TextEncoder().encode(x).length<=75),"Zeilen nicht nach RFC 5545");
+          no(L.includes("RRULE:FREQ=WEEKLY;BYDAY=WE,SU")&&L.includes("BEGIN:VALARM"),"Wiederholung falsch: "+ics);
+          // Montag 08:00: erster Termin ist der nächste geplante Tag, nie in der Vergangenheit
+          const p=F.plan(),st=(d,pl)=>/DTSTART:(\\w+)/.exec(F.planIcs(pl||p,new Date(d)))[1];
+          no(st("2026-06-01T08:00")==="20260603T070500","erster Termin "+st("2026-06-01T08:00"));no(st("2026-06-03T07:05")==="20260607T070500","Termin beginnt in der Vergangenheit");no(st("2026-10-24T12:00")==="20261025T070500","Zeitumstellung: "+st("2026-10-24T12:00"));
+          no(F.planText({days:[0,1,2,4],time:"18:30"})==="Mo bis Mi, Fr um 18:30"&&F.planDays([5,6])==="Sa, So","Plantext");
+          $("#plSave").click();no(!$("#stPlan")&&sh.hidden,"Angebot bleibt trotz Plan");F.setPlan([2,6],"07:05");no(F.plan().n===p.n,"gleicher Plan zählt als Änderung");
+          F.setPlan([2],"07:05");no(F.plan().n===p.n+1,"Änderung ohne neue SEQUENCE");
+          for(const bad of [{days:"x",time:"18:30"},{days:[9],time:"18:30"},{days:[1],time:"<b>"}]){S.plan=bad;no(F.plan()===null,"kaputter Plan gilt: "+JSON.stringify(bad))}
+          S.plan={off:1};F.render();no(!$("#stPlan"),"Angebot trotz Ablehnung");
+          // Rückblick: Zahlen der Vorwoche, nicht der laufenden
+          const mon=F.weekOf(new Date()).mon,lm=F.addDays(mon,-7),l2=F.addDays(mon,-14),d=(m,i)=>F.addDays(m,i);
+          S.xp.days={[d(lm,0)]:5,[d(lm,2)]:5,[d(lm,6)]:5,[d(l2,1)]:5,[t]:5};S.time={[d(lm,0)]:600,[d(lm,2)]:300,[t]:900};S.track={[l2]:40,[lm]:52,[mon]:60};S.fixes={[lm]:3,[mon]:9};S.plan={days:[0,2,4,6],time:"18:30",since:l2,n:0};
+          const id=F.weekOf(new Date(lm+"T12:00")).id,v=F.weekReview(id);no(v.days===3&&v.before===1&&v.mins===15&&v.words===12&&v.fixed===3&&v.plan===4,"Rückblick: "+JSON.stringify(v));
+          S.plan.since=d(lm,1);no(F.weekReview(id).plan===0,"angebrochene Woche am Plan gemessen");S.plan.since=l2;
+          delete S.track[l2];S.created=l2;no(F.weekReview(id).words===null,"Zuwachs ohne Vergleichswert");S.created=lm;no(F.weekReview(id).words===52,"erste Woche ohne Zuwachs");S.track[l2]=40;S.created=l2;
+          // Wochenwechsel der Liga bringt den Rückblick auf die Startseite, "Heute dran" bleibt sichtbar
+          S.league.week=id;S.league.msg="";F.League.rollover();no(S.league.msg&&S.league.rev===id,"Wochenwechsel ohne Rückblick");F.render();no($("#stReview"),"Rückblick fehlt");scrollTo(0,0);
+          const g=$("#goNext").getBoundingClientRect(),nav=$("nav").getBoundingClientRect();if(${h}>600)no(g.bottom<=nav.top+1,"Startknopf "+Math.round(g.bottom-nav.top)+" px verdeckt");
+          $("#stReview").click();wide("Rückblick");no(/3 von 4 geplanten/.test(sh.textContent)&&/12 Wörter mehr/.test(sh.textContent)&&/3 Fehler/.test(sh.textContent)&&sh.textContent.includes(S.league.msg),"Rückblick unvollständig: "+sh.textContent);
+          $("#rvPlan").click();no(!S.league.msg&&$("#plDays"),"Plan anpassen führt nicht zum Plan");F.closeSheet();no(!$("#stReview"),"gelesener Rückblick bleibt");
+          S.league.week=id;S.league.msg="x";S.league.rev=F.weekOf(new Date(F.addDays(mon,-70)+"T12:00")).id;F.render();$("#stReview").click();no(/Pause/.test(sh.textContent),"Woche ohne Lerntag");$("#rvOk").click();
+          // Fehler zählt in der laufenden Woche; zwei Geräte
+          S.err={q:{n:1,fix:1}};S.fixes={};F.grade("q",true);no(S.fixes[mon]===1,"behobener Fehler nicht gezählt");
+          const a=JSON.parse(JSON.stringify(S)),b=JSON.parse(JSON.stringify(S));a.updatedAt=2;b.updatedAt=1;a.plan={};b.plan={days:[1],time:"08:00"};b.fixes={[mon]:4};const j=F.joinStates(a,b);no(j.plan.time==="08:00"&&j.fixes[mon]===4,"Zusammenführen");
+        }finally{URL.createObjectURL=cu;HTMLAnchorElement.prototype.click=ck;F.closeSheet();const o=JSON.parse(snap),rv=S.rev;for(const k in S)delete S[k];Object.assign(S,o,{rev:rv});F.save(true);F.setTab("lernen")}return out})()`)));
+    }
+    await c.size(390, 844, true);
+    return r.length ? [...new Set(r)].join("; ") : "ok";
+  },
   "Belohnungen": async c => {
     const r = [];
     r.push(...(await c.ev(`(()=>{const out=[],S=F.S,snap=JSON.stringify(S),t=F.today(),ago=n=>F.addDays(t,-n),wk=F.weekOf(new Date()),no=(x,m)=>{if(!x)out.push(m)};

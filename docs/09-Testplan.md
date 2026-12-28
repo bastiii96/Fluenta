@@ -67,6 +67,7 @@ Die Schrittzahlen sind mit Seed fest; ändert sich eine, ändert sich auch der F
 - Seit 2.10.0: „B-120 Spielgefühl“ (Animation, Serien-Hinweis, Ergebnis); `check-content` prüft Antwortlängen (B-118).
 - Seit 2.16.0: „Kampfarten“ (E-065), „Schreiben“ (F-092).
 - Seit 2.13.0: „Festsitzen“ (E-064) und „Lernstand“ (F-090, F-091). Lernsimulation auch mit schwachem Lerner (60 %).
+- Seit 2.19.0: „Lernplan“ (F-095): Auswahl, Kalenderdatei (Format, erster Termin, Zeitumstellung), Rückblick mit Zahlen der Vorwoche, Wochenwechsel, zwei Geräte, 360 × 640 und 375 × 553.
 - Seit 2.18.0: „Belohnungen“ (Lerntag, Proviantkiste, Meilensteine, Serienschutz, Rückweg, zwei Geräte, Rahmenkauf, Kalender auf kleinen Handys).
 - Seit 2.9.0: „B-117 Rückstau“ (Wortschatz-Runde holt fällige Karten); „B-113“ mit Aufgaben aller Niveaus, „B-115“ mit allen Einheiten.
 - Seit 2.8.1: „B-115 Startleiste“ (alle Zustände lesbar, Üben vor Revanche, höchstens zwei Wiederholungsrunden); „B-113“ um Lücken, Dialoge, Hörtexte und Bosskampf erweitert.
@@ -129,6 +130,7 @@ Rückweg zum Ausgangsstand: `git checkout v2.4.0`.
 - [ ] Vorlesen beim ersten Mal; Töne mit Stummschalter aus/an.
 - [ ] Safe-Area: nichts unter Notch oder Home-Balken; Touch-Ziele gut treffbar.
 - [ ] Sicherung speichern (Teilen/Dateien) und wieder laden.
+- [ ] Lernplan → „In den Handykalender“: Datei lässt sich öffnen, Termin hinzufügen, Meldung kommt zur Uhrzeit (F-095, ungeprüft auf echten Geräten).
 - [ ] Hintergrund länger als einige Minuten, zurückholen → Stand korrekt, keine Fehlermeldung (prüft `visibilitychange` aus dem Seiten-Zwischenspeicher, B-092).
 - [ ] Spracherkennung („Aussprache“): Verhalten notieren (B-087, SE11).
 

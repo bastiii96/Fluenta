@@ -511,6 +511,7 @@
     S.league.hist = S.league.hist.slice(0, 20);
     S.league.week = wk.id;
     S.league.msg = msg;
+    S.league.rev = old.id; // Woche für den Rückblick auf der Startseite (F-095)
     F.save();
   };
 

@@ -50,6 +50,8 @@
     rew: { day: "", w: {}, got: {} }, // belohnter Tag, Proviantkisten je Woche, erreichte Meilensteine (F-094)
     own: {}, // gekaufte Rahmen
     track: {}, // sichere Wörter je Woche (Montag → Zahl)
+    fixes: {}, // behobene Fehler je Woche (Montag → Zahl), für den Wochenrückblick (F-095)
+    plan: {}, // Lernplan { days: [0–6], time: "18:30", since, n } oder { off: 1 } (js/plan.js)
     srs: {},
     err: {},
     errFixed: 0,
@@ -164,7 +166,7 @@
     if (!obj(st)) return "kein Spielstand";
     if (st.id != null && (typeof st.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(st.id))) return "ungültige Profil-ID";
     if (st.name != null && typeof st.name !== "string") return "ungültiger Name";
-    for (const k of ["srs", "err", "units", "xp", "streak", "settings", "day", "boss", "endboss", "goal", "league", "rew", "own", "track"])
+    for (const k of ["srs", "err", "units", "xp", "streak", "settings", "day", "boss", "endboss", "goal", "league", "rew", "own", "track", "fixes", "plan"])
       if (st[k] != null && !obj(st[k])) return `Feld „${k}“ hat den falschen Typ`;
     if (st.xp && st.xp.total != null && !Number.isFinite(st.xp.total)) return "XP ungültig";
     for (const k of ["level", "maxLevel"])
@@ -229,7 +231,7 @@
       }
     }
     N.xp.total = Math.max(N.xp.total + plus, O.xp.total);
-    for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open", "area", "texts", "own", "track"]) N[k] = uni(N[k], O[k]);
+    for (const k of ["units", "records", "badges", "seenRule", "duel", "time", "story", "open", "area", "texts", "own", "track", "fixes"]) N[k] = uni(N[k], O[k]);
     for (const k of ["boss", "endboss"]) for (const id in O[k]) if (!N[k][id] || (N[k][id] === "frei" && O[k][id] !== "frei")) N[k][id] = O[k][id];
     const up = O.maxLevel > N.maxLevel && O.level === O.maxLevel;
     for (const k of ["maxLevel", "gems", "boost", "plevel", "errFixed"]) N[k] = Math.max(N[k] || 0, O[k] || 0);
@@ -253,6 +255,7 @@
     const best = Math.max(N.streak.best || 0, O.streak.best || 0);
     N.streak = joinStreak(N.streak, O.streak, N.xp.days);
     N.streak.best = Math.max(best, N.streak.count);
+    if (!N.plan.time && O.plan.time && !N.plan.off) N.plan = O.plan;
     const rd = [N.rew.day || "", O.rew.day || ""].sort()[1]; // am selben Tag nicht zweimal belohnen
     N.rew = uni(N.rew, O.rew);
     N.rew.day = rd;
@@ -453,6 +456,8 @@
       if (S.err[id].fix >= 2) {
         delete S.err[id];
         S.errFixed++;
+        const mon = F.weekOf(new Date()).mon;
+        S.fixes[mon] = (S.fixes[mon] || 0) + 1;
       }
     }
   };
@@ -633,6 +638,8 @@
     S.track[F.weekOf(new Date()).mon] = F.learnedCount();
     const tk = Object.keys(S.track).sort();
     while (tk.length > 60) delete S.track[tk.shift()];
+    const fk = Object.keys(S.fixes).sort();
+    while (fk.length > 60) delete S.fixes[fk.shift()];
     if (!F.learnDay(t) || S.rew.day >= t) return null;
     S.rew.day = t;
     const wk = F.weekOf(new Date()).id,
