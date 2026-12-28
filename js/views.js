@@ -670,7 +670,7 @@
   const planCard = () =>
     F.plan() || F.S.plan.off || !F.learnDays().length
       ? ""
-      : `<button class="card link-card" id="stPlan"><span class="ic">${IC.cal}</span><span><b>Feste Lernzeit aussuchen</b><small>Dein Handykalender erinnert dich</small></span>${IC.arrow}</button>`;
+      : `<button class="card link-card" id="stPlan"><span class="ic">${IC.cal}</span><span><b>Feste Lernzeit aussuchen</b><small>Mit Termin für deinen Handykalender</small></span>${IC.arrow}</button>`;
   /* Satz für die Begrüßung an einem geplanten, noch offenen Lerntag */
   const planToday = () => {
     const p = F.plan(),
@@ -725,11 +725,13 @@
           out();
           if (p) F.toast("Plan gelöscht. Den Termin im Handykalender löschst du dort selbst.");
         };
-        q("#plCal").onclick = () => {
+        q("#plCal").onclick = async () => {
           keep();
           const again = p && p.n < F.plan().n;
-          saveFile(new Blob([F.planIcs(F.plan())], { type: "text/calendar;charset=utf-8" }), "fluenta-lernplan.ics");
-          q("#plMsg").innerHTML = `<b>Kalenderdatei erstellt.</b> Öffne sie und bestätige mit „Hinzufügen“ oder „Speichern“.${again ? " Den alten Termin löschst du im Kalender." : ""} Klappt das auf deinem Handy nicht, trag den Termin von Hand ein: ${esc(F.planText(F.plan()))}.`;
+          const how = await F.saveFile(new Blob([F.planIcs(F.plan())], { type: "text/calendar" }), "fluenta-lernplan.ics");
+          if (!el.isConnected || !q("#plMsg")) return;
+          const hand = `Leg im Kalender einen Termin „Englisch“ an, ${esc(F.planText(F.plan()))}, Wiederholung wöchentlich, Hinweis zur Startzeit.`;
+          q("#plMsg").innerHTML = `${how === "geteilt" ? "<b>Fertig, wenn der Termin im Kalender steht.</b> Falls nicht: " : how === "geladen" ? "<b>Kalenderdatei erstellt.</b> Öffne sie und bestätige mit „Hinzufügen“ oder „Speichern“. Falls dein Kalender sie nicht annimmt: " : "<b>Plan gemerkt.</b> Den Termin trägst du auf diesem Handy selbst ein. "}${hand}${again ? " Den alten Termin löschst du dort." : ""}`;
           q("#plSave").textContent = "Fertig";
         };
         say();
@@ -739,9 +741,10 @@
   const dm = d => `${+d.slice(8)}.${+d.slice(5, 7)}.`;
   const words = n => `${n} ${n === 1 ? "Wort" : "Wörter"}`;
   /* Unter „Heute dran“, damit der Startknopf im Bild bleibt; alles Weitere auf Tipp */
+  const reviewName = id => (!id || id === F.weekOf(new Date(F.addDays(F.today(), -7) + "T12:00:00")).id ? "Deine letzte Woche" : `Deine Woche ab ${dm(F.weekById(id).mon)}`);
   function reviewCard() {
     const r = F.S.league.rev ? F.weekReview(F.S.league.rev) : { days: 0 };
-    return `<button class="card link-card reviewcard" id="stReview"><span class="ic">${IC.cal}</span><span><b>Deine letzte Woche</b><small>${r.days ? `${r.days} ${r.days === 1 ? "Lerntag" : "Lerntage"}${r.words ? `, ${words(r.words)} mehr sicher` : r.mins ? `, ${r.mins} ${r.mins === 1 ? "Minute" : "Minuten"}` : ""}` : "Neue Woche, neuer Anlauf"}</small></span>${IC.arrow}</button>`;
+    return `<button class="card link-card reviewcard" id="stReview"><span class="ic">${IC.cal}</span><span><b>${reviewName(F.S.league.rev)}</b><small>${r.days ? `${r.days} ${r.days === 1 ? "Lerntag" : "Lerntage"}${r.words ? `, ${words(r.words)} mehr sicher` : r.mins ? `, ${r.mins} ${r.mins === 1 ? "Minute" : "Minuten"}` : ""}` : "Neue Woche, neuer Anlauf"}</small></span>${IC.arrow}</button>`;
   }
   function reviewSheet() {
     const S = F.S,
@@ -761,14 +764,15 @@
             ? "Starke Woche. Genau dieser Rhythmus bringt dich voran."
             : "Jeder Lerntag zählt. Kurz und oft bringt mehr als lang und selten.";
     const rows = [];
-    if (r.words) rows.push([IC.ok, `<b>${words(r.words)} mehr</b> ${r.words === 1 ? "sitzt" : "sitzen"} jetzt sicher.`]);
+    if (r.days) rows.push([IC.cal, `<b>${r.days} ${r.days === 1 ? "Lerntag" : "Lerntage"}</b>${r.mins ? `, ${r.mins} ${r.mins === 1 ? "Minute" : "Minuten"}` : ""}.`]);
+    if (r.words) rows.push([IC.ok, `<b>${words(r.words)} mehr</b> sicher, insgesamt ${F.learnedCount()}.`]);
+    else if (r.days && F.learnedCount()) rows.push([IC.ok, `<b>${words(F.learnedCount())}</b> insgesamt sicher.`]);
     if (r.fixed) rows.push([IC.rep, `<b>${r.fixed} Fehler</b> aus deinem Heft ${r.fixed === 1 ? "sitzt" : "sitzen"} jetzt.`]);
-    rows.push([IC.trophy, esc(msg)]);
+    if (r.days || !/^Letzte Woche/.test(msg)) rows.push([IC.trophy, esc(msg)]); // Pausenwoche: nur Auf- oder Abstieg melden
     const showPlan = !p ? !S.plan.off : r.plan > r.days;
     F.sheet(
-      `<div class="spread"><h2>Deine Woche</h2>${closeBtn}</div><p class="small mute">${dm(r.wk.days[0])} bis ${dm(r.wk.days[6])}</p>
+      `<div class="spread"><div><h2>Deine Woche</h2><span class="small mute">${dm(r.wk.days[0])} bis ${dm(r.wk.days[6])}</span></div>${closeBtn}</div>
       ${weekDots(r.wk)}<p>${lead}</p>
-      ${r.days ? `<div class="stat3"><div class="stat"><b>${r.days}</b><span>${r.days === 1 ? "Lerntag" : "Lerntage"}</span></div><div class="stat"><b>${r.mins}</b><span>${r.mins === 1 ? "Minute" : "Minuten"}</span></div><div class="stat"><b>${F.learnedCount()}</b><span>Wörter sicher</span></div></div>` : ""}
       <div class="revrows">${rows.map(([i, t]) => `<p>${i}<span>${t}</span></p>`).join("")}</div>
       <button class="btn primary wide" id="rvOk">Auf in die neue Woche</button>${showPlan ? `<button class="btn ghost wide" id="rvPlan">${p ? "Lernplan anpassen" : "Feste Lernzeit aussuchen"}</button>` : ""}`,
       el => {
@@ -788,8 +792,19 @@
       }
     );
   }
-  /* Datei speichern: Sicherung und Kalendertermin */
-  function saveFile(blob, name) {
+  /* Datei weitergeben: Sicherung und Kalendertermin. Erst „Teilen“, sonst Download. In der iPhone-App vom Home-Bildschirm
+     nie als Download: Der kann eine Seite ohne Zurück öffnen (WebKit 290847). Ergebnis: geteilt, geladen oder "" (nichts) */
+  F.saveFile = async function (blob, name) {
+    try {
+      const file = new File([blob], name, { type: blob.type });
+      if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return "geteilt";
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return "geteilt"; // selbst geschlossen
+    }
+    if (navigator.standalone === true) return "";
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = name;
@@ -799,7 +814,8 @@
       URL.revokeObjectURL(a.href);
       a.remove();
     }, 4000);
-  }
+    return "geladen";
+  };
   /* Eigenes Gesicht mit einem bestimmten Hut oder Rahmen */
   const gearFace = (g, size) => F.face(F.S.av, F.S.color, "happy", size, Object.assign(F.heroX(F.S), { [g.k]: g.i }));
   /* Eigener Schritt nach dem Ergebnis, nur nach der ersten Runde des Tages (js/session.js, dayStep) */
@@ -1841,10 +1857,11 @@
     if ($("#prPin")) $("#prPin").onclick = () => F.pinSheet("set", () => F.render());
     if ($("#lgPin")) $("#lgPin").onclick = () => F.pinSheet(F.League.status === "anmelden" ? "connect" : "set", () => F.render());
     mountLigaForm(v, () => F.render());
-    $("#prExp").onclick = () => {
+    $("#prExp").onclick = async () => {
       const blob = new Blob([JSON.stringify({ app: "fluenta", v: 1, state: S })], { type: "application/json" });
-      saveFile(blob, `fluenta-${F.slug(S.name)}-${F.today()}.json`);
-      $("#prMsg").textContent = "Sicherung gespeichert (Downloads).";
+      const how = await F.saveFile(blob, `fluenta-${F.slug(S.name)}-${F.today()}.json`);
+      const pm = $("#prMsg");
+      if (pm) pm.textContent = how === "geladen" ? "Sicherung gespeichert (Downloads)." : how ? "Sicherung übergeben. Leg sie in „Dateien“ ab, falls noch nicht geschehen." : "Dieses Handy kann aus der App keine Datei sichern.";
     };
     $("#prImp").onclick = () => {
       const inp = document.createElement("input");

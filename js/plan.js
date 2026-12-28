@@ -48,7 +48,6 @@
         "VERSION:2.0",
         "PRODID:-//Fluenta//Lernplan//DE",
         "CALSCALE:GREGORIAN",
-        "METHOD:PUBLISH",
         "BEGIN:VEVENT",
         `UID:lernplan-${F.S.id}@fluenta`,
         `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, "")}`,

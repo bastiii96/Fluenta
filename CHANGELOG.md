@@ -10,6 +10,7 @@ Format: pro Version neu, geändert, behoben. Einträge 2.0–2.4 nachträglich a
 - **Wochenrückblick:** Zum Wochenwechsel zeigt die Startseite, was die letzte Woche gebracht hat: Lerntage, Minuten, neu sichere Wörter, behobene Fehler, Vergleich mit dem Plan. Die Liga steht in einer Zeile darunter.
 ### Geändert
 - Die Meldung „Wochenabschluss“ der Liga geht im Rückblick auf.
+- Sicherung und Kalenderdatei gehen auf dem Handy über „Teilen“, wenn möglich. In der iPhone-App vom Home-Bildschirm gibt es keinen Download mehr, weil der die App blockieren kann.
 ### Technik
 - Neue Datei `js/plan.js`, neue Felder `plan` und `fixes` im Spielstand (Fingerabdruck deshalb neu gesetzt, Lernverhalten unverändert). Neuer Testpfad „Lernplan“. Kalenderdatei auf echten Handys noch nicht geprüft.
 

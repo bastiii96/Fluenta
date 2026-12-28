@@ -578,15 +578,19 @@ const PATHS = {
       await c.size(w, h, true);
       r.push(...(await c.ev(`(async()=>{const out=[],S=F.S,snap=JSON.stringify(S),no=(x,m)=>{if(!x)out.push("${w}: "+m)},$=q=>document.querySelector(q),t=F.today(),sh=$("#sheet");
         const wide=n=>{for(const e of sh.querySelectorAll("*")){const q=e.getBoundingClientRect();if(q.width&&q.right>innerWidth+1&&!e.closest("svg")){no(0,n+" zu breit: "+(e.className||e.tagName));break}}for(const b of sh.querySelectorAll("button"))if(b.offsetHeight<44)no(0,n+": Knopf unter 44 px: "+b.textContent)};
-        const cu=URL.createObjectURL,ck=HTMLAnchorElement.prototype.click;let blob=null,name="";
+        const nv=(k,v)=>Object.defineProperty(navigator,k,{value:v,configurable:true}),cu=URL.createObjectURL,ck=HTMLAnchorElement.prototype.click;let blob=null,name="";
         try{F.closeSheet();S.plan={};S.xp.days={[t]:50};if(!Object.keys(S.srs).length)S.srs={x:{s:1,ok:1,ko:0,d:t}};S.league.msg="";F.setTab("start");F.render();
           no($("#stPlan"),"kein Angebot nach dem ersten Lerntag");$("#stPlan").click();wide("Lernplan");
           const day=i=>sh.querySelector('#plDays [data-i="'+i+'"]');for(const i of [0,1,2,3,4])day(i).click();no($("#plCal").disabled&&$("#plSave").disabled,"Plan ohne Tag möglich");
           day(2).click();day(6).click();$("#plTime").value="07:05";$("#plTime").dispatchEvent(new Event("input"));
-          URL.createObjectURL=b=>{blob=b;return "blob:x"};HTMLAnchorElement.prototype.click=function(){name=this.download};$("#plCal").click();
+          URL.createObjectURL=b=>{blob=b;return "blob:x"};HTMLAnchorElement.prototype.click=function(){name=this.download};nv("canShare",()=>false);$("#plCal").click();await 0;await 0;
           no(name==="fluenta-lernplan.ics"&&blob&&/^text\\/calendar/.test(blob.type),"keine Kalenderdatei");const ics=await blob.text(),L=ics.split("\\r\\n");
           no(!/[^\\r]\\n/.test(ics)&&L.every(x=>new TextEncoder().encode(x).length<=75),"Zeilen nicht nach RFC 5545");
           no(L.includes("RRULE:FREQ=WEEKLY;BYDAY=WE,SU")&&L.includes("BEGIN:VALARM"),"Wiederholung falsch: "+ics);
+          no(/Kalenderdatei erstellt/.test($("#plMsg").textContent),"Hinweis nach Download fehlt");
+          // iPhone-App vom Home-Bildschirm: teilen oder Anleitung, nie Download (WebKit 290847)
+          const F1=new Blob(["x"],{type:"text/calendar"});name="";nv("standalone",true);no(await F.saveFile(F1,"a.ics")===""&&!name,"Download in der iPhone-App");
+          const mm=window.matchMedia;window.matchMedia=()=>({matches:true});try{let sent=0;nv("canShare",()=>true);nv("share",async o=>{sent=o.files.length});no(await F.saveFile(F1,"a.ics")==="geteilt"&&sent===1&&!name,"Teilen nicht genutzt");nv("share",async()=>{throw new TypeError("x")});nv("standalone",false);no(await F.saveFile(F1,"a.ics")==="geladen"&&name==="a.ics","kein Download nach Fehler beim Teilen")}finally{window.matchMedia=mm}
           // Montag 08:00: erster Termin ist der nächste geplante Tag, nie in der Vergangenheit
           const p=F.plan(),st=(d,pl)=>/DTSTART:(\\w+)/.exec(F.planIcs(pl||p,new Date(d)))[1];
           no(st("2026-06-01T08:00")==="20260603T070500","erster Termin "+st("2026-06-01T08:00"));no(st("2026-06-03T07:05")==="20260607T070500","Termin beginnt in der Vergangenheit");no(st("2026-10-24T12:00")==="20261025T070500","Zeitumstellung: "+st("2026-10-24T12:00"));
@@ -604,13 +608,13 @@ const PATHS = {
           // Wochenwechsel der Liga bringt den Rückblick auf die Startseite, "Heute dran" bleibt sichtbar
           S.league.week=id;S.league.msg="";F.League.rollover();no(S.league.msg&&S.league.rev===id,"Wochenwechsel ohne Rückblick");F.render();no($("#stReview"),"Rückblick fehlt");scrollTo(0,0);
           const g=$("#goNext").getBoundingClientRect(),nav=$("nav").getBoundingClientRect();if(${h}>600)no(g.bottom<=nav.top+1,"Startknopf "+Math.round(g.bottom-nav.top)+" px verdeckt");
-          $("#stReview").click();wide("Rückblick");no(/3 von 4 geplanten/.test(sh.textContent)&&/12 Wörter mehr/.test(sh.textContent)&&/3 Fehler/.test(sh.textContent)&&sh.textContent.includes(S.league.msg),"Rückblick unvollständig: "+sh.textContent);
+          $("#stReview").click();wide("Rückblick");no($("#rvOk").getBoundingClientRect().bottom<=innerHeight,"Knopf im Rückblick "+Math.round($("#rvOk").getBoundingClientRect().bottom-innerHeight)+" px unter dem Rand");no(/3 von 4 geplanten/.test(sh.textContent)&&/12 Wörter mehr/.test(sh.textContent)&&/3 Fehler/.test(sh.textContent)&&sh.textContent.includes(S.league.msg),"Rückblick unvollständig: "+sh.textContent);
           $("#rvPlan").click();no(!S.league.msg&&$("#plDays"),"Plan anpassen führt nicht zum Plan");F.closeSheet();no(!$("#stReview"),"gelesener Rückblick bleibt");
-          S.league.week=id;S.league.msg="x";S.league.rev=F.weekOf(new Date(F.addDays(mon,-70)+"T12:00")).id;F.render();$("#stReview").click();no(/Pause/.test(sh.textContent),"Woche ohne Lerntag");$("#rvOk").click();
+          S.league.week=id;S.league.msg="x";S.league.rev=F.weekOf(new Date(F.addDays(mon,-70)+"T12:00")).id;S.league.msg="Letzte Woche: Platz 1 von 10 mit 0 XP.";F.render();no(/Woche ab/.test($("#stReview").textContent),"alte Woche heißt letzte Woche");$("#stReview").click();no(/Pause/.test(sh.textContent)&&!/0 XP/.test(sh.textContent),"Woche ohne Lerntag");$("#rvOk").click();
           // Fehler zählt in der laufenden Woche; zwei Geräte
           S.err={q:{n:1,fix:1}};S.fixes={};F.grade("q",true);no(S.fixes[mon]===1,"behobener Fehler nicht gezählt");
           const a=JSON.parse(JSON.stringify(S)),b=JSON.parse(JSON.stringify(S));a.updatedAt=2;b.updatedAt=1;a.plan={};b.plan={days:[1],time:"08:00"};b.fixes={[mon]:4};const j=F.joinStates(a,b);no(j.plan.time==="08:00"&&j.fixes[mon]===4,"Zusammenführen");
-        }finally{URL.createObjectURL=cu;HTMLAnchorElement.prototype.click=ck;F.closeSheet();const o=JSON.parse(snap),rv=S.rev;for(const k in S)delete S[k];Object.assign(S,o,{rev:rv});F.save(true);F.setTab("lernen")}return out})()`)));
+        }finally{for(const k of ["canShare","share","standalone"])delete navigator[k];URL.createObjectURL=cu;HTMLAnchorElement.prototype.click=ck;F.closeSheet();const o=JSON.parse(snap),rv=S.rev;for(const k in S)delete S[k];Object.assign(S,o,{rev:rv});F.save(true);F.setTab("lernen")}return out})()`)));
     }
     await c.size(390, 844, true);
     return r.length ? [...new Set(r)].join("; ") : "ok";
